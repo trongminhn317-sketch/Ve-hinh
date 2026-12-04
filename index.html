@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vẽ hình từ đề bài</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for Vietnamese students; short, plain instructions, one obvious next action
+   IDEA a page of the squared school notebook (vở ô li): put the problem in, the figure is inked on the page, take it to GeoGebra
+   PICTURE the live, draggable construction on lavender graph paper with the red margin rule
+   COLOUR paper white and warm grey ground, navy ink, ballpoint blue for actions and draggable points, teacher red for the margin
+   TYPE Be Vietnam Pro throughout (Vietnamese diacritics), JetBrains Mono only for GeoGebra commands
+   LAYOUT laptop: step 1 (problem) and the plan on the left, step 2 (figure + download + fix) large on the right; phone: step 1, figure, download, plan, advanced */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f1ec,#0e1117);--paper:light-dark(#fffefa,#151922);--card:light-dark(#ffffff,#181c26);
+  --ink:light-dark(#1d2433,#e7eaf2);--mute:light-dark(#5d6476,#9ca4b6);--rule:light-dark(#e3dfd6,#2a303e);
+  --grid:light-dark(#ece7f7,#1d2230);--grid2:light-dark(#d6cbef,#2c3346);
+  --blue:light-dark(#1f4fd1,#88a9ff);--onblue:light-dark(#ffffff,#0e1117);--path:light-dark(#2a8bd6,#5fc0ff);--red:light-dark(#d23a2a,#ff7d6b);
+  --grey:light-dark(#858a9b,#7f8799);--g-pt:light-dark(#1e1e1e,#f2f2f2);--g-pfree:light-dark(#1f4fa0,#93b4ff);--g-ppath:light-dark(#4a7fc1,#7cc0f5);--g-main:light-dark(#212121,#eeeeee);--g-line:light-dark(#4f4f4f,#c2c2c2);--g-circ:light-dark(#696969,#a9a9a9);--g-mark:light-dark(#414141,#cccccc);--soft:light-dark(#eef2fd,#1d2540);--warn:light-dark(#fdf0ee,#33201e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+a{color:var(--blue)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.top{max-width:1280px;margin:0 auto;padding:clamp(18px,3vw,32px) max(3vw,16px) 14px}
+.top h1{font-size:clamp(28px,4vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.top p{margin:0;color:var(--mute);max-width:64ch}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:0 max(3vw,16px) 48px;align-items:start}
+@media(min-width:980px){
+  .app{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"in fig" "plan fig" "plan more";gap:20px}
+  .s-in{grid-area:in}.s-fig{grid-area:fig}.s-plan{grid-area:plan}.s-more{grid-area:more}
+}
+.card,.sheet{background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.card{padding:18px}
+.sheet{overflow:hidden;box-shadow:0 1px 0 var(--rule),0 18px 40px -30px rgba(20,30,60,.35)}
+h2{display:flex;align-items:center;gap:10px;font-size:19px;line-height:1.2;margin:0 0 14px;font-weight:700}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--onblue);font-size:15px;flex:none}
+h3{font-size:14px;margin:16px 0 6px;color:var(--mute);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--rule);background:var(--card);cursor:pointer;font-weight:500;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--grey)}
+.btn:focus-visible,.drop:focus-within,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+.btn svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.big{min-height:54px;font-size:17px;border-radius:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+/* bước 1 */
+.drop{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:22px 14px;border:2px dashed var(--grid2);border-radius:14px;background:var(--paper);cursor:pointer;color:var(--mute);font-size:14px}
+.drop:hover,.drop.over{border-color:var(--blue);background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop .cam{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--blue);stroke:var(--onblue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.drop strong{color:var(--ink);font-size:17px;font-weight:600}
+@media(hover:none){.drop .pc{display:none}}
+.thumb{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--paper);display:none}
+.thumb.on{display:block}
+.thumb img{display:block;width:100%;max-height:220px;object-fit:contain}
+.trow{display:flex;gap:8px;padding:8px;border-top:1px solid var(--rule)}
+.trow .btn{flex:1}
+.lab{display:block;margin:14px 0 6px;font-size:14px;font-weight:600;color:var(--mute)}
+textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:10px 12px;font-size:16px;resize:vertical}
+#note{min-height:76px}
+.run{display:flex;gap:8px;margin-top:14px}.run .pri{flex:1}
+.status{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.status:empty{display:none}
+.status.err{color:var(--red)}.status.ok{color:var(--ink)}
+#bFix{margin-top:10px;width:100%}
+.manual{margin-top:14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+.manual summary{min-height:50px;padding:0 14px;font-size:15px}
+.mbody{display:grid;gap:10px;padding:0 14px 14px;font-size:15px}
+.mbody ol{margin:0;padding-left:20px}.mbody li{margin:4px 0}
+.mbody .btn{justify-self:start}
+#promptBox{font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;min-height:120px}
+#paste{min-height:96px;background:var(--card)}
+/* bước 2 */
+.shead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
+.shead h2{margin:0}
+.tag{font-size:13px;font-weight:600;color:var(--red);background:var(--warn);padding:3px 10px;border-radius:999px}
+.fig{position:relative;height:clamp(420px,62vh,660px);background:var(--paper);border-block:1px solid var(--rule);touch-action:none;user-select:none;-webkit-user-select:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig.dragging>svg{cursor:grabbing}
+@media(max-width:600px){.fig{height:max(320px,52vh)}}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.tools .btn{min-height:42px;width:44px;padding:0;border-color:transparent;background:transparent}
+.tools .btn:hover{background:var(--soft)}
+.hint{position:absolute;left:50px;bottom:10px;right:12px;font-size:13px;color:var(--mute);pointer-events:none}
+@media(max-width:600px){.hint{left:32px}}
+.busy{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;box-shadow:0 8px 24px -10px rgba(0,0,0,.4);white-space:nowrap}
+.busy.on{display:flex}
+.fig.busyon .hint{visibility:hidden}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 18px 0;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:0;background:var(--g-pt)}
+.legend i.halo{box-shadow:0 0 0 4px color-mix(in srgb,var(--h) 22%,transparent)}
+.legend i.lf{background:var(--g-pfree)}.legend i.lp{background:var(--g-ppath)}
+[data-kieu=plain] .legend i,[data-pts=plain][data-kieu=book] .legend i{background:var(--g-pt)}
+[data-kieu=plain] .legend .lwi{display:none}
+[data-kieu=plain]{--g-main:var(--g-pt);--g-line:var(--g-pt);--g-circ:var(--g-pt);--g-mark:var(--g-pt)}
+[data-kieu=color]{--g-main:light-dark(#1565c0,#82b1ff);--g-line:light-dark(#616161,#bdbdbd);--g-circ:light-dark(#c62828,#ff8a80);--g-mark:light-dark(#c62828,#ff8a80)}
+.kieu{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.kieu .lab{margin:0 2px 0 0;white-space:nowrap}
+.kieu .btn{flex:1;min-height:40px;padding:0 6px;font-size:14px}
+.legend .lw{display:inline-block;width:20px;height:0;border-top:1.2px solid var(--g-line);margin-right:7px;vertical-align:3px}.legend .lw.bold{border-top:2.4px solid var(--g-main);vertical-align:2px}
+.fname{display:flex;align-items:center;gap:10px;padding:14px 18px 0;font-size:14px;font-weight:500;color:var(--mute)}
+.fname span{flex:none}
+.fname input{flex:1;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
+.export{display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px 4px}
+.export .pri{flex:1 1 240px}
+.export #bCopy{flex:0 1 auto}
+@media(max-width:420px){.export #bCopy{flex:1 1 100%}}
+.note{margin:6px 18px 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.note:empty{display:none}
+.note.err{background:var(--warn)}
+.copybox{display:none;margin:10px 18px 0}
+.copybox.on{display:block}
+.copybox textarea{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;min-height:110px}
+.copybox .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+.refine{margin:14px 18px 18px;padding-top:14px;border-top:1px solid var(--rule)}
+.refine label{display:block;font-weight:600;margin-bottom:8px}
+.refine .row{display:flex;gap:8px}
+.refine input{flex:1;min-height:46px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:0 12px;font-size:16px}
+/* kế hoạch */
+.prob{white-space:pre-wrap;margin:0;padding:12px 14px;background:var(--paper);border-left:3px solid var(--red);border-radius:0 10px 10px 0;font-size:15px}
+.ana{margin:0;font-size:15px}
+ol.plan{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.plan li{counter-increment:s;position:relative;padding:7px 0 7px 38px;border-top:1px solid var(--rule);font-size:15px}
+ol.plan li:first-child{border-top:0}
+ol.plan li::before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue);font-weight:700;font-size:14px}
+.empty{color:var(--mute);font-size:15px;margin:0}
+/* nâng cao, hướng dẫn */
+.s-more{display:grid;gap:16px}
+details.card{padding:0}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 18px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);flex:none}
+details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.dbody{padding:0 18px 18px;font-size:15px}
+.dbody ol{margin:0;padding-left:22px}.dbody li{margin:6px 0}
+#cmd{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;min-height:240px;white-space:pre;overflow-x:auto}
+.crow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.errs{list-style:none;margin:0;padding:0;font-size:14px}
+.errs li{padding:8px 12px;margin-bottom:6px;border-radius:8px;background:var(--warn)}
+.errs b{color:var(--red);font-weight:600}
+.small{font-size:14px;color:var(--mute);margin:10px 0 0}
+/* hình vẽ */
+.g1{stroke:var(--grid);stroke-width:1}.g2{stroke:var(--grid2);stroke-width:1}
+.ax{stroke:var(--mute);stroke-width:1.3}.axn{fill:var(--mute);font-size:11px}
+.s-main{stroke:var(--g-main)}.s-line{stroke:var(--g-line)}.s-circ{stroke:var(--g-circ)}.s-mark{stroke:var(--g-mark)}.s-blue{stroke:var(--blue)}.s-path{stroke:var(--path)}.s-red{stroke:var(--red)}.s-grey{stroke:var(--grey)}
+.f-pt{fill:var(--g-pt)}.f-pfree,.lbl.c-pfree{fill:var(--g-pfree)}.f-ppath,.lbl.c-ppath{fill:var(--g-ppath)}.f-blue{fill:var(--blue)}.f-path{fill:var(--path)}.f-red{fill:var(--red)}.f-grey{fill:var(--grey)}
+.pt{stroke:var(--paper);stroke-width:1}
+.lbl{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;fill:var(--g-pt);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.lbl.sm{font-size:13px;font-weight:500;fill:var(--mute)}
+.gem{margin:0 0 14px}
+.gstate{margin-left:8px;font-size:13px;font-weight:600;color:var(--red)}.gstate.on{color:var(--blue)}
+.gnote{margin:0;font-size:14px;color:var(--mute)}
+.gem .lab{margin:4px 0 0}
+.grow{display:flex;gap:8px}
+.grow input,.gem select{flex:1;width:100%;min-height:46px;border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.gem[hidden]{display:none}
+.aipick{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.aipick .lab{margin:0 4px 0 0;white-space:nowrap}
+.aipick .btn{flex:1;padding:0 10px}
+.aipick small{font-size:12px;font-weight:500;opacity:.75}
+.small.gerr{color:var(--red)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Vẽ hình từ đề bài</h1>
+  <p>Chụp đề hình học, <span class="ainame">Gemini</span> đọc đề và dựng hình động. Kéo thử các điểm, rồi tải file để mở bằng GeoGebra.</p>
+</header>
+
+<main class="app">
+  <section class="card s-in" aria-labelledby="hIn">
+    <h2 id="hIn"><span class="n">1</span>Đưa đề bài vào</h2>
+    <div class="aipick" id="aiPick" role="group" aria-label="AI đọc đề">
+      <span class="lab">AI đọc đề</span>
+      <button class="btn" data-ai="gemini" aria-pressed="true">Gemini <small>miễn phí</small></button>
+      <button class="btn" data-ai="kimi" aria-pressed="false">Kimi <small>trả phí</small></button>
+    </div>
+    <details class="manual gem" id="gemSet">
+      <summary><span>Cài đặt Gemini <span class="gstate" id="gemState"></span></span></summary>
+      <div class="mbody">
+        <p class="gnote">Lấy khoá API miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google → Create API key), rồi dán vào đây. Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới Google. Đừng lưu khoá trên máy dùng chung.</p>
+        <label class="lab" for="gemKey">Khoá API Gemini</label>
+        <div class="grow"><input id="gemKey" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá API vào đây"><button class="btn pri" id="bGemSave">Lưu</button></div>
+        <label class="lab" for="gemModel">Mô hình</label>
+        <select id="gemModel" aria-label="Mô hình Gemini"></select>
+        <p class="small" id="gemMsg">Hydrogen, Flash: nhanh, có gói miễn phí. Neon, Carbon, Pro: suy luận kỹ hơn nhưng cần trả phí hoặc ít lượt miễn phí.</p>
+        <button class="btn" id="bGemClear">Xoá khoá khỏi máy này</button>
+      </div>
+    </details>
+    <details class="manual gem" id="kimSet" hidden>
+      <summary><span>Cài đặt Kimi <span class="gstate" id="kimState"></span></span></summary>
+      <div class="mbody">
+        <label class="lab" for="kimRoute">Gọi Kimi qua</label>
+        <select id="kimRoute">
+          <option value="direct">Trực tiếp (platform.kimi.ai)</option>
+          <option value="or">OpenRouter (openrouter.ai)</option>
+        </select>
+        <p class="gnote" id="kimHow"></p>
+        <label class="lab" for="kimKey">Khoá API</label>
+        <div class="grow"><input id="kimKey" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá API vào đây"><button class="btn pri" id="bKimSave">Lưu</button></div>
+        <label class="lab" for="kimModel">Mô hình</label>
+        <select id="kimModel" aria-label="Mô hình Kimi"></select>
+        <label class="lab" for="kimEffort">Mức suy nghĩ</label>
+        <select id="kimEffort">
+          <option value="high">Cao: kỹ, vừa phải (nên dùng)</option>
+          <option value="max">Tối đa: kỹ nhất, chậm, tốn hơn</option>
+          <option value="low">Thấp: nhanh, rẻ, dễ sai hơn</option>
+        </select>
+        <p class="small" id="kimMsg"></p>
+        <p class="gnote">Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới máy chủ đã chọn ở trên. Đừng lưu khoá trên máy dùng chung, và đừng dùng “khoá miễn phí” chia sẻ trên mạng.</p>
+        <button class="btn" id="bKimClear">Xoá khoá khỏi máy này</button>
+      </div>
+    </details>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*">
+      <svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>
+      <strong>Chụp hoặc chọn ảnh đề bài</strong>
+      <span class="pc">Hoặc kéo thả ảnh vào đây, dán bằng Ctrl+V</span>
+    </label>
+    <div class="thumb" id="thumb">
+      <img id="thumbImg" alt="Ảnh đề bài đã chọn">
+      <div class="trow"><label class="btn" for="file">Đổi ảnh</label><button class="btn" id="bRmImg">Bỏ ảnh</button></div>
+    </div>
+    <label class="lab" for="note">Hoặc gõ đề bài / ghi chú thêm</label>
+    <textarea id="note" rows="3" placeholder="Ví dụ: Cho tam giác ABC nhọn, đường cao AH… Có ảnh rồi thì ghi thêm như: chỉ vẽ câu a"></textarea>
+    <div class="run">
+      <button class="btn pri big" id="bRun"><svg viewBox="0 0 24 24"><path d="M4 20 14 4l6 16M7.5 14h10"/></svg>Đọc đề và vẽ hình</button>
+      <button class="btn big" id="bStop" hidden>Dừng</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <button class="btn" id="bFix" hidden>Nhờ <span class="ainame">Gemini</span> sửa lỗi</button>
+    <details class="manual" id="manual">
+      <summary>Dùng AI khác (ChatGPT, Gemini, Claude…)</summary>
+      <div class="mbody">
+        <ol>
+          <li>Bấm <b>Chép yêu cầu</b> (đã gồm phần bạn gõ ở trên, ví dụ “Bài 19”).</li>
+          <li>Mở một ứng dụng AI đọc được ảnh (ChatGPT, Gemini, Claude, Copilot…), tạo cuộc trò chuyện mới, đính kèm ảnh đề bài, dán yêu cầu rồi gửi.</li>
+          <li>Chép toàn bộ câu trả lời của AI, dán vào ô dưới rồi bấm <b>Vẽ từ câu trả lời</b>. Trang tự dựng hình và xuất được file GeoGebra như bình thường.</li>
+        </ol>
+        <button class="btn" id="bPrompt"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Chép yêu cầu</button>
+        <textarea id="promptBox" readonly hidden aria-label="Yêu cầu gửi cho AI"></textarea>
+        <textarea id="paste" rows="4" spellcheck="false" placeholder="Dán câu trả lời của AI vào đây (bắt đầu bằng @DE_BAI)" aria-label="Câu trả lời của AI"></textarea>
+        <button class="btn pri" id="bPaste">Vẽ từ câu trả lời</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="sheet s-fig" aria-labelledby="hFig">
+    <div class="shead">
+      <h2 id="hFig"><span class="n">2</span>Hình vẽ</h2>
+      <span class="tag" id="sampleTag">Ví dụ mẫu</span>
+    </div>
+    <div class="kieu" id="kieu" role="group" aria-label="Kiểu hình">
+      <span class="lab">Kiểu hình</span>
+      <button class="btn" data-kieu="book" aria-pressed="true" title="Cạnh hình chính nét đậm, đường phụ mảnh, có dấu góc vuông">Như sách</button>
+      <button class="btn" data-kieu="plain" aria-pressed="false" title="Nét đều nhau, không thêm gì ngoài đề bài">Đơn giản</button>
+      <button class="btn" data-kieu="color" aria-pressed="false" title="Hình chính xanh, đường tròn đỏ, để giảng bài">Tô màu</button>
+    </div>
+    <div class="fig" id="fig">
+      <svg id="svg" role="img" aria-label="Hình dựng từ đề bài, có thể kéo các điểm"></svg>
+      <div class="tools">
+        <button class="btn" id="bFit" aria-label="Vừa khung" title="Đưa toàn bộ hình vào khung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="btn" id="bUndo" aria-label="Hoàn tác" title="Hoàn tác lần kéo gần nhất"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="btn" id="bReset" aria-label="Đặt lại" title="Đưa các điểm về vị trí ban đầu"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      </div>
+      <div class="busy" id="busy" role="status"><span class="dot"></span><span id="busyText">Đang đọc đề…</span></div>
+      <div class="hint">Kéo điểm có quầng xanh để đổi hình · kéo nền để dời · chụm hai ngón hoặc cuộn chuột để phóng to</div>
+    </div>
+    <div class="legend">
+      <span><i class="halo lf" style="--h:var(--blue)"></i>Điểm tự do</span>
+      <span><i class="halo lp" style="--h:var(--path)"></i>Chạy trên đường</span>
+      <span><i></i>Dựng ra, đi theo</span>
+      <span class="lwi"><b class="lw bold"></b>Hình chính</span>
+      <span class="lwi"><b class="lw"></b>Đường phụ</span>
+      <span id="count"></span>
+    </div>
+    <label class="fname"><span>Tên file</span><input id="fname" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="VD: De 3 bai 1 · bỏ trống được"></label>
+    <div class="export">
+      <button class="btn pri big" id="bGgb"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải file GeoGebra</button>
+      <button class="btn big" id="bCopy" title="Chép lệnh để dán vào ô Nhập của GeoGebra"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Chép lệnh</button>
+    </div>
+    <p class="note" id="xnote" role="status" aria-live="polite"></p>
+    <div class="copybox" id="copybox">
+      <div class="row"><span>Không chép tự động được. Chọn hết đoạn dưới đây rồi chép:</span><button class="btn" id="bCloseCopy">Đóng</button></div>
+      <textarea id="copyText" readonly></textarea>
+    </div>
+    <div class="refine">
+      <label for="ask">Hình chưa đúng? Nói để <span class="ainame">Gemini</span> sửa</label>
+      <div class="row">
+        <input id="ask" placeholder="Ví dụ: vẽ thêm đường cao BK" autocomplete="off">
+        <button class="btn" id="bAsk">Gửi</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card s-plan" aria-labelledby="hPlan">
+    <h2 id="hPlan">Kế hoạch dựng hình</h2>
+    <h3>Đề bài <span class="ainame">Gemini</span> đọc được</h3>
+    <p class="prob" id="prob"></p>
+    <h3>Phân tích</h3>
+    <p class="ana" id="ana"></p>
+    <h3>Các bước</h3>
+    <ol class="plan" id="plan"></ol>
+  </section>
+
+  <div class="s-more">
+    <details class="card" id="help">
+      <summary>Cách mở file trong GeoGebra</summary>
+      <div class="dbody">
+        <ol>
+          <li>Bấm <b>Tải file GeoGebra</b>: file <code>.ggb</code> được tải thẳng về máy.</li>
+          <li>Mở file <code>.ggb</code> bằng GeoGebra: bấm đúp nếu máy đã cài GeoGebra Classic, hoặc vào <a href="https://www.geogebra.org/classic" target="_blank" rel="noopener">geogebra.org/classic</a> → Menu → Mở → chọn file.</li>
+          <li>Hình trong GeoGebra là hình đen trắng, đúng đề. Các điểm tự do (chấm to hơn) kéo được, phần còn lại đi theo vì được dựng bằng lệnh.</li>
+          <li>Điểm bạn đặt thêm sẽ tự hiện tên. Nếu GeoGebra của bạn vẫn không hiện: vào <b>Cài đặt (Settings) → Ghi nhãn (Labeling) → Chỉ điểm mới (New Points Only)</b>; chỉ cần chọn một lần.</li>
+          <li>Không tải được file? Bấm <b>Chép lệnh</b>, mở GeoGebra với tệp trống, dán vào ô Nhập (Input) rồi nhấn Enter.</li>
+        </ol>
+      </div>
+    </details>
+    <details class="card" id="more">
+      <summary>Nâng cao: sửa lệnh dựng hình</summary>
+      <div class="dbody">
+        <textarea id="cmd" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Danh sách lệnh dựng hình"></textarea>
+        <div class="crow">
+          <button class="btn" id="bApply">Vẽ lại theo lệnh</button>
+          <button class="btn" id="bAxes" aria-pressed="false">Hiện trục Oxy</button>
+        </div>
+        <ul class="errs" id="errs"></ul>
+        <p class="small">Mỗi dòng là một lệnh GeoGebra. Sau <code>##</code> là tuỳ chọn: <code>hide</code> ẩn, <code>dash</code> nét đứt, <code>label</code> hiện tên đường, <code>nolabel</code> ẩn tên điểm, <code>at(x, y)</code> vị trí điểm trên đường.</p>
+      </div>
+    </details>
+  </div>
+</main>
+<script>
+window.VH_PLAIN_POINTS = true;
+/* engine.js — đọc tập con lệnh GeoGebra, tính hình động (kéo thả), xuất .ggb và lệnh Execute.
+   Không phụ thuộc thư viện ngoài; chạy được cả trong trình duyệt lẫn Node (để kiểm thử). */
+(function (root) {
+  'use strict';
+
+  const EPS = 1e-9, TAU = Math.PI * 2;
+  class GErr extends Error {}   // lỗi trong định nghĩa (sai lệnh, sai đối số…)
+  class Undef extends Error {}  // đối tượng không xác định ở vị trí hiện tại
+
+  // ---------- vectơ ----------
+  const P = (x, y) => ({ t: 'pt', x, y });
+  const N = v => { if (!Number.isFinite(v)) throw new Undef(); return { t: 'num', v }; };
+  const add = (a, b) => P(a.x + b.x, a.y + b.y);
+  const sub = (a, b) => P(a.x - b.x, a.y - b.y);
+  const mul = (a, k) => P(a.x * k, a.y * k);
+  const dot = (a, b) => a.x * b.x + a.y * b.y;
+  const cross = (a, b) => a.x * b.y - a.y * b.x;
+  const len = a => Math.hypot(a.x, a.y);
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const perp = a => P(-a.y, a.x);
+  const mid = (a, b) => P((a.x + b.x) / 2, (a.y + b.y) / 2);
+  const ang = a => Math.atan2(a.y, a.x);
+  const mod = (a, m) => ((a % m) + m) % m;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const unit = a => { const l = len(a); if (l < EPS) throw new Undef(); return mul(a, 1 / l); };
+  const rot = (a, t, c) => {
+    const s = Math.sin(t), k = Math.cos(t), dx = a.x - c.x, dy = a.y - c.y;
+    return P(c.x + dx * k - dy * s, c.y + dx * s + dy * k);
+  };
+  const fmt = (v, d = 4) => {
+    const s = String(Math.round(v * 10 ** d) / 10 ** d);
+    return s === '-0' ? '0' : s;
+  };
+
+  // ---------- tên lệnh ----------
+  const CMD_NAMES = ['Point', 'Midpoint', 'Segment', 'Line', 'Ray', 'PerpendicularLine', 'PerpendicularBisector',
+    'AngleBisector', 'Intersect', 'ClosestPoint', 'Circle', 'Incircle', 'Semicircle', 'CircularArc',
+    'CircumcircularArc', 'Arc', 'Center', 'Radius', 'Distance', 'Length', 'Angle', 'Reflect', 'Rotate', 'Dilate',
+    'Translate', 'Vector', 'UnitVector', 'PerpendicularVector', 'UnitPerpendicularVector', 'TriangleCenter',
+    'Centroid', 'Polygon', 'x', 'y', 'sqrt', 'abs', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'exp', 'ln'];
+  const CANON = {};
+  CMD_NAMES.forEach(n => { CANON[n.toLowerCase()] = n; });
+  Object.assign(CANON, { orthogonalline: 'PerpendicularLine', centre: 'Center', arcsin: 'asin', arccos: 'acos', arctan: 'atan' });
+  const canon = n => CANON[String(n).toLowerCase()] || null;
+  const RESERVED = new Set(['x', 'y', 'z', 'e', 'i', 'pi', 'log', 'floor', 'ceil', 'round', 'random', 'true', 'false',
+    'undefined', 'infinity', 'nan']);
+
+  // ---------- tách từ ----------
+  const ID0 = /[A-Za-zͰ-Ͽ]/, IDN = /[A-Za-z0-9_'Ͱ-Ͽ]/;
+  function tokenize(s) {
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === ' ' || c === '\t' || c === ' ') { i++; continue; }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+        let j = i;
+        while (j < s.length && /[0-9.]/.test(s[j])) j++;
+        const v = Number(s.slice(i, j));
+        if (!Number.isFinite(v)) throw new GErr('Số không hợp lệ: ' + s.slice(i, j));
+        out.push({ t: 'num', v });
+        i = j;
+        continue;
+      }
+      if (ID0.test(c)) {
+        let j = i + 1;
+        while (j < s.length && IDN.test(s[j])) {
+          if (s[j] === '_' && s[j + 1] === '{') {
+            const k = s.indexOf('}', j);
+            if (k < 0) throw new GErr('Thiếu dấu "}"');
+            j = k + 1;
+          } else j++;
+        }
+        out.push({ t: 'id', v: s.slice(i, j) });
+        i = j;
+        continue;
+      }
+      if (c === 'π') { out.push({ t: 'id', v: 'pi' }); i++; continue; }
+      const op = { '[': '(', ']': ')', '−': '-', '·': '*', '×': '*', 'º': '°' }[c] || c;
+      if ('+-*/^(),°'.includes(op)) { out.push({ t: 'op', v: op }); i++; continue; }
+      throw new GErr(`Ký tự không hợp lệ "${c}"`);
+    }
+    return out;
+  }
+
+  // ---------- phân tích cú pháp ----------
+  function parse(src) {
+    const toks = tokenize(src);
+    let p = 0;
+    const isOp = v => toks[p] && toks[p].t === 'op' && toks[p].v === v;
+    const expect = v => { if (!isOp(v)) throw new GErr(`Thiếu "${v}"`); p++; };
+    const startsFactor = () => toks[p] && (toks[p].t !== 'op' || toks[p].v === '(');
+    function expr() {
+      let a = term();
+      while (isOp('+') || isOp('-')) { const op = toks[p++].v; a = { k: 'bin', op, a, b: term() }; }
+      return a;
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        if (isOp('*') || isOp('/')) { const op = toks[p++].v; a = { k: 'bin', op, a, b: unary() }; }
+        else if (startsFactor()) a = { k: 'bin', op: '*', a, b: unary() };
+        else return a;
+      }
+    }
+    function unary() {
+      if (isOp('-')) { p++; return { k: 'neg', a: unary() }; }
+      if (isOp('+')) { p++; return unary(); }
+      return power();
+    }
+    function power() {
+      const a = postfix();
+      if (isOp('^')) { p++; return { k: 'bin', op: '^', a, b: unary() }; }
+      return a;
+    }
+    function postfix() {
+      let a = primary();
+      while (isOp('°')) { p++; a = { k: 'deg', a }; }
+      return a;
+    }
+    function primary() {
+      const tk = toks[p++];
+      if (!tk) throw new GErr('Biểu thức bị cụt');
+      if (tk.t === 'num') return { k: 'num', v: tk.v };
+      if (tk.t === 'id') {
+        if (isOp('(')) {
+          p++;
+          const args = [];
+          if (!isOp(')')) { do { args.push(expr()); } while (isOp(',') && ++p); }
+          expect(')');
+          return { k: 'call', f: canon(tk.v) || tk.v, args };
+        }
+        return { k: 'ref', name: tk.v };
+      }
+      if (tk.v === '(') {
+        const a = expr();
+        if (isOp(',')) { p++; const b = expr(); expect(')'); return { k: 'pt', x: a, y: b }; }
+        expect(')');
+        return a;
+      }
+      throw new GErr(`Không hiểu "${tk.v}"`);
+    }
+    const a = expr();
+    if (p < toks.length) throw new GErr(`Thừa "${toks[p].v}" ở cuối biểu thức`);
+    return a;
+  }
+
+  // in lại biểu thức theo cú pháp GeoGebra chuẩn
+  function pr(n, minP = 0) {
+    let s, q;
+    switch (n.k) {
+      case 'num': s = fmt(n.v, 8); q = 9; break;
+      case 'ref': s = n.name; q = 9; break;
+      case 'pt': s = `(${pr(n.x)}, ${pr(n.y)})`; q = 9; break;
+      case 'call': s = `${n.f}(${n.args.map(a => pr(a)).join(', ')})`; q = 9; break;
+      case 'deg': s = pr(n.a, 6) + '°'; q = 6; break;
+      case 'neg': s = '-' + pr(n.a, 3); q = 3; break;
+      case 'bin': {
+        const o = n.op;
+        if (o === '+' || o === '-') { q = 1; s = `${pr(n.a, 1)} ${o} ${pr(n.b, o === '-' ? 2 : 1)}`; }
+        else if (o === '*' || o === '/') { q = 2; s = `${pr(n.a, 2)} ${o} ${pr(n.b, o === '/' ? 3 : 2)}`; }
+        else { q = 4; s = `${pr(n.a, 5)}^${pr(n.b, 4)}`; }
+        break;
+      }
+      default: throw new GErr('?');
+    }
+    return q < minP ? `(${s})` : s;
+  }
+
+  function collectRefs(n, set = new Set()) {
+    if (n.k === 'ref') { if (n.name !== 'pi') set.add(n.name); }
+    else if (n.k === 'pt') { collectRefs(n.x, set); collectRefs(n.y, set); }
+    else if (n.k === 'call') n.args.forEach(a => collectRefs(a, set));
+    else if (n.k === 'bin') { collectRefs(n.a, set); collectRefs(n.b, set); }
+    else if (n.k === 'neg' || n.k === 'deg') collectRefs(n.a, set);
+    return set;
+  }
+  function hasNestedPoint(n, top) {
+    if (n.k === 'call') return (n.f === 'Point' && !top) || n.args.some(a => hasNestedPoint(a, false));
+    if (n.k === 'bin') return hasNestedPoint(n.a, false) || hasNestedPoint(n.b, false);
+    if (n.k === 'pt') return hasNestedPoint(n.x, false) || hasNestedPoint(n.y, false);
+    if (n.k === 'neg' || n.k === 'deg') return hasNestedPoint(n.a, false);
+    return false;
+  }
+
+  // ---------- giá trị hình học ----------
+  const isP = v => v.t === 'pt', isN = v => v.t === 'num' || v.t === 'ang', isL = v => v.t === 'line';
+  const isC = v => v.t === 'circ', isArc = v => v.t === 'arc';
+  const numv = v => { if (isN(v)) return v.v; throw new GErr('Cần một số ở đây'); };
+  const TN = { pt: 'điểm', num: 'số', ang: 'góc', circ: 'đường tròn', arc: 'cung', poly: 'đa giác' };
+  const tn = v => (v.t === 'line' ? { line: 'đường thẳng', seg: 'đoạn', ray: 'tia' }[v.k] : TN[v.t]);
+  function bad(f, a, hint) {
+    throw new GErr(`${f}(${a.map(tn).join(', ')}): đối số không hợp lệ${hint ? '. ' + hint : ''}`);
+  }
+  function L(k, p, q) { if (dist(p, q) < EPS) throw new Undef(); return { t: 'line', k, p: P(p.x, p.y), q: P(q.x, q.y) }; }
+  const dir = l => sub(l.q, l.p);
+  function circ(c, r) { if (!(r > EPS) || !Number.isFinite(r)) throw new Undef(); return { t: 'circ', c: P(c.x, c.y), r }; }
+  function mkArc(c, r, a1, a2) {
+    if (!(r > EPS)) throw new Undef();
+    let s = mod(a2 - a1, TAU);
+    if (s < 1e-12) s = TAU;
+    return { t: 'arc', c: P(c.x, c.y), r, a1, a2: a1 + s };
+  }
+  const arcPt = (a, th) => P(a.c.x + a.r * Math.cos(th), a.c.y + a.r * Math.sin(th));
+  function arcClamp(a, th) {
+    const t = a.a1 + mod(th - a.a1, TAU);
+    if (t <= a.a2) return t;
+    return t - a.a2 < a.a1 + TAU - t ? a.a2 : a.a1;
+  }
+  function circum(A, B, C) {
+    const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+    if (Math.abs(d) < 1e-10 * (1 + a2 + b2 + c2)) throw new Undef();
+    return P((a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+      (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d);
+  }
+  const onLin = (l, t) => l.k === 'line' || (l.k === 'ray' ? t >= -1e-9 : t >= -1e-9 && t <= 1 + 1e-9);
+  function lineLine(l1, l2) {
+    const d1 = dir(l1), d2 = dir(l2), den = cross(d1, d2);
+    if (Math.abs(den) < 1e-12 * len(d1) * len(d2)) throw new Undef();
+    const w = sub(l2.p, l1.p), t = cross(w, d2) / den, u = cross(w, d1) / den;
+    if (!onLin(l1, t) || !onLin(l2, u)) throw new Undef();
+    return add(l1.p, mul(d1, t));
+  }
+  function lineCirc(l, c) {
+    const d = dir(l), f = sub(l.p, c.c);
+    const A = dot(d, d), B = 2 * dot(f, d), C = dot(f, f) - c.r * c.r;
+    let disc = B * B - 4 * A * C;
+    if (disc < -1e-9 * (B * B + Math.abs(4 * A * C)) - 1e-12) return [];
+    disc = Math.sqrt(Math.max(0, disc));
+    return [add(l.p, mul(d, (-B - disc) / (2 * A))), add(l.p, mul(d, (-B + disc) / (2 * A)))];
+  }
+  function circCirc(c1, c2) {
+    const dv = sub(c2.c, c1.c), d = len(dv);
+    if (d < EPS) return [];
+    const tol = 1e-9 * (c1.r + c2.r + d);
+    if (d > c1.r + c2.r + tol || d < Math.abs(c1.r - c2.r) - tol) return [];
+    const a = (c1.r * c1.r - c2.r * c2.r + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, c1.r * c1.r - a * a));
+    const u = mul(dv, 1 / d), base = add(c1.c, mul(u, a)), w = perp(u);
+    return [add(base, mul(w, h)), sub(base, mul(w, h))];
+  }
+  function closestOn(path, Q) {
+    if (isL(path)) {
+      const d = dir(path);
+      let t = dot(sub(Q, path.p), d) / dot(d, d);
+      if (path.k === 'seg') t = clamp(t, 0, 1);
+      else if (path.k === 'ray') t = Math.max(0, t);
+      return add(path.p, mul(d, t));
+    }
+    if (isC(path)) return add(path.c, mul(unit(sub(Q, path.c)), path.r));
+    if (isArc(path)) return arcPt(path, arcClamp(path, ang(sub(Q, path.c))));
+    if (path.t === 'poly') {
+      let best = null, bd = Infinity;
+      path.pts.forEach((A, i) => {
+        const X = closestOn(L('seg', A, path.pts[(i + 1) % path.pts.length]), Q), dd = dist(X, Q);
+        if (dd < bd) { bd = dd; best = X; }
+      });
+      return best;
+    }
+    throw new GErr('ClosestPoint: đối tượng đầu phải là đường, đường tròn, cung hoặc đa giác');
+  }
+  function reflLine(l) {
+    const d = unit(dir(l));
+    return X => { const pr0 = add(l.p, mul(d, dot(sub(X, l.p), d))); return P(2 * pr0.x - X.x, 2 * pr0.y - X.y); };
+  }
+  function xform(o, f, keep, s, name) {
+    switch (o.t) {
+      case 'pt': return f(o);
+      case 'line': return L(o.k, f(o.p), f(o.q));
+      case 'circ': return circ(f(o.c), o.r * s);
+      case 'arc': {
+        const c = f(o.c), S = f(arcPt(o, o.a1)), E = f(arcPt(o, o.a2));
+        return keep ? mkArc(c, o.r * s, ang(sub(S, c)), ang(sub(E, c))) : mkArc(c, o.r * s, ang(sub(E, c)), ang(sub(S, c)));
+      }
+      case 'poly': return { t: 'poly', pts: o.pts.map(f) };
+      default: throw new GErr(`${name}: không biến hình được ${tn(o)}`);
+    }
+  }
+  function triCenter(A, B, C, n) {
+    if (n === 2) return P((A.x + B.x + C.x) / 3, (A.y + B.y + C.y) / 3);
+    if (n === 1) {
+      const a = dist(B, C), b = dist(C, A), c = dist(A, B), s = a + b + c;
+      if (Math.abs(cross(sub(B, A), sub(C, A))) < EPS) throw new Undef();
+      return P((a * A.x + b * B.x + c * C.x) / s, (a * A.y + b * B.y + c * C.y) / s);
+    }
+    const O = circum(A, B, C);
+    if (n === 3) return O;
+    const H = P(A.x + B.x + C.x - 2 * O.x, A.y + B.y + C.y - 2 * O.y);
+    if (n === 4) return H;
+    if (n === 5) return mid(O, H);
+    throw new GErr('TriangleCenter: chỉ hỗ trợ n = 1 (nội tâm), 2 (trọng tâm), 3 (tâm ngoại tiếp), 4 (trực tâm), 5 (tâm Euler)');
+  }
+  const fnum = f => a => { if (a.length !== 1) throw new GErr('Hàm số học nhận đúng 1 đối số'); return N(f(numv(a[0]))); };
+  const inv = (f, nm) => fnum(v => {
+    if (Math.abs(v) > 1 + 1e-9) throw new Undef();
+    return f(clamp(v, -1, 1));
+  });
+
+  const CMDS = {
+    Midpoint(a) {
+      if (a.length === 2 && isP(a[0]) && isP(a[1])) return mid(a[0], a[1]);
+      if (a.length === 1 && isL(a[0]) && a[0].k === 'seg') return mid(a[0].p, a[0].q);
+      if (a.length === 1 && (isC(a[0]) || isArc(a[0]))) return P(a[0].c.x, a[0].c.y);
+      bad('Midpoint', a);
+    },
+    Segment(a) { if (a.length === 2 && isP(a[0]) && isP(a[1])) return L('seg', a[0], a[1]); bad('Segment', a); },
+    Ray(a) { if (a.length === 2 && isP(a[0]) && isP(a[1])) return L('ray', a[0], a[1]); bad('Ray', a, 'Dùng Ray(A, B)'); },
+    Line(a) {
+      if (a.length === 2 && isP(a[0]) && isP(a[1])) return L('line', a[0], a[1]);
+      if (a.length === 2 && isP(a[0]) && isL(a[1])) return L('line', a[0], add(a[0], dir(a[1])));
+      bad('Line', a, 'Dùng Line(A, B) hoặc Line(P, d) (qua P, song song d)');
+    },
+    PerpendicularLine(a, n) {
+      if (a.length === 2 && isL(a[0]) && isP(a[1])) { n.args.reverse(); a.reverse(); }
+      if (a.length === 2 && isP(a[0]) && isL(a[1])) return L('line', a[0], add(a[0], perp(dir(a[1]))));
+      bad('PerpendicularLine', a, 'Dùng PerpendicularLine(P, d)');
+    },
+    PerpendicularBisector(a) {
+      let A, B;
+      if (a.length === 2 && isP(a[0]) && isP(a[1])) [A, B] = a;
+      else if (a.length === 1 && isL(a[0]) && a[0].k === 'seg') { A = a[0].p; B = a[0].q; }
+      else bad('PerpendicularBisector', a);
+      const M = mid(A, B);
+      return L('line', M, add(M, perp(sub(B, A))));
+    },
+    AngleBisector(a) {
+      if (a.length === 3 && a.every(isP)) {
+        const [A, B, C] = a;
+        let u = add(unit(sub(A, B)), unit(sub(C, B)));
+        if (len(u) < 1e-9) u = perp(unit(sub(A, B)));
+        return L('line', B, add(B, u));
+      }
+      bad('AngleBisector', a, 'Dùng AngleBisector(A, B, C) — phân giác của góc ABC');
+    },
+    Intersect(a, n) {
+      if (a.length < 2 || a.length > 3) bad('Intersect', a);
+      const [u, v] = a;
+      if (isL(u) && isL(v)) {
+        if (a.length === 3) n.args.length = 2; // hai đường thẳng chỉ có một giao điểm
+        return lineLine(u, v);
+      }
+      if (isArc(u) || isArc(v)) throw new GErr('Intersect: hãy dùng cả đường tròn Circle(…) thay cho cung');
+      if (!((isL(u) || isC(u)) && (isL(v) || isC(v)))) bad('Intersect', a);
+      if (a.length < 3 || !isP(a[2])) throw new GErr('Intersect có đường tròn cần điểm tham chiếu: Intersect(c, d, P) lấy giao điểm gần P nhất');
+      const ln = [u, v].find(isL);
+      if (ln && ln.k !== 'line') throw new GErr('Intersect có đường tròn: dùng Line(…) thay cho Segment/Ray');
+      const pts = isL(u) ? lineCirc(u, v) : isL(v) ? lineCirc(v, u) : circCirc(u, v);
+      if (!pts.length) throw new Undef();
+      let best = pts[0];
+      for (const q of pts) if (dist(q, a[2]) < dist(best, a[2])) best = q;
+      return P(best.x, best.y);
+    },
+    ClosestPoint(a, n) {
+      if (a.length === 2 && isP(a[0]) && !isP(a[1])) { n.args.reverse(); a.reverse(); }
+      if (a.length === 2 && isP(a[1])) return closestOn(a[0], a[1]);
+      bad('ClosestPoint', a, 'Dùng ClosestPoint(đường, P)');
+    },
+    Circle(a) {
+      if (a.length === 2 && isP(a[0])) {
+        if (isN(a[1])) return circ(a[0], a[1].v);
+        if (isP(a[1])) return circ(a[0], dist(a[0], a[1]));
+        if (isL(a[1]) && a[1].k === 'seg') return circ(a[0], dist(a[1].p, a[1].q));
+      }
+      if (a.length === 3 && a.every(isP)) { const O = circum(a[0], a[1], a[2]); return circ(O, dist(O, a[0])); }
+      bad('Circle', a, 'Dùng Circle(O, r), Circle(O, A) hoặc Circle(A, B, C)');
+    },
+    Incircle(a) {
+      if (a.length !== 3 || !a.every(isP)) bad('Incircle', a);
+      const [A, B, C] = a, area = Math.abs(cross(sub(B, A), sub(C, A))) / 2;
+      const s = dist(B, C) + dist(C, A) + dist(A, B);
+      if (area < EPS) throw new Undef();
+      return circ(triCenter(A, B, C, 1), 2 * area / s);
+    },
+    Semicircle(a) {
+      if (a.length !== 2 || !a.every(isP)) bad('Semicircle', a);
+      const M = mid(a[0], a[1]), t = ang(sub(a[1], M));
+      return mkArc(M, dist(a[0], a[1]) / 2, t, t + Math.PI);
+    },
+    CircularArc(a) {
+      if (a.length !== 3 || !a.every(isP)) bad('CircularArc', a, 'Dùng CircularArc(O, A, B)');
+      const [O, A, B] = a;
+      return mkArc(O, dist(O, A), ang(sub(A, O)), ang(sub(B, O)));
+    },
+    CircumcircularArc(a) {
+      if (a.length !== 3 || !a.every(isP)) bad('CircumcircularArc', a);
+      const [A, B, C] = a, O = circum(A, B, C), r = dist(O, A);
+      const tA = ang(sub(A, O)), tB = ang(sub(B, O)), tC = ang(sub(C, O));
+      return mod(tB - tA, TAU) <= mod(tC - tA, TAU) ? mkArc(O, r, tA, tC) : mkArc(O, r, tC, tA);
+    },
+    Arc(a) {
+      if (a.length === 3 && isC(a[0]) && isP(a[1]) && isP(a[2])) {
+        const c = a[0];
+        return mkArc(c.c, c.r, ang(sub(a[1], c.c)), ang(sub(a[2], c.c)));
+      }
+      if (a.length === 3 && isC(a[0]) && isN(a[1]) && isN(a[2])) return mkArc(a[0].c, a[0].r, a[1].v, a[2].v);
+      bad('Arc', a, 'Dùng Arc(c, A, B) — cung của đường tròn c đi ngược chiều kim đồng hồ từ A đến B');
+    },
+    Center(a) { if (a.length === 1 && (isC(a[0]) || isArc(a[0]))) return P(a[0].c.x, a[0].c.y); bad('Center', a); },
+    Radius(a) { if (a.length === 1 && (isC(a[0]) || isArc(a[0]))) return N(a[0].r); bad('Radius', a); },
+    Distance(a) {
+      if (a.length !== 2) bad('Distance', a);
+      const [u, v] = a;
+      if (isP(u) && isP(v)) return N(dist(u, v));
+      if (isP(u)) return N(dist(u, closestOn(v, u)));
+      if (isP(v)) return N(dist(v, closestOn(u, v)));
+      bad('Distance', a);
+    },
+    Length(a) {
+      if (a.length !== 1) bad('Length', a);
+      const u = a[0];
+      if (isL(u) && u.k === 'seg') return N(dist(u.p, u.q));
+      if (isP(u)) return N(len(u));
+      if (isArc(u)) return N(u.r * (u.a2 - u.a1));
+      if (isC(u)) return N(TAU * u.r);
+      bad('Length', a);
+    },
+    Angle(a) {
+      if (a.length === 3 && a.every(isP)) {
+        const [A, B, C] = a;
+        if (dist(A, B) < EPS || dist(C, B) < EPS) throw new Undef();
+        const s = ang(sub(A, B));
+        return { t: 'ang', v: mod(ang(sub(C, B)) - s, TAU), B: P(B.x, B.y), s };
+      }
+      if (a.length === 2 && a.every(v => isL(v) || isP(v))) {
+        const d1 = isL(a[0]) ? dir(a[0]) : a[0], d2 = isL(a[1]) ? dir(a[1]) : a[1];
+        return { t: 'ang', v: mod(ang(d2) - ang(d1), TAU), B: null, s: 0 };
+      }
+      bad('Angle', a, 'Dùng Angle(A, B, C) — góc tại đỉnh B');
+    },
+    Reflect(a) {
+      if (a.length !== 2) bad('Reflect', a);
+      const [o, m] = a;
+      if (isP(m)) return xform(o, X => P(2 * m.x - X.x, 2 * m.y - X.y), true, 1, 'Reflect');
+      if (isL(m)) return xform(o, reflLine(m), false, 1, 'Reflect');
+      if (isC(m) && isP(o)) {
+        const w = sub(o, m.c), d2 = dot(w, w);
+        if (d2 < EPS) throw new Undef();
+        return add(m.c, mul(w, m.r * m.r / d2));
+      }
+      bad('Reflect', a, 'Dùng Reflect(X, d) hoặc Reflect(X, O)');
+    },
+    Rotate(a) {
+      if ((a.length === 2 || a.length === 3) && isN(a[1]) && (a.length === 2 || isP(a[2]))) {
+        const t = a[1].v, C = a[2] || P(0, 0);
+        return xform(a[0], X => rot(X, t, C), true, 1, 'Rotate');
+      }
+      bad('Rotate', a, 'Dùng Rotate(X, góc, O), góc theo độ viết 60°');
+    },
+    Dilate(a) {
+      if ((a.length === 2 || a.length === 3) && isN(a[1]) && (a.length === 2 || isP(a[2]))) {
+        const k = a[1].v, C = a[2] || P(0, 0);
+        return xform(a[0], X => P(C.x + k * (X.x - C.x), C.y + k * (X.y - C.y)), true, Math.abs(k), 'Dilate');
+      }
+      bad('Dilate', a, 'Dùng Dilate(X, k, O)');
+    },
+    Translate(a) {
+      if (a.length === 2 && isP(a[1])) { const v = a[1]; return xform(a[0], X => add(X, v), true, 1, 'Translate'); }
+      bad('Translate', a, 'Dùng Translate(X, Vector(A, B))');
+    },
+    Vector(a) {
+      if (a.length === 2 && a.every(isP)) return sub(a[1], a[0]);
+      if (a.length === 1 && isP(a[0])) return P(a[0].x, a[0].y);
+      bad('Vector', a);
+    },
+    UnitVector(a) {
+      if (a.length === 1 && isP(a[0])) return unit(a[0]);
+      if (a.length === 1 && isL(a[0])) return unit(dir(a[0]));
+      bad('UnitVector', a);
+    },
+    PerpendicularVector(a) {
+      if (a.length === 1 && isP(a[0])) return perp(a[0]);
+      if (a.length === 1 && isL(a[0])) return perp(dir(a[0]));
+      bad('PerpendicularVector', a);
+    },
+    UnitPerpendicularVector(a) {
+      if (a.length === 1 && (isP(a[0]) || isL(a[0]))) return unit(perp(isL(a[0]) ? dir(a[0]) : a[0]));
+      bad('UnitPerpendicularVector', a);
+    },
+    TriangleCenter(a) {
+      if (a.length === 4 && a.slice(0, 3).every(isP) && isN(a[3])) return triCenter(a[0], a[1], a[2], Math.round(a[3].v));
+      bad('TriangleCenter', a, 'Dùng TriangleCenter(A, B, C, n)');
+    },
+    Centroid(a) {
+      if (a.length !== 1 || a[0].t !== 'poly') bad('Centroid', a, 'Dùng Centroid(đa giác)');
+      const ps = a[0].pts;
+      let A = 0, cx = 0, cy = 0;
+      ps.forEach((p, i) => {
+        const q = ps[(i + 1) % ps.length], c = cross(p, q);
+        A += c; cx += (p.x + q.x) * c; cy += (p.y + q.y) * c;
+      });
+      if (Math.abs(A) < EPS) throw new Undef();
+      return P(cx / (3 * A), cy / (3 * A));
+    },
+    Polygon(a) {
+      if (a.length === 3 && isP(a[0]) && isP(a[1]) && isN(a[2])) {
+        throw new GErr('Polygon(A, B, n) tạo nhiều điểm không tên; hãy dựng từng đỉnh bằng Rotate rồi dùng Polygon(A, B, C, …)');
+      }
+      if (a.length >= 3 && a.every(isP)) return { t: 'poly', pts: a.map(p => P(p.x, p.y)) };
+      bad('Polygon', a, 'Dùng Polygon(A, B, C, …)');
+    },
+    x(a) { if (a.length === 1 && isP(a[0])) return N(a[0].x); bad('x', a); },
+    y(a) { if (a.length === 1 && isP(a[0])) return N(a[0].y); bad('y', a); },
+    sqrt: fnum(v => { if (v < -1e-12) throw new Undef(); return Math.sqrt(Math.max(0, v)); }),
+    abs: fnum(Math.abs), sin: fnum(Math.sin), cos: fnum(Math.cos), tan: fnum(Math.tan),
+    asin: inv(Math.asin), acos: inv(Math.acos), atan: fnum(Math.atan), exp: fnum(Math.exp),
+    ln: fnum(v => { if (v <= 0) throw new Undef(); return Math.log(v); }),
+    atan2(a) { if (a.length === 2) return N(Math.atan2(numv(a[0]), numv(a[1]))); bad('atan2', a); },
+  };
+
+  function arith(op, a, b) {
+    if (op === '+' || op === '-') {
+      if (isP(a) && isP(b)) return op === '+' ? add(a, b) : sub(a, b);
+      if (isN(a) && isN(b)) return N(op === '+' ? a.v + b.v : a.v - b.v);
+      throw new GErr('Không thể cộng/trừ điểm với số');
+    }
+    if (op === '*') {
+      if (isP(a) && isP(b)) return N(dot(a, b));
+      if (isP(a) && isN(b)) return mul(a, b.v);
+      if (isN(a) && isP(b)) return mul(b, a.v);
+      if (isN(a) && isN(b)) return N(a.v * b.v);
+      throw new GErr('Phép nhân không hợp lệ');
+    }
+    if (op === '/') {
+      const d = numv(b);
+      if (Math.abs(d) < 1e-14) throw new Undef();
+      if (isP(a)) return mul(a, 1 / d);
+      return N(numv(a) / d);
+    }
+    return N(Math.pow(numv(a), numv(b)));
+  }
+
+  function ev(n, env) {
+    switch (n.k) {
+      case 'num': return { t: 'num', v: n.v };
+      case 'ref': {
+        if (n.name === 'pi') return { t: 'num', v: Math.PI };
+        const o = env.get(n.name);
+        if (!o) throw new GErr(`"${n.name}" chưa được định nghĩa`);
+        if (!o.val) throw new Undef();
+        return o.val;
+      }
+      case 'pt': {
+        const x = ev(n.x, env), y = ev(n.y, env);
+        return P(N(numv(x)).v, N(numv(y)).v);
+      }
+      case 'neg': { const a = ev(n.a, env); return isP(a) ? P(-a.x, -a.y) : N(-numv(a)); }
+      case 'deg': return N(numv(ev(n.a, env)) * Math.PI / 180);
+      case 'bin': return arith(n.op, ev(n.a, env), ev(n.b, env));
+      case 'call': {
+        if (n.f === 'Point') throw new GErr('Point(…) chỉ dùng ở dạng  X = Point(đường)');
+        const fn = CMDS[n.f];
+        if (!fn) throw new GErr(`Lệnh "${n.f}" chưa được hỗ trợ`);
+        return fn(n.args.map(x => ev(x, env)), n);
+      }
+    }
+    throw new GErr('?');
+  }
+
+  // ---------- điểm trên đường ----------
+  function defaultParam(path) { return isL(path) ? 0.5 : isArc(path) ? (path.a1 + path.a2) / 2 : Math.PI / 3; }
+  function paramOf(path, W) {
+    if (isL(path)) {
+      const d = dir(path);
+      let t = dot(sub(W, path.p), d) / dot(d, d);
+      if (path.k === 'seg') t = clamp(t, 0, 1);
+      if (path.k === 'ray') t = Math.max(0, t);
+      return t;
+    }
+    const th = ang(sub(W, path.c));
+    return isArc(path) ? arcClamp(path, th) : th;
+  }
+  function pathPt(path, t) {
+    if (isL(path)) return add(path.p, mul(dir(path), t));
+    if (isArc(path)) return arcPt(path, arcClamp(path, t));
+    return arcPt(path, t);
+  }
+
+  // ---------- văn bản lệnh ----------
+  const OPT_WORDS = ['main', 'hide', 'aux', 'dash', 'hl', 'label', 'nolabel', 'fill'];
+  function parseOpts(s) {
+    const o = {};
+    const at = s.match(/at\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/i);
+    if (at) o.at = { x: +at[1], y: +at[2] };
+    s.replace(/at\s*\([^)]*\)/gi, ' ').toLowerCase().split(/[\s,;]+/).forEach(w => {
+      const t = w.match(/^tick([123])$/);
+      if (t) o.ticks = +t[1];
+      else if (OPT_WORDS.includes(w)) o[w] = true;
+    });
+    return o;
+  }
+  function parseScript(text) {
+    const out = [];
+    String(text).split(/\r?\n/).forEach((raw, i) => {
+      let s = raw.trim();
+      if (!s || /^(#|\/\/|@|```)/.test(s)) return;
+      s = s.replace(/^[-•]\s+/, '');
+      let optRaw = '';
+      const k = s.indexOf('##');
+      if (k >= 0) { optRaw = s.slice(k + 2).trim(); s = s.slice(0, k).trim(); }
+      const m = s.match(/^([^=:]+?)\s*:?=\s*(.+)$/);
+      if (!m) out.push({ line: i + 1, name: null, expr: s, opts: {}, optRaw });
+      else out.push({ line: i + 1, name: m[1].trim(), expr: m[2].trim(), opts: parseOpts(optRaw), optRaw });
+    });
+    return out;
+  }
+
+  function checkName(nm) {
+    if (!/^[A-Za-zͰ-Ͽ][A-Za-z0-9_'{}Ͱ-Ͽ]*$/.test(nm)) throw new GErr(`Tên "${nm}" không hợp lệ (chỉ dùng chữ, số, dấu _ và ')`);
+    const clash = canon(nm) && (nm === nm.toLowerCase() || /^[A-Z][a-z]/.test(nm));
+    if (RESERVED.has(nm) || clash) throw new GErr(`Không đặt tên "${nm}" — trùng tên dành riêng của GeoGebra`);
+  }
+  function typeOf(v, name) {
+    switch (v.t) {
+      case 'pt': return /^[a-zα-ω]/.test(name) ? 'vector' : 'point';
+      case 'line': return { line: 'line', seg: 'segment', ray: 'ray' }[v.k];
+      case 'circ': return 'conic';
+      case 'arc': return 'conicpart';
+      case 'poly': return 'polygon';
+      case 'ang': return 'angle';
+      default: return 'numeric';
+    }
+  }
+
+  function compute(o, map) {
+    if (o.kind === 'free') return P(o.x, o.y);
+    if (o.kind === 'num') return { t: 'num', v: o.v };
+    if (o.kind === 'path') {
+      const path = ev(o.ast.args[0], map);
+      o.pathVal = path;
+      return pathPt(path, o.param);
+    }
+    return ev(o.ast, map);
+  }
+
+  const UNDEF_MSG = 'Không xác định được ở vị trí ban đầu (giao điểm không tồn tại, hai đường song song, điểm trùng nhau…). Hãy đổi toạ độ hoặc điểm tham chiếu.';
+
+  function addObj(C, ln) {
+    const o = { name: ln.name, src: ln.expr, opts: ln.opts, optRaw: ln.optRaw, line: ln.line,
+      kind: 'dep', val: null, err: null, type: null, deps: [] };
+    const fail = (msg, quiet) => { o.err = msg; if (!quiet) C.errors.push({ line: o.line, name: o.name, msg }); };
+    try {
+      if (!o.name) throw new GErr('Dòng phải có dạng  Tên = Lệnh');
+      checkName(o.name);
+      if (C.map.has(o.name)) { fail(`Tên "${o.name}" đã dùng ở dòng ${C.map.get(o.name).line}`); return o; }
+      C.map.set(o.name, o);
+      C.objs.push(o);
+      o.ast = parse(o.src);
+      const refs = collectRefs(o.ast);
+      for (const r of refs) {
+        const d = C.map.get(r);
+        if (!d || d === o) throw new GErr(`"${r}" chưa được định nghĩa ở các dòng phía trên`);
+        if (d.err) { fail('phụ thuộc đối tượng lỗi ' + r, true); return o; }
+      }
+      o.deps = [...refs];
+      if (hasNestedPoint(o.ast, true)) throw new GErr('Point(…) chỉ dùng ở dạng  X = Point(đường)');
+      if (o.ast.k === 'pt' && !refs.size) {
+        o.kind = 'free';
+        const v = ev(o.ast, C.map);
+        o.x = v.x; o.y = v.y;
+      } else if (o.ast.k === 'call' && o.ast.f === 'Point') {
+        if (o.ast.args.length !== 1) throw new GErr('Point cần đúng 1 đối số là đường chứa điểm: Point(d)');
+        o.kind = 'path';
+        const path = ev(o.ast.args[0], C.map);
+        if (!(isL(path) || isC(path) || isArc(path))) throw new GErr('Point(…) chỉ dùng cho đường thẳng, đoạn, tia, đường tròn hoặc cung');
+        o.param = o.opts.at ? paramOf(path, P(o.opts.at.x, o.opts.at.y)) : defaultParam(path);
+      }
+      o.val = compute(o, C.map);
+      if (o.kind === 'dep' && !refs.size && isN(o.val)) { o.kind = 'num'; o.v = o.val.v; o.val = { t: 'num', v: o.v }; }
+      o.type = typeOf(o.val, o.name);
+      if (o.val.t === 'pt' && o.type !== 'point') throw new GErr(`"${o.name}" là điểm nên tên phải bắt đầu bằng chữ IN HOA`);
+      if (o.type === 'point' && /^[A-Z]+[0-9]+$/.test(o.name)) throw new GErr(`Tên "${o.name}" trùng ô bảng tính của GeoGebra — hãy viết ${o.name.replace(/([0-9]+)$/, '_$1')}`);
+    } catch (e) {
+      o.val = null;
+      if (e instanceof Undef) fail(UNDEF_MSG);
+      else fail(e instanceof GErr ? e.message : 'Lỗi: ' + e.message);
+    }
+    return o;
+  }
+
+  function build(text) {
+    const C = { objs: [], map: new Map(), errors: [], text: String(text) };
+    parseScript(text).forEach(ln => addObj(C, ln));
+    markRoles(C);
+    return C;
+  }
+  function recompute(C) {
+    for (const o of C.objs) {
+      if (o.err) continue;
+      try { o.val = compute(o, C.map); } catch (e) { o.val = null; }
+    }
+  }
+  function dragTo(C, o, W) {
+    if (o.kind === 'free') { o.x = W.x; o.y = W.y; }
+    else if (o.kind === 'path' && o.pathVal) o.param = paramOf(o.pathVal, W);
+    recompute(C);
+  }
+  const snapshot = C => C.objs.filter(o => o.kind === 'free' || o.kind === 'path').map(o => [o.name, o.x, o.y, o.param]);
+  function restore(C, snap) {
+    for (const [n, x, y, t] of snap) { const o = C.map.get(n); if (o) { o.x = x; o.y = y; o.param = t; } }
+    recompute(C);
+  }
+  // ghi toạ độ hiện tại của điểm tự do / điểm trên đường vào văn bản lệnh
+  function syncText(C) {
+    const lines = C.text.split(/\r?\n/);
+    for (const o of C.objs) {
+      if (o.err || !o.val || !(o.kind === 'free' || o.kind === 'path')) continue;
+      let opt = o.optRaw || '';
+      let body;
+      if (o.kind === 'free') body = `${o.name} = (${fmt(o.x, 2)}, ${fmt(o.y, 2)})`;
+      else {
+        const at = `at(${fmt(o.val.x, 2)}, ${fmt(o.val.y, 2)})`;
+        opt = /at\s*\([^)]*\)/i.test(opt) ? opt.replace(/at\s*\([^)]*\)/i, at) : (opt + ' ' + at).trim();
+        o.optRaw = opt;
+        body = `${o.name} = ${o.src}`;
+      }
+      lines[o.line - 1] = body + (opt ? ' ## ' + opt : '');
+    }
+    C.text = lines.join('\n');
+    return C.text;
+  }
+
+  // ---------- kiểu dáng ----------
+  // Phong cách lấy đúng theo file GeoGebra mẫu của người dùng (ứng dụng GeoGebra Hình học trên iPhone):
+  //   cạnh hình chính (## main)   (33, 33, 33)    độ dày 4
+  //   cạnh phụ: đoạn, đường, tia  (79, 79, 79)    độ dày 2
+  //   đường tròn, cung            (105, 105, 105) độ dày 2
+  //   ô góc vuông                 (65, 65, 65)    độ dày 2, cỡ 17
+  //   điểm                        (30, 30, 30)    cỡ 4 (tự do, chạy trên đường), cỡ 3 (dựng ra)
+  //   đối tượng người dùng vẽ thêm trong GeoGebra: (110, 109, 115), nét 2, độ đục 204 (xem defaultsXml)
+  //   không tô màu, tên điểm đặt ra phía ngoài hình.
+  // thick là độ dày theo thang GeoGebra (mặc định của GeoGebra là 5).
+  // Điểm: xanh = kéo tự do, xanh nhạt = chạy trên đường, đen = dựng ra (cố định theo hình)
+  const COL = { pt: [30, 30, 30], pfree: [31, 79, 160], ppath: [74, 127, 193], main: [33, 33, 33], line: [79, 79, 79], circ: [105, 105, 105], mark: [65, 65, 65], add: [110, 109, 115] };
+  const THIN = 2, BOLD = 4, PT_FREE = 4, PT_DEP = 3, MARK = 17;
+  // Bản chạy ngoài Claude (Gemini/Kimi) giữ mọi điểm một màu đen: trang đặt window.VH_PLAIN_POINTS = true
+  const plainPts = () => typeof window !== 'undefined' && !!window.VH_PLAIN_POINTS;
+  // Kiểu hình người dùng chọn:
+  //  book  = như sách (mặc định): cạnh hình chính nét đậm, đường phụ mảnh, dấu góc vuông
+  //  plain = đơn giản, như tự vẽ tay: mọi nét đen và dày bằng nhau, không nét đậm, không dấu góc, điểm cùng màu
+  //  color = tô màu để giảng bài: hình chính xanh, đường tròn và dấu góc vuông đỏ, đường phụ xám
+  const PLAIN_THICK = 3, CIRC_COLOR_THICK = 3;
+  const PAL = {
+    book: COL,
+    plain: Object.assign({}, COL, { pfree: COL.pt, ppath: COL.pt, main: COL.pt, line: COL.pt, circ: COL.pt, mark: COL.pt }),
+    color: Object.assign({}, COL, { main: [21, 101, 192], line: [97, 97, 97], circ: [198, 40, 40], mark: [198, 40, 40] }),
+  };
+  let STYLE = 'book';
+  const setStyle = n => { STYLE = PAL[n] ? n : 'book'; return STYLE; };
+  const getStyle = () => STYLE;
+  const keepMark = o => isRightMark(o) && STYLE !== 'plain';
+  const isRightVal = v => !!v && v.t === 'ang' && Math.abs(Math.min(v.v, 2 * Math.PI - v.v) - Math.PI / 2) < 1e-6;
+  // o.used: đối tượng khác có dùng tới; o.main: cạnh hình chính (## main).
+  // Lệnh không ghi main nào thì đoán: các đoạn nối hai điểm cho trước (tự do hoặc chạy trên đường)
+  // và khép thành đa giác (tam giác ABC, tứ giác ABCD…) là hình chính.
+  function markRoles(C) {
+    for (const o of C.objs) for (const d of o.deps) { const x = C.map.get(d); if (x) x.used = true; }
+    for (const o of C.objs) o.main = !!(o.opts && (o.opts.main || o.opts.hl));
+    if (C.objs.some(o => o.main)) return;
+    const base = a => a && a.k === 'ref' && C.map.has(a.name) && /^(free|path)$/.test(C.map.get(a.name).kind);
+    const segs = C.objs.filter(o => !o.err && o.ast && o.ast.k === 'call' && o.ast.f === 'Segment' && o.ast.args.length === 2 &&
+      o.ast.args.every(base) && o.ast.args[0].name !== o.ast.args[1].name && !(o.opts && (o.opts.hide || o.opts.dash || o.opts.aux)));
+    const ends = o => o.ast.args.map(x => x.name);
+    // đoạn nằm trên một chu trình: bỏ đoạn đó đi thì hai đầu vẫn nối được với nhau
+    const linked = (from, to, skip) => {
+      const seen = new Set([from]), st = [from];
+      while (st.length) {
+        const u = st.pop();
+        if (u === to) return true;
+        for (const e of segs) {
+          if (e === skip) continue;
+          const [p, q] = ends(e), w = p === u ? q : q === u ? p : null;
+          if (w && !seen.has(w)) { seen.add(w); st.push(w); }
+        }
+      }
+      return false;
+    };
+    for (const e of segs) { const [p, q] = ends(e); if (linked(p, q, e)) e.main = true; }
+  }
+  // Góc chỉ để đánh dấu (không đối tượng nào dùng tới): chỉ giữ góc vuông, vẽ thành ô vuông nhỏ.
+  const isRightMark = o => o.type === 'angle' && !o.used && isRightVal(o.val);
+  function styleOf(o) {
+    const op = o.opts || {}, t = o.type;
+    const s = { show: !op.hide, label: false, role: 'line', thick: THIN, dash: false, alpha: 0, size: 4, ticks: 0, main: false };
+    if (t === 'point') {
+      s.label = !op.nolabel;
+      const flat = STYLE === 'plain' || (STYLE === 'book' && plainPts());
+      s.size = o.kind === 'dep' || STYLE === 'plain' ? PT_DEP : PT_FREE;
+      s.role = flat || o.kind === 'dep' ? 'pt' : o.kind === 'free' ? 'pfree' : 'ppath';
+    } else if (t === 'numeric' || t === 'vector') {
+      s.show = false;
+    } else if (t === 'angle') {
+      s.role = 'mark';
+      if (!keepMark(o)) s.show = false;
+    } else {
+      s.label = !!op.label;
+      if (t === 'conic' || t === 'conicpart') { s.role = 'circ'; if (STYLE === 'color') s.thick = CIRC_COLOR_THICK; }
+      if (op.aux || op.dash) s.dash = true;
+      if (STYLE === 'plain') s.thick = PLAIN_THICK;
+      else if (o.main) { s.main = true; s.role = 'main'; s.thick = BOLD; }
+    }
+    s.color = PAL[STYLE][s.role];
+    return s;
+  }
+  const plainStyleOf = styleOf;
+
+  // ---------- xuất ----------
+  function usedNames(C) {
+    const used = new Set();
+    C.objs.forEach(o => o.deps.forEach(d => used.add(d)));
+    return used;
+  }
+  // Bỏ góc chỉ để đánh dấu, trừ góc vuông.
+  function exportList(C) {
+    return C.objs.filter(o => !o.err && o.type && !(o.type === 'angle' && !o.used && !keepMark(o)));
+  }
+  function exprOf(o, used) {
+    if (o.kind === 'path') return `Point(${pr(o.ast.args[0])})`;
+    const a = o.ast;
+    // Polygon({A, B, C}) không tự sinh các cạnh a, b, c có màu và tên riêng
+    if (a.k === 'call' && a.f === 'Polygon') return `Polygon({${a.args.map(pr).join(', ')}})`;
+    // để góc đánh dấu là góc không tù quá 180° ở vị trí hiện tại
+    if (a.k === 'call' && a.f === 'Angle' && a.args.length === 3 && o.val && o.val.v > Math.PI && !used.has(o.name)) {
+      return pr({ k: 'call', f: 'Angle', args: [a.args[2], a.args[1], a.args[0]] });
+    }
+    return pr(a);
+  }
+  const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function elemXml(o, s, pos, off) {
+    const t = o.type, c = s.color;
+    let x = `<element type="${t}" label="${xmlEsc(o.name)}">\n`;
+    x += `\t<show object="${s.show}" label="${s.label}"/>\n`;
+    x += `\t<objColor r="${c[0]}" g="${c[1]}" b="${c[2]}" alpha="${s.alpha}"/>\n`;
+    x += '\t<layer val="0"/>\n';
+    if (off) x += `\t<labelOffset x="${off[0]}" y="${off[1]}"/>\n`;
+    x += '\t<labelMode val="0"/>\n';
+    if (!s.show) x += '\t<auxiliary val="true"/>\n'; // đối tượng phụ để dựng: không chen vào danh sách đối tượng
+    if (t === 'point') {
+      if (pos) x += `\t<coords x="${fmt(pos.x, 6)}" y="${fmt(pos.y, 6)}" z="1"/>\n`;
+      x += `\t<pointSize val="${s.size}"/>\n\t<pointStyle val="0"/>\n`;
+    } else if (t === 'numeric') {
+      x += `\t<value val="${fmt(o.v, 8)}"/>\n`;
+    } else if (t !== 'vector') {
+      x += `\t<lineStyle thickness="${s.thick}" type="${s.dash ? 15 : 0}" typeHidden="1" opacity="255"/>\n`;
+      if (s.ticks && t === 'segment') x += `\t<decoration type="${s.ticks}"/>\n`;
+      // góc vuông đánh dấu: ô vuông nhỏ, luôn lấy góc không quá 180° để kéo hình vẫn là ô vuông
+      if (t === 'angle') x += isRightMark(o) ? `\t<arcSize val="${MARK}"/>\n\t<angleStyle val="1"/>\n\t<emphasizeRightAngle val="true"/>\n` : '\t<arcSize val="30"/>\n';
+    }
+    return x + '</element>\n';
+  }
+  // Đặt tên điểm ra phía ngoài hình (hướng từ trọng tâm các điểm tới điểm đó), như file mẫu.
+  // labelOffset là độ dịch (điểm ảnh, y dương là xuống dưới) so với chỗ GeoGebra tự đặt tên (trên-phải điểm).
+  function labelOffsets(C) {
+    const pts = C.objs.filter(o => !o.err && o.type === 'point' && o.val && styleOf(o).show);
+    const res = new Map();
+    if (!pts.length) return res;
+    const cx = pts.reduce((a, o) => a + o.val.x, 0) / pts.length, cy = pts.reduce((a, o) => a + o.val.y, 0) / pts.length;
+    for (const o of pts) {
+      const s = styleOf(o);
+      if (!s.label) continue;
+      let ux = o.val.x - cx, uy = -(o.val.y - cy), l = Math.hypot(ux, uy);
+      if (l < 1e-9) { ux = 0.7; uy = -0.7; l = 1; }
+      ux /= l; uy /= l;
+      const m = o.name.match(/^(.*?)_\{?([^}]*)\}?$/), w = m ? m[1].length * 10 + m[2].length * 7 : o.name.length * 10;
+      // hệ số khớp với vị trí tên mà người dùng tự kéo trong file mẫu (B, C, A, D, M, E, F)
+      const R = 13;
+      res.set(o, [Math.round(R * ux - 4 - (w - 10) / 2), Math.round(R * uy + 2 * s.size - 3)]);
+    }
+    return res;
+  }
+  function viewFor(v) {
+    const W = 1200, H = 760, sc = Math.min(W / (v.xmax - v.xmin), H / (v.ymax - v.ymin));
+    const cx = (v.xmin + v.xmax) / 2, cy = (v.ymin + v.ymax) / 2;
+    return { W, H, sc, xZero: W / 2 - cx * sc, yZero: H / 2 + cy * sc };
+  }
+  function toGgbXml(C, v) {
+    const g = viewFor(v), ax = !!v.axes;
+    const used = usedNames(C);
+    let x = '<?xml version="1.0" encoding="utf-8"?>\n';
+    x += '<geogebra format="5.0" version="5.0.0.0" app="classic" platform="w" xsi:noNamespaceSchemaLocation="http://www.geogebra.org/apps/xsd/ggb.xsd" xmlns="" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n';
+    // Giao diện giống file GeoGebra Hình học của người dùng: vùng vẽ + thanh công cụ.
+    // labelingStyle 3 = "Chỉ điểm mới": điểm đặt thêm tự hiện tên, đường thẳng/đoạn mới thì không.
+    x += '<gui>\n\t<window width="1200" height="760"/>\n\t<perspectives>\n<perspective id="tmp">\n';
+    x += '\t<panes>\n\t<pane location="" divider="0.45" orientation="0"/>\n</panes>\n\t<views>\n';
+    x += '\t<view id="1" visible="true" inframe="false" stylebar="false" location="3" size="500" window="100,100,600,400"/>\n';
+    x += '\t<view id="2" visible="false" inframe="false" stylebar="false" location="1" size="200" tab="TOOLS" window="100,100,600,400"/>\n';
+    x += '\t<view id="4" visible="false" inframe="false" stylebar="false" location="1,1" size="300" window="100,100,600,400"/>\n';
+    x += '\t<view id="8" visible="false" inframe="false" stylebar="false" location="1,3" size="300" window="100,100,600,400"/>\n';
+    x += '\t<view id="4097" visible="false" inframe="false" stylebar="true" location="1,1,1,1" size="400" window="100,100,700,550"/>\n';
+    x += '\t<view id="512" visible="false" inframe="false" stylebar="false" location="1,1,1" size="500" window="100,100,600,400"/>\n';
+    x += '</views>\n\t<toolbar show="true" position="1" help="false"/>\n\t<input show="false" cmd="true" top="algebra"/>\n\t<dockBar show="false" east="false"/>\n';
+    x += '</perspective>\n</perspectives>\n\t<labelingStyle val="3"/>\n\t<font size="16"/>\n</gui>\n';
+    x += '<euclidianView>\n';
+    x += `\t<size width="${g.W}" height="${g.H}"/>\n`;
+    x += `\t<coordSystem xZero="${fmt(g.xZero, 3)}" yZero="${fmt(g.yZero, 3)}" scale="${fmt(g.sc, 5)}" yscale="${fmt(g.sc, 5)}"/>\n`;
+    x += `\t<evSettings axes="${ax}" grid="false" gridIsBold="false" pointCapturing="3" rightAngleStyle="1" checkboxSize="26" gridType="3"/>\n`;
+    x += '\t<bgColor r="255" g="255" b="255"/>\n\t<axesColor r="0" g="0" b="0"/>\n\t<gridColor r="192" g="192" b="192"/>\n';
+    x += '\t<lineStyle axes="1" grid="0"/>\n';
+    x += `\t<axis id="0" show="${ax}" label="" unitLabel="" tickStyle="1" showNumbers="true"/>\n`;
+    x += `\t<axis id="1" show="${ax}" label="" unitLabel="" tickStyle="1" showNumbers="true"/>\n`;
+    x += '</euclidianView>\n<algebraView>\n\t<mode val="3"/>\n</algebraView>\n';
+    x += '<kernel>\n\t<continuous val="false"/>\n\t<usePathAndRegionParameters val="true"/>\n\t<decimals val="2"/>\n';
+    x += '\t<angleUnit val="degree"/>\n\t<algebraStyle val="0" spreadsheet="0"/>\n\t<coordStyle val="0"/>\n</kernel>\n';
+    x += '<construction title="" author="" date="">\n';
+    const offs = labelOffsets(C);
+    for (const o of exportList(C)) {
+      const s = plainStyleOf(o), off = offs.get(o);
+      if (o.kind === 'free') x += elemXml(o, s, { x: o.x, y: o.y }, off);
+      else if (o.kind === 'num') x += elemXml(o, s);
+      else {
+        x += `<expression label="${xmlEsc(o.name)}" exp="${xmlEsc(exprOf(o, used))}"/>\n`;
+        x += elemXml(o, s, o.type === 'point' && o.val ? o.val : null, off);
+      }
+    }
+    x += '</construction>\n</geogebra>\n';
+    return x;
+  }
+  function toCommands(C, v) {
+    const used = usedNames(C);
+    const defs = [], sty = [], f = n => fmt(n, 4), c01 = k => fmt(k / 255, 3);
+    for (const o of exportList(C)) {
+      const s = plainStyleOf(o), n = o.name;
+      if (o.kind === 'free') defs.push(`${n} = (${f(o.x)}, ${f(o.y)})`);
+      else if (o.kind === 'num') defs.push(`${n} = ${fmt(o.v, 8)}`);
+      else defs.push(`${n} = ${exprOf(o, used)}`);
+      if (o.kind === 'path' && o.val) sty.push(`SetCoords(${n}, ${f(o.val.x)}, ${f(o.val.y)})`);
+      if (!s.show) { sty.push(`SetVisibleInView(${n}, 1, false)`); continue; }
+      sty.push(`SetColor(${n}, ${c01(s.color[0])}, ${c01(s.color[1])}, ${c01(s.color[2])})`);
+      if (o.type === 'point') sty.push(`SetPointSize(${n}, ${s.size})`);
+      else sty.push(`SetLineThickness(${n}, ${s.thick})`);
+      if (s.dash) sty.push(`SetLineStyle(${n}, 1)`);
+      if (s.alpha || o.type === 'polygon' || o.type === 'angle') sty.push(`SetFilling(${n}, ${s.alpha})`);
+      if (s.ticks && o.type === 'segment') sty.push(`SetDecoration(${n}, ${s.ticks})`);
+      sty.push(`ShowLabel(${n}, ${s.label})`);
+    }
+    const tail = [`ShowAxes(${!!v.axes})`, `ShowGrid(false)`, `ZoomIn(${f(v.xmin)}, ${f(v.ymin)}, ${f(v.xmax)}, ${f(v.ymax)})`];
+    return defs.concat(sty, tail);
+  }
+  function toExecute(C, v) {
+    return 'Execute({' + toCommands(C, v).map(c => '"' + c + '"').join(', ') + '})';
+  }
+
+  // ---------- ZIP (lưu trữ, không nén) ----------
+  const CRC = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], cd = [];
+    const d = new Date();
+    const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    let off = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+      const crc = crc32(data), sz = data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true);
+      h.setUint32(22, sz, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(10, 0, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true);
+      c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, nm.length, true);
+      c.setUint32(42, off, true);
+      cd.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + sz;
+    }
+    const cdSize = cd.reduce((s, a) => s + a.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    const all = [...parts, ...cd, new Uint8Array(e.buffer)];
+    const out = new Uint8Array(all.reduce((s, a) => s + a.length, 0));
+    let p = 0;
+    for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+  // Kiểu mặc định cho đối tượng người dùng tự vẽ thêm trong GeoGebra, giống điểm Q và các đoạn QF, QD
+  // trong file mẫu: màu (110, 109, 115), nét dày 2, độ đục 204, không tô màu; khác hình gốc một chút mà vẫn hài hoà.
+  // Khuôn dạng chép theo geogebra_defaults2d.xml của ứng dụng GeoGebra; default= là mã loại mặc định.
+  function defaultsXml() {
+    const colOf = c => `\t<objColor r="${c[0]}" g="${c[1]}" b="${c[2]}" alpha="0"/>\n`, col = colOf(COL.add);
+    const head = (type, id, name, lbl, cl = col) => `<element type="${type}" label="${name}" default="${id}">\n\t<show object="true" label="${lbl}"/>\n` +
+      cl + '\t<layer val="0"/>\n\t<autocolor val="false"/>\n\t<labelMode val="4"/>\n';
+    const ln = `\t<lineStyle thickness="${THIN}" type="0" typeHidden="1" opacity="204"/>\n`;
+    const pt = (id, name, c) => head('point', id, name, true, colOf(c)) + '\t<animation step="0.1" type="1" playing="false"/>\n' +
+      `\t<pointSize val="${PT_FREE}"/>\n\t<pointStyle val="0"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n</element>\n`;
+    const line = (type, id, name, extra = '') => head(type, id, name, true) + '\t<animation step="0.1" type="0" playing="false"/>\n' + ln + extra + '</element>\n';
+    let x = '<?xml version="1.0" encoding="utf-8"?>\n<geogebra format="5.0" version="5.0.0.0" app="classic" platform="w" xsi:noNamespaceSchemaLocation="http://www.geogebra.org/apps/xsd/ggt.xsd" xmlns="" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n<defaults>\n';
+    // điểm vẽ thêm theo cùng quy ước màu: tự do xanh, trên đường xanh nhạt, dựng ra như các đối tượng vẽ thêm khác
+    const flat = STYLE === 'plain' || (STYLE === 'book' && plainPts());
+    const pf = flat ? COL.add : COL.pfree, pp = flat ? COL.add : COL.ppath;
+    x += pt(10, 'Point (free)', pf) + pt(11, 'Point (dependent)', COL.add) + pt(12, 'PointOn', pp) + pt(13, 'PointInRegion', pp);
+    x += line('line', 20, 'Line', '\t<eqnStyle style="implicit"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
+    x += line('segment', 21, 'Segment', '\t<eqnStyle style="implicit"/>\n\t<outlyingIntersections val="false"/>\n\t<keepTypeOnTransform val="true"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
+    x += line('ray', 25, 'Ray', '\t<eqnStyle style="implicit"/>\n\t<outlyingIntersections val="false"/>\n\t<keepTypeOnTransform val="true"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
+    x += line('vector', 30, 'Vector', '\t<coordStyle style="cartesian"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
+    x += line('conic', 40, 'Conic', '\t<eqnStyle style="implicit"/>\n');
+    x += line('conicpart', 41, 'Sector', '\t<eqnStyle style="implicit"/>\n');
+    x += line('polygon', 70, 'Polygon');
+    x += `<element type="angle" label="Angle" default="52">\n\t<angleStyle val="1"/>\n\t<value val="0"/>\n` +
+      `\t<lineStyle thickness="${THIN}" type="0" typeHidden="1" opacity="255"/>\n\t<arcSize val="${MARK}"/>\n` +
+      `\t<show object="true" label="false"/>\n` + col + '\t<layer val="0"/>\n\t<autocolor val="false"/>\n\t<labelMode val="4"/>\n</element>\n';
+    return x + '</defaults>\n</geogebra>\n';
+  }
+  const toGgb = (C, v) => zip([{ name: 'geogebra.xml', data: toGgbXml(C, v) }, { name: 'geogebra_defaults2d.xml', data: defaultsXml() }]);
+  const toGgbInZip = (C, v, base) => zip([{ name: base + '.ggb', data: toGgb(C, v) }]);
+
+  root.Geo = { build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, toGgbXml, toGgb, toGgbInZip, toExecute,
+    toCommands, parse, pr, fmt, CMD_NAMES };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* gemini.js — bản chạy ngoài Claude: gọi Gemini (Google) bằng khoá API của người dùng.
+   Khoá chỉ lưu trong trình duyệt (localStorage) và chỉ gửi tới máy chủ của Google. */
+{
+  const API = 'https://generativelanguage.googleapis.com/v1beta';
+  const KEY_K = 'vehinh-gemini-key', MODEL_K = 'vehinh-gemini-model', FALLBACK = 'gemini-flash-latest'; // tên gọi luôn trỏ tới bản Flash mới nhất của Google
+  const $ = s => document.querySelector(s);
+  const ls = {
+    get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* trình duyệt chặn lưu */ } },
+  };
+  let key = ls.get(KEY_K), chosen = ls.get(MODEL_K), model = chosen || FALLBACK;
+
+  const fail = (code, vi) => ({ code, vi, message: vi });
+  // Trang bị nhúng trong ứng dụng khác (ví dụ xem trước file ngay trong Claude) thì thường bị chặn mạng
+  const embedded = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+  const netMsg = what => embedded
+    ? `Không kết nối được tới Google để ${what}: trang đang mở bên trong một ứng dụng khác (ví dụ xem trước file trong Claude) nên bị chặn mạng. Hãy mở trang từ link GitHub Pages bằng Safari/Chrome.`
+    : `Không kết nối được tới Google để ${what}. Kiểm tra mạng; nếu đang mở file trực tiếp trên điện thoại, hãy đưa lên GitHub Pages rồi mở bằng Safari/Chrome.`;
+  async function apiError(res) {
+    let j = null;
+    try { j = await res.json(); } catch (e) { /* không phải JSON */ }
+    const msg = (j && j.error && j.error.message) || '';
+    if (res.status === 400 && /api.?key/i.test(msg)) return fail('bad_key', 'Khoá API Gemini không đúng. Mở “Cài đặt Gemini” để dán lại khoá.');
+    if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${model}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
+    if (res.status === 401 || res.status === 403) return fail('bad_key', 'Khoá API không dùng được (bị giới hạn hoặc chưa bật Gemini API). Tạo khoá mới tại aistudio.google.com/apikey.');
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${model}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”.`);
+    if (res.status === 429) return fail('rate_limited', 'Đã hết lượt dùng Gemini trong lúc này (gói miễn phí có giới hạn mỗi phút và mỗi ngày). Đợi một lát rồi thử lại. Nếu đang chọn mô hình trả phí (Neon, Carbon, Argon, Pro) thì đổi sang Hydrogen hoặc Flash.');
+    if (res.status === 404) return fail('bad_model', `Không dùng được mô hình “${model}”. Chọn mô hình khác trong “Cài đặt Gemini”.`);
+    if (res.status === 503) return fail('upstream_error', `Mô hình “${model}” đang quá tải bên Google (quá nhiều người dùng cùng lúc). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
+    if (res.status >= 500) return fail('upstream_error', 'Máy chủ Gemini đang bận. Thử lại sau ít phút.');
+    return fail('upstream_error', 'Gemini báo lỗi: ' + (msg || 'mã ' + res.status));
+  }
+  const b64 = blob => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+
+  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, signal}) -> {text, truncated}
+  async function gemini(prompt, opts = {}) {
+    if (!key) {
+      openSettings();
+      throw fail('no_key', 'Chưa có khoá API Gemini. Dán khoá vào “Cài đặt Gemini” ở trên (lấy miễn phí tại aistudio.google.com/apikey).');
+    }
+    const parts = [];
+    for (const im of opts.images || []) parts.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
+    parts.push({ text: prompt });
+    const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } };
+    let res;
+    // Google hay báo 503 "high demand" khi mô hình mới đông người dùng: tự thử lại 2 lần, cách nhau vài giây
+    const wait = ms => new Promise((ok, no) => {
+      const t = setTimeout(ok, ms);
+      if (opts.signal) opts.signal.addEventListener('abort', () => { clearTimeout(t); no(fail('cancelled', '')); }, { once: true });
+    });
+    for (let attempt = 0; ; attempt++) {
+      try {
+        res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(body),
+          signal: opts.signal,
+        });
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw fail('cancelled', '');
+        throw fail('network', netMsg('gọi Gemini'));
+      }
+      if (res.status !== 503 || attempt >= 2) break;
+      await wait(4000 * (attempt + 1));
+    }
+    if (!res.ok) throw await apiError(res);
+    const rd = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', text = '', finish = '', blocked = '';
+    const eat = line => {
+      if (!line.startsWith('data:')) return;
+      let j;
+      try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
+      if (j.promptFeedback && j.promptFeedback.blockReason) blocked = j.promptFeedback.blockReason;
+      const c = j.candidates && j.candidates[0];
+      if (!c) return;
+      if (c.finishReason) finish = c.finishReason;
+      const delta = ((c.content && c.content.parts) || []).filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('');
+      if (delta) { text += delta; if (opts.onText) opts.onText({ text, delta }); }
+    };
+    try {
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) { eat(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+      }
+      if (buf.trim()) eat(buf.trim());
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw fail('cancelled', '');
+      throw fail('network', 'Kết nối tới Gemini bị ngắt giữa chừng. Thử lại.');
+    }
+    if (blocked) throw fail('refused', 'Gemini từ chối xử lý ảnh hoặc đề này. Thử ảnh khác hoặc gõ đề bài.');
+    if (!text.trim()) throw fail('empty_completion', finish === 'SAFETY' ? 'Gemini chặn câu trả lời này. Thử ảnh khác hoặc gõ đề bài.' : 'Gemini không trả lời. Thử lại.');
+    return { text, truncated: finish === 'MAX_TOKENS' };
+  }
+  gemini.limits = async () => ({ maxPromptBytes: 1e6, images: { maxCount: 1, maxInputBytes: 4e6, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] } });
+
+  // ---------------- Cài đặt: khoá và mô hình ----------------
+  const box = $('#gemSet'), inp = $('#gemKey'), sel = $('#gemModel'), msg = $('#gemMsg'), st = $('#gemState');
+  // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi)
+  (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = { label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key };
+  const note = (t, err) => { msg.textContent = t; msg.className = 'small' + (err ? ' gerr' : ''); };
+  function showState() {
+    st.textContent = key ? 'đã có khoá' : 'chưa có khoá';
+    st.className = 'gstate' + (key ? ' on' : '');
+  }
+  function openSettings() {
+    box.open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    inp.focus();
+  }
+  // Mô hình nên dùng mặc định: bản nhanh có gói miễn phí, số phiên bản cao nhất.
+  // Gemini 4 đặt tên theo nguyên tố: Hydrogen (nhanh, có gói miễn phí), Neon, Carbon (mạnh nhất), Argon; Carbon và Argon chỉ dùng khi trả phí.
+  const ver = id => { const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
+  const tier = id => /-(flash|hydrogen)$/.test(id) ? 3 : /-(pro|neon)$/.test(id) ? 2 : /flash|hydrogen/.test(id) && !/lite/.test(id) ? 1 : /carbon|argon/.test(id) ? -2 : 0;
+  const rank = id => ver(id) * 10 + tier(id) - (/preview|exp/.test(id) ? 5 : 0);
+  // list đã xếp mô hình nên dùng lên đầu; giữ mô hình người dùng đã chọn nếu còn dùng được
+  function fillModels(list) {
+    const ids = list.map(m => m.id);
+    if (ids.length && (!chosen || !ids.includes(model))) model = ids[0];
+    if (!ids.includes(model)) list = [{ id: model, label: model }].concat(list);
+    sel.innerHTML = '';
+    for (const m of list) {
+      const o = document.createElement('option');
+      o.value = m.id; o.textContent = m.label === m.id ? m.id : `${m.label} (${m.id})`;
+      sel.appendChild(o);
+    }
+    sel.value = model;
+  }
+  async function listModels() {
+    let res;
+    try { res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } }); } catch (e) {
+      throw fail('network', netMsg('kiểm tra khoá'));
+    }
+    if (!res.ok) throw await apiError(res);
+    const j = await res.json();
+    return (j.models || [])
+      .filter(m => /^models\/gemini-/.test(m.name || '') && (m.supportedGenerationMethods || []).includes('generateContent'))
+      .filter(m => !/(embedding|tts|image|live|audio|native|computer|robotics|banana|transcribe|omni|customtools)/.test(m.name))
+      .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name.replace(/^models\//, '') }))
+      .sort((a, b) => rank(b.id) - rank(a.id));
+  }
+  async function check() {
+    note('Đang kiểm tra khoá…');
+    try {
+      fillModels(await listModels());
+      note(`Khoá dùng được. Đang dùng mô hình ${model}.`);
+      return true;
+    } catch (e) {
+      note(e.vi || 'Không kiểm tra được khoá: ' + ((e && e.message) || e), true);
+      return false;
+    }
+  }
+  $('#bGemSave').onclick = async () => {
+    const k = inp.value.trim();
+    if (!k) return inp.focus();
+    key = k; ls.set(KEY_K, k); showState();
+    if (await check()) setTimeout(() => { box.open = false; }, 1200);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#bGemSave').click(); });
+  sel.onchange = () => { model = chosen = sel.value; ls.set(MODEL_K, model); note(`Đang dùng mô hình ${model}.`); };
+  $('#bGemClear').onclick = () => {
+    key = ''; ls.set(KEY_K, ''); inp.value = ''; showState();
+    note('Đã xoá khoá khỏi trình duyệt này.');
+  };
+
+  inp.value = key;
+  fillModels([]);
+  showState();
+  if (key) check();
+}
+
+</script>
+<script>
+/* kimi.js — gọi Kimi (Moonshot AI) bằng khoá API của người dùng, trực tiếp hoặc qua OpenRouter.
+   Cả hai đường đều theo chuẩn chat/completions kiểu OpenAI. Khoá chỉ lưu trong trình duyệt (localStorage)
+   và chỉ gửi tới máy chủ của đường đã chọn. */
+{
+  const ROUTES = {
+    direct: {
+      name: 'Kimi', api: 'https://api.moonshot.ai/v1', model: 'kimi-k3',
+      keyK: 'vehinh-kimi-key', modelK: 'vehinh-kimi-model',
+      how: 'Tạo khoá tại <a href="https://platform.kimi.ai" target="_blank" rel="noopener">platform.kimi.ai</a> (đăng nhập → nạp tiền → API Keys → tạo khoá). Kimi tính phí theo lượng dùng, không có gói miễn phí.',
+    },
+    or: {
+      name: 'OpenRouter', api: 'https://openrouter.ai/api/v1', model: 'moonshotai/kimi-k3',
+      keyK: 'vehinh-or-key', modelK: 'vehinh-or-model',
+      how: 'Tạo khoá tại <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → nạp tiền vào Credits → Create Key). Giá Kimi qua OpenRouter gần như gọi trực tiếp.',
+    },
+  };
+  const ROUTE_K = 'vehinh-kimi-route', EFFORT_K = 'vehinh-kimi-effort', MAX_OUT = 65536;
+  const $ = s => document.querySelector(s);
+  const ls = {
+    get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* trình duyệt chặn lưu */ } },
+  };
+  let route = ROUTES[ls.get(ROUTE_K)] ? ls.get(ROUTE_K) : 'direct';
+  let effort = ls.get(EFFORT_K) || 'high';
+  const R = () => ROUTES[route];
+  const key = () => ls.get(R().keyK);
+  const model = () => ls.get(R().modelK) || R().model;
+
+  const fail = (code, vi) => ({ code, vi, message: vi });
+  const embedded = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+  function netMsg(what) {
+    if (embedded) return `Không kết nối được tới ${R().name} để ${what}: trang đang mở bên trong một ứng dụng khác (ví dụ xem trước file trong Claude) nên bị chặn mạng. Hãy mở trang từ link GitHub Pages bằng Safari/Chrome.`;
+    if (route === 'direct') return `Không kết nối được tới Kimi để ${what}. Nếu mạng vẫn bình thường thì có thể máy chủ Kimi không cho trang web gọi thẳng từ trình duyệt: mở “Cài đặt Kimi”, chọn “Gọi Kimi qua: OpenRouter” rồi thử lại.`;
+    return `Không kết nối được tới OpenRouter để ${what}. Kiểm tra mạng rồi thử lại.`;
+  }
+  // Lỗi trả về dạng {error: {message, type, code}} ở cả Kimi và OpenRouter
+  function errOf(status, e) {
+    e = e || {};
+    const msg = typeof e === 'string' ? e : String(e.message || ''), kind = String(e.type || e.code || '');
+    const N = R().name, both = kind + ' ' + msg;
+    if (status === 401) return fail('bad_key', `Khoá API ${N} không đúng hoặc đã bị xoá. Mở “Cài đặt Kimi” để dán lại khoá.`);
+    if (status === 402 || /quota|balance|credit|insufficient|余额/i.test(both))
+      return fail('rate_limited', `Tài khoản ${N} đã hết tiền. Nạp thêm tại ${route === 'direct' ? 'platform.kimi.ai' : 'openrouter.ai/settings/credits'} rồi thử lại.`);
+    if (status === 429) return fail('rate_limited', `${N} báo đang gửi quá nhiều yêu cầu. Đợi một lát rồi thử lại.`);
+    if (status === 404 || /model.*(not.?found|not.?exist|invalid)|no.*endpoints/i.test(msg))
+      return fail('bad_model', `Không dùng được mô hình “${model()}”. Chọn mô hình khác trong “Cài đặt Kimi”.`);
+    if (/image|vision|media|picture/i.test(msg) && status === 400)
+      return fail('image_rejected', `Kimi không nhận được ảnh này (${msg}). Chụp lại ảnh JPG/PNG hoặc gõ đề bài.`);
+    if (status === 403 || /risk|sensitive|moderation|content.?filter|flagged/i.test(both))
+      return fail('refused', `${N} từ chối xử lý yêu cầu này. Thử ảnh khác hoặc gõ đề bài.`);
+    if (status === 408 || status >= 500) return fail('upstream_error', `Máy chủ ${N} đang bận hoặc quá tải. Thử lại sau ít phút.`);
+    return fail('upstream_error', `${N} báo lỗi: ${msg || 'mã ' + status}`);
+  }
+  async function apiError(res) {
+    let j = null;
+    try { j = await res.json(); } catch (e) { /* không phải JSON */ }
+    return errOf(res.status, j && j.error);
+  }
+  const b64 = blob => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+  const auth = () => ({ Authorization: 'Bearer ' + key() });
+
+  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onThinking, signal}) -> {text, truncated}
+  async function kimi(prompt, opts = {}) {
+    if (!key()) {
+      openSettings();
+      throw fail('no_key', `Chưa có khoá API ${R().name}. Dán khoá vào “Cài đặt Kimi” ở trên.`);
+    }
+    const content = [];
+    for (const im of opts.images || []) content.push({ type: 'image_url', image_url: { url: `data:${im.type || 'image/jpeg'};base64,${await b64(im)}` } });
+    content.push({ type: 'text', text: prompt });
+    // Kimi K3 cố định temperature/top_p nên không gửi; mức suy nghĩ chỉnh bằng reasoning_effort
+    const m = model(), body = { model: m, messages: [{ role: 'user', content }], stream: true };
+    if (route === 'direct') {
+      body.max_completion_tokens = MAX_OUT;
+      if (/^kimi-k3/.test(m)) body.reasoning_effort = effort;
+    } else {
+      body.max_tokens = MAX_OUT;
+      if (effort !== 'max') body.reasoning = { effort };
+    }
+    let res;
+    try {
+      res = await fetch(R().api + '/chat/completions', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, auth()),
+        body: JSON.stringify(body),
+        signal: opts.signal,
+      });
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw fail('cancelled', '');
+      throw fail('network', netMsg('gửi yêu cầu'));
+    }
+    if (!res.ok) throw await apiError(res);
+    const rd = res.body.getReader(), dec = new TextDecoder();
+    let buf = '', text = '', finish = '', streamErr = null;
+    const eat = line => {
+      if (!line.startsWith('data:')) return; // bỏ qua dòng giữ kết nối, ví dụ ": OPENROUTER PROCESSING"
+      const d = line.slice(5).trim();
+      if (!d || d === '[DONE]') return;
+      let j;
+      try { j = JSON.parse(d); } catch (e) { return; }
+      if (j.error) { streamErr = j.error; return; }
+      const c = j.choices && j.choices[0];
+      if (!c) return;
+      if (c.finish_reason) finish = c.finish_reason;
+      const dl = c.delta || {};
+      if ((dl.reasoning_content || dl.reasoning) && opts.onThinking) opts.onThinking();
+      if (typeof dl.content === 'string' && dl.content) { text += dl.content; if (opts.onText) opts.onText({ text, delta: dl.content }); }
+    };
+    try {
+      for (;;) {
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) { eat(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+      }
+      if (buf.trim()) eat(buf.trim());
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw fail('cancelled', '');
+      throw fail('network', `Kết nối tới ${R().name} bị ngắt giữa chừng. Thử lại.`);
+    }
+    if (streamErr) throw errOf(Number(streamErr.code) || 0, streamErr);
+    if (finish === 'content_filter') throw fail('refused', 'Kimi chặn câu trả lời này. Thử ảnh khác hoặc gõ đề bài.');
+    if (!text.trim()) {
+      if (finish === 'length') throw fail('empty_completion', 'Kimi suy nghĩ quá dài nên hết giới hạn trước khi kịp trả lời. Trong “Cài đặt Kimi”, chọn mức suy nghĩ thấp hơn rồi thử lại.');
+      throw fail('empty_completion', 'Kimi không trả lời. Thử lại.');
+    }
+    return { text, truncated: finish === 'length' };
+  }
+  kimi.limits = async () => ({ maxPromptBytes: 1e6, images: { maxCount: 1, maxInputBytes: 4e6, mediaTypes: ['image/jpeg', 'image/png'] } });
+
+  // ---------------- Cài đặt: đường gọi, khoá, mô hình, mức suy nghĩ ----------------
+  const box = $('#kimSet'), inp = $('#kimKey'), sel = $('#kimModel'), rsel = $('#kimRoute'), esel = $('#kimEffort');
+  const msg = $('#kimMsg'), st = $('#kimState'), how = $('#kimHow');
+  (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).kimi = { label: 'Kimi', fn: kimi, box, open: openSettings, hasKey: () => !!key() };
+  const note = (t, err) => { msg.textContent = t; msg.className = 'small' + (err ? ' gerr' : ''); };
+  function showState() {
+    st.textContent = key() ? 'đã có khoá' : 'chưa có khoá';
+    st.className = 'gstate' + (key() ? ' on' : '');
+  }
+  function openSettings() {
+    box.open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    inp.focus();
+  }
+  // Mô hình mặc định (kimi-k3) đứng đầu, sau đó bản mới hơn trước
+  const ver = id => { const m = id.match(/kimi-k(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
+  function fillModels(ids) {
+    const def = R().model, cur = model();
+    ids = [...new Set(ids)].sort((a, b) => (b === def) - (a === def) || ver(b) - ver(a) || a.length - b.length || a.localeCompare(b));
+    if (!ids.includes(cur)) ids.unshift(cur);
+    sel.innerHTML = '';
+    for (const id of ids) {
+      const o = document.createElement('option');
+      o.value = o.textContent = id;
+      sel.appendChild(o);
+    }
+    sel.value = cur;
+  }
+  async function getJson(url, what) {
+    let res;
+    try { res = await fetch(url, { headers: auth() }); } catch (e) { throw fail('network', netMsg(what)); }
+    if (!res.ok) throw await apiError(res);
+    return res.json();
+  }
+  async function check() {
+    const r = route;
+    note('Đang kiểm tra khoá…');
+    try {
+      if (r === 'direct') {
+        const j = await getJson(R().api + '/models', 'kiểm tra khoá');
+        const ids = (j.data || []).map(m => m.id).filter(Boolean);
+        if (r === route) fillModels(ids.filter(id => /^kimi-k\d/.test(id)).length ? ids.filter(id => /^kimi-k\d/.test(id)) : ids);
+      } else {
+        // Danh sách mô hình của OpenRouter: lấy các bản Kimi đọc được ảnh
+        const j = await getJson(R().api + '/models', 'lấy danh sách mô hình');
+        const ids = (j.data || []).filter(m => /^moonshotai\//.test(m.id || '') && !/:free$/.test(m.id)
+          && (!m.architecture || !m.architecture.input_modalities || m.architecture.input_modalities.includes('image'))).map(m => m.id);
+        if (r === route) fillModels(ids);
+        // Kiểm tra khoá (đường /key trả thông tin khoá; nếu không có thì bỏ qua bước này)
+        let res = null;
+        try { res = await fetch(R().api + '/key', { headers: auth() }); } catch (e) { /* bỏ qua */ }
+        if (res && res.status === 401) throw await apiError(res);
+      }
+      if (r === route) note(`Khoá dùng được. Đang dùng mô hình ${model()}${route === 'or' ? ' qua OpenRouter' : ''}.`);
+      return true;
+    } catch (e) {
+      if (r === route) note(e.vi || 'Không kiểm tra được khoá: ' + ((e && e.message) || e), true);
+      return false;
+    }
+  }
+  function showRoute() {
+    rsel.value = route;
+    how.innerHTML = R().how;
+    inp.value = key();
+    inp.placeholder = route === 'direct' ? 'Dán khoá Kimi (sk-…) vào đây' : 'Dán khoá OpenRouter (sk-or-…) vào đây';
+    fillModels([]);
+    showState();
+    note(key() ? '' : 'Chưa có khoá cho đường này.');
+    if (key()) check();
+  }
+  rsel.onchange = () => { route = rsel.value; ls.set(ROUTE_K, route); showRoute(); };
+  esel.onchange = () => { effort = esel.value; ls.set(EFFORT_K, effort); };
+  sel.onchange = () => { ls.set(R().modelK, sel.value); note(`Đang dùng mô hình ${sel.value}.`); };
+  $('#bKimSave').onclick = async () => {
+    const k = inp.value.trim();
+    if (!k) return inp.focus();
+    ls.set(R().keyK, k); showState();
+    if (await check()) setTimeout(() => { box.open = false; }, 1200);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#bKimSave').click(); });
+  $('#bKimClear').onclick = () => {
+    ls.set(R().keyK, ''); inp.value = ''; showState();
+    note('Đã xoá khoá khỏi trình duyệt này.');
+  };
+
+  esel.value = effort;
+  if (esel.value !== effort) { effort = 'high'; esel.value = effort; }
+  showRoute();
+}
+
+</script>
+<script>
+/* ai-pick.js — chọn AI đọc đề (Gemini hoặc Kimi). Mỗi AI tự đăng ký vào window.AI_PROVIDERS
+   với {label, fn, box, open, hasKey}; ở đây gộp lại thành một window.AI_PROVIDER cho app.js. */
+{
+  const P = window.AI_PROVIDERS || {}, ids = Object.keys(P), K = 'vehinh-ai';
+  const get = () => { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
+  const set = v => { try { localStorage.setItem(K, v); } catch (e) { /* trình duyệt chặn lưu */ } };
+  let cur = P[get()] ? get() : ids[0];
+  const btns = [...document.querySelectorAll('#aiPick [data-ai]')];
+
+  function apply() {
+    for (const id of ids) P[id].box.hidden = id !== cur;
+    for (const b of btns) b.setAttribute('aria-pressed', String(b.dataset.ai === cur));
+    document.querySelectorAll('.ainame').forEach(el => { el.textContent = P[cur].label; });
+  }
+  for (const b of btns) {
+    b.onclick = () => {
+      if (!P[b.dataset.ai] || b.dataset.ai === cur) return;
+      cur = b.dataset.ai; set(cur); apply();
+      if (!P[cur].hasKey()) P[cur].open();
+    };
+  }
+  const fn = (prompt, opts) => P[cur].fn(prompt, opts);
+  fn.limits = () => P[cur].fn.limits();
+  window.AI_PROVIDER = { get label() { return P[cur].label; }, fn };
+
+  apply();
+  if (!P[cur].hasKey()) P[cur].box.open = true;
+}
+
+</script>
+<script>
+/* app.js — giao diện: vẽ hình SVG, kéo thả, gọi Claude đọc đề, xuất GeoGebra. */
+{
+  const G = window.Geo;
+  const $ = s => document.querySelector(s);
+  const svg = $('#svg'), fig = $('#fig'), cmdBox = $('#cmd');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const KEY = 'vehinh-geogebra-v1';
+
+  // ---------------- Lời dặn cho Claude ----------------
+  const RULES = `QUY TẮC DỰNG HÌNH ĐỘNG
+- Chỉ vài điểm tự do (thường 2–4), viết bằng toạ độ số, ví dụ A = (0, 0). Mọi đối tượng khác PHẢI định nghĩa bằng lệnh từ các đối tượng đã có, để khi kéo điểm tự do mọi quan hệ của đề (thuộc, vuông góc, song song, trung điểm, tiếp tuyến, giao điểm…) vẫn đúng. Tuyệt đối không ghi toạ độ tính sẵn cho điểm phụ thuộc.
+- Điểm chạy trên một đường (điểm bất kỳ trên đường tròn, trên nửa đường tròn, trên đoạn…): X = Point(đường) ## at(x, y), với at là vị trí ban đầu gần đúng.
+- Chọn toạ độ ban đầu thoả MỌI điều kiện của đề (tam giác nhọn, AB < AC, M nằm ngoài đường tròn…), hình cân đối, dễ nhìn, toạ độ trong khoảng -10..10, bán kính khoảng 3–5. Tránh trường hợp đặc biệt đề không nói (tam giác cân, vuông, ba điểm thẳng hàng, điểm trùng).
+- Đề cho số đo cụ thể thì dựng đúng số đo đó (Circle(A, 6), Rotate(B, 60°, A)…).
+- Ràng buộc thường gặp:
+  • Tam giác vuông tại A: A, B tự do; C = Point(PerpendicularLine(A, Line(A, B))) ## at(..)
+  • Tam giác cân tại A: B, C tự do; A = Point(PerpendicularBisector(B, C)) ## at(..)
+  • Tam giác đều ABC: C = Rotate(B, 60°, A)
+  • Hình vuông ABCD (A, B tự do): C = Rotate(A, -90°, B), D = Rotate(B, 90°, A)
+  • Hình bình hành ABCD: D = A + C - B
+  • Đa giác nội tiếp (O): các đỉnh tự do rồi c = Circle(A, B, C), O = Center(c); hoặc O tự do, c = Circle(O, 3), các đỉnh = Point(c) ## at(..)
+  • Đường kính AB của (O): B = Reflect(A, O)
+  • Tiếp tuyến tại A của (O): PerpendicularLine(A, Line(O, A))
+  • Hai tiếp điểm A, B kẻ từ M ở ngoài đường tròn c tâm O:
+      A = Rotate(O + Radius(c) * UnitVector(Vector(O, M)), acos(Radius(c) / Distance(O, M)), O)
+      B = Reflect(A, Line(O, M))
+  • Chân đường vuông góc từ A xuống BC: H = ClosestPoint(Line(B, C), A)
+- GIAO ĐIỂM:
+  • Hai đường thẳng: Intersect(d1, d2) (Segment/Ray cũng được nếu giao nằm trên chúng).
+  • Có đường tròn thì BẮT BUỘC có điểm tham chiếu: Intersect(c, d, P) là giao điểm GẦN P nhất; P là một điểm đã có hoặc toạ độ hằng (x, y) gần vị trí mong muốn. Đối số đường phải là Line(…) hoặc Circle(…), không dùng Segment, Ray hay cung.
+  • Giao điểm THỨ HAI khi đã biết một giao điểm X: đường thẳng d qua X cắt (O) tại điểm thứ hai = Reflect(X, PerpendicularLine(O, d)); hai đường tròn tâm O1, O2 cắt nhau tại X và điểm thứ hai = Reflect(X, Line(O1, O2)).
+- ĐẶT TÊN: điểm bắt đầu bằng CHỮ HOA (A, B, H, M_1, A'); điểm có chỉ số viết A_1, không viết A1. Đối tượng khác bắt đầu bằng chữ thường (c, d1, s1, g1, k). Không dùng tên x, y, z, e, i, pi hay tên lệnh. Mỗi tên chỉ định nghĩa một lần và chỉ dùng tên đã định nghĩa ở các dòng PHÍA TRÊN.
+- HÌNH ĐƠN GIẢN, ĐÚNG ĐỀ: chỉ vẽ những gì đề nhắc tới ở tất cả các câu (a, b, c…): các điểm, các cạnh bằng Segment, đường thẳng, đường tròn, đoạn nối, đường kẻ thêm mà đề yêu cầu. Đối tượng trung gian chỉ dùng để dựng thì thêm ## hide. Có thể lồng lệnh, ví dụ Intersect(Line(A, B), Line(C, D)).
+- KIỂU NÉT như hình trong sách: các cạnh của HÌNH CHÍNH mà đề cho đầu tiên (ba cạnh tam giác ABC, bốn cạnh tứ giác ABCD…) thêm ## main để vẽ nét đậm; mọi đoạn, đường kẻ thêm khác (đường cao, trung tuyến, tiếp tuyến, đoạn nối…) để nét thường, không ghi main. Đề chỉ có đường tròn và các tiếp tuyến, cát tuyến thì không cần main.
+- GÓC VUÔNG: mỗi góc vuông đề nói tới hoặc có sẵn theo cách dựng (chân đường cao, hai đường vuông góc, tiếp tuyến với bán kính tại tiếp điểm, góc nội tiếp chắn nửa đường tròn, tam giác vuông) thì đánh dấu bằng một dòng  g1 = Angle(P, V, Q)  với V là ĐỈNH góc vuông viết ở GIỮA, P và Q là hai điểm nằm trên hai cạnh của góc; hình sẽ hiện ô vuông nhỏ ở đỉnh. KHÔNG thêm trang trí khác: không đánh dấu góc không vuông, không tô màu, không gạch đoạn bằng nhau, không vẽ đường tròn hay đoạn thẳng mà đề không nói tới.
+- Hình không gian: vẽ hình biểu diễn phẳng (phối cảnh) bằng điểm 2D, cạnh khuất dùng ## dash.
+
+LỆNH ĐƯỢC PHÉP (cú pháp GeoGebra tiếng Anh, chỉ dùng đúng các lệnh này):
+Điểm: (x, y); Point(đường); Midpoint(A, B); Midpoint(đoạn); Intersect(d1, d2); Intersect(a, b, P); ClosestPoint(đường, P); Center(c); TriangleCenter(A, B, C, n) với n = 1 tâm nội tiếp, 2 trọng tâm, 3 tâm ngoại tiếp, 4 trực tâm; Centroid(đa giác)
+Đường: Line(A, B); Line(P, d) (qua P song song d); Segment(A, B); Ray(A, B); PerpendicularLine(P, d); PerpendicularBisector(A, B); AngleBisector(A, B, C) (phân giác góc ABC)
+Đường tròn, cung: Circle(O, r); Circle(O, A); Circle(A, B, C); Incircle(A, B, C); Semicircle(A, B) (nửa bên trái khi đi từ A đến B); CircularArc(O, A, B); CircumcircularArc(A, B, C); Arc(c, A, B) (ngược chiều kim đồng hồ từ A đến B)
+Đa giác (chỉ dùng khi cần cho lệnh khác, ví dụ Centroid; cạnh vẽ bằng Segment): Polygon(A, B, C, …)
+Góc: Angle(A, B, C) (góc ABC, đỉnh B ở giữa; dùng để đánh dấu góc vuông, hoặc khi cần cho lệnh khác)
+Biến hình (cho điểm, đường, đường tròn, đa giác): Reflect(X, d); Reflect(X, O); Rotate(X, góc, O); Dilate(X, k, O); Translate(X, Vector(A, B))
+Số, vectơ: Distance(A, B); Distance(A, d); Length(đoạn); Radius(c); x(A); y(A); Vector(A, B); UnitVector(v); PerpendicularVector(v); sqrt, abs, sin, cos, tan, asin, acos, atan; phép + - * / ^; góc theo độ viết 60°.
+
+TUỲ CHỌN sau ## (cách nhau bằng dấu cách):
+main = cạnh của hình chính, vẽ nét đậm · hide = ẩn (đối tượng trung gian chỉ để dựng) · dash = nét đứt (cạnh khuất của hình không gian) · label = hiện tên đường thẳng/đường tròn khi đề gọi tên nó (ví dụ đường thẳng d) · nolabel = ẩn tên điểm · at(x, y) = vị trí ban đầu của điểm Point(…). Không dùng tuỳ chọn nào khác.`;
+
+  const FORMAT = `KHUÔN DẠNG TRẢ LỜI (bắt buộc; văn bản thuần: không markdown, không \`\`\`, không LaTeX, không thêm lời nào ngoài các mục; dòng đầu tiên là @DE_BAI):
+@DE_BAI
+<chép lại đề bài thật chính xác, giữ nguyên tên điểm và ký hiệu; công thức viết dạng chữ, ví dụ MH.MO = MD.MC, góc ABC = 90°>
+@PHAN_TICH
+<2–5 câu: hình gồm những gì, điểm nào tự do, điểm nào phụ thuộc, chọn toạ độ ban đầu thế nào cho đúng điều kiện đề>
+@KE_HOACH
+1. <bước dựng, ngắn gọn, nói rõ dựng bằng cách nào>
+2. …
+@LENH
+<mỗi dòng một đối tượng:  Tên = Lệnh   hoặc   Tên = Lệnh ## tuỳ chọn>
+@HET
+
+VÍ DỤ (chỉ minh hoạ khuôn dạng):
+@DE_BAI
+Cho tam giác ABC vuông tại A, đường cao AH. Gọi M là trung điểm của BC.
+@PHAN_TICH
+A, B tự do; C chạy trên đường thẳng vuông góc với AB tại A nên góc A luôn vuông. H là chân đường vuông góc từ A, M là trung điểm BC. Ba cạnh tam giác ABC là hình chính; AH, AM là đường kẻ thêm.
+@KE_HOACH
+1. Lấy A, B tự do; dựng đường vuông góc với AB tại A (ẩn) và lấy C trên đó.
+2. Nối các cạnh AB, BC, CA (nét đậm); đánh dấu góc vuông tại A.
+3. H là hình chiếu của A trên BC; nối AH, đánh dấu góc vuông tại H.
+4. M là trung điểm BC; nối AM.
+@LENH
+A = (0, 0)
+B = (6, 0)
+d1 = PerpendicularLine(A, Line(A, B)) ## hide
+C = Point(d1) ## at(0, 4)
+s1 = Segment(A, B) ## main
+s2 = Segment(B, C) ## main
+s3 = Segment(C, A) ## main
+g1 = Angle(B, A, C)
+H = ClosestPoint(Line(B, C), A)
+s4 = Segment(A, H)
+g2 = Angle(A, H, C)
+M = Midpoint(B, C)
+s5 = Segment(A, M)
+@HET`;
+
+  // Kiểu "đơn giản": thay hai quy tắc về nét đậm và dấu góc vuông bằng lời dặn chỉ vẽ đúng những gì đề nêu
+  const PLAIN_RULE = `- KIỂU VẼ ĐƠN GIẢN (người dùng đã chọn): vẽ như một người tự vẽ hình theo đề. Chỉ dựng đúng các điểm, đoạn, đường, đường tròn mà đề bài nêu (kể cả những đường cần có để thấy giao điểm, chân đường vuông góc, tiếp điểm mà đề nhắc tới). KHÔNG nối thêm đoạn hay kẻ thêm đường phụ mà đề không nói tới, KHÔNG đánh dấu góc (không viết dòng Angle nào chỉ để trang trí), KHÔNG ghi ## main. Đường chỉ dùng để dựng mà đề không nói tới thì thêm ## hide. Các ví dụ bên dưới vẽ theo kiểu sách: với kiểu đơn giản hãy bỏ ## main và các dòng Angle đánh dấu góc vuông.`;
+  function rules() {
+    if (G.getStyle() !== 'plain') return RULES;
+    const out = [];
+    for (const l of RULES.split('\n')) {
+      if (l.startsWith('- KIỂU NÉT')) out.push(PLAIN_RULE);
+      else if (!l.startsWith('- GÓC VUÔNG')) out.push(l);
+    }
+    return out.join('\n');
+  }
+  function mainPrompt(note, hasImage) {
+    return `Bạn là giáo viên Toán giỏi hình học phẳng và thành thạo GeoGebra.
+${hasImage === 'maybe' ? 'Nếu có ảnh đính kèm thì đó là đề bài hình học (có thể chụp từ sách, vở hoặc màn hình); nếu không có ảnh thì đề bài nằm ở cuối tin nhắn này.' : hasImage ? 'Ảnh đính kèm là một đề bài hình học (có thể chụp từ sách, vở hoặc màn hình).' : 'Đề bài hình học nằm ở cuối tin nhắn này.'}
+Nhiệm vụ:
+1) Đọc và chép lại đề thật chính xác. Nếu ảnh có nhiều bài, chọn bài hình học (hoặc bài người dùng chỉ định) và nói rõ trong @PHAN_TICH.
+2) Phân tích hình và lập kế hoạch dựng hình từng bước, bằng tiếng Việt.
+3) Viết danh sách lệnh GeoGebra dựng hình ĐỘNG: khi kéo các điểm tự do, mọi quan hệ trong đề vẫn đúng.
+Nếu ảnh không phải đề hình học hoặc không đọc được, giải thích ngắn trong @PHAN_TICH và để trống mục @LENH.
+
+${rules()}
+
+${FORMAT}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}`;
+  }
+  const numbered = t => t.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
+  function repairPrompt(errs) {
+    return `Bạn là giáo viên Toán thành thạo GeoGebra. Danh sách lệnh dựng hình động dưới đây (tập con cú pháp GeoGebra) bị lỗi khi chạy. Hãy sửa để hình đúng đề và không còn lỗi.
+
+${rules()}
+
+ĐỀ BÀI:
+${state.problem || '(không có)'}
+
+KẾ HOẠCH HIỆN TẠI:
+${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+DANH SÁCH LỆNH HIỆN TẠI (số ở đầu dòng chỉ để tham chiếu, KHÔNG viết lại số dòng):
+${numbered(state.text)}
+
+LỖI KHI CHẠY:
+${errs.map(e => `- Dòng ${e.line}${e.name ? ' (' + e.name + ')' : ''}: ${e.msg}`).join('\n')}
+
+Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào khác:
+@KE_HOACH
+1. … (giữ nguyên, hoặc cập nhật nếu cách dựng thay đổi)
+@LENH
+<TOÀN BỘ danh sách lệnh đã sửa>
+@HET`;
+  }
+  function refinePrompt(req) {
+    return `Bạn là giáo viên Toán thành thạo GeoGebra. Dưới đây là đề bài và danh sách lệnh dựng hình động hiện có (tập con cú pháp GeoGebra). Người dùng muốn chỉnh hình theo yêu cầu ở cuối. Hãy sửa hoặc thêm lệnh cho phù hợp, giữ nguyên tên các đối tượng không liên quan.
+
+${rules()}
+
+ĐỀ BÀI:
+${state.problem || '(không có)'}
+
+KẾ HOẠCH HIỆN TẠI:
+${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+DANH SÁCH LỆNH HIỆN TẠI:
+${state.text}
+
+YÊU CẦU CỦA NGƯỜI DÙNG:
+${req}
+
+Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào khác:
+@PHAN_TICH
+<1–3 câu: đã thay đổi gì>
+@KE_HOACH
+1. … (kế hoạch đầy đủ sau khi chỉnh)
+@LENH
+<TOÀN BỘ danh sách lệnh sau khi chỉnh>
+@HET`;
+  }
+
+  // ---------------- Ví dụ mẫu ----------------
+  const SAMPLE = {
+    problem: 'Từ điểm M nằm ngoài đường tròn (O; R), kẻ hai tiếp tuyến MA, MB với đường tròn (A, B là các tiếp điểm). Gọi H là giao điểm của MO và AB. Vẽ đường kính AC; MC cắt (O) tại điểm thứ hai D.\na) Chứng minh bốn điểm M, A, O, B cùng thuộc một đường tròn.\nb) Chứng minh MH.MO = MD.MC.\nc) Chứng minh góc MHD = góc MCO.',
+    analysis: 'O và M là hai điểm tự do; đường tròn (O) có bán kính 3. Hai tiếp điểm dựng bằng phép quay nên MA, MB luôn là tiếp tuyến khi kéo M. C đối xứng với A qua O, D là giao điểm thứ hai của MC với (O).',
+    plan: [
+      'Lấy tâm O(0; 0), vẽ đường tròn (O) bán kính 3; lấy M tự do bên ngoài.',
+      'Dựng tiếp điểm A bằng cách quay điểm trên tia OM một góc arccos(R/OM) quanh O; B đối xứng với A qua đường thẳng OM.',
+      'Nối hai tiếp tuyến MA, MB (nét đậm); nối OA, OB, MO, AB; H là giao điểm của MO và AB. Đánh dấu các góc vuông tại A, B, H.',
+      'C đối xứng với A qua O (đường kính AC); nối MC.',
+      'D là giao điểm thứ hai của MC với (O): lấy đối xứng của C qua đường vuông góc với MC kẻ từ O.',
+      'Nối HD (câu c).',
+    ],
+    text: `O = (0, 0)
+c = Circle(O, 3)
+M = (-7.2, 0.8)
+A = Rotate(O + Radius(c) * UnitVector(Vector(O, M)), acos(Radius(c) / Distance(O, M)), O)
+B = Reflect(A, Line(O, M))
+s1 = Segment(M, A) ## main
+s2 = Segment(M, B) ## main
+s3 = Segment(O, A)
+s4 = Segment(O, B)
+s5 = Segment(M, O)
+s6 = Segment(A, B)
+g1 = Angle(M, A, O)
+g2 = Angle(O, B, M)
+H = Intersect(Line(M, O), Line(A, B))
+g3 = Angle(A, H, M)
+C = Reflect(A, O)
+s7 = Segment(A, C)
+s8 = Segment(M, C)
+D = Reflect(C, PerpendicularLine(O, Line(M, C)))
+s9 = Segment(H, D)`,
+  };
+
+  // ---------------- Trạng thái ----------------
+  const state = { cons: null, text: '', baseText: '', problem: '', analysis: '', plan: [], axes: false, sample: true,
+    undo: [], image: null, ctl: null, busy: false };
+  const V = { cx: 0, cy: 0, s: 40 };
+  let fnameProblem = null; // đề bài lúc người dùng gõ tên file (đề đổi thì bỏ tên đó)
+  let W = 600, H = 400;
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ problem: state.problem, analysis: state.analysis, plan: state.plan,
+        text: state.text, base: state.baseText, axes: state.axes, sample: state.sample, note: $('#note').value }));
+    } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  // ---------------- Vẽ ----------------
+  const toS = p => [W / 2 + (p.x - V.cx) * V.s, H / 2 - (p.y - V.cy) * V.s];
+  const toW = (x, y) => ({ x: V.cx + (x - W / 2) / V.s, y: V.cy - (y - H / 2) / V.s });
+  const n1 = v => Math.round(v * 10) / 10;
+  const stroke = s => `stroke-width="${(s.thick * 0.6).toFixed(2)}"${s.dash ? ' stroke-dasharray="6 4"' : ''}`;
+
+  function measure() {
+    const r = svg.getBoundingClientRect();
+    W = Math.max(200, r.width); H = Math.max(200, r.height);
+  }
+  function gridSvg() {
+    let step = 1;
+    while (step * V.s < 16) step *= String(step)[0] === '2' ? 2.5 : 2; // 1, 2, 5, 10, 20, 50…
+    const x0 = V.cx - W / 2 / V.s, x1 = V.cx + W / 2 / V.s, y0 = V.cy - H / 2 / V.s, y1 = V.cy + H / 2 / V.s;
+    let a = '', b = '', nums = '';
+    for (let i = Math.ceil(x0 / step); i * step <= x1; i++) {
+      const sx = n1(toS({ x: i * step, y: 0 })[0]);
+      if (i % 5 === 0) b += `M${sx} 0V${H}`; else a += `M${sx} 0V${H}`;
+      if (state.axes && i % 5 === 0 && i !== 0) { const sy = Math.min(H - 6, Math.max(14, toS({ x: 0, y: 0 })[1] + 15)); nums += `<text class="axn" x="${sx}" y="${n1(sy)}" text-anchor="middle">${G.fmt(i * step, 2)}</text>`; }
+    }
+    for (let j = Math.ceil(y0 / step); j * step <= y1; j++) {
+      const sy = n1(toS({ x: 0, y: j * step })[1]);
+      if (j % 5 === 0) b += `M0 ${sy}H${W}`; else a += `M0 ${sy}H${W}`;
+      if (state.axes && j % 5 === 0 && j !== 0) { const sx = Math.min(W - 8, Math.max(24, toS({ x: 0, y: 0 })[0] - 6)); nums += `<text class="axn" x="${n1(sx)}" y="${sy + 4}" text-anchor="end">${G.fmt(j * step, 2)}</text>`; }
+    }
+    if (!state.axes) return '';
+    let h = `<path class="g1" d="${a}"/><path class="g2" d="${b}"/>`;
+    {
+      const [ox, oy] = toS({ x: 0, y: 0 });
+      h += `<path class="ax" d="M0 ${n1(oy)}H${W}M${n1(ox)} 0V${H}"/>` + nums;
+    }
+    return h;
+  }
+  function clipLine(l) {
+    if (l.k === 'seg') return [l.p, l.q];
+    const pad = 40 / V.s, x0 = V.cx - W / 2 / V.s - pad, x1 = V.cx + W / 2 / V.s + pad;
+    const y0 = V.cy - H / 2 / V.s - pad, y1 = V.cy + H / 2 / V.s + pad;
+    const d = { x: l.q.x - l.p.x, y: l.q.y - l.p.y };
+    let t0 = l.k === 'ray' ? 0 : -Infinity, t1 = Infinity;
+    const P = [-d.x, d.x, -d.y, d.y], Q = [l.p.x - x0, x1 - l.p.x, l.p.y - y0, y1 - l.p.y];
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(P[i]) < 1e-14) { if (Q[i] < 0) return null; continue; }
+      const r = Q[i] / P[i];
+      if (P[i] < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+    }
+    if (!(t0 < t1)) return null;
+    return [{ x: l.p.x + d.x * t0, y: l.p.y + d.y * t0 }, { x: l.p.x + d.x * t1, y: l.p.y + d.y * t1 }];
+  }
+  function labelSvg(name, x, y, cls) {
+    const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/);
+    const body = m ? `${esc(m[1])}<tspan dy="4" font-size="11">${esc(m[2])}</tspan>` : esc(name);
+    return `<text class="lbl${cls ? ' ' + cls : ''}" x="${n1(x)}" y="${n1(y)}" text-anchor="middle">${body}</text>`;
+  }
+  function render() {
+    measure();
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const C = state.cons;
+    let fill = '', ang = '', cur = '', lin = '', bold = '', pts = '', lbl = '';
+    let count = 0;
+    if (C) {
+      const vis = [];
+      for (const o of C.objs) if (o.type === 'point' && o.val && G.styleOf(o).show) vis.push(toS(o.val));
+      const cx = vis.reduce((s, p) => s + p[0], 0) / (vis.length || 1), cy = vis.reduce((s, p) => s + p[1], 0) / (vis.length || 1);
+      for (const o of C.objs) {
+        if (o.err || !o.val || !o.type) continue;
+        count++;
+        const s = G.styleOf(o), v = o.val;
+        if (!s.show) continue;
+        const r = s.role;
+        if (o.type === 'point') {
+          const [x, y] = toS(v);
+          // quầng mờ chỉ có trên trang, để biết điểm nào kéo được (file GeoGebra không có)
+          if (o.kind !== 'dep') pts += `<circle class="f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
+          pts += `<circle class="pt f-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${(s.size * 0.85).toFixed(1)}"/>`;
+          if (s.label) {
+            let dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy);
+            if (l < 1) { dx = 0.7; dy = -0.7; l = 1; }
+            lbl += labelSvg(o.name, x + dx / l * 15, y + dy / l * 15 + 5, r === 'pt' ? '' : 'c-' + r);
+          }
+        } else if (v.t === 'line') {
+          const c = clipLine(v);
+          if (!c) continue;
+          const [a, b] = c.map(toS);
+          const ln = `<line class="s-${r}" x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" ${stroke(s)} stroke-linecap="round"/>`;
+          if (s.main) bold += ln; else lin += ln;
+          if (s.ticks && v.k === 'seg') {
+            const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+            for (let k = 0; k < s.ticks; k++) {
+              const off = (k - (s.ticks - 1) / 2) * 5, px = mx + ux * off, py = my + uy * off;
+              lin += `<line class="s-${r}" x1="${n1(px - uy * 6)}" y1="${n1(py + ux * 6)}" x2="${n1(px + uy * 6)}" y2="${n1(py - ux * 6)}" stroke-width="1.6"/>`;
+            }
+          }
+          if (s.label) {
+            const t = v.k === 'seg' ? 0.5 : 0.85, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+            lbl += labelSvg(o.name, x + 10, y - 8, 'sm');
+          }
+        } else if (v.t === 'circ') {
+          const [x, y] = toS(v.c);
+          cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${n1(v.r * V.s)}" fill="none" ${stroke(s)}/>`;
+          if (s.label) lbl += labelSvg(o.name, x + (v.r * V.s + 12) * 0.7, y - (v.r * V.s + 12) * 0.7, 'sm');
+        } else if (v.t === 'arc') {
+          const S = toS({ x: v.c.x + v.r * Math.cos(v.a1), y: v.c.y + v.r * Math.sin(v.a1) });
+          const E = toS({ x: v.c.x + v.r * Math.cos(v.a2), y: v.c.y + v.r * Math.sin(v.a2) });
+          const R = n1(v.r * V.s), big = v.a2 - v.a1 > Math.PI ? 1 : 0;
+          if (v.a2 - v.a1 > 2 * Math.PI - 1e-9) {
+            const [x, y] = toS(v.c);
+            cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${R}" fill="none" ${stroke(s)}/>`;
+          } else cur += `<path class="s-${r}" d="M${n1(S[0])} ${n1(S[1])}A${R} ${R} 0 ${big} 0 ${n1(E[0])} ${n1(E[1])}" fill="none" ${stroke(s)}/>`;
+        } else if (v.t === 'poly') {
+          const poly = `<polygon class="s-${r}" points="${v.pts.map(p => toS(p).map(n1).join(',')).join(' ')}" fill="none" ${stroke(s)} stroke-linejoin="round"/>`;
+          if (s.main) bold += poly; else fill += poly;
+        } else if (v.t === 'ang' && v.B) {
+          let a0 = v.s, sw = v.v;
+          if (sw > Math.PI) { a0 = v.s + sw; sw = 2 * Math.PI - sw; }
+          const [bx, by] = toS(v.B);
+          if (Math.abs(sw - Math.PI / 2) < 1e-7) {
+            const q = 10, u1 = [Math.cos(a0), -Math.sin(a0)], u2 = [Math.cos(a0 + sw), -Math.sin(a0 + sw)];
+            ang += `<path class="s-${r}" fill="none" stroke-width="1.2" d="M${n1(bx)} ${n1(by)}L${n1(bx + u1[0] * q)} ${n1(by + u1[1] * q)}L${n1(bx + (u1[0] + u2[0]) * q)} ${n1(by + (u1[1] + u2[1]) * q)}L${n1(bx + u2[0] * q)} ${n1(by + u2[1] * q)}Z"/>`;
+          } else {
+            const q = 20, p1 = [bx + Math.cos(a0) * q, by - Math.sin(a0) * q], p2 = [bx + Math.cos(a0 + sw) * q, by - Math.sin(a0 + sw) * q];
+            ang += `<path class="s-${r}" fill="none" stroke-width="1.2" d="M${n1(bx)} ${n1(by)}L${n1(p1[0])} ${n1(p1[1])}A${q} ${q} 0 0 0 ${n1(p2[0])} ${n1(p2[1])}Z"/>`;
+          }
+          if (s.label) {
+            const m = a0 + sw / 2;
+            lbl += labelSvg(`${G.fmt(sw * 180 / Math.PI, 1)}°`, bx + Math.cos(m) * 36, by - Math.sin(m) * 36 + 4, 'sm');
+          }
+        }
+      }
+    }
+    svg.innerHTML = gridSvg() + fill + ang + cur + lin + bold + pts + lbl;
+    const errs = C ? C.errors.length : 0;
+    $('#count').textContent = C ? `${count} đối tượng${errs ? ` · ${errs} lỗi` : ''}` : '';
+  }
+  let raf = 0;
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+
+  function fit() {
+    measure();
+    const C = state.cons, xs = [], ys = [];
+    const add = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) { xs.push(x); ys.push(y); } };
+    if (C) for (const o of C.objs) {
+      if (o.err || !o.val || !G.styleOf(o).show) continue;
+      const v = o.val;
+      if (v.t === 'pt' && o.type === 'point') add(v.x, v.y);
+      else if (v.t === 'line') { add(v.p.x, v.p.y); if (v.k === 'seg') add(v.q.x, v.q.y); }
+      else if (v.t === 'circ' || v.t === 'arc') { add(v.c.x - v.r, v.c.y - v.r); add(v.c.x + v.r, v.c.y + v.r); }
+      else if (v.t === 'poly') v.pts.forEach(p => add(p.x, p.y));
+    }
+    if (!xs.length) { V.cx = 0; V.cy = 0; V.s = Math.min(W, H) / 12; return; }
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const bw = Math.max(x1 - x0, 2), bh = Math.max(y1 - y0, 2);
+    V.s = Math.min((W - 110) / bw, (H - 90) / bh);
+    V.cx = (x0 + x1) / 2 - 12 / V.s; // chừa lề đỏ bên trái
+    V.cy = (y0 + y1) / 2 - 8 / V.s;  // chừa dòng gợi ý phía dưới
+  }
+  const viewRect = () => ({ xmin: V.cx - W / 2 / V.s, xmax: V.cx + W / 2 / V.s, ymin: V.cy - H / 2 / V.s, ymax: V.cy + H / 2 / V.s, axes: state.axes });
+
+  // ---------------- Lệnh, kế hoạch, lỗi ----------------
+  function setCommands(text, { fitView = true, base = true } = {}) {
+    state.text = text;
+    if (base) state.baseText = text;
+    if (cmdBox.value !== text) cmdBox.value = text;
+    state.cons = G.build(text);
+    state.undo = [];
+    if (fitView) fit();
+    render();
+    renderErrors();
+    save();
+  }
+  function renderErrors() {
+    const errs = state.cons ? state.cons.errors : [];
+    $('#errs').innerHTML = errs.map(e => `<li><b>Dòng ${e.line}${e.name ? ' · ' + esc(e.name) : ''}:</b> ${esc(e.msg)}</li>`).join('');
+    $('#bFix').hidden = !errs.length;
+  }
+  function renderPlan() {
+    $('#prob').textContent = state.problem || 'Chưa có đề bài.';
+    if (fnameProblem !== null && fnameProblem !== state.problem) { $('#fname').value = ''; fnameProblem = null; }
+    $('#ana').textContent = state.analysis || '';
+    $('#plan').innerHTML = state.plan.map(p => `<li>${esc(p)}</li>`).join('');
+    $('#sampleTag').hidden = !state.sample;
+  }
+  function sections(text) {
+    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|HET)\b[^\n]*$/gmi, marks = [];
+    let m;
+    while ((m = re.exec(text))) marks.push({ k: m[1].toUpperCase(), s: m.index, e: m.index + m[0].length });
+    const out = {};
+    marks.forEach((mk, i) => {
+      if (mk.k === 'HET') { out.HET = true; return; }
+      out[mk.k] = text.slice(mk.e, i + 1 < marks.length ? marks[i + 1].s : text.length).replace(/^\s*\n/, '').replace(/\s+$/, '');
+    });
+    return out;
+  }
+  function planItems(s) {
+    const items = [];
+    s.split('\n').forEach(l => {
+      const t = l.trim();
+      if (!t) return;
+      const m = t.match(/^(?:bước\s*)?\d+\s*[.):]\s*(.*)$/i);
+      if (m) items.push(m[1]);
+      else if (items.length) items[items.length - 1] += ' ' + t;
+      else items.push(t.replace(/^[-•]\s*/, ''));
+    });
+    return items;
+  }
+  const cleanCmds = s => s.split('\n').filter(l => !/^\s*```/.test(l)).join('\n').trim();
+
+  // ---------------- Kéo thả, phóng to ----------------
+  const ptrs = new Map();
+  let mode = null, drag = null, pan = null, pinch = null;
+  const evPos = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function hit(p, rad) {
+    let best = null, bd = rad;
+    for (const o of state.cons ? state.cons.objs : []) {
+      if (o.err || !o.val || !(o.kind === 'free' || o.kind === 'path') || !G.styleOf(o).show) continue;
+      const [x, y] = toS(o.val), d = Math.hypot(x - p.x, y - p.y);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  function pushUndo() {
+    state.undo.push(G.snapshot(state.cons));
+    if (state.undo.length > 60) state.undo.shift();
+  }
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    fig.classList.remove('dragging');
+    state.text = G.syncText(state.cons);
+    cmdBox.value = state.text;
+    save();
+  }
+  svg.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const p = evPos(e);
+    ptrs.set(e.pointerId, p);
+    try { svg.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+    if (ptrs.size === 1) {
+      const o = hit(p, e.pointerType === 'mouse' ? 14 : 26);
+      if (o) { mode = 'drag'; drag = o; pushUndo(); fig.classList.add('dragging'); }
+      else { mode = 'pan'; pan = { p, cx: V.cx, cy: V.cy }; }
+    } else if (ptrs.size === 2) {
+      endDrag();
+      const [a, b] = [...ptrs.values()], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      mode = 'pinch';
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: V.s, w: toW(m.x, m.y) };
+    }
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    const p = evPos(e);
+    if (!ptrs.has(e.pointerId)) {
+      if (e.pointerType === 'mouse') svg.style.cursor = hit(p, 14) ? 'pointer' : '';
+      return;
+    }
+    ptrs.set(e.pointerId, p);
+    if (mode === 'drag' && drag) { G.dragTo(state.cons, drag, toW(p.x, p.y)); schedule(); }
+    else if (mode === 'pan' && pan) { V.cx = pan.cx - (p.x - pan.p.x) / V.s; V.cy = pan.cy + (p.y - pan.p.y) / V.s; schedule(); }
+    else if (mode === 'pinch' && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      V.s = Math.min(4000, Math.max(2, pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+      V.cx = pinch.w.x - (m.x - W / 2) / V.s; V.cy = pinch.w.y + (m.y - H / 2) / V.s;
+      schedule();
+    }
+  });
+  const up = e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (mode === 'drag') endDrag();
+    if (!ptrs.size) mode = null;
+    else if (mode === 'pinch' && ptrs.size === 1) { const q = [...ptrs.values()][0]; mode = 'pan'; pan = { p: q, cx: V.cx, cy: V.cy }; }
+  };
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', up);
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = evPos(e), w = toW(p.x, p.y);
+    V.s = Math.min(4000, Math.max(2, V.s * Math.exp(-e.deltaY * 0.0015)));
+    V.cx = w.x - (p.x - W / 2) / V.s; V.cy = w.y + (p.y - H / 2) / V.s;
+    schedule();
+  }, { passive: false });
+  new ResizeObserver(() => schedule()).observe(fig);
+
+  function undo() {
+    const snap = state.undo.pop();
+    if (!snap || !state.cons) return;
+    G.restore(state.cons, snap);
+    state.text = G.syncText(state.cons);
+    cmdBox.value = state.text;
+    render();
+    save();
+  }
+  $('#bUndo').onclick = undo;
+  $('#bFit').onclick = () => { fit(); render(); };
+
+  // ---------------- Kiểu hình: như sách / đơn giản / tô màu ----------------
+  const STYLE_K = 'vehinh-kieu-hinh';
+  const KIEU_MSG = {
+    book: 'Kiểu như sách: cạnh hình chính nét đậm, đường phụ nét mảnh, có dấu góc vuông.',
+    plain: 'Kiểu đơn giản: mọi nét đen và dày bằng nhau, không nét đậm, không dấu góc vuông. Từ lần đọc đề sau, AI chỉ vẽ đúng những gì đề nêu; muốn bỏ các đường đã vẽ thêm ở hình này, bấm “Đọc đề và vẽ hình” lại.',
+    color: 'Kiểu tô màu: hình chính màu xanh, đường tròn và dấu góc vuông màu đỏ, đường phụ màu xám. Hợp để giảng bài hoặc chiếu lên màn hình.',
+  };
+  function setKieu(n, announce) {
+    n = G.setStyle(n);
+    try { localStorage.setItem(STYLE_K, n); } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
+    document.body.dataset.kieu = n;
+    document.querySelectorAll('#kieu [data-kieu]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kieu === n)));
+    if (state.cons) render();
+    if (announce) $('#xnote').textContent = KIEU_MSG[n];
+  }
+  document.body.dataset.pts = window.VH_PLAIN_POINTS ? 'plain' : '';
+  document.querySelectorAll('#kieu [data-kieu]').forEach(b => { b.onclick = () => setKieu(b.dataset.kieu, true); });
+  setKieu((() => { try { return localStorage.getItem(STYLE_K) || 'book'; } catch (e) { return 'book'; } })(), false);
+  $('#bReset').onclick = () => { if (state.baseText) setCommands(state.baseText); };
+  $('#bAxes').onclick = () => {
+    state.axes = !state.axes;
+    $('#bAxes').setAttribute('aria-pressed', String(state.axes));
+    render();
+    save();
+  };
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); }
+  });
+  $('#bApply').onclick = () => { state.sample = false; renderPlan(); setCommands(cmdBox.value); };
+  cmdBox.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') $('#bApply').click(); });
+
+  // ---------------- Ảnh đề bài ----------------
+  let thumbUrl = null;
+  async function toJpeg(blob, maxSide) {
+    const bmp = await createImageBitmap(blob);
+    const k = Math.min(1, (maxSide || 1e9) / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('jpeg'))), 'image/jpeg', 0.9));
+  }
+  async function setImage(file) {
+    if (!file || !/^image\//.test(file.type || 'image/')) return status('err', 'Hãy chọn một file ảnh.');
+    let blob = file;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+      try { blob = await toJpeg(file, 2400); } catch (e) { return status('err', 'Không đọc được định dạng ảnh này. Hãy chọn ảnh JPG hoặc PNG.'); }
+    }
+    state.image = blob;
+    if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+    thumbUrl = URL.createObjectURL(blob);
+    $('#thumbImg').src = thumbUrl;
+    $('#thumb').classList.add('on');
+    $('#drop').hidden = true;
+    status('', 'Đã chọn ảnh. Bấm “Đọc đề và vẽ hình”.');
+  }
+  $('#file').onchange = e => { setImage(e.target.files[0]); e.target.value = ''; };
+  $('#bRmImg').onclick = () => { state.image = null; $('#thumb').classList.remove('on'); $('#drop').hidden = false; status('', ''); };
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) setImage(f); });
+  document.addEventListener('paste', e => {
+    const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
+    if (it) { e.preventDefault(); setImage(it.getAsFile()); }
+  });
+  $('#note').addEventListener('input', () => save());
+
+  // ---------------- Claude ----------------
+  const use = name => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
+  // Bản chạy ngoài Claude có thể gắn một AI khác (ví dụ Gemini, Kimi) qua window.AI_PROVIDER = {label, fn}.
+  // label có thể đổi khi người dùng chọn AI khác, nên AI là đối tượng tự đổi thành tên hiện tại khi ghép chuỗi.
+  const PROVIDER = window.AI_PROVIDER || null;
+  const AI = { toString: () => (PROVIDER ? PROVIDER.label : 'Claude') };
+  const sampleP = PROVIDER ? Promise.resolve(PROVIDER.fn) : use('sample'), downloadsP = use('downloads');
+  const ERR = {
+    not_granted: 'Trang chưa được phép dùng Claude. Tải lại trang và chọn Cho phép khi được hỏi.',
+    sampling_disabled: 'Tài khoản này chưa dùng được Claude trong trang.',
+    not_declared: 'Trang chưa được cấp quyền dùng Claude.',
+    rate_limited: 'Đã gửi quá nhiều yêu cầu hoặc hết lượt dùng. Thử lại sau ít phút.',
+    session_expired: 'Phiên đăng nhập Claude đã hết hạn. Đăng nhập lại rồi thử lại.',
+    image_rejected: 'Ảnh không dùng được (định dạng hoặc kích thước). Hãy chụp lại hoặc chọn ảnh JPG/PNG.',
+    get images_unavailable() { return `Ở đây chưa gửi được ảnh cho ${AI}. Hãy gõ đề bài vào ô chữ.`; },
+    get refused() { return `${AI} không xử lý yêu cầu này. Hãy thử ảnh hoặc đề khác.`; },
+    get empty_completion() { return `${AI} không trả lời. Hãy thử lại.`; },
+    prompt_too_large: 'Nội dung quá dài. Hãy rút gọn đề.',
+    upstream_error: 'Kết nối bị gián đoạn. Bấm thử lại.',
+    cancelled: 'Đã dừng.',
+  };
+  function status(kind, msg) { const el = $('#status'); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = msg; }
+  let tick = 0, t0 = 0, firstText = false, thinking = false, busyLabel = '';
+  function busy(on, label) {
+    state.busy = on;
+    ['#bRun', '#bAsk', '#bFix', '#bApply'].forEach(s => { $(s).disabled = on; });
+    $('#bStop').hidden = !on;
+    $('#busy').classList.toggle('on', on);
+    $('#fig').classList.toggle('busyon', on);
+    clearInterval(tick);
+    if (on) {
+      busyLabel = label; t0 = Date.now(); firstText = false; thinking = false;
+      const upd = () => {
+        const sec = Math.round((Date.now() - t0) / 1000);
+        $('#busyText').textContent = `${firstText ? AI + ' đang viết kế hoạch và lệnh' : thinking ? AI + ' đang suy nghĩ' : busyLabel} · ${sec} giây`;
+      };
+      upd();
+      tick = setInterval(upd, 1000);
+    }
+  }
+  $('#bStop').onclick = () => { if (state.ctl) state.ctl.abort(); };
+
+  async function ask(prompt, opts) {
+    const s = await sampleP;
+    if (!s) throw { code: 'unavailable' };
+    state.ctl = new AbortController();
+    const o = Object.assign({ modelTier: 'complex', cache: false, signal: state.ctl.signal }, opts);
+    if (PROVIDER) o.onThinking = () => { thinking = true; }; // AI suy luận trước khi viết (Kimi): báo cho người dùng biết vẫn đang chạy
+    return s(prompt, o);
+  }
+  const inHost = !!(window.claude && typeof window.claude.use === 'function');
+  function noAiMsg() {
+    return inHost
+      ? 'Claude chưa cho trang này gọi AI với tài khoản đang xem (thường gặp khi trang do tài khoản khác chia sẻ). Dùng mục “Dùng AI khác” ngay bên dưới (ChatGPT, Gemini… đều được): vẫn vẽ được hình và tải file.'
+      : 'Trang đang mở ngoài Claude nên không gọi được AI. Dùng mục “Dùng AI khác” ngay bên dưới.';
+  }
+  function failMsg(e) {
+    if (e && e.code === 'unavailable') return noAiMsg();
+    return (e && e.vi) || (e && ERR[e.code]) || `Có lỗi khi gọi ${AI}. Hãy thử lại.`;
+  }
+  let liveTimer = 0;
+  function onStream(text, withProblem) {
+    firstText = true;
+    const sec = sections(text);
+    if (withProblem && sec.DE_BAI != null) state.problem = sec.DE_BAI;
+    if (sec.PHAN_TICH != null) state.analysis = sec.PHAN_TICH;
+    if (sec.KE_HOACH != null) state.plan = planItems(sec.KE_HOACH);
+    renderPlan();
+    if (sec.LENH != null && !liveTimer) {
+      liveTimer = setTimeout(() => {
+        liveTimer = 0;
+        let t = cleanCmds(sec.LENH);
+        if (!sec.HET) t = t.slice(0, Math.max(0, t.lastIndexOf('\n')));
+        if (t) { state.cons = G.build(t); cmdBox.value = t; fit(); render(); }
+      }, 300);
+    }
+  }
+  function applyFinal(text, label) {
+    clearTimeout(liveTimer); liveTimer = 0;
+    const sec = sections(text);
+    if (sec.PHAN_TICH != null) state.analysis = sec.PHAN_TICH;
+    if (sec.KE_HOACH != null) state.plan = planItems(sec.KE_HOACH);
+    renderPlan();
+    const cmds = sec.LENH != null ? cleanCmds(sec.LENH) : '';
+    if (!cmds) { status('err', `${label}: ${AI} không đưa ra lệnh dựng hình. Xem phần Phân tích, hoặc ghi rõ hơn rồi thử lại.`); return false; }
+    setCommands(cmds);
+    return true;
+  }
+  // sau khi lỗi/dừng giữa chừng: bỏ hình vẽ dở, dựng lại từ lệnh đã có
+  function restoreCmds() {
+    clearTimeout(liveTimer); liveTimer = 0;
+    setCommands(state.text, { base: false });
+  }
+  function report() {
+    const C = state.cons, n = C.objs.filter(o => !o.err).length;
+    if (C.errors.length) {
+      status('err', `Còn ${C.errors.length} dòng lệnh lỗi. Bấm “Nhờ ${AI} sửa lỗi”, hoặc sửa tay ở phần Nâng cao.`);
+      $('#more').open = true;
+    }
+    else status('ok', `Đã dựng ${n} đối tượng. Kéo các điểm có quầng xanh để kiểm tra, rồi bấm “Tải file GeoGebra”.`);
+  }
+
+  // ---- Dùng AI khác (ChatGPT, Gemini, Claude…): chép yêu cầu, dán câu trả lời vào lại ----
+  const narrow = () => matchMedia('(max-width: 979px)').matches;
+  async function copyOut(txt, box) {
+    try { await navigator.clipboard.writeText(txt); box.hidden = true; return true; } catch (e) {
+      box.value = txt; box.hidden = false; box.focus(); box.select(); return false;
+    }
+  }
+  async function external(prompt, what, withImage) {
+    $('#manual').open = true;
+    const ok = await copyOut(prompt, $('#promptBox'));
+    status('', ok
+      ? `Đã chép ${what}. Mở ứng dụng AI (ChatGPT, Gemini, Claude…), tạo cuộc trò chuyện mới${withImage ? ', đính kèm ảnh đề bài (nếu có)' : ''}, dán vào rồi gửi. Sau đó chép câu trả lời và dán vào ô “Dán câu trả lời” bên dưới.`
+      : `Không chép tự động được. Chọn hết đoạn chữ trong ô bên dưới, chép rồi gửi cho AI${withImage ? ' kèm ảnh đề bài' : ''}.`);
+    $('#manual').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const mainExternal = () => {
+    const note = $('#note').value.trim();
+    return external(mainPrompt(note, state.image ? true : 'maybe'), 'yêu cầu đọc đề', true);
+  };
+  $('#bPrompt').onclick = mainExternal;
+  $('#bPaste').onclick = () => {
+    const t = $('#paste').value.trim();
+    if (!t) return $('#paste').focus();
+    const sec = sections(t);
+    if (sec.LENH == null) return status('err', 'Không thấy phần @LENH trong đoạn đã dán. Hãy chép toàn bộ câu trả lời của AI rồi dán lại.');
+    if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
+    state.sample = false;
+    if (!applyFinal(t, 'Câu trả lời đã dán')) return;
+    $('#paste').value = '';
+    $('#promptBox').hidden = true;
+    report();
+    if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  async function runMain() {
+    const note = $('#note').value.trim();
+    const s = await sampleP;
+    if (!s) return mainExternal();
+    if (!state.image && !note) return status('err', 'Hãy chọn ảnh đề bài hoặc gõ đề bài trước.');
+    const opts = { onText: ({ text }) => onStream(text, true) };
+    if (state.image) {
+      const lim = await s.limits().catch(() => null);
+      if (!lim || !lim.images) return status('err', ERR.images_unavailable);
+      let img = state.image;
+      if (img.size > lim.images.maxInputBytes || !lim.images.mediaTypes.includes(img.type)) {
+        try { img = await toJpeg(img, 2400); } catch (e) { return status('err', ERR.image_rejected); }
+      }
+      opts.images = [img];
+    }
+    const prev = { problem: state.problem, analysis: state.analysis, plan: state.plan, sample: state.sample };
+    state.sample = false;
+    state.problem = note && !state.image ? note : '';
+    state.analysis = ''; state.plan = [];
+    renderPlan();
+    status('', '');
+    busy(true, AI + ' đang đọc đề');
+    // trên điện thoại: cuộn xuống để thấy hình được vẽ dần
+    if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    let ok = false;
+    try {
+      const { text, truncated } = await ask(mainPrompt(note, !!state.image), opts);
+      const sec = sections(text);
+      if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
+      ok = applyFinal(text, 'Xong');
+      if (ok && truncated) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
+    } catch (e) {
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
+      Object.assign(state, prev);
+      renderPlan();
+      restoreCmds();
+    } finally { busy(false); }
+    if (!ok) return;
+    if (state.cons.errors.length) await runRepair(true);
+    else report();
+  }
+  async function runRepair(auto) {
+    const errs = state.cons ? state.cons.errors : [];
+    if (!errs.length) return;
+    if (!(await sampleP)) return external(repairPrompt(errs), 'yêu cầu sửa lỗi', false);
+    busy(true, auto ? `Có lỗi, ${AI} đang tự sửa` : `${AI} đang sửa lỗi`);
+    try {
+      const { text } = await ask(repairPrompt(errs), { onText: () => { firstText = true; } });
+      applyFinal(text, 'Sửa lỗi');
+    } catch (e) {
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
+      busy(false);
+      return;
+    }
+    busy(false);
+    report();
+  }
+  async function runRefine() {
+    const req = $('#ask').value.trim();
+    if (!req) return $('#ask').focus();
+    if (!(await sampleP)) return external(refinePrompt(req), 'yêu cầu chỉnh hình', false);
+    busy(true, AI + ' đang chỉnh hình');
+    try {
+      const { text } = await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) });
+      if (applyFinal(text, 'Chỉnh hình')) { $('#ask').value = ''; state.sample = false; renderPlan(); }
+    } catch (e) {
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
+      restoreCmds();
+      busy(false);
+      return;
+    }
+    busy(false);
+    if (state.cons.errors.length) await runRepair(true);
+    else report();
+  }
+  $('#bRun').onclick = runMain;
+  $('#bFix').onclick = () => runRepair(false);
+  $('#bAsk').onclick = runRefine;
+  $('#ask').addEventListener('keydown', e => { if (e.key === 'Enter') runRefine(); });
+
+  // ---------------- Xuất GeoGebra ----------------
+  function xnote(msg, err) { const el = $('#xnote'); el.textContent = msg; el.className = 'note' + (err ? ' err' : ''); }
+  // Tên file: người dùng tự gõ (ví dụ "De 3 bai 1"), hoặc tự đặt theo vài chữ đầu của đề + ngày giờ tải,
+  // để hai bài khác đề không bao giờ trùng tên khi giải nén trong ứng dụng Tệp.
+  const ascii = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  const slug = (s, n) => ascii(s).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, n).join('-');
+  const savedNames = new Set();
+  function fileBase() {
+    let base = slug($('#fname').value, 12);
+    if (!base) {
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      base = `${slug(state.problem || 'hinh geogebra', 7).toLowerCase() || 'hinh-geogebra'}_${p2(d.getDate())}-${p2(d.getMonth() + 1)}_${p2(d.getHours())}h${p2(d.getMinutes())}`;
+    }
+    let b = base;
+    for (let k = 2; savedNames.has(b); k++) b = `${base}-${k}`;
+    savedNames.add(b);
+    return b;
+  }
+  $('#fname').addEventListener('input', () => { fnameProblem = state.problem; });
+  function exportable() {
+    const C = state.cons;
+    if (!C || !C.objs.some(o => !o.err && o.type)) { xnote('Chưa có hình để xuất.', true); return false; }
+    return true;
+  }
+  const skipped = () => (state.cons.errors.length ? ` Đã bỏ qua ${state.cons.errors.length} dòng lỗi.` : '');
+  $('#bGgb').onclick = async () => {
+    if (!exportable()) return;
+    const base = fileBase(), view = viewRect();
+    const dl = await downloadsP;
+    if (!dl) {
+      // mở trang ngoài Claude: tải thẳng file .ggb
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' }));
+      a.download = base + '.ggb';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      return xnote(`Đã tải ${base}.ggb. Mở file này bằng GeoGebra.` + skipped());
+    }
+    // Trong Claude chỉ được lưu một số loại file (có .zip, không có .ggb),
+    // nên file .ggb thật được đặt bên trong một file .zip.
+    try {
+      await dl.save({ filename: base + '.zip', data: new Blob([G.toGgbInZip(state.cons, view, base)]) });
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      xnote(`Đã gửi ${base}.zip cho trình duyệt lưu. ` + (ios
+        ? 'Trên iPhone: mở ứng dụng Tệp → Tải về (hoặc Gần đây), chạm vào file .zip để giải nén ra file .ggb. Không thấy file? Mở trang bằng Safari hoặc ứng dụng Claude rồi tải lại (trình duyệt trong ứng dụng Google, Zalo, Facebook thường không lưu được file).'
+        : `Mở (giải nén) file này sẽ thấy ${base}.ggb, mở file đó bằng GeoGebra. Không thấy file? Xem thư mục Tải về (Downloads) của máy.`) + skipped());
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return xnote('Đã huỷ tải file.');
+      if (c === 'host_unavailable') return xnote('Ứng dụng này chưa lưu được file. Mở trang trên trình duyệt (claude.ai) để tải, hoặc dùng nút “Chép lệnh”.', true);
+      if (c === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
+      xnote('Không lưu được file ở đây. Dùng nút “Chép lệnh” thay thế.', true);
+    }
+  };
+  $('#bCopy').onclick = async () => {
+    if (!exportable()) return;
+    const txt = G.toExecute(state.cons, viewRect());
+    $('#copybox').classList.remove('on');
+    try {
+      await navigator.clipboard.writeText(txt);
+      xnote('Đã chép lệnh. Mở GeoGebra với tệp trống, dán vào ô Nhập rồi nhấn Enter.' + skipped());
+    } catch (e) {
+      $('#copyText').value = txt;
+      $('#copybox').classList.add('on');
+      $('#copyText').focus(); $('#copyText').select();
+      xnote('');
+    }
+  };
+  $('#bCloseCopy').onclick = () => $('#copybox').classList.remove('on');
+
+  // ---------------- Khởi động ----------------
+  const saved = load();
+  if (saved && saved.text && !saved.sample) {
+    Object.assign(state, { problem: saved.problem || '', analysis: saved.analysis || '', plan: saved.plan || [],
+      axes: !!saved.axes, sample: !!saved.sample });
+    $('#note').value = saved.note || '';
+    renderPlan();
+    $('#bAxes').setAttribute('aria-pressed', String(state.axes));
+    state.baseText = saved.base || saved.text;
+    setCommands(saved.text, { base: false });
+  } else {
+    Object.assign(state, { problem: SAMPLE.problem, analysis: SAMPLE.analysis, plan: SAMPLE.plan, sample: true });
+    renderPlan();
+    setCommands(SAMPLE.text);
+  }
+  sampleP.then(s => {
+    if (!s) { status('', noAiMsg()); $('#manual').open = true; }
+  });
+}
+
+</script>
+</body>
+</html>
