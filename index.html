@@ -2866,11 +2866,13 @@ s9 = Segment(H, D)`,
     if (fixCache.key === key) return fixCache.res;
     let res;
     const C = G.build(f.text);
-    if (C.errors.length) res = { ok: false };
+    if (C.errors.length) res = { ok: false, why: `lệnh dựng hình có ${C.errors.length} dòng lỗi` };
     else {
       const own = G.checkFig(C, f.checks, { samples: SAMPLES }).filter(r => r.kind !== 'CO_LE');
       const kl = own.filter(r => r.kind === 'KL'), bad = own.filter(isBad);
-      res = { ok: !!kl.length && !bad.length && kl.every(r => r.status === 'ok') && own.some(r => r.kind === 'GT' && r.status === 'ok'), n: own.length };
+      const ok = !!kl.length && !bad.length && kl.every(r => r.status === 'ok') && own.some(r => r.kind === 'GT' && r.status === 'ok');
+      const notOk = own.filter(r => r.status !== 'ok').map(r => r.text || r.src);
+      res = { ok, n: own.length, why: !kl.length ? 'thiếu dòng kết luận để kiểm tra' : notOk.length ? `trên hình dựng thử, ${notOk.slice(0, 2).join('; ')}${notOk.length > 2 ? '…' : ''} chưa đúng` : 'chưa kiểm tra được giả thiết' };
     }
     fixCache = { key, res };
     return res;
@@ -2889,7 +2891,7 @@ s9 = Segment(H, D)`,
       box.className = 'ask done'; box.dataset.mode = 'undo';
       set('#askT', 'Đã sửa đề');
       $('#askB').innerHTML = `Đang vẽ theo đề đã sửa${f && f.change ? ': <b>' + esc(f.change) + '</b>' : ''}.`;
-      set('#askW', 'Đề gốc ghi như vậy thì điều cần chứng minh sai, nên hình này vẽ theo đề đã sửa.');
+      set('#askW', wrong.length ? `Với đề đã sửa, máy vẫn thấy ${what} sai.` : 'Đề gốc ghi như vậy thì điều cần chứng minh sai, nên hình này vẽ theo đề đã sửa.');
       yes.textContent = 'Quay lại đề gốc';
       return;
     }
@@ -2909,9 +2911,16 @@ s9 = Segment(H, D)`,
       set('#askW', `Máy đã dựng thử theo đề sửa: cả ${r.n} điều đều đúng ở ${SAMPLES} vị trí kéo thử.${f.change && f.problem && f.problem !== state.problem ? ' Đề đã sửa: ' + f.problem : ''}`);
       set('#askQ', 'Bạn có muốn sửa đề theo ý này không?');
       yes.textContent = 'Sửa theo ý này';
+    } else if (f && !f.derived && f.problem && normSrc(f.problem) !== normSrc(state.problem)) {
+      // có đề đã sửa nhưng hình AI dựng sẵn theo đề đó chưa đúng: vẫn hỏi, đồng ý thì AI vẽ lại theo đề đã sửa
+      box.dataset.mode = 'redraw';
+      body += `<br>Có lẽ đề đúng là: <b>${esc(f.change || f.problem)}</b>`;
+      set('#askW', `Hình ${AI} dựng sẵn theo đề sửa chưa đúng (${r.why}). Nếu bạn đồng ý, ${AI} sẽ vẽ lại hình theo đề đã sửa và máy kiểm tra lại.${f.change ? ' Đề đã sửa: ' + f.problem : ''}`);
+      set('#askQ', 'Bạn có muốn sửa đề theo ý này không?');
+      yes.textContent = 'Sửa theo ý này';
     } else {
       box.dataset.mode = 'review';
-      if (f) body += `<br>${esc(AI)} có gợi ý: <b>${esc(f.change || f.problem)}</b>, nhưng máy kiểm tra thấy gợi ý này chưa đúng.`;
+      if (f) body += `<br>${esc(AI)} có gợi ý: <b>${esc(f.change || f.problem)}</b>, nhưng máy kiểm tra thấy gợi ý này cũng sai.`;
       set('#askQ', `Bạn có muốn nhờ ${AI} đọc lại đề và tìm cách sửa không?`);
       yes.textContent = `Nhờ ${AI} xem lại đề`;
     }
@@ -2944,6 +2953,42 @@ s9 = Segment(H, D)`,
     else if (mode === 'undo') toggleFix();
     else if (mode === 'reopen') { state.fixKept = false; save(); renderAsk(); }
     else if (mode === 'review') runRepair(false);
+    else if (mode === 'redraw') redrawFix(proposal());
+  }
+  // Người dùng đồng ý sửa đề mà hình dựng sẵn chưa đúng: nhờ AI vẽ lại từ đầu theo đề đã sửa (vẫn giữ đường quay lại đề gốc)
+  async function redrawFix(f) {
+    if (!f) return;
+    const s = await sampleP;
+    if (!s) return external(mainPrompt(f.problem, false), 'yêu cầu vẽ theo đề đã sửa', false);
+    const prev = { problem: state.problem, analysis: state.analysis, plan: state.plan, checks: state.checks, fix: state.fix, orig: state.orig, text: state.text, base: state.baseText };
+    const orig = { problem: state.problem, text: state.text, base: state.baseText, checks: state.checks };
+    state.problem = f.problem; state.analysis = ''; state.plan = [];
+    renderPlan();
+    busy(true, `${AI} đang vẽ lại theo đề đã sửa`);
+    if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    let ok = false;
+    try {
+      const { text } = await ask(mainPrompt(f.problem, false), { onText: ({ text: t }) => onStream(t, false) });
+      ok = applyFinal(text, 'Vẽ theo đề đã sửa', true);
+    } catch (e) {
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
+    }
+    busy(false);
+    if (!ok) {
+      Object.assign(state, { problem: prev.problem, analysis: prev.analysis, plan: prev.plan, checks: prev.checks, fix: prev.fix, orig: prev.orig, baseText: prev.base });
+      renderPlan();
+      setCommands(prev.text, { base: false });
+      return;
+    }
+    state.problem = f.problem;
+    state.fix = Object.assign({}, f, { text: state.text, checks: state.checks.map(c => Object.assign({}, c)) });
+    state.orig = orig; state.fixKept = false;
+    renderPlan(); save();
+    await autoFix();
+    // sau khi tự sửa hình (nếu có): đề xuất đi theo hình mới nhất để bấm qua lại vẫn đúng
+    if (state.orig && state.fix) { state.fix.text = state.text; state.fix.checks = state.checks.map(c => Object.assign({}, c)); save(); }
+    renderChecks();
+    report();
   }
   function askNo() { state.fixKept = true; save(); renderAsk(); report(); }
   // một dòng trong danh sách dưới hình: [lớp, biểu tượng, nhãn, lời giải thích]
