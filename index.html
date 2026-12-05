@@ -14,13 +14,22 @@
    COLOUR paper white and warm grey ground, navy ink, ballpoint blue for actions and draggable points, teacher red for the margin
    TYPE Be Vietnam Pro throughout (Vietnamese diacritics), JetBrains Mono only for GeoGebra commands
    LAYOUT laptop: step 1 (problem) and the plan on the left, step 2 (figure + download + fix) large on the right; phone: step 1, figure, download, plan, advanced */
+/* màu sáng cho trình duyệt chưa hiểu light-dark() (Chrome trước 123, iPhone trước iOS 17.5); bản có hai chế độ sáng/tối ở @supports bên dưới */
+:root{color-scheme:light;
+  --bg:#f3f1ec;--paper:#fffefa;--card:#ffffff;
+  --ink:#1d2433;--mute:#5d6476;--rule:#e3dfd6;
+  --grid:#ece7f7;--grid2:#d6cbef;
+  --blue:#1f4fd1;--onblue:#ffffff;--path:#2a8bd6;--red:#d23a2a;
+  --grey:#858a9b;--g-pt:#1e1e1e;--g-pfree:#1f4fa0;--g-ppath:#4a7fc1;--g-main:#212121;--g-line:#4f4f4f;--g-circ:#696969;--g-mark:#414141;--soft:#eef2fd;--warn:#fdf0ee;--amber:#a15c00}
+@supports (color:light-dark(#000,#fff)){
 :root{color-scheme:light dark;
   --bg:light-dark(#f3f1ec,#0e1117);--paper:light-dark(#fffefa,#151922);--card:light-dark(#ffffff,#181c26);
   --ink:light-dark(#1d2433,#e7eaf2);--mute:light-dark(#5d6476,#9ca4b6);--rule:light-dark(#e3dfd6,#2a303e);
   --grid:light-dark(#ece7f7,#1d2230);--grid2:light-dark(#d6cbef,#2c3346);
   --blue:light-dark(#1f4fd1,#88a9ff);--onblue:light-dark(#ffffff,#0e1117);--path:light-dark(#2a8bd6,#5fc0ff);--red:light-dark(#d23a2a,#ff7d6b);
-  --grey:light-dark(#858a9b,#7f8799);--g-pt:light-dark(#1e1e1e,#f2f2f2);--g-pfree:light-dark(#1f4fa0,#93b4ff);--g-ppath:light-dark(#4a7fc1,#7cc0f5);--g-main:light-dark(#212121,#eeeeee);--g-line:light-dark(#4f4f4f,#c2c2c2);--g-circ:light-dark(#696969,#a9a9a9);--g-mark:light-dark(#414141,#cccccc);--soft:light-dark(#eef2fd,#1d2540);--warn:light-dark(#fdf0ee,#33201e)}
+  --grey:light-dark(#858a9b,#7f8799);--g-pt:light-dark(#1e1e1e,#f2f2f2);--g-pfree:light-dark(#1f4fa0,#93b4ff);--g-ppath:light-dark(#4a7fc1,#7cc0f5);--g-main:light-dark(#212121,#eeeeee);--g-line:light-dark(#4f4f4f,#c2c2c2);--g-circ:light-dark(#696969,#a9a9a9);--g-mark:light-dark(#414141,#cccccc);--soft:light-dark(#eef2fd,#1d2540);--warn:light-dark(#fdf0ee,#33201e);--amber:light-dark(#a15c00,#f2b45c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -70,7 +79,7 @@ textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:v
 .run{display:flex;gap:8px;margin-top:14px}.run .pri{flex:1}
 .status{margin:10px 0 0;font-size:14px;color:var(--mute)}
 .status:empty{display:none}
-.status.err{color:var(--red)}.status.ok{color:var(--ink)}
+.status.err{color:var(--red)}.status.ok{color:var(--ink)}.status.warn{color:var(--amber)}
 #bFix{margin-top:10px;width:100%}
 .manual{margin-top:14px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
 .manual summary{min-height:50px;padding:0 14px;font-size:15px}
@@ -83,11 +92,13 @@ textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:v
 .shead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 18px}
 .shead h2{margin:0}
 .tag{font-size:13px;font-weight:600;color:var(--red);background:var(--warn);padding:3px 10px;border-radius:999px}
+#svg *{pointer-events:none} /* chỉ khung hình nhận chạm: vẽ lại hình không làm lạc sự kiện chạm trên iPhone */
 .fig{position:relative;height:clamp(420px,62vh,660px);background:var(--paper);border-block:1px solid var(--rule);touch-action:none;user-select:none;-webkit-user-select:none}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .fig.dragging>svg{cursor:grabbing}
 @media(max-width:600px){.fig{height:max(320px,52vh)}}
-.tools{position:absolute;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:12px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+@supports (color:color-mix(in srgb,red 50%,blue)){.tools{background:color-mix(in srgb,var(--card) 92%,transparent)}}
 .tools .btn{min-height:42px;width:44px;padding:0;border-color:transparent;background:transparent}
 .tools .btn:hover{background:var(--soft)}
 .hint{position:absolute;left:50px;bottom:10px;right:12px;font-size:13px;color:var(--mute);pointer-events:none}
@@ -98,25 +109,71 @@ textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:v
 .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.chk{margin:10px 18px 0;border:1px solid var(--rule);border-radius:10px;font-size:13.5px;background:var(--paper)}
+.chk>summary{min-height:44px;padding:0 14px 0 12px;gap:8px;justify-content:flex-start;font-weight:500;color:var(--ink)}
+.chk>summary::before{content:"✓";font-weight:700;color:var(--mute)}
+.chk.ok>summary::before{color:#3b8a3e}
+.chk.err{border-color:var(--red)}.chk.err>summary{color:var(--red)}.chk.err>summary::before{content:"!";color:var(--red)}
+.chk.warn{border-color:var(--amber)}.chk.warn>summary{color:var(--amber)}.chk.warn>summary::before{content:"!";color:var(--amber)}
+.chk>summary::after{margin-left:auto}
+.chk>summary::before{flex:none}
+.chk .small{margin:0 12px 6px}
+.chk ul{list-style:none;margin:0;padding:0 12px 10px;display:grid;gap:6px}
+.chk li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.chk li .ic{flex:none;width:18px;text-align:center;font-weight:700;color:var(--mute)}
+.chk li.ok .ic,.chk li.tip .ic{color:#3b8a3e}.chk li.fail .ic,.chk li.drag .ic{color:var(--red)}.chk li.warn .ic{color:var(--amber)}.chk li.tip b{color:#3b8a3e}
+.chk li small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.chk li code{font-size:11.5px}
+.ask{margin:10px 18px 0;padding:12px 14px;border:1.5px solid var(--amber);border-radius:12px;background:var(--paper);font-size:14.5px;line-height:1.5}
+.ask p{margin:0 0 8px}.ask p:empty{display:none}
+.ask .askT{font-weight:700;color:var(--amber)}.ask .askQ{font-weight:600}
+.ask .small{color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+.askBtns{display:flex;gap:8px;flex-wrap:wrap}.askBtns .btn{flex:1 1 auto;white-space:normal;text-align:center}
+.ask.done,.ask.kept{border-color:var(--rule)}.ask.kept{font-size:13.5px;color:var(--mute)}
+.drawbar{padding:10px 18px 0;display:grid;gap:8px}
+.drow{display:flex;gap:8px;align-items:flex-start}
+.dtools,.dacts{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.dacts{align-items:center;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+.dacts .lab{font-weight:700;margin-right:4px}
+.drawbar .kbtn{min-height:36px;padding:0 12px;font-size:13.5px}
+.kbtn.danger{color:var(--red)}
+#bDrawDone{min-height:36px;padding:0 14px;border-radius:999px;margin-left:auto}
+.dmsg{margin:0;font-size:13px;color:var(--mute);min-height:1em}
+.dmsg:empty{display:none}
+.dmsg.err{color:var(--red)}
+#bDraw[aria-pressed=true]{background:var(--soft);color:var(--blue);border-color:var(--blue)}
+.fig.drawing .hint{color:var(--blue);font-weight:500}
+@media(max-width:600px){.drawbar{padding:8px 12px 0}.dtools{gap:5px}.drawbar .kbtn{min-height:34px;padding:0 10px;font-size:13px}#bDrawDone{min-height:34px;padding:0 12px}.dtools{margin-right:-2px}}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 18px 0;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:0;background:var(--g-pt)}
 .legend i.halo{box-shadow:0 0 0 4px color-mix(in srgb,var(--h) 22%,transparent)}
 .legend i.lf{background:var(--g-pfree)}.legend i.lp{background:var(--g-ppath)}
-[data-kieu=plain] .legend i,[data-pts=plain][data-kieu=book] .legend i{background:var(--g-pt)}
-[data-kieu=plain] .legend .lwi{display:none}
+[data-flat="1"] .legend i{background:var(--g-pt)}
+[data-nomain="1"] .legend .lwi{display:none}
 [data-kieu=plain]{--g-main:var(--g-pt);--g-line:var(--g-pt);--g-circ:var(--g-pt);--g-mark:var(--g-pt)}
-[data-kieu=color]{--g-main:light-dark(#1565c0,#82b1ff);--g-line:light-dark(#616161,#bdbdbd);--g-circ:light-dark(#c62828,#ff8a80);--g-mark:light-dark(#c62828,#ff8a80)}
-.kieu{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.kieu .lab{margin:0 2px 0 0;white-space:nowrap}
-.kieu .btn{flex:1;min-height:40px;padding:0 6px;font-size:14px}
-.legend .lw{display:inline-block;width:20px;height:0;border-top:1.2px solid var(--g-line);margin-right:7px;vertical-align:3px}.legend .lw.bold{border-top:2.4px solid var(--g-main);vertical-align:2px}
+[data-kieu=color]{--g-main:#1565c0;--g-line:#616161;--g-circ:#c62828;--g-mark:#c62828}
+@supports (color:light-dark(#000,#fff)){[data-kieu=color]{--g-main:light-dark(#1565c0,#82b1ff);--g-line:light-dark(#616161,#bdbdbd);--g-circ:light-dark(#c62828,#ff8a80);--g-mark:light-dark(#c62828,#ff8a80)}}
+.kieu{padding:0 18px 12px}
+.kieu .lab{margin:0 0 8px}
+.klist{display:flex;flex-wrap:wrap;gap:6px}
+.kbtn{min-height:38px;padding:0 13px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
+.kbtn:hover{border-color:var(--grey)}
+.kbtn[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600}
+.kbtn:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.kdesc{margin:8px 0 0;font-size:13.5px;color:var(--mute);min-height:1.5em}
+@media(max-width:600px){.klist{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -18px;padding:2px 18px 4px;scrollbar-width:none}.klist::-webkit-scrollbar{display:none}.kbtn{flex:none;scroll-snap-align:start}}
+.legend .lw{display:inline-block;width:20px;height:0;border-top:var(--lw-line,1.2px) var(--lw-ls,solid) var(--g-line);margin-right:7px;vertical-align:3px}.legend .lw.bold{border-top:var(--lw-main,2.4px) solid var(--g-main);vertical-align:2px}
 .fname{display:flex;align-items:center;gap:10px;padding:14px 18px 0;font-size:14px;font-weight:500;color:var(--mute)}
 .fname span{flex:none}
 .fname input{flex:1;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
 .export{display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px 4px}
 .export .pri{flex:1 1 240px}
-.export #bCopy{flex:0 1 auto}
-@media(max-width:420px){.export #bCopy{flex:1 1 100%}}
+.export .alt{flex:1 1 auto}
+.savebox{margin:10px 18px 0;padding:12px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+.savebox .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.savebox p{margin:8px 0 0;font-size:14px}
+.savebox img{display:block;width:100%;max-height:420px;object-fit:contain;margin-top:10px;border:1px solid var(--rule);border-radius:10px;background:#fff;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.savebox .crow{margin:10px 0 0}
 .note{margin:6px 18px 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .note:empty{display:none}
 .note.err{background:var(--warn)}
@@ -262,21 +319,29 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
       <h2 id="hFig"><span class="n">2</span>Hình vẽ</h2>
       <span class="tag" id="sampleTag">Ví dụ mẫu</span>
     </div>
-    <div class="kieu" id="kieu" role="group" aria-label="Kiểu hình">
-      <span class="lab">Kiểu hình</span>
-      <button class="btn" data-kieu="book" aria-pressed="true" title="Cạnh hình chính nét đậm, đường phụ mảnh, có dấu góc vuông">Như sách</button>
-      <button class="btn" data-kieu="plain" aria-pressed="false" title="Nét đều nhau, không thêm gì ngoài đề bài">Đơn giản</button>
-      <button class="btn" data-kieu="color" aria-pressed="false" title="Hình chính xanh, đường tròn đỏ, để giảng bài">Tô màu</button>
+    <div class="kieu" id="kieu">
+      <span class="lab" id="kieuLab">Kiểu hình</span>
+      <div class="klist" id="klist" role="group" aria-labelledby="kieuLab"></div>
+      <p class="kdesc" id="kdesc" aria-live="polite"></p>
     </div>
     <div class="fig" id="fig">
       <svg id="svg" role="img" aria-label="Hình dựng từ đề bài, có thể kéo các điểm"></svg>
       <div class="tools">
+        <button class="btn" id="bDraw" aria-pressed="false" aria-label="Vẽ thêm" title="Vẽ thêm: điểm, đoạn, đường thẳng, giao điểm…"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></button>
         <button class="btn" id="bFit" aria-label="Vừa khung" title="Đưa toàn bộ hình vào khung"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="btn" id="bUndo" aria-label="Hoàn tác" title="Hoàn tác lần kéo gần nhất"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
         <button class="btn" id="bReset" aria-label="Đặt lại" title="Đưa các điểm về vị trí ban đầu"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
       </div>
       <div class="busy" id="busy" role="status"><span class="dot"></span><span id="busyText">Đang đọc đề…</span></div>
       <div class="hint">Kéo điểm có quầng xanh để đổi hình · kéo nền để dời · chụm hai ngón hoặc cuộn chuột để phóng to</div>
+    </div>
+    <div class="drawbar" id="drawbar" hidden>
+      <div class="drow">
+        <div class="dtools" id="dtools" role="group" aria-label="Công cụ vẽ thêm"></div>
+        <button class="btn" id="bDrawDone">Xong</button>
+      </div>
+      <div class="dacts" id="dacts" hidden></div>
+      <p class="dmsg" id="dmsg" role="status" aria-live="polite"></p>
     </div>
     <div class="legend">
       <span><i class="halo lf" style="--h:var(--blue)"></i>Điểm tự do</span>
@@ -286,14 +351,38 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
       <span class="lwi"><b class="lw"></b>Đường phụ</span>
       <span id="count"></span>
     </div>
+    <div class="ask" id="fixAsk" hidden aria-live="polite">
+      <p class="askT" id="askT"></p>
+      <p id="askB"></p>
+      <p class="small" id="askW"></p>
+      <p class="askQ" id="askQ"></p>
+      <div class="askBtns"><button class="btn pri" id="bAskYes" type="button"></button><button class="btn" id="bAskNo" type="button" hidden></button></div>
+    </div>
+    <details class="chk" id="chk" hidden>
+      <summary><span id="chkSum"></span></summary>
+      <p class="small">Máy tự kéo các điểm tự do tới nhiều vị trí khác nhau và kiểm tra lại từng điều của đề (giả thiết và điều cần chứng minh). Hình dựng đúng thì mọi điều phải luôn đúng. Nếu hình đã đúng mọi giả thiết mà một điều cần chứng minh vẫn sai, có thể chính đề chép nhầm hoặc in sai.</p>
+      <ul id="chkList"></ul>
+    </details>
     <label class="fname"><span>Tên file</span><input id="fname" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="VD: De 3 bai 1 · bỏ trống được"></label>
     <div class="export">
       <button class="btn pri big" id="bGgb"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải file GeoGebra</button>
-      <button class="btn big" id="bCopy" title="Chép lệnh để dán vào ô Nhập của GeoGebra"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Chép lệnh</button>
+      <button class="btn big alt" id="bPng" title="Lưu hình thành ảnh PNG nền trắng, để chèn vào Word, gửi Zalo…"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5 4.5 4.5"/></svg>Tải ảnh</button>
+      <button class="btn big alt" id="bCopy" title="Chép lệnh để dán vào ô Nhập của GeoGebra"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Chép lệnh</button>
     </div>
     <p class="note" id="xnote" role="status" aria-live="polite"></p>
+    <div class="savebox" id="savebox" hidden>
+      <div class="row"><b id="sbTitle">Cách khác để lưu</b><button class="btn" id="bCloseSave">Đóng</button></div>
+      <p id="sbMsg"></p>
+      <img id="sbImg" alt="Ảnh hình vẽ: chạm giữ để lưu vào Ảnh" hidden>
+      <div class="crow">
+        <button class="btn pri" id="bShare" hidden>Chia sẻ / Lưu vào Tệp</button>
+        <a class="btn" id="aSave" hidden>Tải trực tiếp</a>
+        <button class="btn" id="bSbCopy">Chép lệnh GeoGebra</button>
+        <button class="btn" id="bLink" hidden>Chép link trang</button>
+      </div>
+    </div>
     <div class="copybox" id="copybox">
-      <div class="row"><span>Không chép tự động được. Chọn hết đoạn dưới đây rồi chép:</span><button class="btn" id="bCloseCopy">Đóng</button></div>
+      <div class="row"><span id="copyMsg">Không chép tự động được. Chọn hết đoạn dưới đây rồi chép:</span><button class="btn" id="bCloseCopy">Đóng</button></div>
       <textarea id="copyText" readonly></textarea>
     </div>
     <div class="refine">
@@ -320,11 +409,13 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
       <summary>Cách mở file trong GeoGebra</summary>
       <div class="dbody">
         <ol>
-          <li>Bấm <b>Tải file GeoGebra</b>: file <code>.ggb</code> được tải thẳng về máy.</li>
+          <li>Bấm <b>Tải file GeoGebra</b>. Trên máy tính, file <code>.ggb</code> được tải thẳng về máy (thư mục Tải về). Trên iPhone, bảng chia sẻ hiện ra: chọn <b>Lưu vào Tệp</b>, hoặc chọn thẳng ứng dụng GeoGebra nếu có trong danh sách.</li>
           <li>Mở file <code>.ggb</code> bằng GeoGebra: bấm đúp nếu máy đã cài GeoGebra Classic, hoặc vào <a href="https://www.geogebra.org/classic" target="_blank" rel="noopener">geogebra.org/classic</a> → Menu → Mở → chọn file.</li>
           <li>Hình trong GeoGebra là hình đen trắng, đúng đề. Các điểm tự do (chấm to hơn) kéo được, phần còn lại đi theo vì được dựng bằng lệnh.</li>
           <li>Điểm bạn đặt thêm sẽ tự hiện tên. Nếu GeoGebra của bạn vẫn không hiện: vào <b>Cài đặt (Settings) → Ghi nhãn (Labeling) → Chỉ điểm mới (New Points Only)</b>; chỉ cần chọn một lần.</li>
           <li>Không tải được file? Bấm <b>Chép lệnh</b>, mở GeoGebra với tệp trống, dán vào ô Nhập (Input) rồi nhấn Enter.</li>
+          <li>Cần ảnh để chèn vào Word, gửi Zalo? Bấm <b>Tải ảnh</b>: được ảnh PNG nền trắng, đúng kiểu hình đang chọn. Trên điện thoại, nếu không thấy ảnh được lưu, chạm giữ ảnh hiện ra bên dưới → <b>Lưu vào Ảnh</b>.</li>
+          <li>Mở trang trong ứng dụng Google, Zalo hay Facebook: các ứng dụng này thường chặn tải file. Bấm nút <b>⋯</b> hoặc nút chia sẻ của ứng dụng → <b>Mở bằng Safari</b> (hoặc Chrome), rồi tải lại.</li>
         </ol>
       </div>
     </details>
@@ -876,7 +967,7 @@ window.VH_PLAIN_POINTS = true;
     return N(Math.pow(numv(a), numv(b)));
   }
 
-  function ev(n, env) {
+  function ev(n, env, U) { // U: góc lấy số đo không định hướng (0–180°), dùng khi kiểm tra hình
     switch (n.k) {
       case 'num': return { t: 'num', v: n.v };
       case 'ref': {
@@ -887,17 +978,18 @@ window.VH_PLAIN_POINTS = true;
         return o.val;
       }
       case 'pt': {
-        const x = ev(n.x, env), y = ev(n.y, env);
+        const x = ev(n.x, env, U), y = ev(n.y, env, U);
         return P(N(numv(x)).v, N(numv(y)).v);
       }
-      case 'neg': { const a = ev(n.a, env); return isP(a) ? P(-a.x, -a.y) : N(-numv(a)); }
-      case 'deg': return N(numv(ev(n.a, env)) * Math.PI / 180);
-      case 'bin': return arith(n.op, ev(n.a, env), ev(n.b, env));
+      case 'neg': { const a = ev(n.a, env, U); return isP(a) ? P(-a.x, -a.y) : N(-numv(a)); }
+      case 'deg': return N(numv(ev(n.a, env, U)) * Math.PI / 180);
+      case 'bin': return arith(n.op, ev(n.a, env, U), ev(n.b, env, U));
       case 'call': {
         if (n.f === 'Point') throw new GErr('Point(…) chỉ dùng ở dạng  X = Point(đường)');
         const fn = CMDS[n.f];
         if (!fn) throw new GErr(`Lệnh "${n.f}" chưa được hỗ trợ`);
-        return fn(n.args.map(x => ev(x, env)), n);
+        const r = fn(n.args.map(x => ev(x, env, U)), n);
+        return U && r.t === 'ang' ? N(Math.min(r.v, TAU - r.v)) : r;
       }
     }
     throw new GErr('?');
@@ -1066,6 +1158,350 @@ window.VH_PLAIN_POINTS = true;
     return C.text;
   }
 
+  // ---------- tự kiểm tra hình theo đề ----------
+  // Mỗi điều của đề viết thành một vị từ kiểu GeoGebra, ví dụ AreCollinear(A, B, C) hay
+  // AreEqual(Distance(M, A), Distance(M, B)); viết  a = b  cũng được (hiểu là AreEqual).
+  // Máy tính vị từ ở hình đang vẽ rồi kéo ngẫu nhiên các điểm tự do / điểm trên đường tới nhiều vị trí
+  // và tính lại: điều đúng của đề phải đúng ở mọi vị trí.
+  const PREDS = ['AreCollinear', 'AreConcyclic', 'ArePerpendicular', 'AreParallel', 'AreConcurrent', 'AreEqual',
+    'IsOnPath', 'IsTangent'];
+  const PRED = {};
+  PREDS.forEach(n => { PRED[n.toLowerCase()] = n; });
+  Object.assign(PRED, { isonline: 'IsOnPath', isoncircle: 'IsOnPath', liesonpath: 'IsOnPath', areconcurent: 'AreConcurrent',
+    areequals: 'AreEqual', isequal: 'AreEqual', aretangent: 'IsTangent' });
+  // tách  a = b  ở ngoài mọi ngoặc
+  function splitEq(src) {
+    let d = 0;
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (c === '(' || c === '{' || c === '[') d++;
+      else if (c === ')' || c === '}' || c === ']') d--;
+      else if (c === '=' && d === 0 && !/[<>!]/.test(src[i - 1] || '')) {
+        const j = src[i + 1] === '=' ? i + 2 : i + 1;
+        return [src.slice(0, i), src.slice(j)];
+      }
+    }
+    return null;
+  }
+  function parseCheck(src) {
+    const s = String(src).replace(/[≡]/g, '=').trim();
+    const eq = splitEq(s);
+    if (eq) return { f: 'AreEqual', args: [parse(eq[0]), parse(eq[1])] };
+    const a = parse(s);
+    const f = a.k === 'call' && PRED[a.f.toLowerCase()];
+    if (!f) throw new GErr('Dòng kiểm tra phải là một vị từ: ' + PREDS.join(', ') + ' hoặc dạng  a = b');
+    return { f, args: a.args };
+  }
+  const asLine = l => ({ t: 'line', k: 'line', p: l.p, q: l.q });
+  const dirOf = v => {
+    if (isL(v)) return dir(v);
+    if (isP(v)) return v; // vectơ
+    throw new GErr('Cần đường thẳng, đoạn, tia hoặc vectơ');
+  };
+  const sizeOf = v => isL(v) && v.k === 'seg' ? dist(v.p, v.q) : isN(v) ? v.v : null;
+  const roundOf = v => (isC(v) || isArc(v) ? v : null);
+  // độ lệch (không thứ nguyên) của vị từ ở vị trí hiện tại; 0 là đúng tuyệt đối. sc là cỡ hình.
+  function predErr(f, a, sc) {
+    const need = (k, ok) => { if (a.length < k || !a.every(ok)) throw new GErr(`${f}: đối số không hợp lệ`); };
+    const dl = (X, l) => dist(X, closestOn(asLine(l), X));
+    switch (f) {
+      case 'AreCollinear': {
+        need(3, isP);
+        let B = a[1];
+        for (const X of a) if (dist(X, a[0]) > dist(B, a[0])) B = X;
+        if (dist(B, a[0]) < sc * 1e-9) return 0;
+        const l = L('line', a[0], B);
+        return Math.max(...a.map(X => dl(X, l))) / sc;
+      }
+      case 'AreConcyclic': {
+        need(4, isP);
+        const O = circum(a[0], a[1], a[2]), r = dist(O, a[0]);
+        return Math.max(...a.map(X => Math.abs(dist(X, O) - r))) / sc;
+      }
+      case 'ArePerpendicular': case 'AreParallel': {
+        if (a.length !== 2) throw new GErr(`${f} cần đúng 2 đường`);
+        const u = dirOf(a[0]), v = dirOf(a[1]), l = len(u) * len(v);
+        if (l < EPS) throw new Undef();
+        return Math.abs(f === 'AreParallel' ? cross(u, v) : dot(u, v)) / l;
+      }
+      case 'AreConcurrent': {
+        need(3, isL);
+        const X = lineLine(asLine(a[0]), asLine(a[1]));
+        return Math.max(...a.map(l => dl(X, l))) / sc;
+      }
+      case 'IsOnPath': {
+        if (a.length !== 2 || !isP(a[0]) || isP(a[1]) || isN(a[1])) throw new GErr('IsOnPath(P, đường): đối số không hợp lệ');
+        return dist(a[0], closestOn(a[1], a[0])) / sc;
+      }
+      case 'IsTangent': {
+        if (a.length !== 2) throw new GErr('IsTangent cần 2 đối tượng');
+        const [u, v] = isL(a[1]) ? [a[1], a[0]] : a;
+        if (isL(u) && roundOf(v)) return Math.abs(dl(v.c, u) - v.r) / sc;
+        if (roundOf(u) && roundOf(v)) {
+          const d = dist(u.c, v.c);
+          return Math.min(Math.abs(d - u.r - v.r), Math.abs(d - Math.abs(u.r - v.r))) / sc;
+        }
+        throw new GErr('IsTangent(đường, đường tròn) hoặc IsTangent(đường tròn, đường tròn)');
+      }
+      case 'AreEqual': {
+        if (a.length < 2) throw new GErr('AreEqual cần ít nhất 2 đối tượng');
+        let e = 0;
+        for (let i = 1; i < a.length; i++) {
+          const u = a[0], v = a[i], su = sizeOf(u), sv = sizeOf(v);
+          if (su !== null && sv !== null) e = Math.max(e, Math.abs(su - sv) / Math.max(Math.abs(su), Math.abs(sv), sc * 1e-3, 1e-3));
+          else if (isP(u) && isP(v)) e = Math.max(e, dist(u, v) / sc);
+          else if (isL(u) && isL(v)) {
+            const du = dir(u), dv = dir(v);
+            e = Math.max(e, Math.abs(cross(du, dv)) / (len(du) * len(dv)), dl(v.p, u) / sc);
+          } else if (roundOf(u) && roundOf(v)) e = Math.max(e, (dist(u.c, v.c) + Math.abs(u.r - v.r)) / sc);
+          else throw new GErr('AreEqual: không so sánh được ' + tn(u) + ' với ' + tn(v));
+        }
+        return e;
+      }
+    }
+    throw new GErr('?');
+  }
+  // tính một biểu thức trên hình hiện tại (công cụ vẽ thêm dùng để thử trước): giá trị, hoặc null nếu không xác định
+  function evalIn(C, src) {
+    try { return ev(parse(src), C.map); } catch (e) { if (e instanceof Undef) return null; throw e; }
+  }
+  // cỡ hình: đường chéo khung chứa mọi điểm (để độ lệch không phụ thuộc đơn vị)
+  function figSize(C) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const o of C.objs) {
+      const v = o.val;
+      if (!v || o.err || o.type !== 'point' || !Number.isFinite(v.x)) continue;
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    const d = Math.hypot(x1 - x0, y1 - y0);
+    return d > 1e-9 && Number.isFinite(d) ? d : 1;
+  }
+  const TOL = 1e-6;
+  // một lần tính: true/false, hoặc null nếu vị trí này làm hình không xác định
+  function evalCheck(item, C, sc) {
+    try {
+      return predErr(item.f, item.args.map(x => ev(x, C.map, true)), sc) < TOL;
+    } catch (e) {
+      if (e instanceof Undef) return null;
+      throw e;
+    }
+  }
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  // checks: [{ kind: 'GT' | 'KL', src, text }]  →  mỗi điều thêm
+  //   status: 'ok' (đúng mọi vị trí) | 'drag' (đúng ở hình đang vẽ nhưng sai khi kéo) | 'fail' (sai ngay ở hình đang vẽ)
+  //           | 'bad' (dòng kiểm tra viết sai) | 'unknown' (không tính được)
+  //   tried, passed: số vị trí đã thử và số vị trí đúng; msg: lời giải thích khi 'bad'
+  function checkFig(C, checks, opt = {}) {
+    const N0 = opt.samples || 48, rnd = rng(opt.seed || 20251);
+    const items = (checks || []).map(ch => {
+      const it = Object.assign({}, ch, { status: 'unknown', tried: 0, passed: 0, msg: '' });
+      try { Object.assign(it, parseCheck(ch.src)); } catch (e) { it.status = 'bad'; it.msg = e.message; it.dead = true; }
+      return it;
+    });
+    if (!C || !items.length) return items;
+    const snap = snapshot(C), sc0 = figSize(C);
+    const run = (first, far) => {
+      const sc = figSize(C);
+      for (const it of items) {
+        if (it.dead) continue;
+        let r;
+        try { r = evalCheck(it, C, sc); } catch (e) { it.status = 'bad'; it.msg = e instanceof GErr ? e.message : 'Lỗi: ' + e.message; it.dead = true; continue; }
+        if (first) { it.init = r; continue; }
+        if (r === null) continue;
+        it.tried++; if (r) it.passed++;
+        if (far) { it.farT = (it.farT || 0) + 1; if (!r) it.farF = (it.farF || 0) + 1; }
+      }
+    };
+    try {
+      run(true);
+      const movers = C.objs.filter(o => !o.err && o.val && (o.kind === 'free' || o.kind === 'path'));
+      if (movers.length) {
+        for (let k = 0; k < N0; k++) {
+          // nửa đầu: kéo nhẹ quanh hình đang vẽ; nửa sau: kéo mạnh hơn
+          const amp = sc0 * (k < N0 / 2 ? 0.05 : 0.18), ta = k < N0 / 2 ? 0.12 : 0.35;
+          for (const [n, x, y, t] of snap) {
+            const o = C.map.get(n);
+            if (!o || !movers.includes(o)) continue;
+            if (o.kind === 'free') { o.x = x + (rnd() * 2 - 1) * amp; o.y = y + (rnd() * 2 - 1) * amp; }
+            else {
+              const pv = o.pathVal, d = (rnd() * 2 - 1);
+              if (pv && isL(pv)) {
+                let u = t + d * ta;
+                if (pv.k === 'seg') u = clamp(u, 0.03, 0.97); else if (pv.k === 'ray') u = Math.max(0.03, u);
+                o.param = u;
+              } else o.param = t + d * ta * 2.5;
+            }
+          }
+          recompute(C);
+          run(false, k >= N0 / 2);
+        }
+      }
+    } finally {
+      restore(C, snap);
+    }
+    for (const it of items) {
+      if (it.dead) continue;
+      if (it.init === false) it.status = 'fail';
+      else if (it.tried === 0) it.status = it.init ? 'ok' : 'unknown';
+      else {
+        // kéo nhẹ mà sai (quá 10%) là hình dựng sai; kéo xa thì cho phép sai nhiều hơn (giao điểm có thể đổi nhánh)
+        const farT = it.farT || 0, farF = it.farF || 0, nearT = it.tried - farT, nearF = it.tried - it.passed - farF;
+        it.status = nearF > nearT * 0.1 || farF > farT * 0.4 ? 'drag' : 'ok';
+      }
+      delete it.args;
+    }
+    for (const it of items) { delete it.dead; delete it.init; delete it.f; delete it.farT; delete it.farF; }
+    return items;
+  }
+
+  // ---------- đặt tên điểm ----------
+  // Chọn chỗ đặt tên cho từng điểm: tránh đè lên nét vẽ, điểm khác và tên đã đặt; ưu tiên phía ngoài hình.
+  // T: toạ độ hình → điểm ảnh {x, y} (y hướng xuống). opt:
+  //   k: số điểm ảnh của một đơn vị;  box: [x0, y0, x1, y1] khung nhìn;  size(o): [rộng, cao] của chữ
+  //   ptR(o): bán kính chấm điểm;  gap: khoảng hở giữa chấm và chữ;  mark: cỡ ô/cung đánh dấu góc
+  //   prev: Map tên → lựa chọn lần trước (giữ chữ đứng yên khi kéo, trừ khi chỗ cũ bị đè)
+  // Trả về Map: đối tượng điểm → { x, y } là tâm khung chữ tính từ điểm (điểm ảnh).
+  function segRect(ax, ay, bx, by, r) {
+    const [x0, y0, x1, y1] = r;
+    // cắt nhau? (Liang–Barsky)
+    const dx = bx - ax, dy = by - ay;
+    let t0 = 0, t1 = 1, hit = true;
+    const P4 = [-dx, dx, -dy, dy], Q4 = [ax - x0, x1 - ax, ay - y0, y1 - ay];
+    for (let i = 0; i < 4 && hit; i++) {
+      if (Math.abs(P4[i]) < 1e-12) { if (Q4[i] < 0) hit = false; continue; }
+      const q = Q4[i] / P4[i];
+      if (P4[i] < 0) { if (q > t1) hit = false; else if (q > t0) t0 = q; }
+      else { if (q < t0) hit = false; else if (q < t1) t1 = q; }
+    }
+    if (hit) return 0;
+    const pr2 = (px, py) => { const dxp = Math.max(x0 - px, 0, px - x1), dyp = Math.max(y0 - py, 0, py - y1); return Math.hypot(dxp, dyp); };
+    const ps = (px, py) => {
+      const l2 = dx * dx + dy * dy, t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
+      return Math.hypot(ax + dx * t - px, ay + dy * t - py);
+    };
+    return Math.min(pr2(ax, ay), pr2(bx, by), ps(x0, y0), ps(x1, y0), ps(x0, y1), ps(x1, y1));
+  }
+  function ringRect(cx, cy, R, r) {
+    const [x0, y0, x1, y1] = r;
+    const dmin = Math.hypot(Math.max(x0 - cx, 0, cx - x1), Math.max(y0 - cy, 0, cy - y1));
+    const dmax = Math.max(Math.hypot(x0 - cx, y0 - cy), Math.hypot(x1 - cx, y0 - cy), Math.hypot(x0 - cx, y1 - cy), Math.hypot(x1 - cx, y1 - cy));
+    return R < dmin ? dmin - R : R > dmax ? R - dmax : 0;
+  }
+  const rectGap = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]); // âm: chồng nhau
+  const DIRS = Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8), -Math.sin(i * Math.PI / 8)]);
+  function placeLabels(C, T, opt) {
+    const k = opt.k, box = opt.box, gap = opt.gap == null ? 4 : opt.gap, mk = opt.mark || 18;
+    const segs = [], rings = [], dots = [], placed = [], res = new Map();
+    const pushSeg = (a, b) => segs.push([a.x, a.y, b.x, b.y]);
+    const pushPoly = pts => { for (let i = 1; i < pts.length; i++) pushSeg(pts[i - 1], pts[i]); };
+    // đường thẳng / tia: cắt theo khung nhìn (nới rộng)
+    const [bx0, by0, bx1, by1] = box, pad = 40;
+    const clipScr = (a, b, ray) => {
+      const d = { x: b.x - a.x, y: b.y - a.y };
+      let t0 = ray ? 0 : -Infinity, t1 = Infinity;
+      const P4 = [-d.x, d.x, -d.y, d.y], Q4 = [a.x - (bx0 - pad), bx1 + pad - a.x, a.y - (by0 - pad), by1 + pad - a.y];
+      for (let i = 0; i < 4; i++) {
+        if (Math.abs(P4[i]) < 1e-12) { if (Q4[i] < 0) return null; continue; }
+        const r = Q4[i] / P4[i];
+        if (P4[i] < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      }
+      if (!(t0 < t1)) return null;
+      return [{ x: a.x + d.x * t0, y: a.y + d.y * t0 }, { x: a.x + d.x * t1, y: a.y + d.y * t1 }];
+    };
+    const pts = [];
+    for (const o of C.objs) {
+      if (o.err || !o.val || !o.type) continue;
+      const s = styleOf(o), v = o.val;
+      if (!s.show) continue;
+      if (o.type === 'point') {
+        const q = T(v);
+        dots.push({ o, x: q.x, y: q.y, r: opt.ptR ? opt.ptR(o, s) : s.size });
+        if (s.label) pts.push({ o, s, q });
+      } else if (v.t === 'line') {
+        const a = T(v.p), b = T(v.q);
+        if (v.k === 'seg') pushSeg(a, b);
+        else { const c = clipScr(a, b, v.k === 'ray'); if (c) pushSeg(c[0], c[1]); }
+      } else if (v.t === 'circ') {
+        const c = T(v.c);
+        rings.push([c.x, c.y, v.r * k]);
+      } else if (v.t === 'arc') {
+        const n = Math.max(6, Math.ceil((v.a2 - v.a1) / 0.2)), arr = [];
+        for (let i = 0; i <= n; i++) { const th = v.a1 + (v.a2 - v.a1) * i / n; arr.push(T(P(v.c.x + v.r * Math.cos(th), v.c.y + v.r * Math.sin(th)))); }
+        pushPoly(arr);
+      } else if (v.t === 'poly') {
+        pushPoly(v.pts.concat([v.pts[0]]).map(T));
+      } else if (v.t === 'ang' && v.B) {
+        let a0 = v.s, sw = v.v;
+        if (sw > Math.PI) { a0 = v.s + sw; sw = TAU - sw; }
+        const B = T(v.B), arr = [];
+        for (let i = 0; i <= 6; i++) { const th = a0 + sw * i / 6; arr.push({ x: B.x + Math.cos(th) * mk, y: B.y - Math.sin(th) * mk }); }
+        pushPoly(arr);
+      }
+    }
+    if (!pts.length) return res;
+    // trọng tâm các điểm đang hiện: tên đặt ra phía ngoài hình như sách giáo khoa
+    let cx = 0, cy = 0;
+    dots.forEach(d => { cx += d.x; cy += d.y; });
+    cx /= dots.length; cy /= dots.length;
+    // điểm của hình chính đặt trước, điểm chen chúc đặt trước để có nhiều chỗ chọn hơn
+    for (const p of pts) {
+      p.crowd = 0;
+      for (const d of dots) if (d.o !== p.o) { const l = Math.hypot(d.x - p.q.x, d.y - p.q.y); if (l < 60) p.crowd += 60 - l; }
+    }
+    pts.sort((a, b) => b.crowd - a.crowd);
+    for (const p of pts) {
+      const { o, q } = p, [w, h] = opt.size(o), hw = w / 2, hh = h / 2;
+      const me = dots.find(d => d.o === o), g0 = (me ? me.r : 3) + gap;
+      let ox = q.x - cx, oy = q.y - cy, ol = Math.hypot(ox, oy);
+      if (ol < 1) { ox = 0.7; oy = -0.7; ol = 1; }
+      ox /= ol; oy /= ol;
+      const prev = opt.prev && opt.prev.get(o.name);
+      let best = null;
+      const Rin = Math.hypot(hw, hh);
+      // nét chạm vào chữ: chạm mép thì phạt nhẹ, cắt ngang giữa chữ mới phạt nặng (người dùng chấp nhận đè nhẹ
+      // để tên nằm sát điểm, dễ nhìn)
+      const hitCost = dc => 1 + 4.5 * clamp(1 - dc / Rin, 0, 1);
+      for (let ring = 0; ring < 2; ring++) {
+        for (let i = 0; i < DIRS.length; i++) {
+          const [ux, uy] = DIRS[i], dd = g0 + ring * 5 + Math.abs(ux) * hw + Math.abs(uy) * hh;
+          const x = q.x + ux * dd, y = q.y + uy * dd, r = [x - hw, y - hh, x + hw, y + hh];
+          // ưu tiên sát điểm, phía ngoài hình; nhích nhẹ về phía trên (chữ dễ đọc hơn)
+          let cost = (1 - (ux * ox + uy * oy)) * 1.6 + ring * 3 + (uy > 0.5 ? 0.15 : 0);
+          // giữ chỗ cũ khi đang kéo (chỉ đổi khi chỗ cũ bị đè rõ), chỗ kề bên cũng được ưu tiên
+          if (prev) { const di = Math.min((i - prev.i + 16) % 16, (prev.i - i + 16) % 16); if (di === 0 && prev.ring === ring) cost -= 2.5; else if (di <= 1 && Math.abs(prev.ring - ring) <= 1) cost -= 0.8; }
+          const clr = 2;
+          for (const sg of segs) {
+            const d = segRect(sg[0], sg[1], sg[2], sg[3], r);
+            if (d > 0) { if (d < clr) cost += (clr - d) * 0.3; continue; }
+            const dx = sg[2] - sg[0], dy = sg[3] - sg[1], l2 = dx * dx + dy * dy;
+            const t = l2 ? clamp(((x - sg[0]) * dx + (y - sg[1]) * dy) / l2, 0, 1) : 0;
+            cost += hitCost(Math.hypot(sg[0] + dx * t - x, sg[1] + dy * t - y));
+          }
+          for (const rg of rings) {
+            const d = ringRect(rg[0], rg[1], rg[2], r);
+            if (d > 0) { if (d < clr) cost += (clr - d) * 0.3; continue; }
+            cost += hitCost(Math.abs(Math.hypot(x - rg[0], y - rg[1]) - rg[2]));
+          }
+          for (const dt of dots) {
+            if (dt.o === o) continue;
+            const d = Math.hypot(Math.max(r[0] - dt.x, 0, dt.x - r[2]), Math.max(r[1] - dt.y, 0, dt.y - r[3])) - dt.r;
+            if (d < clr + 1) cost += d <= 0 ? 14 : (clr + 1 - d) * 3;
+          }
+          for (const pr0 of placed) { const d = rectGap(r, pr0); if (d < 2) cost += d < 0 ? 20 + Math.min(-d, 10) : (2 - d) * 2; }
+          if (r[0] < box[0] || r[1] < box[1] || r[2] > box[2] || r[3] > box[3]) cost += 12;
+          if (!best || cost < best.cost - 1e-9) best = { cost, i, ring, x: x - q.x, y: y - q.y, r };
+        }
+      }
+      placed.push(best.r);
+      res.set(o, { x: best.x, y: best.y });
+      if (opt.prev) opt.prev.set(o.name, { i: best.i, ring: best.ring });
+    }
+    return res;
+  }
+
   // ---------- kiểu dáng ----------
   // Phong cách lấy đúng theo file GeoGebra mẫu của người dùng (ứng dụng GeoGebra Hình học trên iPhone):
   //   cạnh hình chính (## main)   (33, 33, 33)    độ dày 4
@@ -1081,20 +1517,43 @@ window.VH_PLAIN_POINTS = true;
   const THIN = 2, BOLD = 4, PT_FREE = 4, PT_DEP = 3, MARK = 17;
   // Bản chạy ngoài Claude (Gemini/Kimi) giữ mọi điểm một màu đen: trang đặt window.VH_PLAIN_POINTS = true
   const plainPts = () => typeof window !== 'undefined' && !!window.VH_PLAIN_POINTS;
-  // Kiểu hình người dùng chọn:
+  // Kiểu hình người dùng chọn. Mỗi kiểu: màu theo vai trò (col), độ dày nét theo thang GeoGebra (th),
+  // cỡ chấm điểm [tự do hoặc chạy trên đường, dựng ra] (pt), có giữ dấu góc vuông không (marks),
+  // mọi điểm một màu (flat), không phân biệt hình chính (noMain), đường không thuộc hình chính vẽ nét đứt (dashLines).
   //  book  = như sách (mặc định): cạnh hình chính nét đậm, đường phụ mảnh, dấu góc vuông
   //  plain = đơn giản, như tự vẽ tay: mọi nét đen và dày bằng nhau, không nét đậm, không dấu góc, điểm cùng màu
   //  color = tô màu để giảng bài: hình chính xanh, đường tròn và dấu góc vuông đỏ, đường phụ xám
-  const PLAIN_THICK = 3, CIRC_COLOR_THICK = 3;
-  const PAL = {
-    book: COL,
-    plain: Object.assign({}, COL, { pfree: COL.pt, ppath: COL.pt, main: COL.pt, line: COL.pt, circ: COL.pt, mark: COL.pt }),
-    color: Object.assign({}, COL, { main: [21, 101, 192], line: [97, 97, 97], circ: [198, 40, 40], mark: [198, 40, 40] }),
+  //  các kiểu còn lại đều nhã, một hoặc hai tông màu: bw, thin, bold, pencil, focus, dash, ink, sepia
+  const g = v => [v, v, v];
+  const mono = (pt, main, line, circ, mark, add) => ({ pt, pfree: pt, ppath: pt, main, line, circ, mark, add: add || COL.add });
+  const STYLES = {
+    book: { col: COL, th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [PT_FREE, PT_DEP], marks: true, flat: false },
+    plain: { col: mono(COL.pt, COL.pt, COL.pt, COL.pt, COL.pt), th: { main: 3, line: 3, circ: 3, mark: THIN }, pt: [PT_DEP, PT_DEP], marks: false, flat: true, noMain: true },
+    color: { col: Object.assign({}, COL, { main: [21, 101, 192], line: [97, 97, 97], circ: [198, 40, 40], mark: [198, 40, 40] }),
+      th: { main: BOLD, line: THIN, circ: 3, mark: THIN }, pt: [PT_FREE, PT_DEP], marks: true, flat: false, keepPtColor: true },
+    bw: { col: mono(g(0), g(0), g(0), g(0), g(0)), th: { main: 3, line: THIN, circ: THIN, mark: THIN }, pt: [3, 3], marks: true, flat: true },
+    thin: { col: mono(g(30), g(25), g(60), g(60), g(60)), th: { main: THIN, line: 1, circ: 1, mark: 1 }, pt: [3, 2], marks: true, flat: true },
+    bold: { col: mono(g(20), g(15), g(45), g(45), g(45)), th: { main: 7, line: 4, circ: 4, mark: 3 }, pt: [6, 5], marks: true, flat: true },
+    pencil: { col: mono(g(70), g(62), g(118), g(118), g(118), g(150)), th: { main: 3, line: THIN, circ: THIN, mark: THIN }, pt: [3, 3], marks: true, flat: true },
+    focus: { col: mono(g(25), g(20), g(160), g(160), g(150), g(175)), th: { main: 5, line: THIN, circ: THIN, mark: THIN }, pt: [4, 3], marks: true, flat: true },
+    dash: { col: mono(g(30), g(25), g(80), g(80), g(80)), th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [4, 3], marks: true, flat: true, dashLines: true },
+    ink: { col: mono([22, 46, 104], [18, 40, 96], [52, 80, 140], [52, 80, 140], [52, 80, 140], [110, 128, 170]), th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [4, 3], marks: true, flat: true },
+    // như ứng dụng GeoGebra Hình học trên iPhone (theo file người dùng gửi): mọi nét xám (110, 109, 115) dày 5, độ đục 204;
+    // điểm tự do và điểm trên đường xanh (21, 101, 192) cỡ 5, điểm dựng ra xám cỡ 4; không đánh dấu góc vuông
+    ggb: { col: { pt: [110, 109, 115], pfree: [21, 101, 192], ppath: [21, 101, 192], main: [110, 109, 115], line: [110, 109, 115], circ: [110, 109, 115], mark: [110, 109, 115], add: [110, 109, 115] },
+      th: { main: 5, line: 5, circ: 5, mark: 4 }, pt: [5, 4], marks: false, flat: false, keepPtColor: true, noMain: true, opacity: 204 },
+    sepia: { col: mono([74, 52, 40], [66, 45, 34], [120, 92, 74], [120, 92, 74], [120, 92, 74], [150, 126, 110]), th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [4, 3], marks: true, flat: true },
   };
+  const STYLE_IDS = Object.keys(STYLES);
   let STYLE = 'book';
-  const setStyle = n => { STYLE = PAL[n] ? n : 'book'; return STYLE; };
+  const ST = () => STYLES[STYLE];
+  const setStyle = n => { STYLE = STYLES[n] ? n : 'book'; return STYLE; };
   const getStyle = () => STYLE;
-  const keepMark = o => isRightMark(o) && STYLE !== 'plain';
+  // bản sao để trang vẽ ô xem trước và tô màu khung hình
+  const styleDef = n => { const d = STYLES[n] || STYLES.book; return JSON.parse(JSON.stringify(Object.assign({}, d, { flat: flatPts(n) }))); };
+  // mọi điểm một màu: kiểu có flat, hoặc kiểu như sách trong bản chạy ngoài Claude
+  const flatPts = (n = STYLE) => { const d = STYLES[n] || STYLES.book; return !!d.flat || (!d.keepPtColor && plainPts()); };
+  const keepMark = o => isRightMark(o) && ST().marks;
   const isRightVal = v => !!v && v.t === 'ang' && Math.abs(Math.min(v.v, 2 * Math.PI - v.v) - Math.PI / 2) < 1e-6;
   // o.used: đối tượng khác có dùng tới; o.main: cạnh hình chính (## main).
   // Lệnh không ghi main nào thì đoán: các đoạn nối hai điểm cho trước (tự do hoặc chạy trên đường)
@@ -1127,25 +1586,27 @@ window.VH_PLAIN_POINTS = true;
   const isRightMark = o => o.type === 'angle' && !o.used && isRightVal(o.val);
   function styleOf(o) {
     const op = o.opts || {}, t = o.type;
+    const S = ST();
     const s = { show: !op.hide, label: false, role: 'line', thick: THIN, dash: false, alpha: 0, size: 4, ticks: 0, main: false };
+    if (S.opacity) s.opacity = S.opacity; // độ đục nét (0–255); không ghi là 255
     if (t === 'point') {
       s.label = !op.nolabel;
-      const flat = STYLE === 'plain' || (STYLE === 'book' && plainPts());
-      s.size = o.kind === 'dep' || STYLE === 'plain' ? PT_DEP : PT_FREE;
-      s.role = flat || o.kind === 'dep' ? 'pt' : o.kind === 'free' ? 'pfree' : 'ppath';
+      s.size = o.kind === 'dep' ? S.pt[1] : S.pt[0];
+      s.role = flatPts() || o.kind === 'dep' ? 'pt' : o.kind === 'free' ? 'pfree' : 'ppath';
     } else if (t === 'numeric' || t === 'vector') {
       s.show = false;
     } else if (t === 'angle') {
-      s.role = 'mark';
+      s.role = 'mark'; s.thick = S.th.mark;
       if (!keepMark(o)) s.show = false;
     } else {
       s.label = !!op.label;
-      if (t === 'conic' || t === 'conicpart') { s.role = 'circ'; if (STYLE === 'color') s.thick = CIRC_COLOR_THICK; }
+      s.thick = S.th.line;
+      if (t === 'conic' || t === 'conicpart') { s.role = 'circ'; s.thick = S.th.circ; }
       if (op.aux || op.dash) s.dash = true;
-      if (STYLE === 'plain') s.thick = PLAIN_THICK;
-      else if (o.main) { s.main = true; s.role = 'main'; s.thick = BOLD; }
+      if (o.main && !S.noMain) { s.main = true; s.role = 'main'; s.thick = S.th.main; }
+      else if (S.dashLines && s.role === 'line') s.dash = true;
     }
-    s.color = PAL[STYLE][s.role];
+    s.color = S.col[s.role];
     return s;
   }
   const plainStyleOf = styleOf;
@@ -1187,30 +1648,26 @@ window.VH_PLAIN_POINTS = true;
     } else if (t === 'numeric') {
       x += `\t<value val="${fmt(o.v, 8)}"/>\n`;
     } else if (t !== 'vector') {
-      x += `\t<lineStyle thickness="${s.thick}" type="${s.dash ? 15 : 0}" typeHidden="1" opacity="255"/>\n`;
+      x += `\t<lineStyle thickness="${s.thick}" type="${s.dash ? 15 : 0}" typeHidden="1" opacity="${t === 'angle' ? 255 : s.opacity || 255}"/>\n`;
       if (s.ticks && t === 'segment') x += `\t<decoration type="${s.ticks}"/>\n`;
       // góc vuông đánh dấu: ô vuông nhỏ, luôn lấy góc không quá 180° để kéo hình vẫn là ô vuông
       if (t === 'angle') x += isRightMark(o) ? `\t<arcSize val="${MARK}"/>\n\t<angleStyle val="1"/>\n\t<emphasizeRightAngle val="true"/>\n` : '\t<arcSize val="30"/>\n';
     }
     return x + '</element>\n';
   }
-  // Đặt tên điểm ra phía ngoài hình (hướng từ trọng tâm các điểm tới điểm đó), như file mẫu.
-  // labelOffset là độ dịch (điểm ảnh, y dương là xuống dưới) so với chỗ GeoGebra tự đặt tên (trên-phải điểm).
-  function labelOffsets(C) {
-    const pts = C.objs.filter(o => !o.err && o.type === 'point' && o.val && styleOf(o).show);
+  // Tên điểm trong file GeoGebra: đặt cùng cách với hình trên trang (tránh nét, ưu tiên phía ngoài hình).
+  // labelOffset là độ dịch (điểm ảnh, y dương là xuống dưới) so với chỗ GeoGebra tự đặt tên (trên-phải điểm);
+  // hệ số khớp với vị trí tên mà người dùng tự kéo trong file mẫu.
+  const nameW = name => { const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/); return m ? m[1].length * 10 + m[2].length * 7 : String(name).length * 10; };
+  function labelOffsets(C, g) {
     const res = new Map();
-    if (!pts.length) return res;
-    const cx = pts.reduce((a, o) => a + o.val.x, 0) / pts.length, cy = pts.reduce((a, o) => a + o.val.y, 0) / pts.length;
-    for (const o of pts) {
-      const s = styleOf(o);
-      if (!s.label) continue;
-      let ux = o.val.x - cx, uy = -(o.val.y - cy), l = Math.hypot(ux, uy);
-      if (l < 1e-9) { ux = 0.7; uy = -0.7; l = 1; }
-      ux /= l; uy /= l;
-      const m = o.name.match(/^(.*?)_\{?([^}]*)\}?$/), w = m ? m[1].length * 10 + m[2].length * 7 : o.name.length * 10;
-      // hệ số khớp với vị trí tên mà người dùng tự kéo trong file mẫu (B, C, A, D, M, E, F)
-      const R = 13;
-      res.set(o, [Math.round(R * ux - 4 - (w - 10) / 2), Math.round(R * uy + 2 * s.size - 3)]);
+    g = g || viewFor({ xmin: -10, xmax: 10, ymin: -6, ymax: 6 });
+    const T = p => ({ x: g.xZero + p.x * g.sc, y: g.yZero - p.y * g.sc });
+    const pos = placeLabels(C, T, { k: g.sc, box: [0, 0, g.W, g.H], gap: 2, mark: MARK,
+      size: o => [nameW(o.name), 12], ptR: (o, s) => s.size + 0.5 });
+    for (const [o, c] of pos) {
+      const s = styleOf(o), w = nameW(o.name);
+      res.set(o, [Math.round(c.x - 4 - (w - 10) / 2), Math.round(c.y + 2 * s.size - 3)]);
     }
     return res;
   }
@@ -1248,7 +1705,7 @@ window.VH_PLAIN_POINTS = true;
     x += '<kernel>\n\t<continuous val="false"/>\n\t<usePathAndRegionParameters val="true"/>\n\t<decimals val="2"/>\n';
     x += '\t<angleUnit val="degree"/>\n\t<algebraStyle val="0" spreadsheet="0"/>\n\t<coordStyle val="0"/>\n</kernel>\n';
     x += '<construction title="" author="" date="">\n';
-    const offs = labelOffsets(C);
+    const offs = labelOffsets(C, g);
     for (const o of exportList(C)) {
       const s = plainStyleOf(o), off = offs.get(o);
       if (o.kind === 'free') x += elemXml(o, s, { x: o.x, y: o.y }, off);
@@ -1329,18 +1786,21 @@ window.VH_PLAIN_POINTS = true;
   // trong file mẫu: màu (110, 109, 115), nét dày 2, độ đục 204, không tô màu; khác hình gốc một chút mà vẫn hài hoà.
   // Khuôn dạng chép theo geogebra_defaults2d.xml của ứng dụng GeoGebra; default= là mã loại mặc định.
   function defaultsXml() {
-    const colOf = c => `\t<objColor r="${c[0]}" g="${c[1]}" b="${c[2]}" alpha="0"/>\n`, col = colOf(COL.add);
+    // ba kiểu gốc giữ nguyên mặc định cũ (nét 2, chấm 4); các kiểu mới lấy theo nét đường phụ và chấm điểm tự do của kiểu
+    const S = ST(), add = S.col.add || COL.add, base = STYLE === 'book' || STYLE === 'plain' || STYLE === 'color';
+    const dLine = base ? THIN : S.th.line, dPt = base ? PT_FREE : S.pt[0], dPtDep = base ? PT_FREE : S.pt[1], dMark = base ? THIN : S.th.mark;
+    const colOf = c => `\t<objColor r="${c[0]}" g="${c[1]}" b="${c[2]}" alpha="0"/>\n`, col = colOf(add);
     const head = (type, id, name, lbl, cl = col) => `<element type="${type}" label="${name}" default="${id}">\n\t<show object="true" label="${lbl}"/>\n` +
       cl + '\t<layer val="0"/>\n\t<autocolor val="false"/>\n\t<labelMode val="4"/>\n';
-    const ln = `\t<lineStyle thickness="${THIN}" type="0" typeHidden="1" opacity="204"/>\n`;
-    const pt = (id, name, c) => head('point', id, name, true, colOf(c)) + '\t<animation step="0.1" type="1" playing="false"/>\n' +
-      `\t<pointSize val="${PT_FREE}"/>\n\t<pointStyle val="0"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n</element>\n`;
+    const ln = `\t<lineStyle thickness="${dLine}" type="0" typeHidden="1" opacity="204"/>\n`;
+    const pt = (id, name, c, sz = dPt) => head('point', id, name, true, colOf(c)) + '\t<animation step="0.1" type="1" playing="false"/>\n' +
+      `\t<pointSize val="${sz}"/>\n\t<pointStyle val="0"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n</element>\n`;
     const line = (type, id, name, extra = '') => head(type, id, name, true) + '\t<animation step="0.1" type="0" playing="false"/>\n' + ln + extra + '</element>\n';
     let x = '<?xml version="1.0" encoding="utf-8"?>\n<geogebra format="5.0" version="5.0.0.0" app="classic" platform="w" xsi:noNamespaceSchemaLocation="http://www.geogebra.org/apps/xsd/ggt.xsd" xmlns="" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n<defaults>\n';
     // điểm vẽ thêm theo cùng quy ước màu: tự do xanh, trên đường xanh nhạt, dựng ra như các đối tượng vẽ thêm khác
-    const flat = STYLE === 'plain' || (STYLE === 'book' && plainPts());
-    const pf = flat ? COL.add : COL.pfree, pp = flat ? COL.add : COL.ppath;
-    x += pt(10, 'Point (free)', pf) + pt(11, 'Point (dependent)', COL.add) + pt(12, 'PointOn', pp) + pt(13, 'PointInRegion', pp);
+    const flat = flatPts();
+    const pf = flat ? add : S.col.pfree, pp = flat ? add : S.col.ppath;
+    x += pt(10, 'Point (free)', pf) + pt(11, 'Point (dependent)', add, dPtDep) + pt(12, 'PointOn', pp) + pt(13, 'PointInRegion', pp);
     x += line('line', 20, 'Line', '\t<eqnStyle style="implicit"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
     x += line('segment', 21, 'Segment', '\t<eqnStyle style="implicit"/>\n\t<outlyingIntersections val="false"/>\n\t<keepTypeOnTransform val="true"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
     x += line('ray', 25, 'Ray', '\t<eqnStyle style="implicit"/>\n\t<outlyingIntersections val="false"/>\n\t<keepTypeOnTransform val="true"/>\n\t<coords x="NaN" y="NaN" z="NaN"/>\n');
@@ -1349,14 +1809,14 @@ window.VH_PLAIN_POINTS = true;
     x += line('conicpart', 41, 'Sector', '\t<eqnStyle style="implicit"/>\n');
     x += line('polygon', 70, 'Polygon');
     x += `<element type="angle" label="Angle" default="52">\n\t<angleStyle val="1"/>\n\t<value val="0"/>\n` +
-      `\t<lineStyle thickness="${THIN}" type="0" typeHidden="1" opacity="255"/>\n\t<arcSize val="${MARK}"/>\n` +
+      `\t<lineStyle thickness="${dMark}" type="0" typeHidden="1" opacity="255"/>\n\t<arcSize val="${MARK}"/>\n` +
       `\t<show object="true" label="false"/>\n` + col + '\t<layer val="0"/>\n\t<autocolor val="false"/>\n\t<labelMode val="4"/>\n</element>\n';
     return x + '</defaults>\n</geogebra>\n';
   }
   const toGgb = (C, v) => zip([{ name: 'geogebra.xml', data: toGgbXml(C, v) }, { name: 'geogebra_defaults2d.xml', data: defaultsXml() }]);
   const toGgbInZip = (C, v, base) => zip([{ name: base + '.ggb', data: toGgb(C, v) }]);
 
-  root.Geo = { build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, toGgbXml, toGgb, toGgbInZip, toExecute,
+  root.Geo = { checkFig, placeLabels, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
     toCommands, parse, pr, fmt, CMD_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1860,11 +2320,14 @@ main = cạnh của hình chính, vẽ nét đậm · hide = ẩn (đối tượ
 2. …
 @LENH
 <mỗi dòng một đối tượng:  Tên = Lệnh   hoặc   Tên = Lệnh ## tuỳ chọn>
+@KIEM_TRA
+<các điều của đề để máy tự kiểm tra hình, mỗi dòng một điều, theo mục TỰ KIỂM TRA ở trên>
+<chỉ khi có dòng SAI: thêm @DE_SUA (và @LENH_SUA, @KIEM_TRA_SUA nếu sai ở giả thiết) như mục TỰ KIỂM TRA>
 @HET
 
 VÍ DỤ (chỉ minh hoạ khuôn dạng):
 @DE_BAI
-Cho tam giác ABC vuông tại A, đường cao AH. Gọi M là trung điểm của BC.
+Cho tam giác ABC vuông tại A, đường cao AH. Gọi M là trung điểm của BC. Chứng minh AM = BC/2 và AH² = HB.HC.
 @PHAN_TICH
 A, B tự do; C chạy trên đường thẳng vuông góc với AB tại A nên góc A luôn vuông. H là chân đường vuông góc từ A, M là trung điểm BC. Ba cạnh tam giác ABC là hình chính; AH, AM là đường kẻ thêm.
 @KE_HOACH
@@ -1886,7 +2349,26 @@ s4 = Segment(A, H)
 g2 = Angle(A, H, C)
 M = Midpoint(B, C)
 s5 = Segment(A, M)
+@KIEM_TRA
+GT: ArePerpendicular(Line(A, B), Line(A, C)) | tam giác ABC vuông tại A
+GT: ArePerpendicular(Line(A, H), Line(B, C)) | AH là đường cao
+GT: IsOnPath(H, Segment(B, C)) | H thuộc cạnh BC
+GT: M = Midpoint(B, C) | M là trung điểm BC
+KL: Distance(A, M) = Distance(B, C) / 2 | AM = BC/2
+KL: Distance(A, H)^2 = Distance(H, B) * Distance(H, C) | AH² = HB.HC
 @HET`;
+
+  // Máy kéo các điểm tự do tới nhiều vị trí và kiểm tra từng dòng của mục @KIEM_TRA (xem Geo.checkFig)
+  const CHECK_RULES = `TỰ KIỂM TRA (mục @KIEM_TRA): máy sẽ tự kéo các điểm tự do và điểm trên đường tới nhiều vị trí, rồi kiểm tra từng dòng; điều nào sai là hình dựng chưa đúng đề. Vì vậy chỉ ghi điều LUÔN đúng theo đề, viết đúng tên ở @LENH.
+- Mỗi dòng:  GT: <vị từ> | <ý nghĩa ngắn>  cho điều đề CHO (giả thiết), hoặc  KL: <vị từ> | <ý nghĩa ngắn>  cho điều đề bắt CHỨNG MINH ở các câu a, b, c… (ghi kèm câu, ví dụ "b) MH.MO = MD.MC").
+- Vị từ được dùng: AreCollinear(A, B, C) thẳng hàng · AreConcyclic(A, B, C, D) cùng thuộc một đường tròn · ArePerpendicular(d1, d2) · AreParallel(d1, d2) · AreConcurrent(d1, d2, d3) đồng quy · IsOnPath(P, đường) P thuộc đường thẳng/đoạn/đường tròn/cung · IsTangent(d, c) hoặc IsTangent(c1, c2) tiếp xúc · a = b so sánh hai số, hai điểm hoặc độ dài hai đoạn.
+- Ví dụ dạng a = b: Distance(M, A) = Distance(M, B) · Angle(A, B, C) = Angle(D, E, F) (góc lấy số đo 0°–180°, đỉnh ở giữa) · Angle(B, A, C) = 90° · Angle(A, B, C) + Angle(A, D, C) = 180° · Distance(M, H) * Distance(M, O) = Distance(M, D) * Distance(M, C) · I = Midpoint(A, B).
+- Đối số là tên đối tượng ở @LENH (kể cả đối tượng ẩn) hoặc lệnh lồng: Line(A, B), Segment(A, B), Circle(A, B, C), Midpoint(A, B)…
+- Ghi 3–10 dòng: các giả thiết quan trọng (vuông góc, song song, tiếp tuyến, trung điểm, điểm thuộc đường, bằng nhau, đường kính…) và MỌI kết luận đo được của các câu. Bỏ qua điều không viết được bằng vị từ trên (bất đẳng thức, so sánh lớn nhỏ, nằm giữa, cùng phía, cực trị, tính số cụ thể).
+- Dựng hình theo ĐÚNG giả thiết của đề. Ghi dòng KL đúng như đề viết, kể cả khi nó có vẻ sai. KHÔNG thêm điều kiện mà đề không có (ép tam giác cân, ép điểm vào vị trí đặc biệt…) chỉ để kết luận đúng: máy sẽ phát hiện hình bị bớt điểm kéo được.
+- KHÔNG tự sửa đề: @DE_BAI chép đúng nguyên văn, @LENH và @KIEM_TRA theo đúng đề đang ghi. Người dùng sẽ tự quyết định có sửa đề hay không.
+- Khi hình đã đúng mọi giả thiết mà một kết luận vẫn sai (đề in sai, chép nhầm, ảnh đọc nhầm, hoặc chính đề sai): đổi chữ KL ở dòng đó thành SAI, giữ nguyên vị từ và ý nghĩa như đề ghi. Nếu đoán được ý đúng của đề (nhầm tên điểm, nhầm một chữ…), thêm ngay dưới một dòng  CO_LE: <vị từ> | <câu đó viết lại cho đúng, ví dụ "b) AB² = BH.BC">. Máy sẽ kiểm tra lại cả hai dòng này.
+- Có dòng SAI thì đề xuất cách sửa đề trong các mục ngay trước @HET (máy kiểm tra rồi hỏi người dùng): @DE_SUA (dòng đầu: "Đã sửa: <thêm/đổi chữ nào>", sau đó chép lại cả đề đã sửa). Nếu chỗ sai nằm ở GIẢ THIẾT (đề in thiếu hoặc ghi nhầm một điều kiện, ví dụ thiếu "đi qua B, C"), thêm @LENH_SUA (TOÀN BỘ lệnh dựng theo đề đã sửa, giữ tên đối tượng) và @KIEM_TRA_SUA (TOÀN BỘ mục kiểm tra cho đề đã sửa: thêm dòng GT cho điều kiện vừa sửa, các kết luận ghi KL). Nếu chỉ sai ở kết luận thì @DE_SUA và dòng CO_LE là đủ.`;
 
   // Kiểu "đơn giản": thay hai quy tắc về nét đậm và dấu góc vuông bằng lời dặn chỉ vẽ đúng những gì đề nêu
   const PLAIN_RULE = `- KIỂU VẼ ĐƠN GIẢN (người dùng đã chọn): vẽ như một người tự vẽ hình theo đề. Chỉ dựng đúng các điểm, đoạn, đường, đường tròn mà đề bài nêu (kể cả những đường cần có để thấy giao điểm, chân đường vuông góc, tiếp điểm mà đề nhắc tới). KHÔNG nối thêm đoạn hay kẻ thêm đường phụ mà đề không nói tới, KHÔNG đánh dấu góc (không viết dòng Angle nào chỉ để trang trí), KHÔNG ghi ## main. Đường chỉ dùng để dựng mà đề không nói tới thì thêm ## hide. Các ví dụ bên dưới vẽ theo kiểu sách: với kiểu đơn giản hãy bỏ ## main và các dòng Angle đánh dấu góc vuông.`;
@@ -1910,13 +2392,46 @@ Nếu ảnh không phải đề hình học hoặc không đọc được, giả
 
 ${rules()}
 
+${CHECK_RULES}
+
 ${FORMAT}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}`;
   }
   const numbered = t => t.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
-  function repairPrompt(errs) {
-    return `Bạn là giáo viên Toán thành thạo GeoGebra. Danh sách lệnh dựng hình động dưới đây (tập con cú pháp GeoGebra) bị lỗi khi chạy. Hãy sửa để hình đúng đề và không còn lỗi.
+  const CK = { GT: 'GT', KL: 'KL', SAI: 'SAI', CO_LE: 'CO_LE' };
+  const checkLine = c => `${CK[c.kind] || 'KL'}: ${c.src}${c.text ? ' | ' + c.text : ''}`;
+  const checksText = () => state.checks.length ? state.checks.map(checkLine).join('\n') : '(chưa có)';
+  // Các loại dòng kiểm tra: GT giả thiết · KL kết luận · SAI kết luận mà AI cho là sai như đề ghi · CO_LE ý đúng có lẽ của đề
+  const isBad = r => r.status === 'fail' || r.status === 'drag';
+  // hình đúng mọi giả thiết (có ít nhất một giả thiết, không lỗi lệnh): khi đó kết luận nào sai thì nhiều khả năng chính đề sai
+  function givensOk() {
+    const gt = (state.result || []).filter(r => r.kind === 'GT');
+    return !!gt.length && gt.every(r => r.status === 'ok') && !(state.cons && state.cons.errors.length);
+  }
+  // các điều của đề mà hình đang vẽ chưa thoả (máy đã kéo thử); dòng SAI chỉ tính khi hình chưa đúng giả thiết
+  function failing() {
+    const R = state.result || [], g = givensOk();
+    return R.filter(r => isBad(r) && (r.kind === 'GT' || r.kind === 'KL' || (r.kind === 'SAI' && !g)));
+  }
+  // kết luận sai dù hình đã đúng mọi giả thiết
+  const wrongClaims = () => givensOk() ? (state.result || []).filter(r => (r.kind === 'KL' || r.kind === 'SAI') && isBad(r)) : [];
+  // số điểm kéo được (mỗi điểm tự do 2, điểm chạy trên đường 1): bớt đi là hình bị thêm ràng buộc
+  const freedom = () => state.cons ? state.cons.objs.reduce((n, o) => n + (o.err || !o.val ? 0 : o.kind === 'free' ? 2 : o.kind === 'path' ? 1 : 0), 0) : 0;
+  const normSrc = t => String(t).replace(/\s+/g, '');
+  const claimCount = () => state.checks.filter(c => c.kind === 'KL' || c.kind === 'SAI').length;
+  function failText(r) {
+    if (r.status === 'fail') return `- ${checkLine(r)}\n  → SAI ngay ở hình đang vẽ`;
+    return `- ${checkLine(r)}\n  → đúng ở hình đang vẽ nhưng SAI khi kéo điểm (chỉ đúng ${r.passed}/${r.tried} vị trí): điều này đang đúng nhờ toạ độ trùng hợp, chưa được ràng buộc bằng lệnh`;
+  }
+  function repairPrompt(errs, bad, withImage) {
+    bad = bad || [];
+    const badSyntax = (state.result || []).filter(r => r.status === 'bad');
+    const okList = (state.result || []).filter(r => r.status === 'ok');
+    if (!errs.length && givensOk()) return reviewPrompt(bad, okList, badSyntax, withImage);
+    return `Bạn là giáo viên Toán thành thạo GeoGebra. Danh sách lệnh dựng hình động dưới đây (tập con cú pháp GeoGebra) ${errs.length && bad.length ? 'bị lỗi khi chạy và chưa đúng đề' : errs.length ? 'bị lỗi khi chạy' : 'chưa đúng đề'}. Hãy sửa để hình đúng đề${errs.length ? ' và không còn lỗi' : ''}.
 
 ${rules()}
+
+${CHECK_RULES}
 
 ĐỀ BÀI:
 ${state.problem || '(không có)'}
@@ -1926,15 +2441,75 @@ ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
 
 DANH SÁCH LỆNH HIỆN TẠI (số ở đầu dòng chỉ để tham chiếu, KHÔNG viết lại số dòng):
 ${numbered(state.text)}
-
+${errs.length ? `
 LỖI KHI CHẠY:
 ${errs.map(e => `- Dòng ${e.line}${e.name ? ' (' + e.name + ')' : ''}: ${e.msg}`).join('\n')}
+` : ''}${bad.length ? `
+MÁY ĐÃ KÉO THỬ CÁC ĐIỂM TỰ DO TỚI NHIỀU VỊ TRÍ VÀ THẤY CÁC ĐIỀU SAU CHƯA ĐÚNG:
+${bad.map(failText).join('\n')}
+Hãy đọc lại đề và tìm chỗ dựng sai: thứ tự điểm, điểm nào thuộc đường nào, chọn nhầm giao điểm, điểm đáng lẽ phụ thuộc lại để tự do… rồi sửa lệnh. Chỉ khi chính dòng kiểm tra viết sai ý đề (nhầm tên điểm, nhầm vị từ) thì mới sửa dòng đó; không được xoá một điều của đề chỉ vì nó sai.
+` : ''}${badSyntax.length ? `
+DÒNG KIỂM TRA VIẾT SAI CÚ PHÁP (viết lại cho đúng):
+${badSyntax.map(r => `- ${checkLine(r)}  → ${r.msg}`).join('\n')}
+` : ''}${okList.length ? `
+CÁC ĐIỀU ĐÃ ĐÚNG Ở MỌI VỊ TRÍ (giữ cho vẫn đúng): ${okList.map(r => r.src).join(' ; ')}
+` : ''}
+MỤC KIỂM TRA HIỆN TẠI:
+${checksText()}
 
 Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào khác:
 @KE_HOACH
 1. … (giữ nguyên, hoặc cập nhật nếu cách dựng thay đổi)
 @LENH
 <TOÀN BỘ danh sách lệnh đã sửa>
+@KIEM_TRA
+<TOÀN BỘ mục kiểm tra (giữ các dòng đúng ý đề)>
+@HET`;
+  }
+  // Hình đã đúng mọi giả thiết nhưng có kết luận sai: hoặc hình còn thiếu một điều của đề, hoặc chính kết luận sai như đề ghi
+  function reviewPrompt(bad, okList, badSyntax, withImage) {
+    const gts = okList.filter(r => r.kind === 'GT');
+    return `Bạn là giáo viên Toán thành thạo GeoGebra. Máy đã dựng hình động theo danh sách lệnh dưới đây (tập con cú pháp GeoGebra), rồi kéo các điểm tự do tới ${SAMPLES} vị trí để kiểm tra.
+MỌI GIẢ THIẾT đã ghi đều đúng ở mọi vị trí kéo thử:
+${gts.map(r => '- ' + checkLine(r)).join('\n')}
+NHƯNG CÁC KẾT LUẬN SAU LẠI SAI:
+${bad.map(failText).join('\n')}
+
+Hãy đọc lại đề${withImage ? ' (ảnh đề bài được đính kèm lại: đọc lại thật kỹ từng chữ, tên điểm của câu a, b, c…)' : ''} và tìm nguyên nhân cho TỪNG kết luận sai. Người dùng sẽ tự quyết định có sửa hay không, nên GIỮ NGUYÊN mục @LENH (chép lại y nguyên) và chỉ ĐỀ XUẤT cách sửa:
+(1) Hình còn thiếu hoặc hiểu sai một điều mà ĐỀ CÓ NÓI (kể cả lần trước chép sai đề so với ảnh): ghi @DE_SUA (dòng đầu "Đã sửa: hình thiếu …, đề có ghi" hoặc "Đã sửa: chép lại đề cho đúng ảnh: …"), @LENH_SUA, @KIEM_TRA_SUA.
+(2) Chính kết luận đó SAI như đề đang ghi (đề in sai, chép nhầm, hoặc đề sai): đổi chữ KL ở dòng đó thành SAI, thêm dòng CO_LE ngay dưới nếu đoán được ý đúng, và ghi @DE_SUA.
+(3) Đề in thiếu hoặc ghi nhầm một GIẢ THIẾT (ví dụ thiếu "đi qua B, C") nên kết luận sai: đổi KL thành SAI, ghi @DE_SUA, @LENH_SUA, @KIEM_TRA_SUA.
+Không bịa thêm điều kiện chỉ để kết luận đúng (ép tam giác cân, ép góc đặc biệt…): mọi điều thêm vào phải nói rõ ở dòng "Đã sửa:" và phải là chỗ đề có lẽ in sai.
+
+${rules()}
+
+${CHECK_RULES}
+
+ĐỀ BÀI${withImage ? ' (máy đã chép từ ảnh, có thể sai)' : ''}:
+${state.problem || '(không có)'}
+
+KẾ HOẠCH HIỆN TẠI:
+${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+DANH SÁCH LỆNH HIỆN TẠI (số ở đầu dòng chỉ để tham chiếu, KHÔNG viết lại số dòng):
+${numbered(state.text)}
+${badSyntax.length ? `
+DÒNG KIỂM TRA VIẾT SAI CÚ PHÁP (viết lại cho đúng):
+${badSyntax.map(r => `- ${checkLine(r)}  → ${r.msg}`).join('\n')}
+` : ''}
+MỤC KIỂM TRA HIỆN TẠI:
+${checksText()}
+
+Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào khác:
+@PHAN_TICH
+<1–3 câu cho mỗi kết luận sai: hình thiếu điều gì của đề, hay kết luận đó sai như đề ghi và vì sao; nếu đọc lại thấy đề chép sai thì nói rõ chữ nào>
+@KE_HOACH
+1. … (giữ nguyên, hoặc cập nhật nếu cách dựng thay đổi)
+@LENH
+<TOÀN BỘ danh sách lệnh hiện tại, GIỮ NGUYÊN>
+@KIEM_TRA
+<TOÀN BỘ mục kiểm tra: giữ các dòng GT, KL đúng; dòng kết luận sai như đề ghi thì đổi thành SAI và thêm CO_LE nếu có>
+<đề xuất sửa: @DE_SUA, và @LENH_SUA, @KIEM_TRA_SUA nếu hình theo đề sửa khác hình hiện tại>
 @HET`;
   }
   function refinePrompt(req) {
@@ -1951,6 +2526,11 @@ ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
 DANH SÁCH LỆNH HIỆN TẠI:
 ${state.text}
 
+MỤC KIỂM TRA HIỆN TẠI:
+${checksText()}
+
+${CHECK_RULES}
+
 YÊU CẦU CỦA NGƯỜI DÙNG:
 ${req}
 
@@ -1961,6 +2541,8 @@ Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào k
 1. … (kế hoạch đầy đủ sau khi chỉnh)
 @LENH
 <TOÀN BỘ danh sách lệnh sau khi chỉnh>
+@KIEM_TRA
+<TOÀN BỘ mục kiểm tra sau khi chỉnh (bỏ dòng nói về đối tượng đã xoá, thêm điều mới nếu có)>
 @HET`;
   }
 
@@ -1996,19 +2578,34 @@ s7 = Segment(A, C)
 s8 = Segment(M, C)
 D = Reflect(C, PerpendicularLine(O, Line(M, C)))
 s9 = Segment(H, D)`,
+    checks: [
+      { kind: 'GT', src: 'IsTangent(Line(M, A), c)', text: 'MA là tiếp tuyến của (O)' },
+      { kind: 'GT', src: 'IsTangent(Line(M, B), c)', text: 'MB là tiếp tuyến của (O)' },
+      { kind: 'GT', src: 'O = Midpoint(A, C)', text: 'AC là đường kính' },
+      { kind: 'GT', src: 'AreCollinear(M, D, C)', text: 'D thuộc MC' },
+      { kind: 'GT', src: 'IsOnPath(D, c)', text: 'D thuộc (O)' },
+      { kind: 'KL', src: 'AreConcyclic(M, A, O, B)', text: 'a) M, A, O, B cùng thuộc một đường tròn' },
+      { kind: 'KL', src: 'Distance(M, H) * Distance(M, O) = Distance(M, D) * Distance(M, C)', text: 'b) MH.MO = MD.MC' },
+      { kind: 'KL', src: 'Angle(M, H, D) = Angle(M, C, O)', text: 'c) góc MHD = góc MCO' },
+    ],
   };
 
   // ---------------- Trạng thái ----------------
   const state = { cons: null, text: '', baseText: '', problem: '', analysis: '', plan: [], axes: false, sample: true,
-    undo: [], image: null, ctl: null, busy: false };
+    undo: [], image: null, ctl: null, busy: false, checks: [], result: [],
+    fix: null,   // đề đã sửa khi đề gốc in sai ở giả thiết: { change, problem, text, checks }
+    orig: null,   // khi đang vẽ theo đề đã sửa: hình theo đề gốc { problem, text, base, checks }
+    fixKept: false }; // người dùng đã chọn giữ nguyên đề
   const V = { cx: 0, cy: 0, s: 40 };
+  const labelPrev = new Map(); // chỗ đặt tên điểm lần vẽ trước: giữ tên đứng yên khi kéo
   let fnameProblem = null; // đề bài lúc người dùng gõ tên file (đề đổi thì bỏ tên đó)
   let W = 600, H = 400;
 
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({ problem: state.problem, analysis: state.analysis, plan: state.plan,
-        text: state.text, base: state.baseText, axes: state.axes, sample: state.sample, note: $('#note').value }));
+        text: state.text, base: state.baseText, axes: state.axes, sample: state.sample, note: $('#note').value,
+        checks: state.checks, fix: state.fix, orig: state.orig, fixKept: state.fixKept }));
     } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
   }
   function load() {
@@ -2019,7 +2616,7 @@ s9 = Segment(H, D)`,
   const toS = p => [W / 2 + (p.x - V.cx) * V.s, H / 2 - (p.y - V.cy) * V.s];
   const toW = (x, y) => ({ x: V.cx + (x - W / 2) / V.s, y: V.cy - (y - H / 2) / V.s });
   const n1 = v => Math.round(v * 10) / 10;
-  const stroke = s => `stroke-width="${(s.thick * 0.6).toFixed(2)}"${s.dash ? ' stroke-dasharray="6 4"' : ''}`;
+  const stroke = s => `stroke-width="${(s.thick * 0.6).toFixed(2)}"${s.dash ? ' stroke-dasharray="6 4"' : ''}${s.opacity && s.opacity < 255 ? ` stroke-opacity="${(s.opacity / 255).toFixed(2)}"` : ''}`;
 
   function measure() {
     const r = svg.getBoundingClientRect();
@@ -2063,6 +2660,12 @@ s9 = Segment(H, D)`,
     if (!(t0 < t1)) return null;
     return [{ x: l.p.x + d.x * t0, y: l.p.y + d.y * t0 }, { x: l.p.x + d.x * t1, y: l.p.y + d.y * t1 }];
   }
+  // cỡ chữ tên điểm (chữ 15px đậm vừa; chỉ số 11px)
+  const chW = c => /[MW]/.test(c) ? 13 : /[A-Z]/.test(c) ? 10.5 : /['’`]/.test(c) ? 4 : 8;
+  function lblSize(name) {
+    const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/), a = m ? m[1] : String(name), b = m ? m[2] : '';
+    return [[...a].reduce((t, c) => t + chW(c), 0) + [...b].reduce((t, c) => t + chW(c) * 0.72, 0), b ? 15 : 11];
+  }
   function labelSvg(name, x, y, cls) {
     const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/);
     const body = m ? `${esc(m[1])}<tspan dy="4" font-size="11">${esc(m[2])}</tspan>` : esc(name);
@@ -2075,9 +2678,10 @@ s9 = Segment(H, D)`,
     let fill = '', ang = '', cur = '', lin = '', bold = '', pts = '', lbl = '';
     let count = 0;
     if (C) {
-      const vis = [];
-      for (const o of C.objs) if (o.type === 'point' && o.val && G.styleOf(o).show) vis.push(toS(o.val));
-      const cx = vis.reduce((s, p) => s + p[0], 0) / (vis.length || 1), cy = vis.reduce((s, p) => s + p[1], 0) / (vis.length || 1);
+      // tên điểm tự tránh nét vẽ, điểm khác và tên khác (Geo.placeLabels), ưu tiên phía ngoài hình
+      const lpos = G.placeLabels(C, p => { const q = toS(p); return { x: q[0], y: q[1] }; }, {
+        k: V.s, box: [4, 4, W - 4, H - 4], gap: 2, mark: 16, prev: labelPrev, size: o => lblSize(o.name),
+        ptR: (o, s) => o.kind === 'dep' ? s.size * 0.85 + 1 : 5 });
       for (const o of C.objs) {
         if (o.err || !o.val || !o.type) continue;
         count++;
@@ -2087,13 +2691,10 @@ s9 = Segment(H, D)`,
         if (o.type === 'point') {
           const [x, y] = toS(v);
           // quầng mờ chỉ có trên trang, để biết điểm nào kéo được (file GeoGebra không có)
-          if (o.kind !== 'dep') pts += `<circle class="f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
+          if (o.kind !== 'dep') pts += `<circle class="halo f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
           pts += `<circle class="pt f-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${(s.size * 0.85).toFixed(1)}"/>`;
-          if (s.label) {
-            let dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy);
-            if (l < 1) { dx = 0.7; dy = -0.7; l = 1; }
-            lbl += labelSvg(o.name, x + dx / l * 15, y + dy / l * 15 + 5, r === 'pt' ? '' : 'c-' + r);
-          }
+          const lp = s.label && lpos.get(o);
+          if (lp) lbl += labelSvg(o.name, x + lp.x, y + lp.y + (/_/.test(o.name) ? 2.5 : 5), r === 'pt' ? '' : 'c-' + r);
         } else if (v.t === 'line') {
           const c = clipLine(v);
           if (!c) continue;
@@ -2145,7 +2746,7 @@ s9 = Segment(H, D)`,
         }
       }
     }
-    svg.innerHTML = gridSvg() + fill + ang + cur + lin + bold + pts + lbl;
+    svg.innerHTML = gridSvg() + selSvg() + fill + ang + cur + lin + bold + pts + lbl;
     const errs = C ? C.errors.length : 0;
     $('#count').textContent = C ? `${count} đối tượng${errs ? ` · ${errs} lỗi` : ''}` : '';
   }
@@ -2174,21 +2775,217 @@ s9 = Segment(H, D)`,
   const viewRect = () => ({ xmin: V.cx - W / 2 / V.s, xmax: V.cx + W / 2 / V.s, ymin: V.cy - H / 2 / V.s, ymax: V.cy + H / 2 / V.s, axes: state.axes });
 
   // ---------------- Lệnh, kế hoạch, lỗi ----------------
-  function setCommands(text, { fitView = true, base = true } = {}) {
+  function setCommands(text, { fitView = true, base = true, edit = false } = {}) {
     state.text = text;
     if (base) state.baseText = text;
     if (cmdBox.value !== text) cmdBox.value = text;
     state.cons = G.build(text);
-    state.undo = [];
+    if (!edit) { state.undo = []; labelPrev.clear(); draw.picks = []; draw.sel = null; renderDraw(); }
     if (fitView) fit();
     render();
+    verify();
     renderErrors();
     save();
   }
   function renderErrors() {
     const errs = state.cons ? state.cons.errors : [];
     $('#errs').innerHTML = errs.map(e => `<li><b>Dòng ${e.line}${e.name ? ' · ' + esc(e.name) : ''}:</b> ${esc(e.msg)}</li>`).join('');
-    $('#bFix').hidden = !errs.length;
+    $('#bFix').hidden = !errs.length && (!failing().length || givensOk());
+  }
+  // ---- Tự kiểm tra hình theo đề: máy kéo thử các điểm tự do tới nhiều vị trí ----
+  const SAMPLES = 48;
+  function verify() {
+    state.result = state.cons && state.checks.length ? G.checkFig(state.cons, state.checks, { samples: SAMPLES }) : [];
+    // AI tưởng đề sai nhưng máy kéo thử thấy điều đó đúng: vẫn là kết luận bình thường
+    for (const r of state.result) {
+      if (r.kind !== 'SAI' || r.status !== 'ok') continue;
+      r.kind = 'KL'; r.wasSai = true;
+      const c = state.checks.find(c => c.kind === 'SAI' && c.src === r.src);
+      if (c) c.kind = 'KL';
+    }
+    renderChecks();
+  }
+  const CK_ICON = { ok: '✓', fail: '✗', drag: '✗', bad: '?', unknown: '?' };
+  const CK_WHY = {
+    ok: r => r.tried ? `đúng ở cả ${r.tried} vị trí kéo thử` : 'đúng ở hình đang vẽ',
+    fail: () => 'sai ngay ở hình đang vẽ',
+    drag: r => `đúng ở hình đang vẽ nhưng sai khi kéo điểm (đúng ${r.passed}/${r.tried} vị trí)`,
+    bad: r => 'máy không đọc được dòng kiểm tra này: ' + r.msg,
+    unknown: () => 'máy không tính được ở hình này',
+  };
+  function checkSummary() {
+    const R = state.result || [];
+    if (!R.length) return null;
+    const wrong = wrongClaims();
+    if (wrong.length) {
+      const what = wrong.map(r => r.text || r.src).join('; ');
+      return { kind: 'warn', head: `Máy kéo thử ${SAMPLES} vị trí: mọi giả thiết đều đúng, riêng điều cần chứng minh ${what} sai.`,
+        msg: `Hình đã đúng mọi giả thiết của đề, nhưng ${wrong.length > 1 ? wrong.length + ' điều' : 'điều'} đề bắt chứng minh (${what}) lại SAI khi máy kéo thử ${SAMPLES} vị trí: có thể đề chép nhầm, ảnh đọc nhầm hoặc đề in sai.` };
+    }
+    const own = R.filter(r => r.kind !== 'CO_LE'), bad = failing().length, ok = own.filter(r => r.status === 'ok').length;
+    if (state.orig && state.fix && !bad && !(state.cons && state.cons.errors.length)) {
+      const ch = state.fix.change;
+      return { kind: 'warn', head: `Đang vẽ theo đề đã sửa${ch ? ': ' + ch : ''}.`,
+        msg: `Đang vẽ theo đề đã sửa${ch ? ' (' + ch + ')' : ''}, vì đề gốc ghi như vậy thì điều cần chứng minh sai. Máy đã kéo thử ${SAMPLES} vị trí: ${ok === own.length ? `cả ${own.length} điều đều đúng` : `${ok}/${own.length} điều đúng`}.` };
+    }
+    if (bad) return { kind: 'err', msg: `Máy tự kiểm tra: ${bad}/${own.length} điều của đề chưa đúng trên hình.` };
+    if (ok === own.length) return { kind: 'ok', msg: `Máy đã kéo thử ${SAMPLES} vị trí: cả ${own.length} điều của đề đều đúng.` };
+    return { kind: '', msg: `Máy đã kéo thử ${SAMPLES} vị trí: ${ok}/${own.length} điều đúng, ${own.length - ok} điều không kiểm tra được.` };
+  }
+  // ---- Đề có thể sai: AI chỉ ĐỀ XUẤT đề đã sửa (+ lệnh dựng nếu hình đổi); máy dựng thử, kiểm tra, rồi HỎI người dùng ----
+  const coText = t => String(t || '').replace(/^([a-zđ]\)\s*)?có\s+lẽ(\s+đề)?(\s+đúng)?(\s+là)?\s*:?\s*/i, '$1');
+  // mục kiểm tra cho đề đã sửa khi AI không ghi riêng: dòng SAI có CO_LE ngay dưới thì thay bằng CO_LE
+  const fixChecks = ch => ch.filter((c, i) => !(c.kind === 'SAI' && ch[i + 1] && ch[i + 1].kind === 'CO_LE'))
+    .map(c => c.kind === 'SAI' || c.kind === 'CO_LE' ? Object.assign({}, c, { kind: 'KL', text: coText(c.text) }) : Object.assign({}, c));
+  function fixOf(de, text, checks) {
+    const lines = String(de).split('\n').map(l => l.trim()).filter(Boolean);
+    const i = lines.findIndex(l => /^đã\s*sửa\s*[:：]/i.test(l));
+    const change = i >= 0 ? lines[i].replace(/^đã\s*sửa\s*[:：]\s*/i, '').replace(/[.。\s]+$/, '') : '';
+    if (i >= 0) lines.splice(i, 1);
+    return { change, problem: lines.join('\n'), text, checks: checks.map(c => c.kind === 'SAI' ? Object.assign({}, c, { kind: 'KL' }) : c) };
+  }
+  // đề xuất đang có: của AI, hoặc tự ghép từ các dòng SAI + CO_LE (chỉ đổi kết luận, giữ nguyên hình)
+  function proposal() {
+    if (state.fix) return state.fix;
+    const ch = state.checks, pairs = [];
+    ch.forEach((c, i) => { if (c.kind === 'SAI' && ch[i + 1] && ch[i + 1].kind === 'CO_LE') pairs.push([c, ch[i + 1]]); });
+    if (!pairs.length) return null;
+    const bare = t => String(t || '').replace(/^[a-zđ]\)\s*/i, '').trim();
+    let problem = state.problem;
+    const parts = pairs.map(([a, b]) => {
+      const x = bare(a.text), y = bare(coText(b.text));
+      if (x && y && problem.includes(x)) problem = problem.replace(x, y);
+      return x && y ? `sửa “${x}” thành “${y}”` : `sửa ${a.src} thành ${b.src}`;
+    });
+    return { change: parts.join('; '), problem, text: state.text, checks: fixChecks(ch), derived: true };
+  }
+  let fixCache = { key: '', res: null };
+  function fixResult(f) {
+    if (!f) return null;
+    const key = f.text + '\u0000' + JSON.stringify(f.checks);
+    if (fixCache.key === key) return fixCache.res;
+    let res;
+    const C = G.build(f.text);
+    if (C.errors.length) res = { ok: false };
+    else {
+      const own = G.checkFig(C, f.checks, { samples: SAMPLES }).filter(r => r.kind !== 'CO_LE');
+      const kl = own.filter(r => r.kind === 'KL'), bad = own.filter(isBad);
+      res = { ok: !!kl.length && !bad.length && kl.every(r => r.status === 'ok') && own.some(r => r.kind === 'GT' && r.status === 'ok'), n: own.length };
+    }
+    fixCache = { key, res };
+    return res;
+  }
+  // Khung hỏi ngay dưới hình: đề có thể sai → có muốn sửa theo ý này không?
+  function renderAsk() {
+    const box = $('#fixAsk'), wrong = wrongClaims(), f = proposal();
+    const show = !!state.orig || wrong.length > 0;
+    box.hidden = !show;
+    if (!show) return;
+    const yes = $('#bAskYes'), no = $('#bAskNo'), set = (id, t) => { $(id).textContent = t; };
+    const what = wrong.map(r => r.text || r.src).join('; ');
+    no.hidden = true; yes.className = 'btn'; box.className = 'ask';
+    $('#askB').textContent = ''; $('#askW').textContent = ''; set('#askQ', '');
+    if (state.orig) {
+      box.className = 'ask done'; box.dataset.mode = 'undo';
+      set('#askT', 'Đã sửa đề');
+      $('#askB').innerHTML = `Đang vẽ theo đề đã sửa${f && f.change ? ': <b>' + esc(f.change) + '</b>' : ''}.`;
+      set('#askW', 'Đề gốc ghi như vậy thì điều cần chứng minh sai, nên hình này vẽ theo đề đã sửa.');
+      yes.textContent = 'Quay lại đề gốc';
+      return;
+    }
+    if (state.fixKept) {
+      box.className = 'ask kept'; box.dataset.mode = 'reopen';
+      set('#askT', '');
+      set('#askB', `Đề có thể bị sai (${what}). Bạn đã chọn giữ nguyên đề.`);
+      yes.textContent = 'Xem lại gợi ý sửa';
+      return;
+    }
+    const r = fixResult(f);
+    set('#askT', 'Đề có thể bị sai');
+    let body = `Hình đã dựng đúng mọi giả thiết, nhưng điều cần chứng minh <b>${esc(what)}</b> lại sai khi máy kéo thử ${SAMPLES} vị trí.`;
+    if (f && r.ok) {
+      box.dataset.mode = 'apply';
+      body += `<br>Có lẽ đề đúng là: <b>${esc(f.change || f.problem)}</b>`;
+      set('#askW', `Máy đã dựng thử theo đề sửa: cả ${r.n} điều đều đúng ở ${SAMPLES} vị trí kéo thử.${f.change && f.problem && f.problem !== state.problem ? ' Đề đã sửa: ' + f.problem : ''}`);
+      set('#askQ', 'Bạn có muốn sửa đề theo ý này không?');
+      yes.textContent = 'Sửa theo ý này';
+    } else {
+      box.dataset.mode = 'review';
+      if (f) body += `<br>${esc(AI)} có gợi ý: <b>${esc(f.change || f.problem)}</b>, nhưng máy kiểm tra thấy gợi ý này chưa đúng.`;
+      set('#askQ', `Bạn có muốn nhờ ${AI} đọc lại đề và tìm cách sửa không?`);
+      yes.textContent = `Nhờ ${AI} xem lại đề`;
+    }
+    $('#askB').innerHTML = body;
+    yes.className = 'btn pri';
+    no.hidden = false; no.textContent = 'Giữ nguyên đề';
+  }
+  // đổi qua lại giữa hình theo đề gốc và hình theo đề đã sửa
+  function toggleFix() {
+    const f = state.fix;
+    if (!f) return;
+    if (state.orig) {
+      const o = state.orig;
+      state.orig = null;
+      state.problem = o.problem; state.checks = o.checks; state.baseText = o.base;
+      renderPlan();
+      setCommands(o.text, { base: false });
+    } else {
+      state.orig = { problem: state.problem, text: state.text, base: state.baseText, checks: state.checks };
+      if (f.problem) state.problem = f.problem;
+      state.checks = f.checks.map(c => Object.assign({}, c));
+      renderPlan();
+      setCommands(f.text, { fitView: f.text !== state.orig.text });
+    }
+    report();
+  }
+  function askYes() {
+    const mode = $('#fixAsk').dataset.mode;
+    if (mode === 'apply') { state.fix = proposal(); toggleFix(); }
+    else if (mode === 'undo') toggleFix();
+    else if (mode === 'reopen') { state.fixKept = false; save(); renderAsk(); }
+    else if (mode === 'review') runRepair(false);
+  }
+  function askNo() { state.fixKept = true; save(); renderAsk(); report(); }
+  // một dòng trong danh sách dưới hình: [lớp, biểu tượng, nhãn, lời giải thích]
+  function itemView(r, sus) {
+    const where = r.status === 'fail' ? 'sai ngay ở hình đang vẽ' : `chỉ đúng ${r.passed}/${r.tried} vị trí kéo thử`;
+    if (sus && isBad(r) && r.kind === 'SAI') return ['warn', '!', 'Đề ghi', `điều này SAI: ${where}`];
+    if (sus && isBad(r) && r.kind === 'KL') return ['warn', '!', 'Kết luận', `hình đã đúng mọi giả thiết mà điều này vẫn sai (${where}): có thể đề chép nhầm hoặc đề sai`];
+    if (r.kind === 'CO_LE') {
+      if (r.status === 'ok') return ['tip', '✓', 'Có lẽ đề đúng là', `máy kéo thử: đúng ở cả ${r.tried} vị trí`, (r.text || '').replace(/^([a-zđ]\)\s*)?có\s+lẽ(\s+đề)?(\s+đúng)?(\s+là)?\s*:?\s*/i, '$1')];
+      return [isBad(r) ? 'fail' : r.status, isBad(r) ? '✗' : '?', 'Gợi ý sửa đề', isBad(r) ? 'gợi ý này cũng sai trên hình' : CK_WHY[r.status](r)];
+    }
+    return [r.status, CK_ICON[r.status], r.kind === 'GT' ? 'Giả thiết' : 'Kết luận', CK_WHY[r.status](r) + (r.wasSai ? ' (AI tưởng đề sai, nhưng máy kéo thử thấy điều này đúng)' : '')];
+  }
+  function renderChecks() {
+    const R = state.result || [], box = $('#chk');
+    box.hidden = !R.length;
+    if (!R.length) { renderAsk(); return; }
+    const sum = checkSummary();
+    box.className = 'chk' + (sum.kind ? ' ' + sum.kind : '');
+    $('#chkSum').textContent = sum.head || sum.msg;
+    const sus = givensOk();
+    $('#chkList').innerHTML = R.map(r => {
+      const [cls, ic, lbl, why, txt] = itemView(r, sus);
+      return `<li class="${cls}"><span class="ic" aria-hidden="true">${ic}</span><span class="tx"><b>${lbl}:</b> ${esc(txt || r.text || r.src)}<small>${esc(why)} · <code>${esc(r.src)}</code></small></span></li>`;
+    }).join('');
+    renderAsk();
+    if (sum.kind === 'err') box.open = true; // đề có thể sai: khung hỏi ở trên đã nói, danh sách để người dùng tự mở
+  }
+  // đọc mục @KIEM_TRA:  GT: <vị từ> | <ý nghĩa>
+  function checkItems(s) {
+    const out = [];
+    for (const raw of String(s).split('\n')) {
+      let t = raw.trim().replace(/^[-•*]\s*/, '').replace(/^\d+\s*[.)]\s*/, '').replace(/`/g, '');
+      if (!t) continue;
+      const m = t.match(/^(GT|KL|SAI|CO[_ ]?LE|CÓ\s*LẼ|giả\s*thiết|kết\s*luận)\s*[:：.]\s*(.*)$/i);
+      let kind = 'KL';
+      if (m) { kind = /^g/i.test(m[1]) ? 'GT' : /^s/i.test(m[1]) ? 'SAI' : /^c/i.test(m[1]) ? 'CO_LE' : 'KL'; t = m[2]; }
+      const k = t.indexOf('|');
+      const src = (k >= 0 ? t.slice(0, k) : t).trim(), text = k >= 0 ? t.slice(k + 1).trim() : '';
+      if (src && /[A-Za-z]/.test(src)) out.push({ kind, src, text });
+    }
+    return out.slice(0, 24);
   }
   function renderPlan() {
     $('#prob').textContent = state.problem || 'Chưa có đề bài.';
@@ -2198,7 +2995,7 @@ s9 = Segment(H, D)`,
     $('#sampleTag').hidden = !state.sample;
   }
   function sections(text) {
-    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|HET)\b[^\n]*$/gmi, marks = [];
+    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
     let m;
     while ((m = re.exec(text))) marks.push({ k: m[1].toUpperCase(), s: m.index, e: m.index + m[0].length });
     const out = {};
@@ -2224,7 +3021,7 @@ s9 = Segment(H, D)`,
 
   // ---------------- Kéo thả, phóng to ----------------
   const ptrs = new Map();
-  let mode = null, drag = null, pan = null, pinch = null;
+  let mode = null, drag = null, pan = null, pinch = null, tap = null, dragStarted = false, touchy = false;
   const evPos = e => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   function hit(p, rad) {
     let best = null, bd = rad;
@@ -2242,21 +3039,31 @@ s9 = Segment(H, D)`,
   function endDrag() {
     if (!drag) return;
     drag = null;
+    if (!dragStarted) return; // chỉ chạm, chưa kéo
+    dragStarted = false;
     fig.classList.remove('dragging');
     state.text = G.syncText(state.cons);
     cmdBox.value = state.text;
     save();
   }
+  // iPhone/iPad: sự kiện chạm luôn gửi về phần tử bị chạm lúc đầu. Trang vẽ lại hình liên tục nên phần tử đó
+  // bị thay mất, sự kiện nhấc tay bị lạc → trang tưởng còn một ngón đặt trên hình và hiểu di một ngón thành
+  // chụm hai ngón (hình cứ phóng to, thu nhỏ). Vì vậy: các nét trong hình không nhận chạm (CSS #svg *),
+  // nhấc tay nghe ở cả cửa sổ, và ngón đầu tiên của một lần chạm mới thì bỏ hết các ngón cũ còn sót.
   svg.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     const p = evPos(e);
+    if (e.isPrimary && ptrs.size) { endDrag(); ptrs.clear(); mode = null; tap = null; }
     ptrs.set(e.pointerId, p);
     try { svg.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+    touchy = e.pointerType !== 'mouse';
     if (ptrs.size === 1) {
+      tap = { p, moved: false };
       const o = hit(p, e.pointerType === 'mouse' ? 14 : 26);
-      if (o) { mode = 'drag'; drag = o; pushUndo(); fig.classList.add('dragging'); }
+      if (o) { mode = 'drag'; drag = o; dragStarted = false; }
       else { mode = 'pan'; pan = { p, cx: V.cx, cy: V.cy }; }
     } else if (ptrs.size === 2) {
+      tap = null;
       endDrag();
       const [a, b] = [...ptrs.values()], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       mode = 'pinch';
@@ -2267,11 +3074,18 @@ s9 = Segment(H, D)`,
   svg.addEventListener('pointermove', e => {
     const p = evPos(e);
     if (!ptrs.has(e.pointerId)) {
-      if (e.pointerType === 'mouse') svg.style.cursor = hit(p, 14) ? 'pointer' : '';
+      if (e.pointerType === 'mouse') svg.style.cursor = hit(p, 14) ? 'pointer' : draw.on ? 'crosshair' : '';
       return;
     }
     ptrs.set(e.pointerId, p);
-    if (mode === 'drag' && drag) { G.dragTo(state.cons, drag, toW(p.x, p.y)); schedule(); }
+    if (tap && !tap.moved && Math.hypot(p.x - tap.p.x, p.y - tap.p.y) > (e.pointerType === 'mouse' ? 4 : 8)) tap.moved = true;
+    if (mode === 'drag' && drag) {
+      if (!dragStarted) {
+        if (!tap || !tap.moved) return;
+        dragStarted = true; pushUndo(); fig.classList.add('dragging');
+      }
+      G.dragTo(state.cons, drag, toW(p.x, p.y)); schedule();
+    }
     else if (mode === 'pan' && pan) { V.cx = pan.cx - (p.x - pan.p.x) / V.s; V.cy = pan.cy + (p.y - pan.p.y) / V.s; schedule(); }
     else if (mode === 'pinch' && ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()], m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -2284,11 +3098,13 @@ s9 = Segment(H, D)`,
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
     if (mode === 'drag') endDrag();
+    const t = tap;
+    if (!ptrs.size) { tap = null; if (draw.on && t && !t.moved && e.type === 'pointerup' && mode !== 'pinch') drawTap(t.p); }
     if (!ptrs.size) mode = null;
     else if (mode === 'pinch' && ptrs.size === 1) { const q = [...ptrs.values()][0]; mode = 'pan'; pan = { p: q, cx: V.cx, cy: V.cy }; }
   };
-  svg.addEventListener('pointerup', up);
-  svg.addEventListener('pointercancel', up);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', e => {
     e.preventDefault();
     const p = evPos(e), w = toW(p.x, p.y);
@@ -2301,6 +3117,14 @@ s9 = Segment(H, D)`,
   function undo() {
     const snap = state.undo.pop();
     if (!snap || !state.cons) return;
+    if (!Array.isArray(snap)) { // một lần vẽ thêm / chỉnh / xoá
+      const u = state.undo;
+      setCommands(snap.text, { fitView: false, base: false, edit: true });
+      state.undo = u;
+      draw.picks = []; draw.sel = null; renderDraw();
+      drawMsg('Đã hoàn tác.');
+      return;
+    }
     G.restore(state.cons, snap);
     state.text = G.syncText(state.cons);
     cmdBox.value = state.text;
@@ -2310,25 +3134,443 @@ s9 = Segment(H, D)`,
   $('#bUndo').onclick = undo;
   $('#bFit').onclick = () => { fit(); render(); };
 
-  // ---------------- Kiểu hình: như sách / đơn giản / tô màu ----------------
-  const STYLE_K = 'vehinh-kieu-hinh';
-  const KIEU_MSG = {
-    book: 'Kiểu như sách: cạnh hình chính nét đậm, đường phụ nét mảnh, có dấu góc vuông.',
-    plain: 'Kiểu đơn giản: mọi nét đen và dày bằng nhau, không nét đậm, không dấu góc vuông. Từ lần đọc đề sau, AI chỉ vẽ đúng những gì đề nêu; muốn bỏ các đường đã vẽ thêm ở hình này, bấm “Đọc đề và vẽ hình” lại.',
-    color: 'Kiểu tô màu: hình chính màu xanh, đường tròn và dấu góc vuông màu đỏ, đường phụ màu xám. Hợp để giảng bài hoặc chiếu lên màn hình.',
+  // ---------------- Vẽ thêm bằng tay ----------------
+  // Thanh công cụ ẩn sẵn, bấm “Vẽ thêm” mới hiện, để chỗ vẽ gọn. Mỗi thao tác thêm hoặc sửa một dòng lệnh,
+  // nên file GeoGebra, ảnh và phần tự kiểm tra đều theo; hoàn tác (↶) được từng bước.
+  const TOOLS = [
+    ['point', 'Điểm', 'Chạm chỗ trống: điểm tự do · chạm lên một đường: điểm chạy trên đường · chạm chỗ hai đường cắt nhau: giao điểm'],
+    ['seg', 'Đoạn thẳng', 'Chạm hai điểm để nối đoạn thẳng', 'Chạm điểm thứ hai'],
+    ['line', 'Đường thẳng', 'Chạm hai điểm để kẻ đường thẳng qua chúng', 'Chạm điểm thứ hai'],
+    ['inter', 'Giao điểm', 'Chạm vào chỗ hai đường cắt nhau, hoặc chạm lần lượt hai đường', 'Chạm đường thứ hai'],
+    ['mid', 'Trung điểm', 'Chạm hai điểm, hoặc chạm một đoạn thẳng', 'Chạm điểm thứ hai'],
+    ['perp', 'Vuông góc', 'Chạm một đường, rồi chạm điểm mà đường vuông góc đi qua'],
+    ['par', 'Song song', 'Chạm một đường, rồi chạm điểm mà đường song song đi qua'],
+    ['circ', 'Đường tròn', 'Chạm tâm, rồi chạm một điểm nằm trên đường tròn', 'Chạm một điểm nằm trên đường tròn'],
+    ['edit', 'Chỉnh / Xoá', 'Chạm một đường hoặc một điểm để chỉnh: đoạn ↔ đường thẳng, nét đứt, ẩn, xoá'],
+  ];
+  const TOOL = {};
+  TOOLS.forEach(t => { TOOL[t[0]] = t; });
+  const draw = { on: false, tool: 'point', picks: [], sel: null };
+  const hintEl = $('#fig .hint'), HINT0 = hintEl.textContent;
+  const f2 = v => G.fmt(v, 2);
+  const rad = () => (touchy ? 20 : 11);
+
+  function drawMsg(msg, err) { const el = $('#dmsg'); el.textContent = msg || ''; el.className = 'dmsg' + (err ? ' err' : ''); }
+  function stepHint() {
+    const t = TOOL[draw.tool], n = draw.picks.length;
+    if (draw.tool === 'perp' || draw.tool === 'par') {
+      const hasL = draw.picks.some(x => x.k === 'l'), hasP = draw.picks.some(x => x.k === 'p');
+      return hasL ? 'Chạm điểm mà đường đi qua' : hasP ? 'Chạm đường thẳng hoặc đoạn thẳng' : t[2];
+    }
+    if (draw.tool === 'edit' && draw.sel) return `Đang chỉnh ${draw.sel}: chọn thao tác bên dưới hình`;
+    return n && t[3] ? t[3] : t[2];
+  }
+  function renderDraw() {
+    const bar = $('#drawbar');
+    if (!bar) return;
+    bar.hidden = !draw.on;
+    $('#bDraw').setAttribute('aria-pressed', String(draw.on));
+    fig.classList.toggle('drawing', draw.on);
+    hintEl.textContent = draw.on ? stepHint() : HINT0;
+    $('#dtools').querySelectorAll('.kbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === draw.tool)));
+    const acts = $('#dacts'), o = draw.on && draw.sel && state.cons && state.cons.map.get(draw.sel);
+    acts.hidden = !o;
+    acts.innerHTML = '';
+    if (o) {
+      const lab = document.createElement('span');
+      lab.className = 'lab'; lab.textContent = o.name;
+      acts.appendChild(lab);
+      for (const a of editActions(o)) {
+        const b = document.createElement('button');
+        b.className = 'kbtn' + (a.danger ? ' danger' : '');
+        b.textContent = a.lab;
+        if (a.on != null) b.setAttribute('aria-pressed', String(!!a.on));
+        b.onclick = a.run;
+        acts.appendChild(b);
+      }
+    }
+  }
+  function setTool(t) {
+    draw.tool = t; draw.picks = []; draw.sel = null;
+    drawMsg('');
+    renderDraw(); render();
+  }
+  TOOLS.forEach(([id, label]) => {
+    const b = document.createElement('button');
+    b.className = 'kbtn'; b.dataset.t = id; b.textContent = label;
+    b.onclick = () => setTool(id);
+    $('#dtools').appendChild(b);
+  });
+  $('#bDraw').onclick = () => {
+    draw.on = !draw.on; draw.picks = []; draw.sel = null;
+    drawMsg('');
+    renderDraw(); render();
+    if (draw.on && narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+  $('#dtools').appendChild($('#bDrawDone')); // nút Xong nằm cuối hàng công cụ, các nút xếp kín bề ngang
+  // Safari: không để trình duyệt tự phóng to cả trang khi chụm hai ngón trên hình (trang tự phóng to hình)
+  ['gesturestart', 'gesturechange'].forEach(t => fig.addEventListener(t, e => e.preventDefault()));
+  $('#bDrawDone').onclick = () => { draw.on = false; draw.picks = []; draw.sel = null; drawMsg(''); renderDraw(); render(); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && draw.on && (draw.picks.length || draw.sel)) { draw.picks = []; draw.sel = null; renderDraw(); render(); }
+  });
+
+  // tô nhẹ những gì đang được chọn (không có trong ảnh và file tải về)
+  function selSvg() {
+    if (!draw.on || !state.cons) return '';
+    const names = draw.picks.map(x => x.n).concat(draw.sel ? [draw.sel] : []);
+    let h = '';
+    for (const n of names) {
+      const o = state.cons.map.get(n);
+      if (!o || !o.val || o.err) continue;
+      const v = o.val, A = 'class="halo sel" fill="none" stroke="var(--blue)" stroke-opacity=".32" stroke-width="9" stroke-linecap="round"';
+      if (o.type === 'point') { const [x, y] = toS(v); h += `<circle class="halo sel" cx="${n1(x)}" cy="${n1(y)}" r="12" fill="var(--blue)" fill-opacity=".25"/>`; }
+      else if (v.t === 'line') { const c = clipLine(v); if (c) { const [a, b] = c.map(toS); h += `<line ${A} x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}"/>`; } }
+      else if (v.t === 'circ') { const [x, y] = toS(v.c); h += `<circle ${A} cx="${n1(x)}" cy="${n1(y)}" r="${n1(v.r * V.s)}"/>`; }
+      else if (v.t === 'arc') {
+        const S = toS({ x: v.c.x + v.r * Math.cos(v.a1), y: v.c.y + v.r * Math.sin(v.a1) }), E = toS({ x: v.c.x + v.r * Math.cos(v.a2), y: v.c.y + v.r * Math.sin(v.a2) });
+        h += `<path ${A} d="M${n1(S[0])} ${n1(S[1])}A${n1(v.r * V.s)} ${n1(v.r * V.s)} 0 ${v.a2 - v.a1 > Math.PI ? 1 : 0} 0 ${n1(E[0])} ${n1(E[1])}"/>`;
+      }
+    }
+    return h;
+  }
+
+  // ---- tìm thứ được chạm ----
+  function segDist(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / l2)) : 0;
+    return Math.hypot(a[0] + dx * t - p.x, a[1] + dy * t - p.y);
+  }
+  function curveDist(o, p) {
+    const v = o.val;
+    if (v.t === 'line') { const c = clipLine(v); return c ? segDist(p, toS(c[0]), toS(c[1])) : Infinity; }
+    if (v.t === 'circ') { const [x, y] = toS(v.c); return Math.abs(Math.hypot(p.x - x, p.y - y) - v.r * V.s); }
+    if (v.t === 'arc') {
+      const w = toW(p.x, p.y), th = Math.atan2(w.y - v.c.y, w.x - v.c.x);
+      const inside = ((th - v.a1) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) <= v.a2 - v.a1;
+      if (inside) { const [x, y] = toS(v.c); return Math.abs(Math.hypot(p.x - x, p.y - y) - v.r * V.s); }
+      const e = [v.a1, v.a2].map(a => toS({ x: v.c.x + v.r * Math.cos(a), y: v.c.y + v.r * Math.sin(a) }));
+      return Math.min(...e.map(q => Math.hypot(q[0] - p.x, q[1] - p.y)));
+    }
+    return Infinity;
+  }
+  function curvesNear(p, r) {
+    const out = [];
+    for (const o of state.cons.objs) {
+      if (o.err || !o.val || o.type === 'point' || !['line', 'circ', 'arc'].includes(o.val.t) || !G.styleOf(o).show) continue;
+      const d = curveDist(o, p);
+      if (d < r) out.push({ o, d });
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+  function pointAt(p, r) {
+    let best = null, bd = r;
+    for (const o of state.cons.objs) {
+      if (o.err || !o.val || o.type !== 'point' || !G.styleOf(o).show) continue;
+      const [x, y] = toS(o.val), d = Math.hypot(x - p.x, y - p.y);
+      if (d < bd) { bd = d; best = o; }
+    }
+    return best;
+  }
+  const evalSafe = src => { try { return G.evalIn(state.cons, src); } catch (e) { return null; } };
+  // đường cần cho giao điểm có đường tròn: đoạn, tia đổi thành đường thẳng; cung đổi thành đường tròn chứa nó
+  function asLine(o) {
+    if (o.val.t !== 'line') return null;
+    if (o.val.k === 'line') return o.name;
+    const a = o.ast;
+    return a && a.k === 'call' && /^(Segment|Ray|Line)$/.test(a.f) && a.args.length === 2 ? `Line(${G.pr(a.args[0])}, ${G.pr(a.args[1])})` : null;
+  }
+  function asCirc(o) {
+    if (o.val.t === 'circ') return o.name;
+    const a = o.ast;
+    if (o.val.t !== 'arc' || !a || a.k !== 'call') return null;
+    const A = a.args.map(x => G.pr(x));
+    if (a.f === 'CircularArc') return `Circle(${A[0]}, ${A[1]})`;
+    if (a.f === 'Semicircle') return `Circle(Midpoint(${A[0]}, ${A[1]}), ${A[0]})`;
+    if (a.f === 'CircumcircularArc') return `Circle(${A.join(', ')})`;
+    if (a.f === 'Arc') return A[0];
+    return null;
+  }
+  function interExpr(o1, o2, w) {
+    const l1 = o1.val.t === 'line', l2 = o2.val.t === 'line';
+    if (l1 && l2) return `Intersect(${o1.name}, ${o2.name})`;
+    const a = l1 ? asLine(o1) : asCirc(o1), b = l2 ? asLine(o2) : asCirc(o2);
+    return a && b ? `Intersect(${a}, ${b}, (${f2(w.x)}, ${f2(w.y)}))` : null;
+  }
+  // giao điểm của hai đường gần chỗ w (toạ độ hình): { expr, val } hoặc null
+  function interOf(o1, o2, w) {
+    let e = interExpr(o1, o2, w);
+    const v = e && evalSafe(e);
+    if (!v || v.t !== 'pt') return null;
+    if (/\)\)$/.test(e) && /, \(/.test(e)) e = interExpr(o1, o2, v); // điểm tham chiếu đặt đúng vào giao điểm
+    return { expr: e, val: v };
+  }
+  function crossingAt(p, r) {
+    const near = curvesNear(p, r + 6).slice(0, 6), w = toW(p.x, p.y);
+    let best = null;
+    for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+      const c = interOf(near[i].o, near[j].o, w);
+      if (!c) continue;
+      const [x, y] = toS(c.val), d = Math.hypot(x - p.x, y - p.y);
+      if (d < r && (!best || d < best.d)) best = Object.assign(c, { d });
+    }
+    return best;
+  }
+
+  // ---- ghi lệnh ----
+  function freshName(kind) {
+    const m = state.cons.map;
+    if (kind === 'pt') {
+      for (let k = 0; k < 9; k++) for (const ch of 'ABCDEFGHIKLMNPQRSTUVXYZOJW') { const n = k ? `${ch}_${k}` : ch; if (!m.has(n)) return n; }
+    }
+    const pre = { seg: 's', line: 'd', circ: 'c' }[kind] || 'g';
+    for (let i = 1; ; i++) if (!m.has(pre + i)) return pre + i;
+  }
+  // thêm dòng lệnh (lines) hoặc sửa văn bản (edit), thử trước: lệnh lỗi thì không đổi gì
+  function commit(lines, msg, edit, who) {
+    const C = state.cons, before = G.syncText(C);
+    let text = edit ? edit(before) : before;
+    if (lines && lines.length) text = text.replace(/\s+$/, '') + '\n' + lines.join('\n');
+    const test = G.build(text);
+    if (test.errors.length > C.errors.length) {
+      const old = new Set(C.errors.map(e => e.name)), e = test.errors.find(x => !old.has(x.name)) || test.errors[test.errors.length - 1];
+      drawMsg(who && e.name && e.name !== who
+        ? `Không đổi được: ${e.name} đang dựng từ ${who} và sẽ bị lỗi (${e.msg}). Xoá hoặc sửa ${e.name} trước.`
+        : `Không vẽ được: ${e.msg}`, true);
+      return false;
+    }
+    state.undo.push({ text: before });
+    if (state.undo.length > 60) state.undo.shift();
+    const u = state.undo;
+    if (state.sample) { state.sample = false; renderPlan(); }
+    setCommands(text, { fitView: false, base: false, edit: true });
+    state.undo = u;
+    drawMsg(msg || '');
+    renderDraw();
+    return true;
+  }
+  // điểm ở chỗ chạm: điểm có sẵn, hoặc đặt điểm mới (giao điểm / trên đường / tự do). Trả về tên điểm.
+  function pointHere(p) {
+    const ex = pointAt(p, rad());
+    if (ex) return { n: ex.name, old: true };
+    const cr = crossingAt(p, rad()), n = freshName('pt'), w = toW(p.x, p.y);
+    let line, how;
+    if (cr) { line = `${n} = ${cr.expr}`; how = 'giao điểm'; }
+    else {
+      const c = curvesNear(p, rad())[0];
+      if (c) { line = `${n} = Point(${c.o.name}) ## at(${f2(w.x)}, ${f2(w.y)})`; how = `điểm chạy trên ${c.o.name}`; }
+      else { line = `${n} = (${f2(w.x)}, ${f2(w.y)})`; how = 'điểm tự do'; }
+    }
+    return commit([line], `Đã thêm ${how} ${n}.`) ? { n } : null;
+  }
+  const lineLike = o => o && o.val && o.val.t === 'line';
+
+  function drawTap(p) {
+    if (state.busy || !state.cons) return;
+    const T = draw.tool;
+    if (T === 'edit') {
+      // chọn thứ gần chỗ chạm hơn (điểm được ưu tiên một chút vì nhỏ, khó chạm trúng)
+      const ex = pointAt(p, rad()), c = curvesNear(p, rad())[0];
+      const dp = ex ? Math.hypot(toS(ex.val)[0] - p.x, toS(ex.val)[1] - p.y) : Infinity;
+      const o = ex && (!c || dp <= c.d + 6) ? ex : c ? c.o : null;
+      draw.sel = o ? o.name : null;
+      if (!o) drawMsg('Chạm trúng một đường hoặc một điểm để chỉnh.', true); else drawMsg('');
+      renderDraw(); render();
+      return;
+    }
+    if (T === 'point') {
+      const r = pointHere(p);
+      if (r && r.old) drawMsg(`Ở đây đã có điểm ${r.n}.`);
+      return;
+    }
+    if (T === 'inter') {
+      if (!draw.picks.length) {
+        const cr = crossingAt(p, rad());
+        if (cr) {
+          if (pointAt({ x: toS(cr.val)[0], y: toS(cr.val)[1] }, 4)) return drawMsg('Giao điểm này đã có tên.', true);
+          const n = freshName('pt');
+          commit([`${n} = ${cr.expr}`], `Đã thêm giao điểm ${n}.`);
+          return;
+        }
+      }
+      const c = curvesNear(p, rad())[0];
+      if (!c) return drawMsg('Chạm vào một đường thẳng, đoạn thẳng hoặc đường tròn.', true);
+      if (draw.picks.length && draw.picks[0].n === c.o.name) return;
+      draw.picks.push({ n: c.o.name, k: 'l' });
+      if (draw.picks.length < 2) { drawMsg(''); renderDraw(); render(); return; }
+      const [a, b] = draw.picks.map(x => state.cons.map.get(x.n));
+      draw.picks = [];
+      const r = interOf(a, b, toW(p.x, p.y));
+      if (!r) { drawMsg(`${a.name} và ${b.name} không cắt nhau ở hình đang vẽ.`, true); renderDraw(); render(); return; }
+      const [x, y] = toS(r.val), ex = pointAt({ x, y }, 4);
+      if (ex) { drawMsg(`Giao điểm này đã có tên ${ex.name}.`, true); renderDraw(); render(); return; }
+      const n = freshName('pt');
+      if (!commit([`${n} = ${r.expr}`], `Đã thêm giao điểm ${n}.`)) { renderDraw(); render(); }
+      return;
+    }
+    if (T === 'perp' || T === 'par') {
+      const hasL = draw.picks.find(x => x.k === 'l'), hasP = draw.picks.find(x => x.k === 'p');
+      const ex = pointAt(p, rad()), c = curvesNear(p, rad())[0];
+      if (!hasP && ex) draw.picks.push({ n: ex.name, k: 'p' }); // chạm trúng điểm thì lấy điểm, kể cả điểm nằm trên đường
+      else if (!hasL && c) {
+        if (!lineLike(c.o)) return drawMsg('Hãy chạm một đường thẳng, đoạn thẳng hoặc tia.', true);
+        draw.picks.push({ n: c.o.name, k: 'l' });
+      } else if (!hasP && hasL) {
+        const r = pointHere(p);
+        if (!r) return;
+        draw.picks = [hasL, { n: r.n, k: 'p' }];
+      } else return drawMsg(hasL ? 'Chạm một điểm.' : 'Chạm một đường thẳng hoặc đoạn thẳng.', true);
+      const L = draw.picks.find(x => x.k === 'l'), P = draw.picks.find(x => x.k === 'p');
+      if (!L || !P) { drawMsg(''); renderDraw(); render(); return; }
+      draw.picks = [];
+      const n = freshName('line');
+      if (!commit([`${n} = ${T === 'perp' ? `PerpendicularLine(${P.n}, ${L.n})` : `Line(${P.n}, ${L.n})`}`],
+        `Đã kẻ ${n} qua ${P.n}, ${T === 'perp' ? 'vuông góc' : 'song song'} với ${L.n}.`)) { renderDraw(); render(); }
+      return;
+    }
+    if (T === 'mid' && !draw.picks.length && !pointAt(p, rad())) {
+      const c = curvesNear(p, rad())[0];
+      if (c && c.o.val.t === 'line' && c.o.val.k === 'seg') {
+        const n = freshName('pt');
+        commit([`${n} = Midpoint(${c.o.name})`], `Đã thêm trung điểm ${n} của ${c.o.name}.`);
+        return;
+      }
+    }
+    // các công cụ cần hai điểm: đoạn, đường thẳng, trung điểm, đường tròn
+    const r = pointHere(p);
+    if (!r) return;
+    if (draw.picks.length && draw.picks[0].n === r.n) return drawMsg('Hãy chạm một điểm khác.', true);
+    draw.picks.push({ n: r.n, k: 'p' });
+    if (draw.picks.length < 2) { if (r.old) drawMsg(''); renderDraw(); render(); return; }
+    const [A, B] = draw.picks.map(x => x.n);
+    draw.picks = [];
+    let line, msg;
+    if (T === 'seg') { const n = freshName('seg'); line = `${n} = Segment(${A}, ${B})`; msg = `Đã nối đoạn ${A}${B}.`; }
+    else if (T === 'line') { const n = freshName('line'); line = `${n} = Line(${A}, ${B})`; msg = `Đã kẻ đường thẳng ${A}${B} (${n}).`; }
+    else if (T === 'mid') { const n = freshName('pt'); line = `${n} = Midpoint(${A}, ${B})`; msg = `Đã thêm trung điểm ${n} của ${A}${B}.`; }
+    else { const n = freshName('circ'); line = `${n} = Circle(${A}, ${B})`; msg = `Đã vẽ đường tròn tâm ${A} đi qua ${B} (${n}).`; }
+    if (!commit([line], msg)) { renderDraw(); render(); }
+  }
+
+  // ---- chỉnh một đối tượng ----
+  const exprNow = o => (o.kind === 'free' ? `(${f2(o.x)}, ${f2(o.y)})` : o.src);
+  function rewrite(o, expr, opts, msg) {
+    return commit(null, msg, txt => {
+      const L = txt.split('\n');
+      L[o.line - 1] = `${o.name} = ${expr}${opts ? ' ## ' + opts : ''}`;
+      return L.join('\n');
+    }, o.name);
+  }
+  function toggleOpt(o, w, msgOn, msgOff) {
+    const re = new RegExp('(^|\\s)' + w + '(?=\\s|$)', 'i'), had = re.test(o.optRaw || '');
+    const s = (had ? (o.optRaw || '').replace(re, ' ') : `${o.optRaw || ''} ${w}`).replace(/\s+/g, ' ').trim();
+    if (rewrite(o, exprNow(o), s, had ? msgOff : msgOn) && w === 'hide') draw.sel = null;
+    renderDraw(); render();
+  }
+  function removeObj(o) {
+    const C = state.cons, dead = new Set([o.name]);
+    for (let grow = true; grow;) {
+      grow = false;
+      for (const x of C.objs) if (!dead.has(x.name) && x.deps.some(d => dead.has(d))) { dead.add(x.name); grow = true; }
+    }
+    const lines = new Set(C.objs.filter(x => dead.has(x.name)).map(x => x.line - 1));
+    const more = dead.size - 1;
+    draw.sel = null;
+    commit(null, `Đã xoá ${o.name}${more ? ` và ${more} đối tượng dựng từ nó` : ''}. Bấm ↶ nếu xoá nhầm.`,
+      txt => txt.split('\n').filter((_, i) => !lines.has(i)).join('\n'));
+    renderDraw(); render();
+  }
+  function editActions(o) {
+    const acts = [], a = o.ast;
+    if (o.type !== 'point' && o.kind === 'dep' && a && a.k === 'call' && /^(Segment|Line|Ray)$/.test(a.f) && a.args.length === 2) {
+      for (const [f, lab] of [['Segment', 'Đoạn thẳng'], ['Line', 'Đường thẳng'], ['Ray', 'Tia']]) {
+        acts.push({ lab, on: a.f === f, run: () => {
+          if (a.f === f) return;
+          rewrite(o, o.src.replace(/^\s*(Segment|Line|Ray)\s*\(/i, f + '('), o.optRaw, `Đã đổi ${o.name} thành ${lab.toLowerCase()}.`);
+          renderDraw(); render();
+        } });
+      }
+    }
+    if (o.type !== 'point') acts.push({ lab: 'Nét đứt', on: !!o.opts.dash, run: () => toggleOpt(o, 'dash', `${o.name}: nét đứt.`, `${o.name}: nét liền.`) });
+    if (o.type === 'point') acts.push({ lab: 'Ẩn tên', on: !!o.opts.nolabel, run: () => toggleOpt(o, 'nolabel', `Đã ẩn tên ${o.name}.`, `Đã hiện tên ${o.name}.`) });
+    acts.push({ lab: 'Ẩn', run: () => toggleOpt(o, 'hide', `Đã ẩn ${o.name}. Bấm ↶ để hiện lại.`, '') });
+    acts.push({ lab: 'Xoá', danger: true, run: () => removeObj(o) });
+    return acts;
+  }
+
+  // ---------------- Kiểu hình ----------------
+  // Ba kiểu gốc (như sách, đơn giản, tô màu) giữ nguyên; các kiểu thêm đều nhã, một hoặc hai tông màu.
+  const STYLE_K = 'vehinh-kieu-hinh';
+  const KIEU = [
+    ['book', 'Như sách', 'Như sách: cạnh hình chính nét đậm, đường phụ nét mảnh, có dấu góc vuông.'],
+    ['ggb', 'Như GeoGebra', 'Như GeoGebra: giống hình vẽ trong ứng dụng GeoGebra Hình học. Mọi nét xám đều nhau, hơi trong; điểm kéo được màu xanh, điểm dựng ra màu xám; không có dấu góc vuông.'],
+    ['plain', 'Đơn giản', 'Đơn giản: mọi nét đen và dày bằng nhau, không nét đậm, không dấu góc vuông. Từ lần đọc đề sau, AI chỉ vẽ đúng những gì đề nêu; muốn bỏ các đường đã vẽ thêm ở hình này, bấm “Đọc đề và vẽ hình” lại.'],
+    ['bw', 'Đen trắng', 'Đen trắng: mọi nét màu đen, hình chính đậm vừa, có dấu góc vuông. Hợp để in đề, photo.'],
+    ['thin', 'Nét mảnh', 'Nét mảnh: mọi nét mảnh, chấm điểm nhỏ, gọn như hình trong sách in.'],
+    ['bold', 'Nét đậm', 'Nét đậm: nét và chấm điểm to, nhìn rõ trên điện thoại hoặc khi chiếu lên bảng.'],
+    ['pencil', 'Bút chì', 'Bút chì: xám than nhạt như vẽ bằng bút chì, nhẹ mắt.'],
+    ['focus', 'Nổi hình chính', 'Nổi hình chính: hình chính đen đậm, các đường khác xám nhạt để hình chính nổi lên.'],
+    ['dash', 'Phụ nét đứt', 'Phụ nét đứt: hình chính nét liền đậm, các đường kẻ thêm nét đứt, đường tròn nét liền.'],
+    ['ink', 'Mực xanh', 'Mực xanh: một màu xanh mực như vẽ bút bi trong vở.'],
+    ['sepia', 'Mực nâu', 'Mực nâu: một màu nâu trầm như sách cũ, dịu mắt.'],
+    ['color', 'Tô màu', 'Tô màu: hình chính màu xanh, đường tròn và dấu góc vuông màu đỏ, đường phụ màu xám. Hợp để giảng bài hoặc chiếu lên màn hình.'],
+  ];
+  const KIEU_MSG = {};
+  KIEU.forEach(k => { KIEU_MSG[k[0]] = k[2]; });
+  const rgb = a => `rgb(${a.join(',')})`;
+  // màu nét trên trang theo kiểu; chế độ tối lấy màu sáng tương ứng (giữ sắc, đảo độ sáng)
+  const CSS_LD = !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000, #fff)'));
+  function darkOf(col) {
+    let [r, g, b] = col.map(v => v / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+    let hh = 0, sat = 0;
+    if (dd) {
+      sat = dd / (1 - Math.abs(2 * l - 1));
+      hh = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+      hh *= 60; if (hh < 0) hh += 360;
+    }
+    const L = Math.min(0.93, Math.max(0.55, 1 - l));
+    return `hsl(${Math.round(hh)} ${Math.round(Math.min(sat, 0.7) * 100)}% ${Math.round(L * 100)}%)`;
+  }
+  const ROLES = ['pt', 'pfree', 'ppath', 'main', 'line', 'circ', 'mark'];
+  function paintKieu(n) {
+    const d = G.styleDef(n), st = document.body.style, own = n === 'book' || n === 'plain' || n === 'color';
+    for (const r of ROLES) {
+      if (own) st.removeProperty('--g-' + r);
+      else st.setProperty('--g-' + r, CSS_LD ? `light-dark(${rgb(d.col[r])}, ${darkOf(d.col[r])})` : rgb(d.col[r]));
+    }
+    st.setProperty('--lw-main', (d.th.main * 0.6).toFixed(2) + 'px');
+    st.setProperty('--lw-line', (d.th.line * 0.6).toFixed(2) + 'px');
+    st.setProperty('--lw-ls', d.dashLines ? 'dashed' : 'solid');
+    document.body.dataset.flat = d.flat ? '1' : '';
+    document.body.dataset.nomain = d.noMain ? '1' : '';
+  }
   function setKieu(n, announce) {
     n = G.setStyle(n);
     try { localStorage.setItem(STYLE_K, n); } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
     document.body.dataset.kieu = n;
-    document.querySelectorAll('#kieu [data-kieu]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kieu === n)));
+    paintKieu(n);
+    document.querySelectorAll('#klist [data-kieu]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kieu === n)));
+    $('#kdesc').textContent = KIEU_MSG[n] || '';
     if (state.cons) render();
-    if (announce) $('#xnote').textContent = KIEU_MSG[n];
+    if (announce) {
+      const b = document.querySelector(`#klist [data-kieu="${n}"]`);
+      if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
   document.body.dataset.pts = window.VH_PLAIN_POINTS ? 'plain' : '';
-  document.querySelectorAll('#kieu [data-kieu]').forEach(b => { b.onclick = () => setKieu(b.dataset.kieu, true); });
+  $('#klist').innerHTML = KIEU.map(([id, name, desc]) => `<button type="button" class="kbtn" data-kieu="${id}" aria-pressed="false" title="${esc(desc)}">${esc(name)}</button>`).join('');
+  document.querySelectorAll('#klist [data-kieu]').forEach(b => { b.onclick = () => setKieu(b.dataset.kieu, true); });
   setKieu((() => { try { return localStorage.getItem(STYLE_K) || 'book'; } catch (e) { return 'book'; } })(), false);
-  $('#bReset').onclick = () => { if (state.baseText) setCommands(state.baseText); };
+  // Đặt lại: đưa các điểm về vị trí ban đầu, giữ nguyên những gì đã vẽ thêm
+  $('#bReset').onclick = () => {
+    if (!state.baseText || !state.cons) return;
+    pushUndo();
+    G.restore(state.cons, G.snapshot(G.build(state.baseText)));
+    state.text = G.syncText(state.cons);
+    cmdBox.value = state.text;
+    fit(); render(); save();
+  };
   $('#bAxes').onclick = () => {
     state.axes = !state.axes;
     $('#bAxes').setAttribute('aria-pressed', String(state.axes));
@@ -2343,8 +3585,17 @@ s9 = Segment(H, D)`,
 
   // ---------------- Ảnh đề bài ----------------
   let thumbUrl = null;
+  function loadImg(blob) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(blob), im = new Image();
+      im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 2000); };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+      im.src = u;
+    });
+  }
   async function toJpeg(blob, maxSide) {
-    const bmp = await createImageBitmap(blob);
+    let bmp;
+    try { bmp = await createImageBitmap(blob); } catch (e) { bmp = await loadImg(blob); }
     const k = Math.min(1, (maxSide || 1e9) / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -2449,14 +3700,23 @@ s9 = Segment(H, D)`,
       liveTimer = setTimeout(() => {
         liveTimer = 0;
         let t = cleanCmds(sec.LENH);
-        if (!sec.HET) t = t.slice(0, Math.max(0, t.lastIndexOf('\n')));
+        if (!sec.HET && sec.KIEM_TRA == null) t = t.slice(0, Math.max(0, t.lastIndexOf('\n')));
         if (t) { state.cons = G.build(t); cmdBox.value = t; fit(); render(); }
       }, 300);
     }
   }
-  function applyFinal(text, label) {
+  function applyFinal(text, label, fresh) {
     clearTimeout(liveTimer); liveTimer = 0;
     const sec = sections(text);
+    // đề mới: lấy mục kiểm tra mới (có thể trống); sửa / chỉnh hình: AI không ghi lại thì giữ mục cũ
+    if (sec.KIEM_TRA != null) state.checks = checkItems(sec.KIEM_TRA);
+    else if (fresh) state.checks = [];
+    // đề xuất sửa đề của AI (chỉ đề xuất: trang hỏi người dùng trước khi sửa)
+    if (sec.DE_SUA != null || sec.LENH_SUA != null) {
+      const ft = (sec.LENH_SUA != null ? cleanCmds(sec.LENH_SUA) : '') || (sec.LENH != null ? cleanCmds(sec.LENH) : '') || state.text;
+      state.fix = fixOf(sec.DE_SUA || '', ft, sec.KIEM_TRA_SUA != null ? checkItems(sec.KIEM_TRA_SUA) : fixChecks(state.checks));
+      state.orig = null; state.fixKept = false;
+    } else if (fresh) { state.fix = null; state.orig = null; state.fixKept = false; }
     if (sec.PHAN_TICH != null) state.analysis = sec.PHAN_TICH;
     if (sec.KE_HOACH != null) state.plan = planItems(sec.KE_HOACH);
     renderPlan();
@@ -2476,7 +3736,12 @@ s9 = Segment(H, D)`,
       status('err', `Còn ${C.errors.length} dòng lệnh lỗi. Bấm “Nhờ ${AI} sửa lỗi”, hoặc sửa tay ở phần Nâng cao.`);
       $('#more').open = true;
     }
-    else status('ok', `Đã dựng ${n} đối tượng. Kéo các điểm có quầng xanh để kiểm tra, rồi bấm “Tải file GeoGebra”.`);
+    else {
+      const sum = checkSummary();
+      if (sum && sum.kind === 'err') status('err', `Đã dựng ${n} đối tượng, nhưng ${sum.msg.replace(/^Máy tự kiểm tra: /, '')} Xem danh sách dưới hình; bấm “Nhờ ${AI} sửa lỗi” để sửa.`);
+      else if (sum && sum.kind === 'warn') status('warn', `Đã dựng ${n} đối tượng. ${sum.msg}${state.orig ? ' Bấm “Tải file GeoGebra” để lưu hình theo đề đã sửa.' : (state.fixKept ? '' : ' Trang hỏi bạn có sửa đề không ngay dưới hình.') + ' Hình dựng đúng giả thiết nên vẫn tải về dùng được.'}`);
+      else status('ok', `Đã dựng ${n} đối tượng.${sum ? ' ' + sum.msg : ''} Bấm “Tải file GeoGebra” để lưu.`);
+    }
   }
 
   // ---- Dùng AI khác (ChatGPT, Gemini, Claude…): chép yêu cầu, dán câu trả lời vào lại ----
@@ -2506,13 +3771,23 @@ s9 = Segment(H, D)`,
     if (sec.LENH == null) return status('err', 'Không thấy phần @LENH trong đoạn đã dán. Hãy chép toàn bộ câu trả lời của AI rồi dán lại.');
     if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
     state.sample = false;
-    if (!applyFinal(t, 'Câu trả lời đã dán')) return;
+    if (!applyFinal(t, 'Câu trả lời đã dán', true)) return;
     $('#paste').value = '';
     $('#promptBox').hidden = true;
     report();
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  // ảnh đề bài ở dạng AI nhận được: { img } hoặc { err }
+  async function imageFor(s) {
+    const lim = await Promise.resolve().then(() => s.limits()).catch(() => null);
+    if (!lim || !lim.images) return { err: 'images_unavailable' };
+    let img = state.image;
+    if (img.size > lim.images.maxInputBytes || !lim.images.mediaTypes.includes(img.type)) {
+      try { img = await toJpeg(img, 2400); } catch (e) { return { err: 'image_rejected' }; }
+    }
+    return { img };
+  }
   async function runMain() {
     const note = $('#note').value.trim();
     const s = await sampleP;
@@ -2520,13 +3795,9 @@ s9 = Segment(H, D)`,
     if (!state.image && !note) return status('err', 'Hãy chọn ảnh đề bài hoặc gõ đề bài trước.');
     const opts = { onText: ({ text }) => onStream(text, true) };
     if (state.image) {
-      const lim = await s.limits().catch(() => null);
-      if (!lim || !lim.images) return status('err', ERR.images_unavailable);
-      let img = state.image;
-      if (img.size > lim.images.maxInputBytes || !lim.images.mediaTypes.includes(img.type)) {
-        try { img = await toJpeg(img, 2400); } catch (e) { return status('err', ERR.image_rejected); }
-      }
-      opts.images = [img];
+      const img = await imageFor(s);
+      if (img.err) return status('err', ERR[img.err]);
+      opts.images = [img.img];
     }
     const prev = { problem: state.problem, analysis: state.analysis, plan: state.plan, sample: state.sample };
     state.sample = false;
@@ -2542,7 +3813,7 @@ s9 = Segment(H, D)`,
       const { text, truncated } = await ask(mainPrompt(note, !!state.image), opts);
       const sec = sections(text);
       if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
-      ok = applyFinal(text, 'Xong');
+      ok = applyFinal(text, 'Xong', true);
       if (ok && truncated) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
@@ -2551,17 +3822,58 @@ s9 = Segment(H, D)`,
       restoreCmds();
     } finally { busy(false); }
     if (!ok) return;
-    if (state.cons.errors.length) await runRepair(true);
+    await autoFix();
+  }
+  // Sau mỗi lần AI vẽ: còn lỗi lệnh hoặc hình chưa đúng giả thiết thì tự nhờ AI sửa một lần, không cần bấm gì.
+  // Hình đúng mọi giả thiết mà kết luận sai (đề có thể sai): không tự sửa, trang hỏi người dùng.
+  async function autoFix() {
+    const errs = state.cons.errors.length;
+    if (!errs && givensOk()) report();
+    else if (errs || failing().length) await runRepair(true);
     else report();
   }
+  // điểm xấu của một hình: lỗi lệnh nặng hơn điều sai
+  const score = () => (state.cons ? state.cons.errors.length * 10 : 0) + failing().length;
   async function runRepair(auto) {
-    const errs = state.cons ? state.cons.errors : [];
-    if (!errs.length) return;
-    if (!(await sampleP)) return external(repairPrompt(errs), 'yêu cầu sửa lỗi', false);
-    busy(true, auto ? `Có lỗi, ${AI} đang tự sửa` : `${AI} đang sửa lỗi`);
+    const errs = state.cons ? state.cons.errors : [], bad = failing();
+    if (!errs.length && !bad.length) return;
+    // hình đã đúng mọi giả thiết, chỉ kết luận sai: nhờ AI đọc lại đề (gửi lại cả ảnh) thay vì sửa hình
+    const review = !errs.length && givensOk();
+    const s = await sampleP;
+    if (!s) return external(repairPrompt(errs, bad, review && !!state.image), review ? 'yêu cầu xem lại đề' : 'yêu cầu sửa lỗi', review && !!state.image);
+    const opts = { onText: () => { firstText = true; } };
+    if (review && state.image) { const img = await imageFor(s); if (img.img) opts.images = [img.img]; }
+    const before = { text: state.text, base: state.baseText, checks: state.checks, plan: state.plan, problem: state.problem, analysis: state.analysis, fix: state.fix, orig: state.orig,
+      score: score(), free: freedom(), claims: claimCount(), gts: new Set(state.checks.filter(c => c.kind === 'GT').map(c => normSrc(c.src))) };
+    busy(true, review ? `Hình đã đúng giả thiết nhưng kết luận chưa đúng, ${AI} đang đọc lại đề` : auto ? (errs.length ? `Có lỗi, ${AI} đang tự sửa` : `Hình chưa khớp đề, ${AI} đang tự sửa`) : `${AI} đang sửa lỗi`);
     try {
-      const { text } = await ask(repairPrompt(errs), { onText: () => { firstText = true; } });
-      applyFinal(text, 'Sửa lỗi');
+      const { text } = await ask(repairPrompt(errs, bad, !!opts.images), opts);
+      if (applyFinal(text, review ? 'Xem lại đề' : 'Sửa lỗi')) {
+        const added = state.checks.filter(c => c.kind === 'GT' && !before.gts.has(normSrc(c.src)));
+        // bớt kết luận của đề cũng là tệ hơn
+        const worse = score() + Math.max(0, before.claims - claimCount()) > before.score;
+        // hình bớt điểm kéo được mà không thêm giả thiết nào: AI đã ép hình cho khớp kết luận
+        const forced = review && freedom() < before.free && !added.length;
+        if (worse || forced) {
+          state.checks = before.checks; state.plan = before.plan; state.problem = before.problem; state.analysis = before.analysis; state.fix = before.fix; state.orig = before.orig; renderPlan();
+          state.baseText = before.base;
+          setCommands(before.text, { base: false });
+          busy(false);
+          report();
+          const kind = $('#status').className.replace(/^status\s*/, '');
+          status(kind || 'err', `${forced ? `${AI} định thêm điều kiện mà đề không có để kết luận đúng (hình bị bớt điểm kéo được), nên vẫn giữ hình cũ.` : `${AI} sửa nhưng hình không tốt hơn nên vẫn giữ hình cũ.`} ${$('#status').textContent}`);
+          return;
+        }
+        if (review && normSrc(state.text) !== normSrc(before.text)) {
+          // AI đổi hình: không tự áp dụng mà đưa thành đề xuất, giữ hình theo đề gốc
+          if (state.fix === before.fix) state.fix = { problem: before.problem, text: state.text, checks: fixChecks(state.checks),
+            change: added.length ? 'thêm giả thiết ' + added.map(c => '“' + (c.text || c.src) + '”').join(', ') : `${AI} dựng lại hình` };
+          state.checks = before.checks; state.plan = before.plan; state.baseText = before.base; state.orig = null;
+          renderPlan();
+          setCommands(before.text, { base: false });
+        }
+        if (review) { state.fixKept = false; save(); }
+      }
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       busy(false);
@@ -2569,6 +3881,7 @@ s9 = Segment(H, D)`,
     }
     busy(false);
     report();
+    renderAsk();
   }
   async function runRefine() {
     const req = $('#ask').value.trim();
@@ -2585,11 +3898,12 @@ s9 = Segment(H, D)`,
       return;
     }
     busy(false);
-    if (state.cons.errors.length) await runRepair(true);
-    else report();
+    await autoFix();
   }
   $('#bRun').onclick = runMain;
   $('#bFix').onclick = () => runRepair(false);
+  $('#bAskYes').onclick = askYes;
+  $('#bAskNo').onclick = askNo;
   $('#bAsk').onclick = runRefine;
   $('#ask').addEventListener('keydown', e => { if (e.key === 'Enter') runRefine(); });
 
@@ -2600,15 +3914,15 @@ s9 = Segment(H, D)`,
   const ascii = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
   const slug = (s, n) => ascii(s).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, n).join('-');
   const savedNames = new Set();
-  function fileBase() {
+  function fileBase(ext) { // ext: '.ggb' hoặc '.png'; ảnh và file GeoGebra của cùng một hình được cùng tên
     let base = slug($('#fname').value, 12);
     if (!base) {
       const d = new Date(), p2 = n => String(n).padStart(2, '0');
       base = `${slug(state.problem || 'hinh geogebra', 7).toLowerCase() || 'hinh-geogebra'}_${p2(d.getDate())}-${p2(d.getMonth() + 1)}_${p2(d.getHours())}h${p2(d.getMinutes())}`;
     }
     let b = base;
-    for (let k = 2; savedNames.has(b); k++) b = `${base}-${k}`;
-    savedNames.add(b);
+    for (let k = 2; savedNames.has(b + ext); k++) b = `${base}-${k}`;
+    savedNames.add(b + ext);
     return b;
   }
   $('#fname').addEventListener('input', () => { fnameProblem = state.problem; });
@@ -2618,48 +3932,209 @@ s9 = Segment(H, D)`,
     return true;
   }
   const skipped = () => (state.cons.errors.length ? ` Đã bỏ qua ${state.cons.errors.length} dòng lỗi.` : '');
-  $('#bGgb').onclick = async () => {
-    if (!exportable()) return;
-    const base = fileBase(), view = viewRect();
-    const dl = await downloadsP;
-    if (!dl) {
-      // mở trang ngoài Claude: tải thẳng file .ggb
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' }));
-      a.download = base + '.ggb';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      return xnote(`Đã tải ${base}.ggb. Mở file này bằng GeoGebra.` + skipped());
-    }
-    // Trong Claude chỉ được lưu một số loại file (có .zip, không có .ggb),
-    // nên file .ggb thật được đặt bên trong một file .zip.
-    try {
-      await dl.save({ filename: base + '.zip', data: new Blob([G.toGgbInZip(state.cons, view, base)]) });
-      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      xnote(`Đã gửi ${base}.zip cho trình duyệt lưu. ` + (ios
-        ? 'Trên iPhone: mở ứng dụng Tệp → Tải về (hoặc Gần đây), chạm vào file .zip để giải nén ra file .ggb. Không thấy file? Mở trang bằng Safari hoặc ứng dụng Claude rồi tải lại (trình duyệt trong ứng dụng Google, Zalo, Facebook thường không lưu được file).'
-        : `Mở (giải nén) file này sẽ thấy ${base}.ggb, mở file đó bằng GeoGebra. Không thấy file? Xem thư mục Tải về (Downloads) của máy.`) + skipped());
-    } catch (e) {
-      const c = e && e.code;
-      if (c === 'declined') return xnote('Đã huỷ tải file.');
-      if (c === 'host_unavailable') return xnote('Ứng dụng này chưa lưu được file. Mở trang trên trình duyệt (claude.ai) để tải, hoặc dùng nút “Chép lệnh”.', true);
-      if (c === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
-      xnote('Không lưu được file ở đây. Dùng nút “Chép lệnh” thay thế.', true);
-    }
+  // ---- lưu file trên mọi trình duyệt ----
+  // Ngoài Claude: iPhone mở bảng chia sẻ (Lưu vào Tệp, Lưu hình ảnh, mở bằng GeoGebra…), máy khác tải thẳng.
+  // Trình duyệt bên trong ứng dụng (Google, Zalo, Facebook…) thường chặn tải file: không tải tự động
+  // (có thể làm mất trang), mà hiện khung "cách khác": chia sẻ, tải trực tiếp, chép lệnh, chép link để mở bằng Safari.
+  const UA = navigator.userAgent || '';
+  const IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ANDROID = /Android/i.test(UA), MOBILE = IOS || ANDROID;
+  const INAPP = /\bGSA\/|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly|Twitter|LinkedInApp|Snapchat|Pinterest|; wv\)/i.test(UA);
+  const appName = () => (/\bGSA\//.test(UA) ? 'Google' : /Zalo/i.test(UA) ? 'Zalo' : /FBAN|FBAV|FB_IAB|FBIOS/i.test(UA) ? 'Facebook'
+    : /Instagram/i.test(UA) ? 'Instagram' : /TikTok|musical_ly/i.test(UA) ? 'TikTok' : /MicroMessenger/i.test(UA) ? 'WeChat' : '');
+  const OUTSIDE = !(window.claude && typeof window.claude.use === 'function'); // trang chạy ngoài Claude (GitHub Pages…)
+  const openIn = () => (IOS ? 'Safari' : 'Chrome');
+  const inAppMsg = () => `Bạn đang mở trang trong ứng dụng ${appName() || 'khác'}; ứng dụng này thường không cho lưu file. Cách chắc nhất: bấm “Chép link trang”, mở ${openIn()}, dán link vào thanh địa chỉ rồi tải lại. Hoặc bấm nút ⋯ (hay nút chia sẻ) của ứng dụng → Mở bằng ${openIn()}.`;
+  function canShareFile(file) {
+    try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; }
+  }
+  // 'ok' đã chia sẻ, 'cancel' người dùng đóng bảng, 'no' không chia sẻ được ở đây
+  async function shareFile(file) {
+    if (!canShareFile(file)) return 'no';
+    try { await navigator.share({ files: [file] }); return 'ok'; } catch (e) { return e && e.name === 'AbortError' ? 'cancel' : 'no'; }
+  }
+  function directDownload(blob, name) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 120000); // Chrome trên iPhone đọc file chậm: giữ link lâu
+  }
+  let sbUrls = [], sbFile = null;
+  function closeSave() {
+    $('#savebox').hidden = true;
+    sbUrls.forEach(u => URL.revokeObjectURL(u)); sbUrls = []; sbFile = null;
+    $('#sbImg').removeAttribute('src');
+  }
+  function openSave(title, msg, file, img) {
+    closeSave();
+    $('#sbTitle').textContent = title;
+    $('#sbMsg').textContent = msg;
+    const im = $('#sbImg');
+    if (img) { const u = URL.createObjectURL(img); sbUrls.push(u); im.src = u; }
+    im.hidden = !img;
+    sbFile = file || null;
+    const isPng = !!(file && /\.png$/i.test(file.name));
+    $('#bShare').hidden = !(file && canShareFile(file));
+    $('#bShare').textContent = isPng ? 'Chia sẻ / Lưu ảnh' : 'Chia sẻ / Lưu vào Tệp';
+    const a = $('#aSave');
+    if (file && OUTSIDE) {
+      const u = URL.createObjectURL(file); sbUrls.push(u);
+      a.href = u; a.download = file.name; a.textContent = isPng ? 'Tải ảnh trực tiếp' : 'Tải file .ggb trực tiếp'; a.hidden = false;
+    } else { a.hidden = true; a.removeAttribute('href'); }
+    $('#bLink').hidden = !(OUTSIDE && /^https?:$/.test(location.protocol));
+    $('#savebox').hidden = false;
+    try { $('#savebox').scrollIntoView({ block: 'nearest' }); } catch (e) { /* trình duyệt cũ */ }
+  }
+  $('#bCloseSave').onclick = closeSave;
+  $('#bShare').onclick = async () => {
+    if (!sbFile) return;
+    const r = await shareFile(sbFile);
+    if (r === 'ok') xnote(/\.png$/i.test(sbFile.name) ? 'Đã mở bảng chia sẻ: chọn “Lưu hình ảnh” để lưu vào Ảnh.' : 'Đã mở bảng chia sẻ: chọn “Lưu vào Tệp” hoặc ứng dụng GeoGebra.');
+    else if (r === 'no') { $('#bShare').hidden = true; xnote('Trình duyệt này không mở được bảng chia sẻ. Dùng các nút còn lại.', true); }
   };
-  $('#bCopy').onclick = async () => {
-    if (!exportable()) return;
-    const txt = G.toExecute(state.cons, viewRect());
+  $('#bSbCopy').onclick = () => $('#bCopy').click();
+  // chép chữ; không chép tự động được thì hiện ô chữ để người dùng tự chọn và chép
+  async function copyExport(txt, okMsg, boxMsg) {
     $('#copybox').classList.remove('on');
     try {
       await navigator.clipboard.writeText(txt);
-      xnote('Đã chép lệnh. Mở GeoGebra với tệp trống, dán vào ô Nhập rồi nhấn Enter.' + skipped());
+      xnote(okMsg);
     } catch (e) {
+      $('#copyMsg').textContent = boxMsg;
       $('#copyText').value = txt;
       $('#copybox').classList.add('on');
       $('#copyText').focus(); $('#copyText').select();
       xnote('');
     }
+  }
+  $('#bLink').onclick = () => copyExport(location.href.split('#')[0], `Đã chép link trang. Mở ${openIn()}, chạm thanh địa chỉ, dán link rồi mở; hình vẽ vẫn còn nếu mở trên cùng trình duyệt, nếu không thì bấm “Đọc đề và vẽ hình” lại.`,
+    `Chọn hết link dưới đây, chép, rồi dán vào ${openIn()}:`);
+
+  // ---- ảnh PNG nền trắng của hình đang thấy (màu như file GeoGebra, không theo chế độ tối) ----
+  function figureSvg() {
+    render();
+    const d = G.styleDef(G.getStyle()), c = d.col, NS = 'http://www.w3.org/2000/svg';
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    if (!state.axes) {
+      for (const e of svg.children) {
+        if (/\b(halo|g1|g2|ax|axn)\b/.test(e.getAttribute('class') || '')) continue;
+        let b; try { b = e.getBBox(); } catch (er) { continue; }
+        if (!b || (!b.width && !b.height)) continue;
+        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+      }
+    }
+    const pad = 18;
+    if (!(x1 > x0 && y1 > y0)) { x0 = 0; y0 = 0; x1 = W; y1 = H; }
+    else { x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad); }
+    const w = Math.max(40, x1 - x0), h = Math.max(40, y1 - y0);
+    const cl = svg.cloneNode(true);
+    cl.querySelectorAll('.halo').forEach(e => e.remove());
+    ['id', 'role', 'aria-label', 'class', 'style'].forEach(a => cl.removeAttribute(a));
+    cl.setAttribute('xmlns', NS);
+    cl.setAttribute('viewBox', `${n1(x0)} ${n1(y0)} ${n1(w)} ${n1(h)}`);
+    const css = `.s-main{stroke:${rgb(c.main)}}.s-line{stroke:${rgb(c.line)}}.s-circ{stroke:${rgb(c.circ)}}.s-mark{stroke:${rgb(c.mark)}}` +
+      `.f-pt{fill:${rgb(c.pt)}}.f-pfree{fill:${rgb(c.pfree)}}.f-ppath{fill:${rgb(c.ppath)}}.pt{stroke:#fff;stroke-width:1}` +
+      `.s-blue{stroke:#1f4fd1}.s-path{stroke:#2a8bd6}.s-red{stroke:#d23a2a}.s-grey{stroke:#858a9b}.f-blue{fill:#1f4fd1}.f-path{fill:#2a8bd6}.f-red{fill:#d23a2a}.f-grey{fill:#858a9b}` +
+      `.g1{stroke:#ece7f7;stroke-width:1}.g2{stroke:#d6cbef;stroke-width:1}.ax{stroke:#5d6476;stroke-width:1.3}.axn{fill:#5d6476;font:11px Arial,Helvetica,sans-serif}` +
+      `.lbl{font:600 15px "Be Vietnam Pro",Arial,Helvetica,sans-serif;fill:${rgb(c.pt)};paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}` +
+      `.lbl.c-pfree{fill:${rgb(c.pfree)}}.lbl.c-ppath{fill:${rgb(c.ppath)}}.lbl.sm{font-size:13px;font-weight:500;fill:#5d6476}`;
+    const st = document.createElementNS(NS, 'style'); st.textContent = css;
+    const bg = document.createElementNS(NS, 'rect');
+    [['x', n1(x0)], ['y', n1(y0)], ['width', n1(w)], ['height', n1(h)], ['fill', '#ffffff']].forEach(([k, v]) => bg.setAttribute(k, v));
+    cl.insertBefore(bg, cl.firstChild); cl.insertBefore(st, cl.firstChild);
+    return { str: new XMLSerializer().serializeToString(cl), w, h };
+  }
+  function figurePng() {
+    const { str, w, h } = figureSvg();
+    const k = Math.max(2, Math.min(3, 1800 / Math.max(w, h))); // đủ nét để in, vẫn nhanh để bảng chia sẻ trên iPhone kịp mở
+    const pw = Math.round(w * k), ph = Math.round(h * k);
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+          const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.drawImage(img, 0, 0, pw, ph);
+          cv.toBlob(b => (b ? res(b) : rej(new Error('png'))), 'image/png');
+        } catch (e) { rej(e); }
+      };
+      img.onerror = () => rej(new Error('svg'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str.replace('<svg ', `<svg width="${pw}" height="${ph}" `));
+    });
+  }
+  const pngTip = () => (MOBILE ? 'Không thấy ảnh? Chạm giữ ảnh dưới đây → Lưu vào Ảnh (hoặc Lưu hình ảnh).' : 'Hoặc bấm chuột phải vào ảnh dưới đây → Lưu ảnh.');
+  $('#bPng').onclick = async () => {
+    if (!exportable()) return;
+    const base = fileBase('.png'), name = base + '.png';
+    let png;
+    try { png = await figurePng(); } catch (e) {
+      return xnote('Trình duyệt này không tạo được ảnh. Hãy chụp màn hình phần hình vẽ, hoặc dùng “Tải file GeoGebra”.', true);
+    }
+    const file = typeof File === 'function' ? new File([png], name, { type: 'image/png' }) : null;
+    const dl = await downloadsP;
+    if (dl) {
+      try {
+        await dl.save({ filename: name, data: png });
+        if (MOBILE) openSave('Ảnh hình vẽ', pngTip(), null, png);
+        return xnote(`Đã gửi ${name} cho trình duyệt lưu. ` + (MOBILE ? '' : 'Xem thư mục Tải về (Downloads) của máy.'));
+      } catch (e) {
+        if (e && e.code === 'declined') return xnote('Đã huỷ lưu ảnh.');
+        if (e && e.code === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
+        openSave('Ảnh hình vẽ', pngTip(), null, png);
+        return xnote('Ở đây chưa lưu thẳng được ảnh: chạm giữ (hoặc bấm chuột phải) vào ảnh bên dưới để lưu.', true);
+      }
+    }
+    if (IOS && file) {
+      const r = await shareFile(file);
+      if (r === 'ok') return xnote('Đã mở bảng chia sẻ: chọn “Lưu hình ảnh” để lưu vào Ảnh, hoặc gửi thẳng qua Zalo, Messenger…');
+      if (r === 'cancel') { openSave('Ảnh hình vẽ', pngTip(), file, png); return xnote('Đã đóng bảng chia sẻ, ảnh chưa được lưu.'); }
+    }
+    if (INAPP) { openSave('Ảnh hình vẽ', 'Chạm giữ ảnh dưới đây → Lưu vào Ảnh. ' + inAppMsg(), file, png); return xnote('Chạm giữ ảnh bên dưới để lưu.'); }
+    directDownload(png, name);
+    if (MOBILE) openSave('Ảnh hình vẽ', pngTip(), file, png);
+    xnote(`Đã tải ${name}. ` + (IOS ? 'Trên iPhone: xem ứng dụng Tệp → Tải về.' : ANDROID ? 'Xem mục Tải xuống của máy.' : 'Xem thư mục Tải về (Downloads) của máy.'));
+  };
+
+  // ---- file GeoGebra ----
+  const ggbHelp = inApp => (inApp ? inAppMsg() + ' ' : '') + 'Các cách khác: “Chia sẻ / Lưu vào Tệp”, tải trực tiếp, hoặc “Chép lệnh GeoGebra” rồi dán vào ô Nhập của GeoGebra (tệp trống) và nhấn Enter.';
+  async function saveGgbHere(base, view) {
+    const name = base + '.ggb', blob = new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' });
+    const file = typeof File === 'function' ? new File([blob], name, { type: blob.type }) : null;
+    if (IOS && file) {
+      const r = await shareFile(file);
+      if (r === 'ok') return xnote(`Đã mở bảng chia sẻ cho ${name}: chọn “Lưu vào Tệp”, rồi mở file bằng GeoGebra (hoặc chọn thẳng ứng dụng GeoGebra nếu có trong danh sách).` + skipped());
+      if (r === 'cancel') { openSave('Chưa lưu file', ggbHelp(INAPP), file); return xnote('Đã đóng bảng chia sẻ, file chưa được lưu.'); }
+    }
+    if (INAPP) { openSave('Ứng dụng này chặn tải file', ggbHelp(true), file); return xnote('Chưa tải được: xem cách khác ngay bên dưới.', true); }
+    directDownload(blob, name);
+    if (MOBILE) openSave('Không thấy file?', ggbHelp(false), file);
+    xnote(`Đã tải ${name}. ` + (IOS ? 'Trên iPhone: mở ứng dụng Tệp → Tải về, chạm vào file để mở bằng GeoGebra.' : ANDROID ? 'Xem mục Tải xuống của máy, mở file bằng GeoGebra.' : 'Mở file này bằng GeoGebra.') + skipped());
+  }
+  $('#bGgb').onclick = async () => {
+    if (!exportable()) return;
+    const base = fileBase('.ggb'), view = viewRect();
+    const dl = await downloadsP;
+    if (!dl) return saveGgbHere(base, view); // mở trang ngoài Claude: tải thẳng file .ggb
+    // Trong Claude chỉ được lưu một số loại file (có .zip, không có .ggb),
+    // nên file .ggb thật được đặt bên trong một file .zip.
+    try {
+      await dl.save({ filename: base + '.zip', data: new Blob([G.toGgbInZip(state.cons, view, base)]) });
+      xnote(`Đã gửi ${base}.zip cho trình duyệt lưu. ` + (IOS
+        ? 'Trên iPhone: mở ứng dụng Tệp → Tải về (hoặc Gần đây), chạm vào file .zip để giải nén ra file .ggb. Không thấy file? Mở trang bằng Safari hoặc ứng dụng Claude rồi tải lại (trình duyệt trong ứng dụng Google, Zalo, Facebook thường không lưu được file), hoặc dùng “Chép lệnh”.'
+        : `Mở (giải nén) file này sẽ thấy ${base}.ggb, mở file đó bằng GeoGebra. Không thấy file? Xem thư mục Tải về (Downloads) của máy.`) + skipped());
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return xnote('Đã huỷ tải file.');
+      if (c === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
+      const blob = new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' });
+      const file = typeof File === 'function' ? new File([blob], base + '.ggb', { type: blob.type }) : null;
+      openSave('Chưa lưu được file ở đây', 'Thử “Chia sẻ / Lưu vào Tệp” (nếu có), hoặc “Chép lệnh GeoGebra” rồi dán vào ô Nhập của GeoGebra (tệp trống) và nhấn Enter. Muốn tải file: mở trang trên trình duyệt (claude.ai bằng Safari hoặc Chrome).', file);
+      xnote(c === 'host_unavailable' ? 'Ứng dụng này chưa lưu được file. Xem cách khác ngay bên dưới.' : 'Không lưu được file ở đây. Xem cách khác ngay bên dưới.', true);
+    }
+  };
+  $('#bCopy').onclick = async () => {
+    if (!exportable()) return;
+    await copyExport(G.toExecute(state.cons, viewRect()), 'Đã chép lệnh. Mở GeoGebra với tệp trống, dán vào ô Nhập rồi nhấn Enter.' + skipped(),
+      'Không chép tự động được. Chọn hết đoạn dưới đây rồi chép:');
   };
   $('#bCloseCopy').onclick = () => $('#copybox').classList.remove('on');
 
@@ -2667,14 +4142,15 @@ s9 = Segment(H, D)`,
   const saved = load();
   if (saved && saved.text && !saved.sample) {
     Object.assign(state, { problem: saved.problem || '', analysis: saved.analysis || '', plan: saved.plan || [],
-      axes: !!saved.axes, sample: !!saved.sample });
+      axes: !!saved.axes, sample: !!saved.sample, checks: Array.isArray(saved.checks) ? saved.checks : [],
+      fix: saved.fix && saved.fix.text ? saved.fix : null, orig: saved.fix && saved.orig && saved.orig.text ? saved.orig : null, fixKept: !!saved.fixKept });
     $('#note').value = saved.note || '';
     renderPlan();
     $('#bAxes').setAttribute('aria-pressed', String(state.axes));
     state.baseText = saved.base || saved.text;
     setCommands(saved.text, { base: false });
   } else {
-    Object.assign(state, { problem: SAMPLE.problem, analysis: SAMPLE.analysis, plan: SAMPLE.plan, sample: true });
+    Object.assign(state, { problem: SAMPLE.problem, analysis: SAMPLE.analysis, plan: SAMPLE.plan, sample: true, checks: SAMPLE.checks });
     renderPlan();
     setCommands(SAMPLE.text);
   }
