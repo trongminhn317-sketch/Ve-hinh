@@ -43,8 +43,8 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow
 .top p{margin:0;color:var(--mute);max-width:64ch}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1280px;margin:0 auto;padding:0 max(3vw,16px) 48px;align-items:start}
 @media(min-width:980px){
-  .app{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"in fig" "plan fig" "plan more";gap:20px}
-  .s-in{grid-area:in}.s-fig{grid-area:fig}.s-plan{grid-area:plan}.s-more{grid-area:more}
+  .app{grid-template-columns:380px minmax(0,1fr);grid-template-areas:"in fig" "plan fig" "plan more" "how how";gap:20px}
+  .s-in{grid-area:in}.s-fig{grid-area:fig}.s-plan{grid-area:plan}.s-more{grid-area:more}.s-how{grid-area:how}
 }
 .card,.sheet{background:var(--card);border:1px solid var(--rule);border-radius:16px}
 .card{padding:18px}
@@ -208,6 +208,56 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
 .errs li{padding:8px 12px;margin-bottom:6px;border-radius:8px;background:var(--warn)}
 .errs b{color:var(--red);font-weight:600}
 .small{font-size:14px;color:var(--mute);margin:10px 0 0}
+/* cách vẽ hình này */
+.s-how>summary small{display:block;font-size:13px;font-weight:400;color:var(--mute);line-height:1.3}
+.s-how>summary>span{padding:8px 0}
+.howTop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.howSw{display:flex;gap:6px}
+.howIntro{font-size:15px;margin:12px 0 14px}
+.howIntro p{margin:0 0 6px}
+.howIntro .tip{color:var(--mute);font-size:14px}
+.howIntro .kn,.howIntro .kg{display:inline-block;width:18px;height:0;border-top:3px solid var(--blue);vertical-align:middle;margin:0 4px 0 2px}
+.howIntro .kg{border-top:2px dashed var(--grey)}
+.howBody{display:grid;gap:14px}
+.howFig{border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
+#howSvg{display:block;width:100%;height:clamp(170px,30vh,240px)}
+#howSvg *{pointer-events:none}
+.howNav{display:flex;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--rule);background:var(--card)}
+.howNav .btn{min-height:40px;min-width:48px;padding:0 12px;font-size:20px;line-height:1}
+.howNav .btn:disabled{opacity:.4;cursor:default}
+.howNav span{flex:1;text-align:center;font-weight:600;font-size:14px}
+@media(min-width:760px){.howBody{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.howFig{position:sticky;top:12px}#howSvg{height:340px}}
+@media(max-width:759px){.howFig{position:sticky;top:0;z-index:2;box-shadow:0 10px 18px -14px rgba(0,0,0,.45)}.s-how>.dbody{padding:0 12px 14px}}
+ol.howList{list-style:none;margin:0;padding:0}
+.howList li{display:flex;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.55}
+.howList li+li{margin-top:2px}
+@media(hover:hover){.howList li:hover{background:color-mix(in srgb,var(--soft) 55%,transparent)}}
+.howList li.on{background:var(--soft)}
+.howList .hn{flex:none;width:28px;height:28px;margin-top:-1px;border-radius:50%;border:0;padding:0;background:var(--soft);color:var(--blue);font:700 14px/28px "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}
+.howList li.on .hn{background:var(--blue);color:var(--onblue)}
+.howList li.fin .hn{color:#3b8a3e}
+.howList li.fin.on .hn{background:#3b8a3e;color:#fff}
+.howList .ht{flex:1;min-width:0;overflow-wrap:anywhere}
+.howList .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--rule);border-radius:999px;padding:0 7px;margin-right:6px;line-height:20px}
+.hcmd{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:13px;color:var(--mute)}
+.hcmd code{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:1px 6px;color:var(--ink);-webkit-user-select:all;user-select:all;cursor:text}
+.whyB{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 0;border:0;background:none;color:var(--blue);font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}
+.whyB::before{content:"?";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;line-height:1}
+.whyB[aria-expanded=true]::before{content:"–"}
+.whyBox{margin-top:4px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:14.5px;line-height:1.55;cursor:auto}
+.whyBox p{margin:0 0 6px}
+.whyBox .whyG{color:var(--mute)}
+.qa .q{margin:10px 0 2px;font-weight:600}
+.qa .a{margin:0;white-space:pre-wrap}
+.qa .a.wait{color:var(--mute)}
+.qa .a.err{color:var(--red)}
+.askF{display:flex;gap:6px;margin-top:8px}
+.askF input{flex:1;min-width:0;min-height:42px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:16px "Be Vietnam Pro",system-ui,sans-serif}
+.askF .btn{min-height:42px;padding:0 14px}
+.askNote{margin:6px 0 0;font-size:13px;color:var(--mute)}
+@media(max-width:759px){.whyBox{margin-left:-38px}}
+.askNote:empty{display:none}
+.lbl.c-blue{fill:var(--blue)}
 /* hình vẽ */
 .g1{stroke:var(--grid);stroke-width:1}.g2{stroke:var(--grid2);stroke-width:1}
 .ax{stroke:var(--mute);stroke-width:1.3}.axn{fill:var(--mute);font-size:11px}
@@ -379,6 +429,7 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
         <a class="btn" id="aSave" hidden>Tải trực tiếp</a>
         <button class="btn" id="bSbCopy">Chép lệnh GeoGebra</button>
         <button class="btn" id="bLink" hidden>Chép link trang</button>
+        <button class="btn" id="bTryDl" hidden>Vẫn thử tải</button>
       </div>
     </div>
     <div class="copybox" id="copybox">
@@ -432,6 +483,31 @@ details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
       </div>
     </details>
   </div>
+
+  <details class="card s-how" id="how">
+    <summary><span>Cách vẽ hình này <small>từng bước, trên giấy và trên GeoGebra</small></span></summary>
+    <div class="dbody">
+    <div class="howTop">
+      <div class="howSw" role="group" aria-label="Vẽ bằng gì">
+        <button class="kbtn" id="howPaper" type="button" aria-pressed="true">Trên giấy</button>
+        <button class="kbtn" id="howGgb" type="button" aria-pressed="false">Trên GeoGebra</button>
+      </div>
+    </div>
+    <p class="empty" id="howEmpty">Có hình ở trên thì các bước vẽ sẽ hiện ở đây.</p>
+    <div class="howIntro" id="howIntro" hidden></div>
+    <div class="howBody" id="howBody" hidden>
+      <div class="howFig">
+        <svg id="howSvg" role="img" aria-label="Hình sau bước đang chọn"></svg>
+        <div class="howNav">
+          <button class="btn" id="howPrev" type="button" aria-label="Bước trước">‹</button>
+          <span id="howAt" aria-live="polite"></span>
+          <button class="btn" id="howNext" type="button" aria-label="Bước sau">›</button>
+        </div>
+      </div>
+      <ol class="howList" id="howList"></ol>
+    </div>
+    </div>
+  </details>
 </main>
 <script>
 window.VH_PLAIN_POINTS = true;
@@ -1611,6 +1687,575 @@ window.VH_PLAIN_POINTS = true;
   }
   const plainStyleOf = styleOf;
 
+  // ---------- cách vẽ tay: trên giấy (thước, compa, ê-ke) và trên GeoGebra (công cụ) ----------
+  // drawSteps(C) → { size: [rộng, cao] (cm trên giấy), steps: [{ names, paper, ggb, cmds, aux, why }], paperEnd, ggbEnd, endWhy }
+  // names: các đối tượng vẽ ở bước đó (để tô sáng trên hình); cmds: lệnh gõ vào ô Nhập lệnh của GeoGebra.
+  const SUBD = '₀₁₂₃₄₅₆₇₈₉';
+  const dn = n => String(n).replace(/_\{?([^}]*)\}?$/, (m, s) => (/^\d+$/.test(s) ? [...s].map(c => SUBD[+c]).join('') : '_' + s));
+  const TOOL = {
+    pt: 'Điểm mới', on: 'Điểm thuộc đối tượng', ix: 'Giao điểm của 2 đối tượng', mid: 'Trung điểm hoặc tâm',
+    line: 'Đường thẳng qua 2 điểm', seg: 'Đoạn thẳng', ray: 'Tia đi qua 2 điểm', perp: 'Đường vuông góc', par: 'Đường song song',
+    pbis: 'Đường trung trực', abis: 'Đường phân giác', c2: 'Đường tròn khi biết tâm và 1 điểm trên đường tròn',
+    cr: 'Đường tròn khi biết tâm và bán kính', compass: 'Compa', c3: 'Vẽ đường tròn qua 3 điểm có sẵn', poly: 'Đa giác',
+    ang: 'Góc', rl: 'Đối xứng qua đường thẳng', rp: 'Đối xứng qua điểm', rc: 'Đối xứng điểm qua đường tròn',
+    rot: 'Quay đối tượng quanh 1 điểm theo 1 góc cho trước', dil: 'Phép vị tự', tr: 'Phép tịnh tiến', vec: 'Véc tơ qua 2 điểm',
+    semi: 'Hình bán nguyệt', hide: 'Hiện/ẩn đối tượng', tan: 'Các tiếp tuyến', arc: 'Cung tròn khi biết tâm và 2 điểm trên cung tròn', carc: 'Cung tròn qua 3 điểm',
+  };
+  const tool = k => `công cụ “${TOOL[k]}”`;
+  const listVi = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' và ' + a[a.length - 1]);
+  const degOf = r => Math.round(r * 180 / Math.PI * 10) / 10;
+  const numVi = v => String(Math.round(v * 100) / 100).replace('.', ',');
+
+  function drawSteps(C) {
+    const all = C.objs.filter(o => !o.err && o.val && o.type);
+    const out = { size: [0, 0], steps: [], paperEnd: '', ggbEnd: '' };
+    if (!all.length) return out;
+    const sc = figSize(C), tol = sc * 1e-6;
+    const vis = o => styleOf(o).show && !(o.type === 'angle' && !keepMark(o));
+    // cỡ hình trên giấy: rộng khoảng 13 cm hoặc cao khoảng 10 cm
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+    for (const o of all) {
+      if (!vis(o)) continue;
+      const v = o.val;
+      if (isP(v) && o.type === 'point') grow(v.x, v.y);
+      else if (isC(v) || isArc(v)) { grow(v.c.x - v.r, v.c.y - v.r); grow(v.c.x + v.r, v.c.y + v.r); }
+      else if (isL(v) && v.k === 'seg') { grow(v.p.x, v.p.y); grow(v.q.x, v.q.y); }
+    }
+    const W = x1 - x0, H = y1 - y0;
+    const k = W > 1e-9 || H > 1e-9 ? Math.min(W > 1e-9 ? 13 / W : Infinity, H > 1e-9 ? 10 / H : Infinity) : 1;
+    out.size = [Math.round(W * k), Math.round(H * k)];
+    const cm = d => { const v = d * k, r = v < 2 ? Math.round(v * 10) / 10 : Math.round(v * 2) / 2; return numVi(r) + ' cm'; };
+
+    const drawn = []; // đối tượng đã có trên hình (theo thứ tự vẽ)
+    const evq = a => { try { return ev(a, C.map); } catch (e) { return null; } };
+    const ptAt = X => drawn.find(o => o.type === 'point' && o.val && dist(o.val, X) < tol);
+    const onLine = (X, l) => dist(X, closestOn(asLine(l), X)) < tol;
+    const isRef = a => a && a.k === 'ref' && C.map.has(a.name);
+    const refPt = a => isRef(a) && C.map.get(a.name).type === 'point';
+    const hasCall = a => !!a && typeof a === 'object' && (a.k === 'call' || Object.values(a).some(x => Array.isArray(x) ? x.some(hasCall) : x && typeof x === 'object' && hasCall(x)));
+    // tên ngắn của một điểm (biểu thức nào khác thì in nguyên)
+    const pn = a => (refPt(a) ? dn(a.name) : pr(a));
+    // gọi tên một đường / đường tròn: { s: tên ngắn, l: tên đầy đủ }
+    function nameOf(a) {
+      if (!a) return { s: '?', l: '?' };
+      if (a.k === 'ref') {
+        const o = C.map.get(a.name);
+        if (!o) return { s: a.name, l: a.name };
+        if (o.type === 'point') return { s: dn(o.name), l: 'điểm ' + dn(o.name) };
+        if (o.type === 'numeric') return { s: dn(o.name), l: dn(o.name) };
+        const byDef = o.ast && o.ast.k === 'call' ? callName(o.ast, o.val) : null;
+        if (byDef) return byDef;
+        return fallbackName(o.val, dn(o.name));
+      }
+      if (a.k === 'call') return callName(a, evq(a)) || fallbackName(evq(a), pr(a));
+      return { s: pr(a), l: pr(a) };
+    }
+    function fallbackName(v, nm) {
+      if (v && isL(v)) {
+        const ps = drawn.filter(o => o.type === 'point' && o.val && onLine(o.val, v));
+        const kind = { line: 'đường thẳng', seg: 'đoạn', ray: 'tia' }[v.k];
+        if (ps.length >= 2) { const s = dn(ps[0].name) + dn(ps[1].name); return { s, l: kind + ' ' + s }; }
+        return { s: nm, l: kind + ' ' + nm };
+      }
+      if (v && (isC(v) || isArc(v))) {
+        const O = ptAt(v.c);
+        if (O && isC(v)) return { s: `(${dn(O.name)})`, l: `đường tròn (${dn(O.name)})` };
+        return { s: nm, l: (isC(v) ? 'đường tròn ' : 'cung ') + nm };
+      }
+      if (v && v.t === 'poly') return { s: nm, l: 'đa giác ' + nm };
+      return { s: nm, l: nm };
+    }
+    function callName(a, v) {
+      const A = a.args, f = a.f;
+      const two = A.length === 2 && refPt(A[0]) && refPt(A[1]) ? pn(A[0]) + pn(A[1]) : null;
+      if (f === 'Segment' && two) return { s: two, l: 'đoạn ' + two };
+      if (f === 'Line' && two) return { s: two, l: 'đường thẳng ' + two };
+      if (f === 'Ray' && two) return { s: two, l: 'tia ' + two };
+      if (f === 'Circle' && A.length >= 2 && refPt(A[0]) && A.length === 2) {
+        const O = pn(A[0]);
+        // hai đường tròn cùng tâm thì gọi theo điểm đi qua
+        const same = drawn.filter(o => o.val && isC(o.val) && v && isC(v) && dist(o.val.c, v.c) < tol && Math.abs(o.val.r - v.r) > tol);
+        if (same.length && refPt(A[1])) return { s: `(${O}; ${O}${pn(A[1])})`, l: `đường tròn tâm ${O} bán kính ${O}${pn(A[1])}` };
+        return { s: `(${O})`, l: `đường tròn (${O})` };
+      }
+      if (f === 'Circle' && A.length === 3 && A.every(refPt)) { const s = `(${A.map(pn).join('')})`; return { s, l: 'đường tròn ' + s }; }
+      if (f === 'Incircle' && A.every(refPt)) return { s: 'đường tròn nội tiếp', l: `đường tròn nội tiếp tam giác ${A.map(pn).join('')}` };
+      if (v && isL(v)) {
+        const ps = drawn.filter(o => o.type === 'point' && o.val && onLine(o.val, v));
+        const kind = { line: 'đường thẳng', seg: 'đoạn', ray: 'tia' }[v.k];
+        if (ps.length >= 2) { const s = dn(ps[0].name) + dn(ps[1].name); return { s, l: kind + ' ' + s }; }
+        if (f === 'PerpendicularLine' && A.length === 2) { const d = nameOf(refPt(A[0]) ? A[1] : A[0]), P0 = pn(refPt(A[0]) ? A[0] : A[1]); return { s: `đường vuông góc với ${d.s} tại ${P0}`, l: `đường thẳng qua ${P0} vuông góc với ${d.s}` }; }
+        if (f === 'Line' && A.length === 2 && refPt(A[0])) { const d = nameOf(A[1]); return { s: `đường song song với ${d.s} qua ${pn(A[0])}`, l: `đường thẳng qua ${pn(A[0])} song song với ${d.s}` }; }
+        if (f === 'PerpendicularBisector') { const s = A.length === 2 ? pn(A[0]) + pn(A[1]) : nameOf(A[0]).s; return { s: 'trung trực của ' + s, l: 'đường trung trực của ' + s }; }
+        if (f === 'AngleBisector' && A.length === 3) { const s = A.map(pn).join(''); return { s: 'phân giác góc ' + s, l: 'đường phân giác của góc ' + s }; }
+      }
+      return null;
+    }
+    // giao điểm khác (khi cắt đường tròn): điểm đã có trùng giao điểm còn lại
+    function otherHit(u, v, X) {
+      let pts = [];
+      try {
+        if (isL(u) && isC(v)) pts = lineCirc(asLine(u), v);
+        else if (isC(u) && isL(v)) pts = lineCirc(asLine(v), u);
+        else if (isC(u) && isC(v)) pts = circCirc(u, v);
+      } catch (e) { pts = []; }
+      const o = pts.filter(q => dist(q, X) > tol * 10).map(ptAt).find(Boolean);
+      return o ? dn(o.name) : null;
+    }
+    const extended = (a, X) => {
+      // đường cho bởi 2 điểm mà giao điểm nằm ngoài đoạn nối hai điểm đó: phải kéo dài
+      if (!(a && a.k === 'call' && (a.f === 'Line' || a.f === 'Ray') && a.args.length === 2 && a.args.every(refPt))) {
+        if (isRef(a)) { const o = C.map.get(a.name); if (o.ast && o.ast.k === 'call' && o.type !== 'segment') return extended(o.ast, X); }
+        return false;
+      }
+      const P0 = C.map.get(a.args[0].name).val, Q0 = C.map.get(a.args[1].name).val;
+      const d = sub(Q0, P0), t = dot(sub(X, P0), d) / (dot(d, d) || 1);
+      return t < -1e-6 || t > 1 + 1e-6;
+    };
+    // đường cho bởi lệnh lồng (không có tên) mà trên hình chưa có nét nào chứa nó (và chứa điểm X nếu cho) thì phải vẽ thêm
+    const covers = (d, v, X) => {
+      const w = d.val;
+      if (!w || !v) return false;
+      if (isL(v) && isL(w)) {
+        if (!(onLine(v.p, w) && onLine(v.q, w))) return false;
+        if (!X || w.k === 'line') return true;
+        const dd = dir(w), t = dot(sub(X, w.p), dd) / (dot(dd, dd) || 1);
+        return w.k === 'ray' ? t >= -1e-6 : t >= -1e-6 && t <= 1 + 1e-6;
+      }
+      if ((isC(v) || isArc(v)) && isC(w)) return dist(v.c, w.c) < tol && Math.abs(v.r - w.r) < tol;
+      return false;
+    };
+    // đường chưa có nét nào nằm trên nó (khác với đoạn đã vẽ chỉ cần kéo dài)
+    const absent = a => { const v = evq(a); return !(v && drawn.some(d => d.type !== 'point' && covers(d, v))); };
+    const needDraw = (a, X) => {
+      if (!(a && a.k === 'call' && a.f !== 'Point')) return false;
+      const v = evq(a);
+      if (!v || isP(v) || isN(v)) return false;
+      return !drawn.some(d => d.type !== 'point' && covers(d, v, X));
+    };
+    const preTool = a => {
+      const f = a.f, A = a.args;
+      if ((f === 'Line' || f === 'Segment' || f === 'Ray') && A.length === 2 && A.every(refPt)) return [tool(f === 'Line' ? 'line' : f === 'Ray' ? 'ray' : 'seg'), `chạm ${pn(A[0])} rồi ${pn(A[1])}`];
+      if (f === 'Line' && A.length === 2) return [tool('par'), `chạm ${pn(A[0])} rồi ${nameOf(A[1]).s}`];
+      if (f === 'PerpendicularLine' && A.length === 2) { const pa = refPt(A[0]) ? A[0] : A[1]; return [tool('perp'), `chạm ${pn(pa)} rồi ${nameOf(pa === A[0] ? A[1] : A[0]).s}`]; }
+      if (f === 'PerpendicularBisector') return [tool('pbis'), A.length === 2 ? `chạm ${pn(A[0])} rồi ${pn(A[1])}` : ''];
+      if (f === 'AngleBisector') return [tool('abis'), A.length === 3 ? `chạm ${A.map(pn).join(', ')}` : ''];
+      if (f === 'Circle') return A.length === 3 ? [tool('c3'), `chạm ${A.map(pn).join(', ')}`] : [tool('c2'), A.every(refPt) ? `chạm ${pn(A[0])} rồi ${pn(A[1])}` : ''];
+      return ['lệnh ' + pr(a), ''];
+    };
+    const drawFirst = (args, X) => {
+      const need = args.filter(a => needDraw(a, X));
+      if (!need.length) return '';
+      const byTool = new Map();
+      need.forEach(a => { const [t, how] = preTool(a); if (!byTool.has(t)) byTool.set(t, []); byTool.get(t).push(how); });
+      return `Vẽ trước ${listVi(need.map(a => nameOf(a).l))} bằng ${[...byTool].map(([t, h]) => t + (h.filter(Boolean).length ? ` (${h.filter(Boolean).join('; ')})` : '')).join(' và ')}. `;
+    };
+    // ---- nhận ra quan hệ hình học của một điểm (khi lệnh dựng khó đọc) ----
+    const onCurve = (X, v) => (isL(v) ? onLine(X, v) && covers({ val: v }, v, X) : isC(v) ? Math.abs(dist(X, v.c) - v.r) < tol : false);
+    const tanMark = new Map();
+    function tangentOf(o) {
+      const X = o.val;
+      for (const c of drawn) {
+        if (!(c.val && isC(c.val) && onCurve(X, c.val))) continue;
+        const Oc = ptAt(c.val.c);
+        if (!Oc) continue;
+        for (const M of drawn) {
+          if (M.type !== 'point' || M === Oc || !M.val || dist(M.val, c.val.c) <= c.val.r * (1 + 1e-6)) continue;
+          const u = sub(X, M.val), w = sub(X, c.val.c), l = len(u) * len(w);
+          if (l > 0 && Math.abs(dot(u, w)) / l < 1e-7) {
+            const key = M.name + '|' + c.name, prev = drawn.find(q => q !== o && q.val && dist(q.val, X) > tol && tanMark.get(q) === key);
+            tanMark.set(o, key);
+            return { M: dn(M.name), O: dn(Oc.name), c: nameOf({ k: 'ref', name: c.name }), second: prev ? dn(prev.name) : null };
+          }
+        }
+      }
+      return null;
+    }
+    function crossOf(o) {
+      const X = o.val, Xn = dn(o.name);
+      const curves = drawn.filter(d => d.type !== 'point' && d.val && (isL(d.val) || isC(d.val)) && onCurve(X, d.val));
+      const names = curves.map(d => ({ d, n: nameOf({ k: 'ref', name: d.name }) }));
+      // đoạn / tia đã vẽ mà phải kéo dài mới tới X
+      drawn.filter(d => d.type !== 'point' && d.val && isL(d.val) && d.val.k !== 'line' && !curves.includes(d) && onLine(X, d.val)).forEach(d => {
+        if (names.length < 2 && !names.some(m => isL(m.d.val) && onLine(d.val.p, m.d.val) && onLine(d.val.q, m.d.val))) names.push({ d: { val: Object.assign({}, d.val, { k: 'line' }) }, n: nameOf({ k: 'ref', name: d.name }), ext: true });
+      });
+      // đường thẳng qua hai điểm đã có (chưa kẻ) đi qua X
+      if (names.length < 2) {
+        const used = new Set(), walk = a => { if (!a || typeof a !== 'object') return; if (a.k === 'ref') used.add(a.name); Object.values(a).forEach(x => (Array.isArray(x) ? x.forEach(walk) : walk(x))); };
+        walk(o.ast);
+        const ps = drawn.filter(d => d.type === 'point' && d.val && dist(d.val, X) > tol * 10).sort((p1, p2) => used.has(p2.name) - used.has(p1.name));
+        for (let i = 0; i < ps.length && names.length < 2; i++) for (let j = i + 1; j < ps.length && names.length < 2; j++) {
+          const l = { t: 'line', k: 'line', p: ps[i].val, q: ps[j].val };
+          if (dist(ps[i].val, ps[j].val) < tol * 10 || !onLine(X, l)) continue;
+          if (names.some(m => isL(m.d.val) && onLine(ps[i].val, m.d.val) && onLine(ps[j].val, m.d.val))) continue;
+          const s2 = dn(ps[i].name) + dn(ps[j].name);
+          names.push({ d: { val: l }, n: { s: s2, l: 'đường thẳng ' + s2 }, virt: true });
+        }
+      }
+      if (names.length < 2) return null;
+      const [a1, b1] = names.slice(0, 2), oth = otherHit(a1.d.val, b1.d.val, X);
+      const cc = isC(a1.d.val) && isC(b1.d.val);
+      const virt = [a1, b1].filter(m => m.virt).map(m => m.n.s), ext = [a1, b1].filter(m => m.ext).map(m => m.n.s);
+      const two = isC(a1.d.val) || isC(b1.d.val);
+      return {
+        paper: (virt.length ? `Kẻ đường thẳng ${listVi(virt)} (kẻ mờ nếu đề không vẽ). ` : '') + (ext.length ? `Kéo dài ${listVi(ext)}. ` : '') + `${Xn} là giao điểm ${oth ? 'thứ hai ' : ''}của ${a1.n.s} và ${b1.n.s}${oth ? ` (khác ${oth})` : two ? ' (lấy giao điểm như trên hình)' : ''}.`,
+        why: `${Xn} thuộc cả ${a1.n.s} và ${b1.n.s} nên là giao điểm của chúng.` + (two ? ` ${cc ? 'Hai đường tròn' : 'Một đường thẳng và một đường tròn'} cắt nhau nhiều nhất tại hai điểm${oth ? `; một giao điểm đã là ${oth} nên ${Xn} là giao điểm còn lại` : ', nên phải lấy đúng giao điểm như trên hình'}.` : '') + (ext.length ? ` Đoạn thẳng chỉ là một phần của đường thẳng, nên muốn gặp giao điểm phải kéo dài ${listVi(ext)}.` : ''),
+        ggb: (virt.length || ext.length ? `Vẽ trước đường thẳng ${listVi([...virt, ...ext])} bằng ${tool('line')}. ` : '') + `Chọn ${tool('ix')}, chạm ${two ? 'đúng vào' : 'vào'} chỗ ${a1.n.s} cắt ${b1.n.s}${two ? ' (cần lấy điểm nào thì chạm đúng chỗ đó)' : ''}.`,
+      };
+    }
+
+    // ---- từng đối tượng ----
+    function one(o) {
+      const a = o.ast, X = dn(o.name), v = o.val;
+      const A = a && a.k === 'call' ? a.args : [];
+      const f = a && a.k === 'call' ? a.f : null;
+      const r = { paper: '', ggb: '' };
+      const lenTxt = (P0, Q0) => cm(dist(P0, Q0));
+      if (o.type === 'point') {
+        // lệnh dựng lồng nhiều tầng (đường phụ không tên, hàm lượng giác…): mô tả theo quan hệ trên hình
+        const plain = x => refPt(x) || isRef(x) || x.k === 'num' || (x.k === 'call' && ['Line', 'Segment', 'Vector', 'Ray'].includes(x.f) && x.args.length === 2 && x.args.every(refPt)) || (x.k !== 'call' && !hasCall(x));
+        const tricky = ['Reflect', 'Rotate', 'Dilate', 'Translate'].includes(f) ? !A.every(plain)
+          : !f || !['Midpoint', 'Center', 'Intersect', 'ClosestPoint', 'TriangleCenter', 'Point'].includes(f);
+        const tg = tricky && (o.kind === 'dep') ? tangentOf(o) : null;
+        const cr = tricky && !tg && o.kind === 'dep' ? crossOf(o) : null;
+        if (tg) {
+          r.paper = tg.second
+            ? `${X} là tiếp điểm thứ hai của tiếp tuyến kẻ từ ${tg.M} tới ${tg.c.l} (giao điểm còn lại của đường tròn đường kính ${tg.M}${tg.O} với ${tg.c.s}).`
+            : `Kẻ tiếp tuyến từ ${tg.M} tới ${tg.c.l}: nối ${tg.M}${tg.O} (kẻ mờ), lấy trung điểm I của ${tg.M}${tg.O}, vẽ đường tròn tâm I đi qua ${tg.O}; đường tròn này cắt ${tg.c.s} tại tiếp điểm ${X} (chọn giao điểm như trên hình). Tẩy I và đường tròn phụ sau khi xong.`;
+          r.ggb = tg.second
+            ? `Chọn ${tool('ix')}, chạm đúng vào tiếp điểm còn lại trên ${tg.c.s} (chỗ tiếp tuyến thứ hai chạm đường tròn).`
+            : `Chọn ${tool('tan')}, chạm ${tg.M} rồi chạm ${tg.c.s} (được hai tiếp tuyến); sau đó ${tool('ix')}, chạm đúng vào chỗ tiếp tuyến chạm ${tg.c.s} để được ${X}. Ẩn các tiếp tuyến nếu đề không vẽ.`;
+          r.why = tg.second
+            ? `Từ một điểm nằm ngoài đường tròn kẻ được đúng hai tiếp tuyến. Đường tròn đường kính ${tg.M}${tg.O} cắt ${tg.c.s} tại đúng hai tiếp điểm; một điểm là ${tg.second} nên điểm còn lại là ${X}.`
+            : `${X} nằm trên đường tròn đường kính ${tg.M}${tg.O} nên góc ${tg.M}${X}${tg.O} = 90° (góc nội tiếp chắn nửa đường tròn). Vậy ${tg.M}${X} ⊥ ${tg.O}${X}: ${tg.M}${X} vuông góc với bán kính ${tg.O}${X} tại điểm ${X} nằm trên đường tròn, nên ${tg.M}${X} là tiếp tuyến. Tâm I là trung điểm ${tg.M}${tg.O} vì tâm đường tròn đường kính ${tg.M}${tg.O} là trung điểm của đường kính.`;
+          return r;
+        }
+        if (cr) { r.paper = cr.paper; r.ggb = cr.ggb; r.why = cr.why + ' (Lệnh dựng trong máy viết theo cách khác nhưng cho đúng điểm này.)'; return r; }
+        if (f === 'Midpoint' && A.length === 2 && A.every(refPt)) {
+          const P0 = C.map.get(A[0].name).val, Q0 = C.map.get(A[1].name).val, s = pn(A[0]) + pn(A[1]);
+          r.paper = `Đo ${s} (khoảng ${lenTxt(P0, Q0)}), chấm ${X} ở chính giữa, cách ${pn(A[0])} khoảng ${cm(dist(P0, Q0) / 2)}: ${X} là trung điểm của ${s}.`;
+          r.ggb = `Chọn ${tool('mid')}, chạm ${pn(A[0])} rồi ${pn(A[1])}.`;
+          r.why = `Trung điểm nằm giữa và cách đều hai đầu mút (${pn(A[0])}${X} = ${X}${pn(A[1])} = nửa ${s}), nên đo độ dài rồi lấy một nửa. Cách không cần đo: vẽ đường trung trực của ${s} bằng compa, chỗ nó cắt ${s} là trung điểm.`;
+        } else if ((f === 'Midpoint' || f === 'Center') && A.length === 1) {
+          const u = evq(A[0]), nm = nameOf(A[0]);
+          if (u && isL(u)) {
+            const s = nm.s;
+            r.paper = `Đo đoạn ${s} (khoảng ${lenTxt(u.p, u.q)}), chấm ${X} ở chính giữa: ${X} là trung điểm của ${s}.`;
+            r.ggb = `Chọn ${tool('mid')}, chạm vào đoạn ${s}.`;
+            r.why = `Trung điểm cách đều hai đầu đoạn ${s}, nên nằm đúng chính giữa (mỗi nửa bằng nửa độ dài ${s}).`;
+          } else {
+            const c3 = isRef(A[0]) && C.map.get(A[0].name).ast;
+            r.paper = `${X} là tâm của ${nm.l}` + (c3 && c3.k === 'call' && c3.f === 'Circle' && c3.args.length === 3
+              ? ` (giao điểm của hai đường trung trực của ${pn(c3.args[0])}${pn(c3.args[1])} và ${pn(c3.args[1])}${pn(c3.args[2])}).` : ' (chỗ đặt mũi nhọn compa khi vẽ đường tròn đó).');
+            r.ggb = `Chọn ${tool('mid')}, chạm vào ${nm.l}.`;
+            r.why = c3 && c3.k === 'call' && c3.f === 'Circle' && c3.args.length === 3
+              ? `Tâm đường tròn cách đều mọi điểm trên đường tròn, nên cách đều ${c3.args.map(pn).join(', ')}. Các điểm cách đều hai đầu mút của một đoạn nằm trên đường trung trực của đoạn đó, nên tâm nằm trên cả hai trung trực; hai đường này cắt nhau tại đúng một điểm, đó là tâm.`
+              : `Tâm là điểm cách đều mọi điểm của đường tròn, chính là chỗ đặt mũi compa khi vẽ.`;
+          }
+        } else if (f === 'Intersect') {
+          const [ua, va] = A, u = evq(ua), w = evq(va), nu = nameOf(ua), nv = nameOf(va);
+          // chân đường vuông góc: giao của đường vuông góc kẻ từ P với chính đường đó
+          const perpOf = (p, q) => {
+            const pa = p.k === 'ref' ? C.map.get(p.name).ast : p;
+            if (!(pa && pa.k === 'call' && pa.f === 'PerpendicularLine' && pa.args.length === 2)) return null;
+            const P0 = refPt(pa.args[0]) ? pa.args[0] : pa.args[1], d0 = refPt(pa.args[0]) ? pa.args[1] : pa.args[0];
+            const dv = evq(d0), qv = evq(q);
+            if (!(dv && qv && isL(dv) && isL(qv))) return null;
+            const same = Math.abs(cross(unit(dir(dv)), unit(dir(qv)))) < 1e-9 && onLine(qv.p, dv);
+            return same && refPt(P0) ? { P0: pn(P0), d: nameOf(q) } : null;
+          };
+          const ft = (u && w && isL(u) && isL(w)) ? (perpOf(ua, va) || perpOf(va, ua)) : null;
+          if (ft) {
+            r.paper = `Từ ${ft.P0} kẻ đường vuông góc xuống ${ft.d.l} (dùng ê-ke), chân đường vuông góc là ${X}.`;
+            r.why = `${X} vừa nằm trên ${ft.d.s} vừa nằm trên đường vuông góc kẻ từ ${ft.P0}, nên ${X} là chân đường vuông góc. Ê-ke có sẵn góc vuông chuẩn, nên kẻ theo cạnh ê-ke được đúng 90°.`;
+          } else if (u && w && isL(u) && isL(w) && [ua, va].some(x => needDraw(x, v) && absent(x))) {
+            const nd = [ua, va].filter(x => needDraw(x, v) && absent(x)).map(x => nameOf(x).s);
+            const ex = [ua, va].filter(x => needDraw(x, v) && !absent(x)).map(x => nameOf(x).s);
+            r.paper = `Kẻ ${nd.length > 1 ? 'các đường thẳng' : 'đường thẳng'} ${listVi(nd)} (kẻ mờ nếu đề không vẽ)${ex.length ? `, kéo dài ${ex[0]}` : ''}, ${nd.length > 1 || ex.length ? 'chúng cắt nhau' : `cắt ${nd[0] === nu.s ? nv.s : nu.s}`} tại ${X}.`;
+          } else if (u && w && isL(u) && isL(w)) {
+            const ext = [ua, va].filter(x => extended(x, v)).map(x => nameOf(x).s);
+            r.paper = ext.length ? `Kéo dài ${listVi(ext)}${ext.length === 1 ? ` cho cắt ${ext[0] === nu.s ? nv.s : nu.s}` : ' cho cắt nhau'} tại ${X}.`
+              : `${X} là giao điểm của ${nu.s} và ${nv.s}.`;
+          } else {
+            const oth = u && w ? otherHit(u, w, v) : null;
+            r.paper = `${X} là giao điểm của ${nu.l} với ${nv.l}` + (oth ? ` (giao điểm thứ hai, khác ${oth}).` : ' (lấy giao điểm như trên hình).');
+          }
+          const two = u && w && (isC(u) || isC(w));
+          if (!r.why) {
+            const oth = two ? otherHit(u, w, v) : null;
+            r.why = `${X} thuộc cả ${nu.s} và ${nv.s} nên là giao điểm của hai đường đó.` + (two ? ` ${isC(u) && isC(w) ? 'Hai đường tròn' : 'Đường thẳng và đường tròn'} cắt nhau nhiều nhất tại hai điểm${oth ? `; một giao điểm đã là ${oth} nên ${X} là điểm còn lại` : ', nên phải lấy đúng giao điểm như trên hình'}.` : ' Hai đường thẳng không song song cắt nhau tại đúng một điểm. Nếu điểm đó nằm ngoài phần đã vẽ thì kéo dài ra (đoạn thẳng chỉ là một phần của đường thẳng).');
+          }
+          r.ggb = drawFirst(A.slice(0, 2), v) + `Chọn ${tool('ix')}, chạm ${two ? 'đúng vào chỗ cần lấy, nơi' : 'vào chỗ'} ${nu.s} cắt ${nv.s}${two ? ' (chạm đúng chỗ thì GeoGebra chỉ tạo một giao điểm)' : ''}.`;
+        } else if (f === 'ClosestPoint') {
+          const pa = A.find(refPt) || A[1], pathA = A.find(x => x !== pa), pv = evq(pathA), nm = nameOf(pathA);
+          if (pv && isL(pv)) {
+            r.paper = `Từ ${pn(pa)} kẻ đường vuông góc xuống ${nm.l} (dùng ê-ke), chân đường vuông góc là ${X}.`;
+            r.why = `Trong các đoạn nối ${pn(pa)} với một điểm trên ${nm.s}, đoạn vuông góc là ngắn nhất (đường vuông góc ngắn hơn mọi đường xiên). Vì vậy điểm trên ${nm.s} gần ${pn(pa)} nhất chính là chân đường vuông góc.`;
+            r.ggb = drawFirst([pathA]) + `Chọn ${tool('perp')}, chạm ${pn(pa)} rồi chạm ${nm.s}; sau đó ${tool('ix')}, chạm vào chỗ đường vừa vẽ cắt ${nm.s} để được ${X}. Có thể ẩn đường vuông góc nếu đề không vẽ.`;
+          } else {
+            r.paper = `${X} là điểm trên ${nm.l} gần ${pn(pa)} nhất.`;
+            r.ggb = `Gõ lệnh ở bên dưới vào ô Nhập lệnh.`;
+          }
+        } else if (f === 'Reflect' && A.length === 2) {
+          const m = evq(A[1]), src = A[0], S0 = evq(src);
+          if (m && isL(m)) {
+            const nm = nameOf(A[1]);
+            r.paper = `Lấy ${X} đối xứng với ${pn(src)} qua ${nm.l}: từ ${pn(src)} kẻ đường vuông góc xuống ${nm.s} (ê-ke), kéo dài sang phía bên kia thêm một đoạn bằng khoảng cách đó (khoảng ${S0 ? cm(dist(S0, closestOn(asLine(m), S0))) : '?'}).`;
+            r.ggb = drawFirst([A[1]]) + `Chọn ${tool('rl')}, chạm ${pn(src)} rồi chạm ${nm.s}.`;
+            r.why = `Hai điểm đối xứng qua đường thẳng ${nm.s} khi ${nm.s} là đường trung trực của đoạn nối chúng: đoạn ${pn(src)}${X} vuông góc với ${nm.s} và bị ${nm.s} chia làm hai phần bằng nhau. Vì vậy kẻ vuông góc rồi đặt hai đoạn bằng nhau ở hai bên.`;
+          } else if (m && isP(m)) {
+            r.paper = `Lấy ${X} đối xứng với ${pn(src)} qua ${pn(A[1])}: kẻ ${pn(src)}${pn(A[1])} rồi kéo dài, lấy ${X} sao cho ${pn(A[1])} là trung điểm của ${pn(src)}${X} (${pn(A[1])}${X} khoảng ${S0 ? cm(dist(S0, m)) : '?'}).`;
+            r.ggb = `Chọn ${tool('rp')}, chạm ${pn(src)} rồi ${pn(A[1])}.`;
+            r.why = `${X} đối xứng với ${pn(src)} qua ${pn(A[1])} nghĩa là ${pn(A[1])} là trung điểm của ${pn(src)}${X}: ba điểm thẳng hàng và ${pn(A[1])}${pn(src)} = ${pn(A[1])}${X}.`;
+          } else if (m && isC(m)) {
+            const nm = nameOf(A[1]);
+            r.paper = `${X} là ảnh của ${pn(src)} qua phép nghịch đảo đối với ${nm.l}: ${X} nằm trên tia từ tâm qua ${pn(src)}, tích hai khoảng cách tới tâm bằng bình phương bán kính.`;
+            r.ggb = `Chọn ${tool('rc')}, chạm ${pn(src)} rồi chạm ${nm.s}.`;
+            r.why = `Đó là định nghĩa phép nghịch đảo qua đường tròn: ảnh nằm trên tia từ tâm qua điểm gốc, và tích hai khoảng cách tới tâm bằng bình phương bán kính.`;
+          }
+        } else if (f === 'Rotate' && A.length >= 2) {
+          const t = evq(A[1]), O = A[2] ? pn(A[2]) : 'gốc toạ độ', S0 = evq(A[0]), Ov = A[2] ? evq(A[2]) : P(0, 0);
+          const dg = t ? degOf(numv(t)) : 0, cw = dg < 0;
+          r.paper = `Quay ${pn(A[0])} quanh ${O} một góc ${numVi(Math.abs(dg))}°: nối ${O}${pn(A[0])}, dùng thước đo góc kẻ tia từ ${O} tạo với ${O}${pn(A[0])} góc ${numVi(Math.abs(dg))}° (${cw ? 'cùng' : 'ngược'} chiều kim đồng hồ), lấy ${X} trên tia đó sao cho ${O}${X} = ${O}${pn(A[0])} (khoảng ${S0 && Ov ? cm(dist(S0, Ov)) : '?'}).`;
+          r.why = `Phép quay tâm ${O} giữ nguyên khoảng cách tới tâm (${O}${X} = ${O}${pn(A[0])}) và làm tia ${O}${pn(A[0])} quay đúng ${numVi(Math.abs(dg))}°. Vì vậy đo góc bằng thước đo góc rồi đặt đoạn bằng nhau trên tia mới.`;
+          r.ggb = `Chọn ${tool('rot')}, chạm ${pn(A[0])}, chạm ${O}, rồi nhập góc ${numVi(Math.abs(dg))}° (chọn ${cw ? 'cùng' : 'ngược'} chiều kim đồng hồ).`;
+        } else if (f === 'Dilate' && A.length >= 2) {
+          const t = evq(A[1]), kk = t ? numv(t) : 1, O = A[2] ? pn(A[2]) : 'gốc toạ độ', S0 = evq(A[0]), Ov = A[2] ? evq(A[2]) : P(0, 0);
+          r.paper = `${X} là ảnh của ${pn(A[0])} qua phép vị tự tâm ${O} tỉ số ${numVi(kk)}: ${X} nằm trên ${kk > 0 ? 'tia' : 'tia đối của tia'} ${O}${pn(A[0])}, ${O}${X} = ${numVi(Math.abs(kk))} lần ${O}${pn(A[0])} (khoảng ${S0 && Ov ? cm(dist(S0, Ov) * Math.abs(kk)) : '?'}).`;
+          r.ggb = `Chọn ${tool('dil')}, chạm ${pn(A[0])}, chạm ${O}, rồi nhập tỉ số ${numVi(kk)}.`;
+          r.why = `Phép vị tự tâm ${O} tỉ số k đưa ${pn(A[0])} tới ${X} sao cho ${O}, ${pn(A[0])}, ${X} thẳng hàng và ${O}${X} = |k|·${O}${pn(A[0])} (k âm thì ${X} ở phía bên kia ${O}).`;
+        } else if (f === 'Translate' && A.length === 2) {
+          const va = A[1], vn = va.k === 'call' && va.f === 'Vector' && va.args.length === 2 ? pn(va.args[0]) + pn(va.args[1]) : pr(va);
+          const vv = evq(va);
+          r.paper = `Tịnh tiến ${pn(A[0])} theo vectơ ${vn}: qua ${pn(A[0])} kẻ đường song song với ${vn}, lấy ${X} cùng hướng với ${vn} sao cho ${pn(A[0])}${X} = ${vn} (khoảng ${vv && isP(vv) ? cm(len(vv)) : '?'}).`;
+          r.ggb = `Vẽ véc tơ ${vn} bằng ${tool('vec')}, rồi chọn ${tool('tr')}, chạm ${pn(A[0])} rồi chạm véc tơ đó.`;
+          r.why = `Tịnh tiến theo vectơ ${vn} nghĩa là đoạn ${pn(A[0])}${X} song song, cùng hướng và dài bằng ${vn} (bốn điểm tạo thành hình bình hành). Vì vậy kẻ song song rồi đặt đoạn bằng nhau.`;
+        } else if (f === 'TriangleCenter' && A.length === 4) {
+          const n = Math.round(evq(A[3]) ? numv(evq(A[3])) : 0), T3 = A.slice(0, 3).map(pn).join('');
+          const W3 = { 1: ['tâm đường tròn nội tiếp', 'hai đường phân giác'], 2: ['trọng tâm', 'hai đường trung tuyến'], 3: ['tâm đường tròn ngoại tiếp', 'hai đường trung trực của hai cạnh'], 4: ['trực tâm', 'hai đường cao'], 5: ['tâm đường tròn Euler', 'đoạn nối tâm ngoại tiếp và trực tâm (lấy trung điểm)'] }[n] || ['tâm', ''];
+          r.paper = `${X} là ${W3[0]} của tam giác ${T3}: kẻ mờ ${W3[1]}, ${n === 5 ? '' : 'giao điểm là '}${X}.`;
+          r.ggb = n === 2 ? `Dựng hai trung điểm bằng ${tool('mid')}, nối với đỉnh đối diện bằng ${tool('seg')}, rồi ${tool('ix')}. Hoặc gõ lệnh bên dưới.`
+            : n === 3 ? `Dựng ${tool('pbis')} của hai cạnh, rồi ${tool('ix')}. Hoặc gõ lệnh bên dưới.`
+              : n === 4 ? `Dựng ${tool('perp')} từ hai đỉnh xuống cạnh đối diện, rồi ${tool('ix')}. Hoặc gõ lệnh bên dưới.`
+                : n === 1 ? `Dựng ${tool('abis')} của hai góc, rồi ${tool('ix')}. Hoặc gõ lệnh bên dưới.` : 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+          r.why = { 1: 'Tâm đường tròn nội tiếp cách đều ba cạnh nên nằm trên cả ba đường phân giác; ba đường này đồng quy nên chỉ cần hai đường là đủ.', 2: 'Ba đường trung tuyến đồng quy tại trọng tâm, nên chỉ cần hai đường là đủ.', 3: 'Tâm đường tròn ngoại tiếp cách đều ba đỉnh nên nằm trên cả ba đường trung trực; ba đường này đồng quy nên chỉ cần hai đường.', 4: 'Ba đường cao đồng quy tại trực tâm, nên chỉ cần hai đường là đủ.', 5: 'Tâm đường tròn Euler là trung điểm của đoạn nối tâm đường tròn ngoại tiếp và trực tâm.' }[n] || '';
+        } else {
+          r.paper = `Dựng điểm ${X} như trên hình (${X} = ${pr(a)}).`;
+          r.ggb = 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+        }
+        return r;
+      }
+      if (o.type === 'line' || o.type === 'ray' || o.type === 'segment') {
+        const nm = nameOf({ k: 'ref', name: o.name });
+        if (f === 'Line' && A.length === 2 && A.every(refPt)) {
+          r.paper = `Kẻ đường thẳng ${pn(A[0])}${pn(A[1])}: đặt thước qua ${pn(A[0])} và ${pn(A[1])}, kẻ dài ra hai phía.`;
+          r.ggb = `Chọn ${tool('line')}, chạm ${pn(A[0])} rồi ${pn(A[1])}.`;
+          r.why = `Qua hai điểm phân biệt có đúng một đường thẳng, nên đặt thước qua ${pn(A[0])} và ${pn(A[1])} là kẻ được. Đường thẳng không có điểm đầu, điểm cuối nên kẻ dài ra hai phía.`;
+        } else if (f === 'Line' && A.length === 2) {
+          const P0 = pn(A[0]), d = nameOf(A[1]);
+          r.paper = `Qua ${P0} kẻ đường thẳng song song với ${d.s}: đặt một cạnh góc vuông của ê-ke trùng ${d.s}, áp thước vào cạnh góc vuông kia, trượt ê-ke dọc thước đến khi cạnh thứ nhất đi qua ${P0} rồi kẻ.`;
+          r.ggb = drawFirst([A[1]]) + `Chọn ${tool('par')}, chạm ${P0} rồi chạm ${d.s}.`;
+          r.why = `Khi trượt ê-ke dọc theo thước, cạnh ê-ke luôn giữ nguyên hướng (các góc đồng vị bằng nhau), nên đường kẻ được song song với ${d.s}. Qua một điểm nằm ngoài một đường thẳng chỉ có đúng một đường song song với đường đó (tiên đề Ơ-clít), nên đó chính là đường cần vẽ.`;
+        } else if (f === 'Ray' && A.every(refPt)) {
+          r.paper = `Kẻ tia ${pn(A[0])}${pn(A[1])}: đặt thước qua ${pn(A[0])} và ${pn(A[1])}, kẻ từ ${pn(A[0])} đi qua ${pn(A[1])} và kéo dài về phía ${pn(A[1])}.`;
+          r.ggb = `Chọn ${tool('ray')}, chạm ${pn(A[0])} rồi ${pn(A[1])}.`;
+          r.why = `Tia ${pn(A[0])}${pn(A[1])} có gốc ${pn(A[0])}, đi qua ${pn(A[1])} và kéo dài mãi về phía ${pn(A[1])}, không kéo về phía bên kia gốc.`;
+        } else if (f === 'PerpendicularLine' && A.length === 2) {
+          const pa = refPt(A[0]) ? A[0] : A[1], d = nameOf(refPt(A[0]) ? A[1] : A[0]);
+          r.paper = `Qua ${pn(pa)} kẻ đường thẳng vuông góc với ${d.s}: đặt một cạnh góc vuông của ê-ke trùng ${d.s}, trượt ê-ke đến khi cạnh góc vuông kia đi qua ${pn(pa)}, kẻ theo cạnh đó.`;
+          r.ggb = drawFirst([refPt(A[0]) ? A[1] : A[0]]) + `Chọn ${tool('perp')}, chạm ${pn(pa)} rồi chạm ${d.s}.`;
+          r.why = `Hai cạnh góc vuông của ê-ke vuông góc với nhau, nên khi một cạnh nằm trên ${d.s} thì cạnh kia vuông góc với ${d.s}. Qua một điểm chỉ có đúng một đường vuông góc với ${d.s}, nên đó là đường cần vẽ.`;
+        } else if (f === 'PerpendicularBisector') {
+          const s = A.length === 2 ? pn(A[0]) + pn(A[1]) : nameOf(A[0]).s;
+          r.paper = `Vẽ đường trung trực của ${s}: mở compa rộng hơn nửa ${s}, quay hai cung tâm ${A.length === 2 ? pn(A[0]) : 'đầu này'} và tâm ${A.length === 2 ? pn(A[1]) : 'đầu kia'} (cùng độ mở) cắt nhau ở hai điểm, kẻ đường thẳng qua hai điểm đó.`;
+          r.ggb = `Chọn ${tool('pbis')}, chạm ${A.length === 2 ? pn(A[0]) + ' rồi ' + pn(A[1]) : 'vào đoạn ' + s}.`;
+          r.why = `Hai cung cùng bán kính cắt nhau tại hai điểm, mỗi điểm cách đều hai đầu của ${s}. Mọi điểm cách đều hai đầu mút của một đoạn thẳng đều nằm trên đường trung trực của đoạn đó, nên đường thẳng qua hai giao điểm chính là trung trực. Phải mở compa rộng hơn nửa ${s} thì hai cung mới cắt nhau.`;
+        } else if (f === 'AngleBisector' && A.length === 3) {
+          const s = A.map(pn).join(''), ga = evq({ k: 'call', f: 'Angle', args: A });
+          const g = ga ? degOf(Math.min(ga.v, 2 * Math.PI - ga.v)) : null;
+          r.paper = `Vẽ đường phân giác của góc ${s}${g ? ` (góc khoảng ${numVi(g)}°)` : ''}: dùng thước đo góc kẻ tia từ ${pn(A[1])} tạo với ${pn(A[1])}${pn(A[0])} góc ${g ? numVi(Math.round(g / 2 * 10) / 10) + '°' : 'bằng nửa góc đó'}; hoặc dùng compa: cung tâm ${pn(A[1])} cắt hai cạnh của góc tại hai điểm, từ hai điểm đó quay hai cung bằng nhau cắt nhau, nối ${pn(A[1])} với giao điểm.`;
+          r.ggb = `Chọn ${tool('abis')}, chạm ${pn(A[0])}, ${pn(A[1])}, ${pn(A[2])} (đỉnh góc chạm ở giữa).`;
+          r.why = `Phân giác chia góc thành hai góc bằng nhau. Với cách dùng compa: hai điểm trên hai cạnh cách đều đỉnh ${pn(A[1])}, giao điểm của hai cung cách đều hai điểm đó, nên hai tam giác tạo ra bằng nhau (c.c.c) và hai góc ở đỉnh ${pn(A[1])} bằng nhau.`;
+        } else {
+          r.paper = `Vẽ ${nm.l} như trên hình (${dn(o.name)} = ${pr(a)}).`;
+          r.ggb = 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+        }
+        return r;
+      }
+      if (o.type === 'conic' || o.type === 'conicpart') {
+        const nm = nameOf({ k: 'ref', name: o.name });
+        if (f === 'Circle' && A.length === 2 && refPt(A[0])) {
+          const O = pn(A[0]), b = evq(A[1]);
+          if (b && isP(b) && refPt(A[1])) {
+            r.paper = `Đặt mũi nhọn compa ở ${O}, mở compa tới ${pn(A[1])} (khoảng ${cm(v.r)}), quay một vòng: được đường tròn tâm ${O} đi qua ${pn(A[1])}.`;
+            r.ggb = `Chọn ${tool('c2')}, chạm ${O} rồi ${pn(A[1])}.`;
+            r.why = `Mọi điểm trên đường tròn cách tâm đúng bằng bán kính. Compa giữ nguyên độ mở ${O}${pn(A[1])}, nên đầu bút luôn cách ${O} bằng ${O}${pn(A[1])} và đường tròn đi qua ${pn(A[1])}.`;
+          } else if (b && isL(b)) {
+            const s = nameOf(A[1]).s;
+            r.paper = `Mở compa bằng đoạn ${s} (khoảng ${cm(v.r)}), đặt mũi nhọn ở ${O} rồi quay một vòng.`;
+            r.ggb = `Chọn ${tool('compass')}, chạm hai đầu đoạn ${s} rồi chạm ${O}.`;
+            r.why = `Bán kính bằng ${s}, nên lấy độ mở compa đúng bằng đoạn ${s} rồi giữ nguyên độ mở đó khi quay quanh ${O}.`;
+          } else {
+            r.paper = `Đặt mũi nhọn compa ở ${O}, mở compa khoảng ${cm(v.r)}, quay một vòng: được đường tròn tâm ${O}${isRef(A[1]) ? ` bán kính ${dn(A[1].name)}` : ''}.`;
+            r.ggb = `Chọn ${tool('cr')}, chạm ${O} rồi nhập bán kính ${numVi(v.r)}.`;
+            r.why = `Compa giữ nguyên độ mở, nên mọi điểm vẽ ra cách ${O} cùng một khoảng: đó đúng là đường tròn tâm ${O}.`;
+          }
+        } else if (f === 'Circle' && A.length === 3) {
+          const s = A.map(pn);
+          r.paper = `Vẽ đường tròn đi qua ${s.join(', ')}: kẻ mờ đường trung trực của ${s[0]}${s[1]} và của ${s[1]}${s[2]}, chúng cắt nhau tại tâm; đặt mũi compa ở tâm, mở tới ${s[0]} rồi quay một vòng.`;
+          r.ggb = `Chọn ${tool('c3')}, chạm ${s.join(', ')}.`;
+          r.why = `Tâm cách đều ${s.join(', ')}. Điểm cách đều hai đầu mút một đoạn thẳng nằm trên trung trực của đoạn đó, nên tâm nằm trên trung trực của ${s[0]}${s[1]} và của ${s[1]}${s[2]}; giao điểm của chúng là tâm, bán kính là khoảng cách từ tâm tới ${s[0]}.`;
+        } else if (f === 'Incircle') {
+          const s = A.map(pn).join('');
+          r.paper = `Vẽ đường tròn nội tiếp tam giác ${s}: kẻ mờ hai đường phân giác của hai góc, giao điểm là tâm; từ tâm kẻ vuông góc xuống một cạnh, mở compa từ tâm tới chân đường vuông góc rồi quay.`;
+          r.ggb = 'GeoGebra không có công cụ riêng: gõ lệnh bên dưới vào ô Nhập lệnh.';
+          r.why = 'Tâm đường tròn nội tiếp cách đều ba cạnh nên nằm trên các đường phân giác. Bán kính là khoảng cách từ tâm tới một cạnh, đo theo đường vuông góc.';
+        } else if (f === 'Semicircle') {
+          const s = A.map(pn);
+          r.paper = `Vẽ nửa đường tròn đường kính ${s[0]}${s[1]}: lấy trung điểm của ${s[0]}${s[1]} làm tâm, mở compa tới ${s[0]}, quay nửa vòng về phía như trên hình.`;
+          r.ggb = `Chọn ${tool('semi')}, chạm ${s[0]} rồi ${s[1]} (đổi thứ tự nếu ra nửa kia).`;
+          r.why = `Tâm của đường tròn đường kính ${s[0]}${s[1]} là trung điểm của ${s[0]}${s[1]}, bán kính bằng nửa ${s[0]}${s[1]}.`;
+        } else if (f === 'CircularArc') {
+          const s = A.map(pn);
+          r.paper = `Đặt mũi compa ở ${s[0]}, mở tới ${s[1]}, quay ngược chiều kim đồng hồ từ ${s[1]} đến tia ${s[0]}${s[2]}.`;
+          r.ggb = `Chọn ${tool('arc')}, chạm ${s.join(', ')}.`;
+          r.why = `Cung là một phần của đường tròn tâm ${s[0]} bán kính ${s[0]}${s[1]}, nên giữ nguyên độ mở compa và chỉ quay một phần.`;
+        } else if (f === 'CircumcircularArc') {
+          const s = A.map(pn);
+          r.paper = `Vẽ cung tròn đi qua ${s.join(', ')}: tìm tâm như khi vẽ đường tròn qua 3 điểm, rồi chỉ quay phần cung từ ${s[0]} qua ${s[1]} đến ${s[2]}.`;
+          r.ggb = `Chọn ${tool('carc')}, chạm ${s.join(', ')}.`;
+          r.why = 'Cung đi qua ba điểm thuộc đường tròn qua ba điểm đó, nên tìm tâm bằng hai đường trung trực như khi vẽ đường tròn.';
+        } else if (f === 'Arc' && A.length === 3) {
+          r.paper = `Vẽ cung ${pn(A[1])}${pn(A[2])} của ${nameOf(A[0]).l} (đi ngược chiều kim đồng hồ từ ${pn(A[1])} đến ${pn(A[2])}).`;
+          r.ggb = 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+        } else if (f === 'Reflect' || f === 'Rotate' || f === 'Dilate' || f === 'Translate') {
+          r.paper = `Vẽ ${nm.l}: lấy ảnh của tâm (và các điểm đầu mút nếu là cung) rồi vẽ lại với cùng bán kính${f === 'Dilate' ? ' nhân với tỉ số' : ''}.`;
+          r.ggb = `Dùng ${tool({ Reflect: 'rl', Rotate: 'rot', Dilate: 'dil', Translate: 'tr' }[f])} cho cả đường tròn, hoặc gõ lệnh bên dưới.`;
+          r.why = `Phép biến hình này biến đường tròn thành đường tròn: tâm mới là ảnh của tâm cũ, bán kính ${f === 'Dilate' ? 'nhân với |tỉ số|' : 'giữ nguyên'}.`;
+        } else {
+          r.paper = `Vẽ ${nm.l} như trên hình.`;
+          r.ggb = 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+        }
+        return r;
+      }
+      if (o.type === 'polygon') {
+        const s = A.every(refPt) ? A.map(pn) : null;
+        r.paper = s ? `Nối các cạnh ${s.map((p, i) => p + s[(i + 1) % s.length]).join(', ')} được đa giác ${s.join('')}.` : `Vẽ đa giác như trên hình.`;
+        r.ggb = s ? `Chọn ${tool('poly')}, chạm lần lượt ${s.join(', ')} rồi chạm lại ${s[0]}.` : 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+        r.why = 'Đa giác là đường gấp khúc khép kín, nên nối các đỉnh theo đúng thứ tự tên rồi khép lại về đỉnh đầu.';
+        return r;
+      }
+      r.paper = `Vẽ ${dn(o.name)} như trên hình.`;
+      r.ggb = 'Gõ lệnh bên dưới vào ô Nhập lệnh.';
+      return r;
+    }
+
+    // ---- gộp thành các bước ----
+    const used = usedNames(C);
+    const cmdOf = o => (o.kind === 'free' ? `${o.name} = (${fmt(o.x, 2)}, ${fmt(o.y, 2)})` : `${o.name} = ${exprOf(o, used)}`);
+    let carry = [];
+    const AUXW = ' Đường này đề không yêu cầu vẽ, chỉ dùng để dựng các điểm ở bước sau, nên kẻ mờ rồi tẩy (trên GeoGebra thì ẩn đi).';
+    const push = (names, paper, ggb, cmds, aux, why) => {
+      out.steps.push({ names, paper, ggb, cmds: carry.concat(cmds), aux: !!aux, why: (why || '') + (aux && names.length && C.map.get(names[0]).type !== 'point' ? AUXW : '') });
+      carry = [];
+    };
+    const auxNote = (o, paperMode) => {
+      const s = styleOf(o);
+      if (!s.show) return paperMode ? ' Đây là đường phụ để dựng: kẻ mờ bằng bút chì, xong có thể tẩy.' : ` Đề không vẽ đường này: dựng xong có thể ẩn bằng ${tool('hide')}.`;
+      if (s.dash) return paperMode ? ' Kẻ nét đứt.' : '';
+      return '';
+    };
+    const objs = all.filter(o => !(o.type === 'angle' && !keepMark(o)));
+    let i = 0;
+    while (i < objs.length) {
+      const o = objs[i];
+      // số, véc tơ và đối tượng không vẽ ra: chỉ cần cho lệnh gõ
+      if (o.type === 'numeric' || o.type === 'vector' || (o.type === 'angle' && !vis(o))) { carry.push(cmdOf(o)); drawn.push(o); i++; continue; }
+      // điểm tự do liền nhau
+      if (o.kind === 'free') {
+        const g = [];
+        while (i < objs.length && objs[i].kind === 'free' && objs[i].type === 'point') g.push(objs[i++]);
+        if (!g.length) { i++; continue; }
+        const nm = g.map(p => dn(p.name)), prev = drawn.filter(p => p.type === 'point');
+        let paper;
+        if (g.length === 1 && !prev.length) paper = `Chấm điểm ${nm[0]}.`;
+        else if (g.length === 1) {
+          const near = prev.slice().sort((p, q) => dist(p.val, g[0].val) - dist(q.val, g[0].val)).slice(0, 2);
+          paper = `Chấm điểm ${nm[0]} như trên hình: cách ${near.map(p => `${dn(p.name)} khoảng ${cm(dist(p.val, g[0].val))}`).join(', cách ')}.`;
+        } else {
+          const pairs = g.length === 2 ? [[0, 1]] : g.length <= 4 ? g.map((p, j) => [j, (j + 1) % g.length]) : g.slice(1).map((p, j) => [j, j + 1]);
+          paper = `Lấy các điểm ${listVi(nm)} như trên hình. Cỡ gợi ý: ${pairs.map(([a2, b2]) => `${nm[a2]}${nm[b2]} ≈ ${cm(dist(g[a2].val, g[b2].val))}`).join(', ')}.`;
+          if (g.length >= 3) paper += ' Nên vẽ hình “bình thường” (không cân, không vuông) trừ khi đề cho như vậy.';
+        }
+        g.forEach(p => drawn.push(p));
+        const whyF = !prev.length && g.length === 1 ? `Đây là điểm đầu tiên, đề không ràng buộc vị trí nên đặt ở chỗ để cả hình vừa trang.`
+          : `Đề không ràng buộc vị trí ${g.length > 1 ? 'các điểm này' : 'điểm này'} nên chọn tuỳ ý. Vẽ hình tổng quát (không cân, không vuông, không trùng hợp đặc biệt) để không nhìn nhầm một tính chất chỉ đúng trong trường hợp riêng. Số cm chỉ để hình cân đối, vừa trang.`;
+        push(g.map(p => p.name), paper, `Chọn ${tool('pt')}, chạm vào vùng vẽ để đặt ${listVi(nm)} ở chỗ như trên hình.`, g.map(cmdOf), false, whyF);
+        continue;
+      }
+      // điểm chạy trên cùng một đường, liền nhau
+      if (o.kind === 'path') {
+        const key = pr(o.ast.args[0]), g = [];
+        while (i < objs.length && objs[i].kind === 'path' && pr(objs[i].ast.args[0]) === key) g.push(objs[i++]);
+        const pathA = o.ast.args[0], nm = nameOf(pathA), pv = evq(pathA), names = g.map(p => dn(p.name));
+        let paper = `Lấy ${g.length > 1 ? 'các điểm' : 'điểm'} ${listVi(names)} trên ${nm.l}${g.length > 1 ? ' theo thứ tự' : ''} như trên hình`;
+        if (g.length === 1 && pv && isL(pv) && pv.k === 'seg') {
+          const e = ptAt(pv.p);
+          if (e) paper += ` (cách ${dn(e.name)} khoảng ${cm(dist(pv.p, g[0].val))})`;
+        }
+        g.forEach(p => drawn.push(p));
+        push(g.map(p => p.name), paper + '.', drawFirst([pathA]) + `Chọn ${tool('on')}, chạm vào ${nm.s} ở chỗ như trên hình để đặt ${listVi(names)}; đặt lệch thì kéo lại.`, g.map(cmdOf), false,
+          `Đề chỉ nói ${g.length > 1 ? 'các điểm' : 'điểm'} ${listVi(names)} nằm trên ${nm.l}, không nói ở đâu, nên lấy chỗ nào trên đó cũng được. Chọn chỗ để hình thoáng: các điểm không quá sát nhau, không rơi vào vị trí đặc biệt.`);
+        continue;
+      }
+      // đoạn thẳng liền nhau, cùng kiểu nét
+      const isSeg = x => x.type === 'segment' && x.ast && x.ast.k === 'call' && x.ast.f === 'Segment' && x.ast.args.length === 2 && x.ast.args.every(refPt);
+      const kindOf = x => { const s = styleOf(x); return (s.show ? 1 : 0) + (s.dash ? 2 : 0) + (x.main ? 4 : 0); };
+      if (isSeg(o)) {
+        const g = [];
+        while (i < objs.length && isSeg(objs[i]) && kindOf(objs[i]) === kindOf(o)) g.push(objs[i++]);
+        const pq = g.map(x => [pn(x.ast.args[0]), pn(x.ast.args[1])]), s = pq.map(t => t.join(''));
+        let paper = `Nối ${listVi(s)} bằng thước thẳng.` + (o.main ? ' Đây là cạnh của hình chính, nên tô đậm.' : '') + auxNote(o, true);
+        g.forEach(x => drawn.push(x));
+        push(g.map(x => x.name), paper, `Chọn ${tool('seg')}, chạm hai đầu của từng đoạn: ${pq.map(t => t.join(' rồi ')).join('; ')}.` + auxNote(o, false), g.map(cmdOf), !styleOf(o).show,
+          `Đoạn thẳng nối hai điểm đã có, nên chỉ cần đặt thước qua hai đầu mút và kẻ, không kéo dài ra ngoài.` + (o.main ? ' Cạnh của hình chính được tô đậm để dễ phân biệt với đường phụ.' : '') + (styleOf(o).dash ? ' Nét đứt dùng cho đường phụ hoặc đường bị che, để người đọc biết đó không phải cạnh chính.' : ''));
+        continue;
+      }
+      // góc vuông đánh dấu liền nhau
+      if (o.type === 'angle') {
+        const g = [];
+        while (i < objs.length && objs[i].type === 'angle') g.push(objs[i++]);
+        const v3 = g.map(x => x.ast.args.length === 3 && x.ast.args.every(refPt) ? x.ast.args.map(pn) : null);
+        const at = v3.map((t, j) => (t ? t[1] : dn(g[j].name)));
+        g.forEach(x => drawn.push(x));
+        push(g.map(x => x.name), `Đánh dấu góc vuông tại ${listVi(at)} (ô vuông nhỏ ở đỉnh góc).`,
+          `Chọn ${tool('ang')}, ${v3.every(Boolean) ? 'chạm ' + v3.map(t => t.join(', ')).join('; ') + ' (đỉnh góc chạm ở giữa)' : 'chạm ba điểm của mỗi góc, đỉnh góc ở giữa'}. Góc vuông sẽ hiện ô vuông nhỏ.`, g.map(cmdOf), false,
+          'Ô vuông nhỏ là kí hiệu góc vuông: người đọc biết ngay góc đó bằng 90° (đề cho hoặc do vừa dựng vuông góc) mà không cần ghi chữ.');
+        continue;
+      }
+      const r = one(o);
+      const aux = !vis(o);
+      drawn.push(o);
+      push([o.name], r.paper + (o.type === 'point' ? (aux ? ' Đây là điểm phụ để dựng, không cần ghi tên.' : '') : auxNote(o, true)),
+        r.ggb + (o.type === 'point' ? '' : auxNote(o, false)), [cmdOf(o)], aux, r.why || '');
+      i++;
+    }
+    if (carry.length && out.steps.length) out.steps[out.steps.length - 1].cmds.push(...carry);
+    // hoàn thiện
+    const mains = objs.filter(o => o.main && vis(o)).map(o => (o.ast && o.ast.k === 'call' && o.ast.args.length === 2 && o.ast.args.every(refPt) ? pn(o.ast.args[0]) + pn(o.ast.args[1]) : dn(o.name)));
+    const hid = objs.some(o => !vis(o) && o.type !== 'numeric' && o.type !== 'vector' && o.type !== 'angle');
+    const ends = [];
+    if (mains.length) ends.push(`tô đậm các cạnh chính ${listVi(mains)}`);
+    if (hid) ends.push('tẩy các đường kẻ mờ');
+    ends.push('ghi tên các điểm ở phía ngoài hình, không đè lên nét vẽ');
+    out.paperEnd = 'Hoàn thiện: ' + ends.join('; ') + '.';
+    out.endWhy = 'Tô đậm hình chính và bỏ đường phụ để hình gọn, ai nhìn cũng thấy ngay đâu là hình đề cho. Tên điểm đặt phía ngoài để không đè lên nét vẽ, đọc không bị nhầm.';
+    out.ggbEnd = 'Hoàn thiện: chạm vào một cạnh hay đường để mở thanh kiểu, chỉnh Độ dày đường thẳng (cạnh chính dày hơn) và Kiểu đường thẳng (nét đứt cho đường phụ)'
+      + (hid ? `; ẩn các đường phụ bằng ${tool('hide')}` : '') + '. Kéo tên điểm ra chỗ thoáng nếu bị đè.';
+    return out;
+  }
+
   // ---------- xuất ----------
   function usedNames(C) {
     const used = new Set();
@@ -1656,18 +2301,22 @@ window.VH_PLAIN_POINTS = true;
     return x + '</element>\n';
   }
   // Tên điểm trong file GeoGebra: đặt cùng cách với hình trên trang (tránh nét, ưu tiên phía ngoài hình).
-  // labelOffset là độ dịch (điểm ảnh, y dương là xuống dưới) so với chỗ GeoGebra tự đặt tên (trên-phải điểm);
-  // hệ số khớp với vị trí tên mà người dùng tự kéo trong file mẫu.
+  // labelOffset là độ dịch (điểm ảnh, y dương là xuống dưới) so với chỗ GeoGebra tự đặt tên: GeoGebra viết chữ
+  // (cỡ 16) với mép trái ở x điểm + 4 + dịch x, chân chữ ở y điểm − 2·cỡ điểm + dịch y. Hệ số đo trên GeoGebra thật
+  // để tâm chữ trùng tâm ô tên đã chọn (nếu lệch, tên đặt dưới điểm bị kéo lên đè vào nét).
   const nameW = name => { const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/); return m ? m[1].length * 10 + m[2].length * 7 : String(name).length * 10; };
-  function labelOffsets(C, g) {
+  // given: chỗ đặt tên trang đã chọn (tâm tên so với điểm, điểm ảnh trên trang) để file giữ đúng phía như trên trang;
+  // không có thì tự đặt theo khung nhìn của file.
+  function labelOffsets(C, g, given) {
     const res = new Map();
     g = g || viewFor({ xmin: -10, xmax: 10, ymin: -6, ymax: 6 });
     const T = p => ({ x: g.xZero + p.x * g.sc, y: g.yZero - p.y * g.sc });
-    const pos = placeLabels(C, T, { k: g.sc, box: [0, 0, g.W, g.H], gap: 2, mark: MARK,
+    const pos = given && given.size ? given : placeLabels(C, T, { k: g.sc, box: [0, 0, g.W, g.H], gap: 2, mark: MARK,
       size: o => [nameW(o.name), 12], ptR: (o, s) => s.size + 0.5 });
     for (const [o, c] of pos) {
+      if (o.type !== 'point' || !c) continue;
       const s = styleOf(o), w = nameW(o.name);
-      res.set(o, [Math.round(c.x - 4 - (w - 10) / 2), Math.round(c.y + 2 * s.size - 3)]);
+      res.set(o, [Math.round(c.x - w / 2 - 4.7), Math.round(c.y + 2 * s.size + 5.9)]);
     }
     return res;
   }
@@ -1705,7 +2354,7 @@ window.VH_PLAIN_POINTS = true;
     x += '<kernel>\n\t<continuous val="false"/>\n\t<usePathAndRegionParameters val="true"/>\n\t<decimals val="2"/>\n';
     x += '\t<angleUnit val="degree"/>\n\t<algebraStyle val="0" spreadsheet="0"/>\n\t<coordStyle val="0"/>\n</kernel>\n';
     x += '<construction title="" author="" date="">\n';
-    const offs = labelOffsets(C, g);
+    const offs = labelOffsets(C, g, v.labels);
     for (const o of exportList(C)) {
       const s = plainStyleOf(o), off = offs.get(o);
       if (o.kind === 'free') x += elemXml(o, s, { x: o.x, y: o.y }, off);
@@ -1816,7 +2465,7 @@ window.VH_PLAIN_POINTS = true;
   const toGgb = (C, v) => zip([{ name: 'geogebra.xml', data: toGgbXml(C, v) }, { name: 'geogebra_defaults2d.xml', data: defaultsXml() }]);
   const toGgbInZip = (C, v, base) => zip([{ name: base + '.ggb', data: toGgb(C, v) }]);
 
-  root.Geo = { checkFig, placeLabels, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
+  root.Geo = { checkFig, placeLabels, drawSteps, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
     toCommands, parse, pr, fmt, CMD_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1833,6 +2482,10 @@ window.VH_PLAIN_POINTS = true;
     set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* trình duyệt chặn lưu */ } },
   };
   let key = ls.get(KEY_K), chosen = ls.get(MODEL_K), model = chosen || FALLBACK;
+  // mô hình mà Google đã báo "hạn mức 0" với khoá này (không có lượt miễn phí): ghi nhớ để đánh dấu trong danh sách
+  const NOFREE_K = 'vehinh-gemini-nofree';
+  let noFree = new Set((() => { try { return JSON.parse(ls.get(NOFREE_K) || '[]'); } catch (e) { return []; } })());
+  const markNoFree = id => { if (noFree.has(id)) return; noFree.add(id); ls.set(NOFREE_K, JSON.stringify([...noFree])); relabel(); };
 
   const fail = (code, vi) => ({ code, vi, message: vi });
   // Trang bị nhúng trong ứng dụng khác (ví dụ xem trước file ngay trong Claude) thì thường bị chặn mạng
@@ -1847,7 +2500,8 @@ window.VH_PLAIN_POINTS = true;
     if (res.status === 400 && /api.?key/i.test(msg)) return fail('bad_key', 'Khoá API Gemini không đúng. Mở “Cài đặt Gemini” để dán lại khoá.');
     if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${model}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
     if (res.status === 401 || res.status === 403) return fail('bad_key', 'Khoá API không dùng được (bị giới hạn hoặc chưa bật Gemini API). Tạo khoá mới tại aistudio.google.com/apikey.');
-    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${model}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”.`);
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) markNoFree(model);
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${model}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”. Nếu tài khoản Google của bạn (ví dụ tài khoản trường) dùng được ${model} trong ứng dụng Gemini: mở mục “Dùng AI khác”, bấm Chép yêu cầu, dán sang ứng dụng Gemini kèm ảnh đề, rồi chép câu trả lời dán lại vào trang.`);
     if (res.status === 429) return fail('rate_limited', 'Đã hết lượt dùng Gemini trong lúc này (gói miễn phí có giới hạn mỗi phút và mỗi ngày). Đợi một lát rồi thử lại. Nếu đang chọn mô hình trả phí (Neon, Carbon, Argon, Pro) thì đổi sang Hydrogen hoặc Flash.');
     if (res.status === 404) return fail('bad_model', `Không dùng được mô hình “${model}”. Chọn mô hình khác trong “Cài đặt Gemini”.`);
     if (res.status === 503) return fail('upstream_error', `Mô hình “${model}” đang quá tải bên Google (quá nhiều người dùng cùng lúc). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
@@ -1944,6 +2598,13 @@ window.VH_PLAIN_POINTS = true;
   const ver = id => { const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
   const tier = id => /-(flash|hydrogen)$/.test(id) ? 3 : /-(pro|neon)$/.test(id) ? 2 : /flash|hydrogen/.test(id) && !/lite/.test(id) ? 1 : /carbon|argon/.test(id) ? -2 : 0;
   const rank = id => ver(id) * 10 + tier(id) - (/preview|exp/.test(id) ? 5 : 0);
+  // ghi chú cạnh tên mô hình: có lượt miễn phí hay thường phải trả phí (theo tên); đã thử mà Google báo hạn mức 0 thì ghi rõ
+  const freeNote = id => (noFree.has(id) ? ' · khoá này không có lượt miễn phí'
+    : /(hydrogen|flash)/.test(id) ? ' · có lượt miễn phí'
+      : /(neon|carbon|argon|pro)/.test(id) ? ' · thường phải bật thanh toán' : '');
+  function relabel() {
+    for (const o of sel.options) o.textContent = (o.dataset.base || o.textContent) + freeNote(o.value);
+  }
   // list đã xếp mô hình nên dùng lên đầu; giữ mô hình người dùng đã chọn nếu còn dùng được
   function fillModels(list) {
     const ids = list.map(m => m.id);
@@ -1952,9 +2613,10 @@ window.VH_PLAIN_POINTS = true;
     sel.innerHTML = '';
     for (const m of list) {
       const o = document.createElement('option');
-      o.value = m.id; o.textContent = m.label === m.id ? m.id : `${m.label} (${m.id})`;
+      o.value = m.id; o.dataset.base = m.label === m.id ? m.id : `${m.label} (${m.id})`;
       sel.appendChild(o);
     }
+    relabel();
     sel.value = model;
   }
   async function listModels() {
@@ -1984,6 +2646,7 @@ window.VH_PLAIN_POINTS = true;
   $('#bGemSave').onclick = async () => {
     const k = inp.value.trim();
     if (!k) return inp.focus();
+    if (k !== key) { noFree = new Set(); ls.set(NOFREE_K, ''); } // khoá khác thì hạn mức có thể khác
     key = k; ls.set(KEY_K, k); showState();
     if (await check()) setTimeout(() => { box.open = false; }, 1200);
   };
@@ -2598,6 +3261,7 @@ s9 = Segment(H, D)`,
     fixKept: false }; // người dùng đã chọn giữ nguyên đề
   const V = { cx: 0, cy: 0, s: 40 };
   const labelPrev = new Map(); // chỗ đặt tên điểm lần vẽ trước: giữ tên đứng yên khi kéo
+  let pageLabels = null; // chỗ đặt tên điểm của lần vẽ gần nhất (file GeoGebra dùng lại)
   let fnameProblem = null; // đề bài lúc người dùng gõ tên file (đề đổi thì bỏ tên đó)
   let W = 600, H = 400;
 
@@ -2671,27 +3335,33 @@ s9 = Segment(H, D)`,
     const body = m ? `${esc(m[1])}<tspan dy="4" font-size="11">${esc(m[2])}</tspan>` : esc(name);
     return `<text class="lbl${cls ? ' ' + cls : ''}" x="${n1(x)}" y="${n1(y)}" text-anchor="middle">${body}</text>`;
   }
-  function render() {
-    measure();
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  // vẽ hình thành mã SVG theo khung nhìn hiện tại (V, W, H).
+  // opt.only: chỉ vẽ các đối tượng này; opt.hi: tô xanh (vừa vẽ ở bước này); opt.ghost: đường phụ đang ẩn, vẽ mờ nét đứt
+  function figHtml(opt = {}) {
     const C = state.cons;
     let fill = '', ang = '', cur = '', lin = '', bold = '', pts = '', lbl = '';
-    let count = 0;
+    let count = 0, lpos = null;
     if (C) {
       // tên điểm tự tránh nét vẽ, điểm khác và tên khác (Geo.placeLabels), ưu tiên phía ngoài hình
-      const lpos = G.placeLabels(C, p => { const q = toS(p); return { x: q[0], y: q[1] }; }, {
-        k: V.s, box: [4, 4, W - 4, H - 4], gap: 2, mark: 16, prev: labelPrev, size: o => lblSize(o.name),
+      lpos = G.placeLabels(C, p => { const q = toS(p); return { x: q[0], y: q[1] }; }, {
+        k: V.s, box: [4, 4, W - 4, H - 4], gap: 2, mark: 16, prev: opt.prev || labelPrev, size: o => lblSize(o.name),
         ptR: (o, s) => o.kind === 'dep' ? s.size * 0.85 + 1 : 5 });
       for (const o of C.objs) {
         if (o.err || !o.val || !o.type) continue;
         count++;
-        const s = G.styleOf(o), v = o.val;
+        const ghost = opt.ghost && opt.ghost.has(o);
+        if (opt.only && !opt.only.has(o) && !ghost) continue;
+        let s = G.styleOf(o);
+        const v = o.val;
+        if (ghost) s = Object.assign({}, s, { show: true, role: 'grey', dash: true, main: false, label: false, thick: Math.min(s.thick || 3, 3) });
+        else if (opt.hi && opt.hi.has(o)) s = Object.assign({}, s, { role: 'blue', thick: Math.max(s.thick || 3, 4), size: Math.max(s.size || 3, 4.5) });
+        else if (opt.mini && o.type === 'point') s = Object.assign({}, s, { role: 'pt' }); // hình nhỏ: chỉ điểm vừa vẽ mới có màu
         if (!s.show) continue;
         const r = s.role;
         if (o.type === 'point') {
           const [x, y] = toS(v);
           // quầng mờ chỉ có trên trang, để biết điểm nào kéo được (file GeoGebra không có)
-          if (o.kind !== 'dep') pts += `<circle class="halo f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
+          if (o.kind !== 'dep' && !opt.mini) pts += `<circle class="halo f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
           pts += `<circle class="pt f-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${(s.size * 0.85).toFixed(1)}"/>`;
           const lp = s.label && lpos.get(o);
           if (lp) lbl += labelSvg(o.name, x + lp.x, y + lp.y + (/_/.test(o.name) ? 2.5 : 5), r === 'pt' ? '' : 'c-' + r);
@@ -2746,15 +3416,27 @@ s9 = Segment(H, D)`,
         }
       }
     }
-    svg.innerHTML = gridSvg() + selSvg() + fill + ang + cur + lin + bold + pts + lbl;
+    return { html: fill + ang + cur + lin + bold + pts + lbl, count, lpos };
+  }
+  function render() {
+    measure();
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const C = state.cons, f = figHtml();
+    if (f.lpos) pageLabels = f.lpos; // file GeoGebra đặt tên đúng phía như trên trang
+    svg.innerHTML = gridSvg() + selSvg() + f.html;
     const errs = C ? C.errors.length : 0;
-    $('#count').textContent = C ? `${count} đối tượng${errs ? ` · ${errs} lỗi` : ''}` : '';
+    $('#count').textContent = C ? `${f.count} đối tượng${errs ? ` · ${errs} lỗi` : ''}` : '';
+    howSoon();
   }
   let raf = 0;
   const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 
   function fit() {
     measure();
+    fitTo(110, 90, 12, 8);
+  }
+  // đặt khung nhìn vừa hình: chừa lề mx, my (px), dịch lệch ox, oy (px)
+  function fitTo(mx, my, ox, oy) {
     const C = state.cons, xs = [], ys = [];
     const add = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) { xs.push(x); ys.push(y); } };
     if (C) for (const o of C.objs) {
@@ -2768,9 +3450,9 @@ s9 = Segment(H, D)`,
     if (!xs.length) { V.cx = 0; V.cy = 0; V.s = Math.min(W, H) / 12; return; }
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const bw = Math.max(x1 - x0, 2), bh = Math.max(y1 - y0, 2);
-    V.s = Math.min((W - 110) / bw, (H - 90) / bh);
-    V.cx = (x0 + x1) / 2 - 12 / V.s; // chừa lề đỏ bên trái
-    V.cy = (y0 + y1) / 2 - 8 / V.s;  // chừa dòng gợi ý phía dưới
+    V.s = Math.min((W - mx) / bw, (H - my) / bh);
+    V.cx = (x0 + x1) / 2 - ox / V.s; // chừa lề đỏ bên trái
+    V.cy = (y0 + y1) / 2 - oy / V.s;  // chừa dòng gợi ý phía dưới
   }
   const viewRect = () => ({ xmin: V.cx - W / 2 / V.s, xmax: V.cx + W / 2 / V.s, ymin: V.cy - H / 2 / V.s, ymax: V.cy + H / 2 / V.s, axes: state.axes });
 
@@ -3039,6 +3721,226 @@ s9 = Segment(H, D)`,
     $('#plan').innerHTML = state.plan.map(p => `<li>${esc(p)}</li>`).join('');
     $('#sampleTag').hidden = !state.sample;
   }
+  // ---------------- Cách vẽ hình này (trên giấy / trên GeoGebra) ----------------
+  const HOW_K = 'vehinh-how-mode';
+  let howData = null, howAt = 0, howT = 0, howPrevL = new Map(), howDirty = true, howWait = false;
+  // "Tại sao?": bước nào đang mở, câu hỏi đang gõ dở, các câu hỏi đã hỏi (theo tên các đối tượng của bước)
+  const whyOpen = new Set(), howDraft = new Map(), howQa = new Map();
+  let howMode = (() => { try { return localStorage.getItem(HOW_K) === 'ggb' ? 'ggb' : 'paper'; } catch (e) { return 'paper'; } })();
+  const listVi = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' và ' + a[a.length - 1]);
+  const howTxt = t => esc(t).replace(/“([^”]+)”/g, '<b>“$1”</b>');
+  function howSoon() {
+    let wait = 150;
+    try { if (drag) wait = 500; } catch (e) { /* chưa khởi tạo phần kéo thả */ }
+    clearTimeout(howT); howT = setTimeout(howBuild, wait);
+  }
+  function howBuild() {
+    // mục đang thu gọn: để dành, mở ra mới tính
+    if (!$('#how').open) { howDirty = true; return; }
+    // đang gõ câu hỏi (bàn phím điện thoại mở làm khung hình đổi cỡ): không vẽ lại danh sách cho khỏi mất chữ
+    if ($('#howList').contains(document.activeElement)) { howWait = true; return; }
+    howDirty = false;
+    const C = state.cons;
+    let d = null;
+    try { d = C && G.drawSteps ? G.drawSteps(C) : null; } catch (e) { d = null; }
+    const ok = !!(d && d.steps.length);
+    $('#howEmpty').hidden = ok; $('#howBody').hidden = !ok; $('#howIntro').hidden = !ok;
+    if (!ok) { howData = null; return; }
+    d.sig = d.steps.map(st => st.names.join(',')).join('|');
+    if (!howData || howData.sig !== d.sig) { howAt = 0; howPrevL = new Map(); }
+    d.objs = d.steps.map(st => st.names.map(n => C.map.get(n)).filter(Boolean));
+    d.txt = JSON.stringify([d.steps.map(st => [st.paper, st.ggb, st.why, st.cmds]), d.paperEnd, d.size]);
+    const same = howData && howData.txt === d.txt;
+    howData = d;
+    if (same) howFig(); else howFill();
+  }
+  const howKey = i => (howData && i < howData.steps.length ? howData.steps[i].names.join(',') : '__end');
+  // giải thích thêm khi vẽ trên GeoGebra
+  function ggbWhy(i) {
+    const g = howData.objs[i] || [];
+    if (!g.length) return '';
+    if (g.every(o => o.kind === 'free')) return 'Trên GeoGebra: điểm tự do kéo đi đâu cũng được; các điểm, đường dựng sau sẽ tự đi theo.';
+    if (g.every(o => o.kind === 'path')) return 'Trên GeoGebra: dùng “Điểm thuộc đối tượng” thì khi kéo, điểm chỉ chạy trên đường đó, không rời ra được.';
+    return 'Trên GeoGebra: dựng bằng đúng công cụ (không chấm bằng mắt) thì khi kéo các điểm tự do, quan hệ này luôn được giữ, hình đúng ở mọi vị trí.';
+  }
+  function qaHtml(k) {
+    return (howQa.get(k) || []).map(x => `<p class="q">Hỏi: ${esc(x.q)}</p>`
+      + (x.err ? `<p class="a err">${esc(x.err)}</p>` : x.a ? `<p class="a">${esc(x.a)}</p>` : `<p class="a wait">${esc(AI + ' đang trả lời…')}</p>`)).join('');
+  }
+  function whyHtml(i) {
+    const d = howData, g = howMode === 'ggb', fin = i >= d.steps.length, k = howKey(i), open = whyOpen.has(k);
+    const why = fin ? d.endWhy : d.steps[i].why, gw = g && !fin ? ggbWhy(i) : '';
+    const busyNow = (howQa.get(k) || []).some(x => !x.a && !x.err);
+    return `<button class="whyB" type="button" aria-expanded="${open}">${fin ? 'Tại sao làm như vậy?' : 'Tại sao vẽ như vậy?'}</button>`
+      + `<div class="whyBox"${open ? '' : ' hidden'}>`
+      + (why ? `<p class="whyT"><b>Vì sao:</b> ${esc(why)}</p>` : '')
+      + (gw ? `<p class="whyG">${esc(gw)}</p>` : '')
+      + `<div class="qa">${qaHtml(k)}</div>`
+      + `<form class="askF"><input class="askI" type="text" enterkeyhint="send" autocomplete="off" aria-label="Hỏi thêm về bước này" placeholder="Hỏi thêm về bước này…" value="${esc(howDraft.get(k) || '')}">`
+      + `<button class="btn" type="submit"${busyNow ? ' disabled' : ''}>Hỏi ${esc(String(AI))}</button></form>`
+      + `<p class="askNote"></p></div>`;
+  }
+  function howFill() {
+    const d = howData, g = howMode === 'ggb';
+    $('#howPaper').setAttribute('aria-pressed', String(!g));
+    $('#howGgb').setAttribute('aria-pressed', String(g));
+    if (!d) return;
+    const legend = '<p class="tip">Hình nhỏ: chạm vào một bước để xem hình tới bước đó; <i class="kn"></i>nét xanh là phần vừa vẽ, <i class="kg"></i>nét xám đứt là đường phụ.</p>';
+    if (g) {
+      $('#howIntro').innerHTML = `<p>Mở GeoGebra (ứng dụng <b>Hình học</b>, <b>GeoGebra Classic</b> hoặc trang geogebra.org/classic), mở thẻ <b>“Các công cụ”</b>. Mỗi bước: chọn công cụ được ghi, rồi chạm lên hình theo đúng thứ tự.</p>`
+        + `<p>GeoGebra tự đặt tên A, B, C… theo thứ tự tạo; tên nào khác đề thì chọn điểm đó → <b>Đổi tên</b> (Rename). Muốn nhanh hơn: gõ dòng “Hoặc gõ” vào ô <b>Nhập lệnh</b> rồi Enter, hoặc bấm <b>Chép lệnh</b> ở trên để dán cả hình một lần.</p>`
+        + `<p class="tip">Tên công cụ ghi theo GeoGebra tiếng Việt (đổi ngôn ngữ trong Thiết lập nếu máy đang để tiếng Anh).</p>` + legend;
+    } else {
+      const all = d.steps.map(st => st.paper).join(' '), tools = ['bút chì', 'thước thẳng có vạch cm'];
+      if (/compa/.test(all)) tools.push('compa');
+      if (/ê-ke/.test(all)) tools.push('ê-ke');
+      if (/thước đo góc/.test(all)) tools.push('thước đo góc');
+      tools.push('tẩy');
+      const [w, h] = d.size, sz = w > 0 && h > 0 ? `Hình rộng khoảng ${w} cm, cao khoảng ${h} cm` : w > 0 ? `Hình dài khoảng ${w} cm` : `Hình cao khoảng ${h} cm`;
+      $('#howIntro').innerHTML = `<p><b>Chuẩn bị:</b> ${listVi(tools)}.</p>`
+        + `<p>${sz}: chọn chỗ đặt điểm đầu tiên sao cho cả hình nằm gọn giữa trang. Kẻ nhẹ tay bằng bút chì; đường phụ kẻ mờ, vẽ xong mới tô đậm các cạnh chính. Số đo cm chỉ là gợi ý cho hình cân đối, không phải số liệu của đề.</p>` + legend;
+    }
+    const items = d.steps.map((st, i) => {
+      const cm = g && st.cmds && st.cmds.length ? `<div class="hcmd"><span>Hoặc gõ:</span>${st.cmds.map(c => `<code>${esc(c)}</code>`).join('')}</div>` : '';
+      return `<li data-i="${i}" data-k="${esc(howKey(i))}"><button class="hn" type="button" aria-label="Xem hình sau bước ${i + 1}">${i + 1}</button><div class="ht">${st.aux ? '<span class="tag">phụ</span>' : ''}${howTxt(g ? st.ggb : st.paper)}${cm}${whyHtml(i)}</div></li>`;
+    });
+    const n = d.steps.length;
+    items.push(`<li data-i="${n}" data-k="__end" class="fin"><button class="hn" type="button" aria-label="Xem hình hoàn chỉnh">✓</button><div class="ht">${howTxt(g ? d.ggbEnd : d.paperEnd)}${whyHtml(n)}</div></li>`);
+    $('#howList').innerHTML = items.join('');
+    if (howAt > n) howAt = n;
+    howFig();
+  }
+  function howFig() {
+    const d = howData;
+    if (!d) return;
+    const n = d.steps.length, fin = howAt >= n;
+    $('#howList').querySelectorAll('li').forEach(li => {
+      const on = +li.dataset.i === howAt;
+      li.classList.toggle('on', on);
+      if (on) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    $('#howAt').textContent = fin ? 'Hình hoàn chỉnh' : `Bước ${howAt + 1}/${n}`;
+    $('#howPrev').disabled = howAt <= 0;
+    $('#howNext').disabled = fin;
+    const el = $('#howSvg'), r = el.getBoundingClientRect();
+    if (r.width < 20 || r.height < 20) return;
+    const only = new Set(), hi = new Set(), ghost = new Set();
+    d.objs.forEach((gr, i) => { if (i <= howAt) gr.forEach(o => only.add(o)); if (i === howAt) gr.forEach(o => hi.add(o)); });
+    // đường phụ (đang ẩn trên hình chính) hiện mờ từ lúc dựng tới trước bước hoàn thiện
+    if (!fin) only.forEach(o => { if (!G.styleOf(o).show && !['point', 'angle', 'numeric', 'vector'].includes(o.type)) ghost.add(o); });
+    const keep = { cx: V.cx, cy: V.cy, s: V.s }, kw = W, kh = H;
+    W = r.width; H = r.height;
+    try {
+      fitTo(44, 40, 0, 0);
+      el.setAttribute('viewBox', `0 0 ${n1(W)} ${n1(H)}`);
+      el.innerHTML = figHtml({ mini: true, only: fin ? null : only, hi: fin ? null : hi, ghost, prev: howPrevL }).html;
+    } finally { Object.assign(V, keep); W = kw; H = kh; }
+  }
+  function howGo(i, scroll) {
+    if (!howData) return;
+    howAt = Math.max(0, Math.min(howData.steps.length, i));
+    howFig();
+    if (scroll) {
+      const li = $('#howList').querySelector(`li[data-i="${howAt}"]`), f = $('#howBody .howFig');
+      if (li) {
+        const narrow = matchMedia('(max-width:759px)').matches;
+        li.style.scrollMarginTop = (narrow ? f.offsetHeight + 12 : 12) + 'px';
+        li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }
+  }
+  $('#howPaper').onclick = () => { howMode = 'paper'; try { localStorage.setItem(HOW_K, howMode); } catch (e) { /* không lưu được thì thôi */ } howFill(); };
+  $('#howGgb').onclick = () => { howMode = 'ggb'; try { localStorage.setItem(HOW_K, howMode); } catch (e) { /* không lưu được thì thôi */ } howFill(); };
+  $('#howPrev').onclick = () => howGo(howAt - 1, true);
+  $('#howNext').onclick = () => howGo(howAt + 1, true);
+  const howLi = k => [...$('#howList').querySelectorAll('li')].find(li => li.dataset.k === k);
+  function paintQa(k) {
+    const li = howLi(k);
+    if (!li) return;
+    li.querySelector('.qa').innerHTML = qaHtml(k);
+    li.querySelector('.askF .btn').disabled = (howQa.get(k) || []).some(x => !x.a && !x.err);
+  }
+  const plainAns = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').replace(/\$([^$\n]+)\$/g, '$1').trim();
+  function whyPrompt(i, q) {
+    const d = howData, g = howMode === 'ggb', n = d.steps.length, fin = i >= n;
+    const list = d.steps.map((st, j) => `${j + 1}. ${g ? st.ggb : st.paper}`).join('\n') + `\n${g ? d.ggbEnd : d.paperEnd}`;
+    const cur = fin ? (g ? d.ggbEnd : d.paperEnd) : `${i + 1}. ${g ? d.steps[i].ggb : d.steps[i].paper}`;
+    const why = fin ? d.endWhy : d.steps[i].why;
+    return `Bạn là giáo viên Toán THCS ở Việt Nam, đang giải thích cho học sinh cách vẽ một hình hình học ${g ? 'trên phần mềm GeoGebra' : 'trên giấy bằng thước thẳng, compa, ê-ke, thước đo góc'}.
+
+ĐỀ BÀI:
+${state.problem || '(không có đề, chỉ có hình)'}
+
+HÌNH ĐƯỢC DỰNG BẰNG CÁC LỆNH GEOGEBRA SAU (để bạn biết chính xác hình, không cần nhắc lại cho học sinh):
+${state.text}
+
+CÁC BƯỚC VẼ ĐANG HƯỚNG DẪN:
+${list}
+
+Học sinh đang xem bước: ${cur}
+Lời giải thích trang đã đưa: ${why || '(chưa có)'}
+
+CÂU HỎI CỦA HỌC SINH: ${q}
+
+Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), dễ hiểu với học sinh THCS: nói rõ vì sao vẽ như vậy thì đúng, dựa vào định nghĩa, tính chất hay định lí nào (gọi đúng tên như trong sách giáo khoa Việt Nam). Nếu học sinh hỏi điều không đúng với hình thì nói nhẹ nhàng chỗ chưa đúng. Nếu có cách vẽ khác đơn giản hơn thì nêu thêm một câu. Viết văn bản thường: không dùng LaTeX, không dùng Markdown (không dấu *, #), kí hiệu toán viết như ⊥, ∥, °, ∠, △. Không viết lệnh GeoGebra mới.`;
+  }
+  async function howAsk(k, q, li) {
+    const note = msg => { const el = li && li.querySelector('.askNote'); if (el) el.textContent = msg; };
+    if (!howData) return;
+    const i = k === '__end' ? howData.steps.length : howData.steps.findIndex(st => st.names.join(',') === k);
+    if (i < 0) return;
+    if (state.busy) return note(`Đợi ${AI} vẽ hình xong rồi hỏi nhé.`);
+    const prompt = whyPrompt(i, q);
+    const s = await sampleP;
+    if (!s) {
+      let ok = false;
+      try { await navigator.clipboard.writeText(prompt); ok = true; } catch (e) { ok = false; }
+      return note(ok ? 'Ở đây chưa gọi được AI nên đã chép câu hỏi kèm đề và các bước. Mở ứng dụng AI (ChatGPT, Gemini, Claude…), dán vào rồi gửi.'
+        : 'Ở đây chưa gọi được AI và không chép tự động được. Hãy dùng trang trong Claude, hoặc bản GitHub có cài Gemini/Kimi.');
+    }
+    const item = { q, a: '', err: '' };
+    if (!howQa.has(k)) howQa.set(k, []);
+    howQa.get(k).push(item);
+    howDraft.delete(k);
+    paintQa(k); note('');
+    try {
+      const { text } = await ask(prompt, { onText: ({ text: t }) => { item.a = plainAns(t); paintQa(k); } });
+      item.a = plainAns(text) || '';
+      if (!item.a) item.err = `${AI} không trả lời. Hãy hỏi lại.`;
+    } catch (e) {
+      item.err = e && e.code === 'cancelled' ? 'Đã dừng.' : failMsg(e);
+    }
+    paintQa(k);
+  }
+  $('#howList').addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    const wb = e.target.closest('.whyB');
+    if (wb) {
+      const k = li.dataset.k, box = li.querySelector('.whyBox'), open = box.hidden;
+      box.hidden = !open; wb.setAttribute('aria-expanded', String(open));
+      if (open) whyOpen.add(k); else whyOpen.delete(k);
+    }
+    if (e.target.closest('.whyBox')) return; // bấm trong ô giải thích, ô hỏi: không đổi bước
+    if (e.target.closest('code') && String(getSelection()).length) return;
+    if (+li.dataset.i !== howAt) howGo(+li.dataset.i, false);
+  });
+  $('#howList').addEventListener('submit', e => {
+    e.preventDefault();
+    const li = e.target.closest('li'), inp = e.target.querySelector('.askI'), q = inp.value.trim();
+    if (!q) return inp.focus();
+    inp.value = '';
+    howAsk(li.dataset.k, q, li);
+  });
+  $('#howList').addEventListener('input', e => {
+    if (e.target.classList.contains('askI')) howDraft.set(e.target.closest('li').dataset.k, e.target.value);
+  });
+  $('#howList').addEventListener('focusout', () => {
+    setTimeout(() => { if (howWait && !$('#howList').contains(document.activeElement)) { howWait = false; howBuild(); } }, 0);
+  });
+  $('#how').addEventListener('toggle', () => { if ($('#how').open && (howDirty || !howData)) howBuild(); else if ($('#how').open) howFig(); });
+  new ResizeObserver(() => { if (howData) howFig(); }).observe($('#howSvg'));
+
   function sections(text) {
     const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
     let m;
@@ -3809,8 +4711,10 @@ s9 = Segment(H, D)`,
     return external(mainPrompt(note, state.image ? true : 'maybe'), 'yêu cầu đọc đề', true);
   };
   $('#bPrompt').onclick = mainExternal;
+  // câu trả lời chép từ ứng dụng AI (Gemini, ChatGPT…) hay mang dấu thoát của Markdown như A\_1, \*: bỏ đi (lệnh GeoGebra không dùng dấu \)
+  const unMd = t => t.replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, '$1');
   $('#bPaste').onclick = () => {
-    const t = $('#paste').value.trim();
+    const t = unMd($('#paste').value.trim());
     if (!t) return $('#paste').focus();
     const sec = sections(t);
     if (sec.LENH == null) return status('err', 'Không thấy phần @LENH trong đoạn đã dán. Hãy chép toàn bộ câu trả lời của AI rồi dán lại.');
@@ -3987,7 +4891,11 @@ s9 = Segment(H, D)`,
   const INAPP = /\bGSA\/|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly|Twitter|LinkedInApp|Snapchat|Pinterest|; wv\)/i.test(UA);
   const appName = () => (/\bGSA\//.test(UA) ? 'Google' : /Zalo/i.test(UA) ? 'Zalo' : /FBAN|FBAV|FB_IAB|FBIOS/i.test(UA) ? 'Facebook'
     : /Instagram/i.test(UA) ? 'Instagram' : /TikTok|musical_ly/i.test(UA) ? 'TikTok' : /MicroMessenger/i.test(UA) ? 'WeChat' : '');
+  // ứng dụng có trình duyệt riêng chắc chắn không lưu file (không tính "; wv)": ứng dụng Claude trên Android cũng là WebView)
+  const BADAPP = /\bGSA\/|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|MicroMessenger|TikTok|musical_ly|Twitter|LinkedInApp|Snapchat|Pinterest/i.test(UA);
   const OUTSIDE = !(window.claude && typeof window.claude.use === 'function'); // trang chạy ngoài Claude (GitHub Pages…)
+  const CLAUDE_URL = 'https://claude.ai/artifact/U65HXLmKT1ze9pgkAHuwoR'; // link công khai của trang này trên Claude
+  const pageUrl = () => (OUTSIDE ? location.href.split('#')[0] : CLAUDE_URL);
   const openIn = () => (IOS ? 'Safari' : 'Chrome');
   const inAppMsg = () => `Bạn đang mở trang trong ứng dụng ${appName() || 'khác'}; ứng dụng này thường không cho lưu file. Cách chắc nhất: bấm “Chép link trang”, mở ${openIn()}, dán link vào thanh địa chỉ rồi tải lại. Hoặc bấm nút ⋯ (hay nút chia sẻ) của ứng dụng → Mở bằng ${openIn()}.`;
   function canShareFile(file) {
@@ -4004,13 +4912,15 @@ s9 = Segment(H, D)`,
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 120000); // Chrome trên iPhone đọc file chậm: giữ link lâu
   }
-  let sbUrls = [], sbFile = null;
+  let sbUrls = [], sbFile = null, sbTry = null;
   function closeSave() {
     $('#savebox').hidden = true;
-    sbUrls.forEach(u => URL.revokeObjectURL(u)); sbUrls = []; sbFile = null;
+    sbUrls.forEach(u => URL.revokeObjectURL(u)); sbUrls = []; sbFile = null; sbTry = null;
     $('#sbImg').removeAttribute('src');
   }
-  function openSave(title, msg, file, img) {
+  // opt.link: hiện “Chép link trang” cả trong Claude; opt.tryDl: nút “Vẫn thử tải” (lưu qua Claude)
+  function openSave(title, msg, file, img, opt) {
+    opt = opt || {};
     closeSave();
     $('#sbTitle').textContent = title;
     $('#sbMsg').textContent = msg;
@@ -4026,7 +4936,10 @@ s9 = Segment(H, D)`,
       const u = URL.createObjectURL(file); sbUrls.push(u);
       a.href = u; a.download = file.name; a.textContent = isPng ? 'Tải ảnh trực tiếp' : 'Tải file .ggb trực tiếp'; a.hidden = false;
     } else { a.hidden = true; a.removeAttribute('href'); }
-    $('#bLink').hidden = !(OUTSIDE && /^https?:$/.test(location.protocol));
+    $('#bLink').hidden = !(OUTSIDE ? /^https?:$/.test(location.protocol) : opt.link);
+    sbTry = opt.tryDl || null;
+    $('#bTryDl').hidden = !sbTry;
+    $('#bSbCopy').classList.toggle('pri', $('#bShare').hidden && !img && !!opt.link);
     $('#savebox').hidden = false;
     try { $('#savebox').scrollIntoView({ block: 'nearest' }); } catch (e) { /* trình duyệt cũ */ }
   }
@@ -4038,6 +4951,7 @@ s9 = Segment(H, D)`,
     else if (r === 'no') { $('#bShare').hidden = true; xnote('Trình duyệt này không mở được bảng chia sẻ. Dùng các nút còn lại.', true); }
   };
   $('#bSbCopy').onclick = () => $('#bCopy').click();
+  $('#bTryDl').onclick = () => { if (sbTry) sbTry(); };
   // chép chữ; không chép tự động được thì hiện ô chữ để người dùng tự chọn và chép
   async function copyExport(txt, okMsg, boxMsg) {
     $('#copybox').classList.remove('on');
@@ -4052,7 +4966,7 @@ s9 = Segment(H, D)`,
       xnote('');
     }
   }
-  $('#bLink').onclick = () => copyExport(location.href.split('#')[0], `Đã chép link trang. Mở ${openIn()}, chạm thanh địa chỉ, dán link rồi mở; hình vẽ vẫn còn nếu mở trên cùng trình duyệt, nếu không thì bấm “Đọc đề và vẽ hình” lại.`,
+  $('#bLink').onclick = () => copyExport(pageUrl(), `Đã chép link trang. Mở ${openIn()}, chạm thanh địa chỉ, dán link rồi mở; hình vẽ vẫn còn nếu mở trên cùng trình duyệt, nếu không thì bấm “Đọc đề và vẽ hình” lại.`,
     `Chọn hết link dưới đây, chép, rồi dán vào ${openIn()}:`);
 
   // ---- ảnh PNG nền trắng của hình đang thấy (màu như file GeoGebra, không theo chế độ tối) ----
@@ -4116,18 +5030,14 @@ s9 = Segment(H, D)`,
     }
     const file = typeof File === 'function' ? new File([png], name, { type: 'image/png' }) : null;
     const dl = await downloadsP;
-    if (dl) {
-      try {
-        await dl.save({ filename: name, data: png });
-        if (MOBILE) openSave('Ảnh hình vẽ', pngTip(), null, png);
-        return xnote(`Đã gửi ${name} cho trình duyệt lưu. ` + (MOBILE ? '' : 'Xem thư mục Tải về (Downloads) của máy.'));
-      } catch (e) {
-        if (e && e.code === 'declined') return xnote('Đã huỷ lưu ảnh.');
-        if (e && e.code === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
-        openSave('Ảnh hình vẽ', pngTip(), null, png);
-        return xnote('Ở đây chưa lưu thẳng được ảnh: chạm giữ (hoặc bấm chuột phải) vào ảnh bên dưới để lưu.', true);
-      }
+    if (dl && BADAPP) { // trong Claude nhưng mở bằng ứng dụng Google, Zalo…: “Lưu tệp” không ra file
+      const r = IOS && file ? await shareFile(file) : 'no';
+      if (r === 'ok') return xnote('Đã mở bảng chia sẻ: chọn “Lưu hình ảnh” để lưu vào Ảnh, hoặc gửi thẳng qua Zalo, Messenger…');
+      openSave(`Ứng dụng ${appName() || 'này'} không lưu được file`, 'Chạm giữ ảnh dưới đây → Lưu vào Ảnh (hoặc Thêm vào Ảnh). ' + claudeInApp('ảnh'), r === 'no' ? null : file, png,
+        { link: true, tryDl: () => claudePng(dl, name, png) });
+      return xnote('Chạm giữ ảnh bên dưới để lưu.');
     }
+    if (dl) return claudePng(dl, name, png);
     if (IOS && file) {
       const r = await shareFile(file);
       if (r === 'ok') return xnote('Đã mở bảng chia sẻ: chọn “Lưu hình ảnh” để lưu vào Ảnh, hoặc gửi thẳng qua Zalo, Messenger…');
@@ -4138,6 +5048,23 @@ s9 = Segment(H, D)`,
     if (MOBILE) openSave('Ảnh hình vẽ', pngTip(), file, png);
     xnote(`Đã tải ${name}. ` + (IOS ? 'Trên iPhone: xem ứng dụng Tệp → Tải về.' : ANDROID ? 'Xem mục Tải xuống của máy.' : 'Xem thư mục Tải về (Downloads) của máy.'));
   };
+
+  async function claudePng(dl, name, png) {
+    try {
+      await dl.save({ filename: name, data: png });
+      if (MOBILE) openSave('Ảnh hình vẽ', pngTip(), null, png);
+      xnote(`Đã gửi ${name} cho trình duyệt lưu. ` + (MOBILE ? (BADAPP ? 'Không thấy ảnh? Chạm giữ ảnh bên dưới để lưu.' : '') : 'Xem thư mục Tải về (Downloads) của máy.'));
+    } catch (e) {
+      if (e && e.code === 'declined') return xnote('Đã huỷ lưu ảnh.');
+      if (e && e.code === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
+      openSave('Ảnh hình vẽ', pngTip(), null, png);
+      xnote('Ở đây chưa lưu thẳng được ảnh: chạm giữ (hoặc bấm chuột phải) vào ảnh bên dưới để lưu.', true);
+    }
+  }
+  // trong Claude, mở bằng ứng dụng Google, Zalo…: chỉ cách khác ngay, khỏi bấm “Lưu tệp” vô ích
+  const claudeInApp = what => `Trang đang mở trong ứng dụng ${appName() || 'khác'}. Ứng dụng này không lưu file tải về, nên bấm “Lưu tệp” cũng không thấy ${what}. `
+    + (what === 'ảnh' ? '' : 'Cách nhanh nhất: bấm “Chép lệnh GeoGebra”, mở GeoGebra (tệp trống), dán vào ô Nhập rồi nhấn Enter. ')
+    + `Muốn tải ${what === 'ảnh' ? 'ảnh' : 'file .ggb'}: bấm “Chép link trang”, mở ${openIn()}, dán link vào thanh địa chỉ, vẽ lại hình rồi tải ở đó.`;
 
   // ---- file GeoGebra ----
   const ggbHelp = inApp => (inApp ? inAppMsg() + ' ' : '') + 'Các cách khác: “Chia sẻ / Lưu vào Tệp”, tải trực tiếp, hoặc “Chép lệnh GeoGebra” rồi dán vào ô Nhập của GeoGebra (tệp trống) và nhấn Enter.';
@@ -4156,11 +5083,23 @@ s9 = Segment(H, D)`,
   }
   $('#bGgb').onclick = async () => {
     if (!exportable()) return;
-    const base = fileBase('.ggb'), view = viewRect();
+    render(); // chỗ đặt tên mới nhất
+    const base = fileBase('.ggb'), view = Object.assign(viewRect(), { labels: pageLabels });
     const dl = await downloadsP;
     if (!dl) return saveGgbHere(base, view); // mở trang ngoài Claude: tải thẳng file .ggb
-    // Trong Claude chỉ được lưu một số loại file (có .zip, không có .ggb),
-    // nên file .ggb thật được đặt bên trong một file .zip.
+    if (BADAPP) {
+      const blob = new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' });
+      const file = typeof File === 'function' ? new File([blob], base + '.ggb', { type: blob.type }) : null;
+      const r = IOS && file ? await shareFile(file) : 'no';
+      if (r === 'ok') return xnote(`Đã mở bảng chia sẻ cho ${base}.ggb: chọn “Lưu vào Tệp”, rồi mở file bằng GeoGebra (hoặc chọn thẳng ứng dụng GeoGebra nếu có trong danh sách).` + skipped());
+      openSave(`Ứng dụng ${appName() || 'này'} không lưu được file`, claudeInApp('file'), r === 'no' ? null : file, null, { link: true, tryDl: () => claudeGgb(dl, base, view) });
+      return xnote('Chưa tải được trong ứng dụng này: xem cách khác ngay bên dưới.', true);
+    }
+    return claudeGgb(dl, base, view);
+  };
+  // Trong Claude chỉ được lưu một số loại file (có .zip, không có .ggb),
+  // nên file .ggb thật được đặt bên trong một file .zip.
+  async function claudeGgb(dl, base, view) {
     try {
       await dl.save({ filename: base + '.zip', data: new Blob([G.toGgbInZip(state.cons, view, base)]) });
       xnote(`Đã gửi ${base}.zip cho trình duyệt lưu. ` + (IOS
@@ -4172,10 +5111,10 @@ s9 = Segment(H, D)`,
       if (c === 'rate_limited') return xnote('Đang có một hộp thoại tải file. Đóng nó rồi thử lại.', true);
       const blob = new Blob([G.toGgb(state.cons, view)], { type: 'application/vnd.geogebra.file' });
       const file = typeof File === 'function' ? new File([blob], base + '.ggb', { type: blob.type }) : null;
-      openSave('Chưa lưu được file ở đây', 'Thử “Chia sẻ / Lưu vào Tệp” (nếu có), hoặc “Chép lệnh GeoGebra” rồi dán vào ô Nhập của GeoGebra (tệp trống) và nhấn Enter. Muốn tải file: mở trang trên trình duyệt (claude.ai bằng Safari hoặc Chrome).', file);
+      openSave('Chưa lưu được file ở đây', 'Thử “Chia sẻ / Lưu vào Tệp” (nếu có), hoặc “Chép lệnh GeoGebra” rồi dán vào ô Nhập của GeoGebra (tệp trống) và nhấn Enter. Muốn tải file: mở trang trên trình duyệt (claude.ai bằng Safari hoặc Chrome).', file, null, { link: true });
       xnote(c === 'host_unavailable' ? 'Ứng dụng này chưa lưu được file. Xem cách khác ngay bên dưới.' : 'Không lưu được file ở đây. Xem cách khác ngay bên dưới.', true);
     }
-  };
+  }
   $('#bCopy').onclick = async () => {
     if (!exportable()) return;
     await copyExport(G.toExecute(state.cons, viewRect()), 'Đã chép lệnh. Mở GeoGebra với tệp trống, dán vào ô Nhập rồi nhấn Enter.' + skipped(),
