@@ -340,7 +340,7 @@ ol.howList{list-style:none;margin:0;padding:0}
         <p class="gnote">Miễn phí, không cần nạp tiền: vào <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → Create Key). Khoá này dùng chung với Kimi qua OpenRouter.</p>
         <div class="grow"><input id="tohOr" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá OpenRouter (sk-or-…) vào đây"><button class="btn pri" id="bTohOr">Lưu</button></div>
         <label class="lab" for="tohPk">Khoá Pollinations: cho AI lập kế hoạch DeepSeek</label>
-        <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Pollinations cho một ít số dư miễn phí; mỗi lần vẽ bằng DeepSeek tốn khoảng 0,02 USD. Hết số dư thì trang tự dùng AI dự phòng: Gemini nếu đã có khoá, không thì Nemotron (miễn phí, chậm hơn).</p>
+        <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí được hồi khoảng 0,01 pollen mỗi giờ. Đọc một ảnh tốn khoảng 0,001 pollen; một lần vẽ tốn khoảng 0,01 nhưng cần có sẵn khoảng 0,02 pollen, nên khoảng 1–2 giờ vẽ được một lần bằng DeepSeek. Lúc chưa đủ, trang tự dùng AI dự phòng: Gemini nếu đã có khoá, không thì Nemotron (miễn phí, chậm hơn).</p>
         <div class="grow"><input id="tohPk" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá Pollinations vào đây"><button class="btn pri" id="bTohPk">Lưu</button></div>
         <label class="lab" for="tohRd">AI đọc ảnh</label>
         <select id="tohRd" aria-label="AI đọc ảnh"></select>
@@ -2947,7 +2947,9 @@ window.VH_NO_WHY = true;
   // DeepSeek chép đề đúng ngang Particle-1 (97–100%) mà nhanh và ít bị nghẽn hơn nên đứng đầu;
   // khi xem lại đề, trang nhờ AI đọc thứ hai (khác AI đã đọc) chép lần nữa để đối chiếu.
   const READERS = [
-    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash' },
+    // đọc một ảnh chỉ tốn khoảng 1700 token (khoảng 0,001 pollen); Pollinations đòi có sẵn số dư đủ cho max_tokens,
+    // nên đặt giới hạn thấp để vẫn đọc được khi số dư còn ít
+    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash', maxTokens: 4000 },
     { id: 'particle', name: 'Particle-1', host: 'or', model: 'particle-ai/particle-1:free' },
     { id: 'qwen3vl', name: 'Qwen3-VL 30B', host: 'ovh', model: 'qwen3-vl-30b-a3b' },
     { id: 'omni', name: 'Nemotron 3 Nano Omni', host: 'or', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free' },
@@ -2967,9 +2969,10 @@ window.VH_NO_WHY = true;
   const gem = () => (window.AI_PROVIDERS || {}).gemini;
   const ready = m => m.gemini ? !!(gem() && gem().hasKey()) : !HOST[m.host].key || !!HOST[m.host].key();
   // AI vừa báo hết lượt hay quá tải thì tạm xếp xuống cuối hàng một lúc, khỏi mất thời gian chờ nó lần nữa
-  const rest = new Map(); // mô hình -> lúc được dùng lại
-  const resting = m => (rest.get(m.id + (m.host || '')) || 0) > Date.now();
-  const tire = (m, why) => { if (/hết lượt|hết số dư|quá tải|quá chậm/.test(why)) rest.set(m.id + (m.host || ''), Date.now() + (/hết số dư/.test(why) ? 3600e3 : 300e3)); };
+  // (tính riêng từng vai: DeepSeek chưa đủ số dư để lập kế hoạch vẫn có thể đủ để đọc ảnh)
+  const rest = new Map(); // AI ở một vai -> lúc được dùng lại
+  const resting = m => (rest.get(m) || 0) > Date.now();
+  const tire = (m, why) => { if (/hết lượt|hết số dư|quá tải|quá chậm/.test(why)) rest.set(m, Date.now() + (/hết số dư/.test(why) ? 3600e3 : 300e3)); };
   // AI người dùng chọn đứng đầu, các AI còn lại xếp sau làm dự phòng
   function order(list, pick) {
     const p = list.find(m => m.id === pick);
@@ -3119,7 +3122,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
         else {
           url = url || await b64(im);
           r = await chat(m, [{ type: 'image_url', image_url: { url } }, { type: 'text', text: READ_PROMPT(whichOf(note)) }],
-            { signal: o.signal, idle: READ_MS, total: READ_MS, maxTokens: 12000, onThinking: () => o.stage(`${m.name} đang đọc ảnh đề bài (đang nghĩ)`) });
+            { signal: o.signal, idle: READ_MS, total: READ_MS, maxTokens: m.maxTokens || 12000, onThinking: () => o.stage(`${m.name} đang đọc ảnh đề bài (đang nghĩ)`) });
         }
         const text = tidy(r.text);
         if (text.length < 25 || !/[a-zà-ỹ]{3}/i.test(text)) throw { skip: 'không đọc ra đề' };
