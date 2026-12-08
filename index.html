@@ -336,18 +336,18 @@ ol.howList{list-style:none;margin:0;padding:0}
       <summary><span>Cài đặt AI tổng hợp <span class="gstate" id="tohState"></span></span></summary>
       <div class="mbody">
         <p class="gnote">Mỗi AI làm một việc: một AI chuyên đọc ảnh chép lại đề, rồi trang tự chuyển đề sang AI giỏi lập kế hoạch để vẽ hình và tự sửa. AI nào lỗi, hết lượt hay quá chậm thì trang tự chuyển sang AI dự phòng, bạn không phải bấm gì. Chưa có khoá vẫn chạy được nhưng chậm và kém hơn.</p>
-        <label class="lab" for="tohOr">Khoá OpenRouter: cho AI đọc ảnh</label>
+        <label class="lab" for="tohOr">Khoá OpenRouter: cho Nemotron vẽ hình (miễn phí)</label>
         <p class="gnote">Miễn phí, không cần nạp tiền: vào <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → Create Key). Khoá này dùng chung với Kimi qua OpenRouter.</p>
         <div class="grow"><input id="tohOr" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá OpenRouter (sk-or-…) vào đây"><button class="btn pri" id="bTohOr">Lưu</button></div>
-        <label class="lab" for="tohPk">Khoá Pollinations: cho AI lập kế hoạch DeepSeek</label>
-        <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí được hồi khoảng 0,01 pollen mỗi giờ. Đọc một ảnh tốn khoảng 0,001 pollen; một lần vẽ tốn khoảng 0,01 nhưng cần có sẵn khoảng 0,02 pollen, nên khoảng 1–2 giờ vẽ được một lần bằng DeepSeek. Lúc chưa đủ, trang tự dùng AI dự phòng: Gemini nếu đã có khoá, không thì Nemotron (miễn phí, chậm hơn).</p>
+        <label class="lab" for="tohPk">Khoá Pollinations: cho DeepSeek đọc ảnh</label>
+        <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí hồi 0,01 pollen mỗi giờ, tối đa 0,01: đủ đọc khoảng 10 ảnh mỗi giờ (mỗi ảnh khoảng 0,001), nhưng không đủ để DeepSeek vẽ (cần có sẵn khoảng 0,02). Vì vậy việc vẽ do Gemini (nếu đã có khoá ở mục Gemini) hoặc Nemotron làm. Nếu nạp thêm pollen, chọn DeepSeek ở ô “AI lập kế hoạch và vẽ” để vẽ nhanh hơn.</p>
         <div class="grow"><input id="tohPk" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá Pollinations vào đây"><button class="btn pri" id="bTohPk">Lưu</button></div>
         <label class="lab" for="tohRd">AI đọc ảnh</label>
         <select id="tohRd" aria-label="AI đọc ảnh"></select>
         <label class="lab" for="tohPl">AI lập kế hoạch và vẽ</label>
         <select id="tohPl" aria-label="AI lập kế hoạch và vẽ"></select>
         <p class="small" id="tohMsg"></p>
-        <p class="gnote">Nếu đã có khoá ở mục Gemini, trang dùng Gemini làm dự phòng. Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới máy chủ của AI tương ứng. Đừng lưu khoá trên máy dùng chung.</p>
+        <p class="gnote">Khoá Gemini lấy ở mục Gemini (bấm nút Gemini ở trên để dán khoá, rồi bấm lại AI tổng hợp). Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới máy chủ của AI tương ứng. Đừng lưu khoá trên máy dùng chung.</p>
         <button class="btn" id="bTohClear">Xoá hai khoá khỏi máy này</button>
       </div>
     </details>
@@ -2957,10 +2957,12 @@ window.VH_NO_WHY = true;
     { id: 'gemma', name: 'Gemma 4 26B', host: 'ovh', model: 'gemma-4-26b-a4b' },
     { id: 'gemini', name: 'Gemini', gemini: true },
   ];
+  // DeepSeek lập kế hoạch tốt nhất nhưng mỗi lần cần có sẵn khoảng 0,02 pollen, mà tài khoản Pollinations miễn phí
+  // chỉ hồi tối đa 0,01: nên mặc định để sau Gemini và Nemotron (ai nạp thêm pollen thì chọn DeepSeek trong cài đặt)
   const PLANNERS = [
-    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash' },
     { id: 'gemini', name: 'Gemini', gemini: true },
     { id: 'nemotron', name: 'Nemotron 3.5 Super', host: 'or', model: 'nvidia/nemotron-3.5-super-vl:free' },
+    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash' },
     { id: 'gptoss', name: 'GPT-OSS 20B', host: 'pfree', model: 'openai' },
   ];
   const READ_MS = 120e3, IDLE_MS = 240e3, PLAN_MS = 900e3;
@@ -3242,7 +3244,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   function fill(el, list, k) {
     el.innerHTML = '';
     const a = document.createElement('option');
-    a.value = ''; a.textContent = `Tự động: ${list[0].name.split(' ')[0]} trước, lỗi thì tự đổi AI`;
+    a.value = ''; a.textContent = 'Tự động (nên dùng): lỗi thì tự đổi AI';
     el.appendChild(a);
     for (const m of list) { const op = document.createElement('option'); op.value = m.id; op.textContent = m.name; el.appendChild(op); }
     el.value = ls.get(k);
