@@ -1291,8 +1291,16 @@ window.VH_PLAIN_POINTS = true;
       }
       case 'AreConcyclic': {
         need(4, isP);
-        const O = circum(a[0], a[1], a[2]), r = dist(O, a[0]);
-        return Math.max(...a.map(X => Math.abs(dist(X, O) - r))) / sc;
+        let e = Infinity;
+        try { const O = circum(a[0], a[1], a[2]), r = dist(O, a[0]); e = Math.max(...a.map(X => Math.abs(dist(X, O) - r))) / sc; } catch (x) { if (!(x instanceof Undef)) throw x; }
+        // AI hay viết AreConcyclic(O, A, B, C) với O là tâm, ý là "A, B, C thuộc đường tròn tâm O". Tâm không thể
+        // nằm trên chính đường tròn đó, nên một điểm cách đều mọi điểm còn lại thì hiểu theo nghĩa ấy.
+        a.forEach((K, i) => {
+          const d = a.filter((_, j) => j !== i).map(X => dist(X, K)), lo = Math.min(...d);
+          if (lo > sc * 1e-6) e = Math.min(e, (Math.max(...d) - lo) / sc);
+        });
+        if (e === Infinity) throw new Undef();
+        return e;
       }
       case 'ArePerpendicular': case 'AreParallel': {
         if (a.length !== 2) throw new GErr(`${f} cần đúng 2 đường`);
@@ -3950,6 +3958,12 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       if (mk.k === 'HET') { out.HET = true; return; }
       out[mk.k] = text.slice(mk.e, i + 1 < marks.length ? marks[i + 1].s : text.length).replace(/^\s*\n/, '').replace(/\s+$/, '');
     });
+    // GeoGebra coi tên kiểu A1, G2 là ô bảng tính nên không đặt cho đối tượng được: tự đổi thành A_1, G_2
+    // (hiện ra A₁, G₂) ở cả lệnh lẫn mục kiểm tra, để hai bên vẫn khớp tên. Không đụng phần ghi chú sau ## và lời giải thích sau |
+    const cell = s => s.replace(/\b([A-Z]+)([0-9]+)\b/g, '$1_$2');
+    const fixLines = (s, cut) => s.split('\n').map(l => { const i = l.indexOf(cut); return i < 0 ? cell(l) : cell(l.slice(0, i)) + l.slice(i); }).join('\n');
+    for (const k of ['LENH', 'LENH_SUA']) if (out[k] != null) out[k] = fixLines(out[k], '##');
+    for (const k of ['KIEM_TRA', 'KIEM_TRA_SUA']) if (out[k] != null) out[k] = fixLines(out[k], '|');
     return out;
   }
   function planItems(s) {
