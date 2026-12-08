@@ -280,6 +280,11 @@ ol.howList{list-style:none;margin:0;padding:0}
 @media (max-width:520px){.aipick .lab{flex-basis:100%}}
 .small.gerr{color:var(--red)}
 .aitabw .small{margin:2px 0 6px}
+.kblk .kdone{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--soft);color:var(--blue);font-weight:600;font-size:15px}
+.kblk .kdone .btn{min-height:36px;padding:0 12px;font-size:14px}
+.kblk.done .kdone{display:flex}
+.kblk.done .kform{display:none}
+.kform{display:grid;gap:6px}
 .aitab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 0}
 .aitab th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mute);padding:4px 6px;border-bottom:1px solid var(--rule)}
 .aitab td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -346,12 +351,22 @@ ol.howList{list-style:none;margin:0;padding:0}
       <summary><span>Cài đặt AI tổng hợp <span class="gstate" id="tohState"></span></span></summary>
       <div class="mbody">
         <p class="gnote">Mỗi AI làm một việc: một AI chuyên đọc ảnh chép lại đề, rồi trang tự chuyển đề sang AI giỏi lập kế hoạch để vẽ hình và tự sửa. AI nào lỗi, hết lượt hay quá chậm thì trang tự chuyển sang AI dự phòng, bạn không phải bấm gì. Chưa có khoá vẫn chạy được nhưng chậm và kém hơn.</p>
-        <label class="lab" for="tohOr">Khoá OpenRouter: cho Nemotron vẽ hình (miễn phí)</label>
-        <p class="gnote">Miễn phí, không cần nạp tiền: vào <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → Create Key). Khoá này dùng chung với Kimi qua OpenRouter.</p>
-        <div class="grow"><input id="tohOr" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá OpenRouter (sk-or-…) vào đây"><button class="btn pri" id="bTohOr">Lưu</button></div>
-        <label class="lab" for="tohPk">Khoá Pollinations: cho DeepSeek đọc ảnh</label>
-        <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí hồi 0,01 pollen mỗi giờ, tối đa 0,01: đủ đọc khoảng 10 ảnh mỗi giờ (mỗi ảnh khoảng 0,001), nhưng không đủ để DeepSeek vẽ (cần có sẵn khoảng 0,02). Vì vậy việc vẽ do Gemini (nếu đã có khoá ở mục Gemini) hoặc Nemotron làm. Nếu nạp thêm pollen, chọn DeepSeek ở ô “AI lập kế hoạch và vẽ” để vẽ nhanh hơn.</p>
-        <div class="grow"><input id="tohPk" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá Pollinations vào đây"><button class="btn pri" id="bTohPk">Lưu</button></div>
+        <div class="kblk" id="tohOrBlk">
+          <div class="kdone"><span>✓ Đã có khoá OpenRouter</span><button class="btn kchg" type="button">Đổi khoá</button></div>
+          <div class="kform">
+            <label class="lab" for="tohOr">Khoá OpenRouter: cho Nemotron vẽ hình (miễn phí)</label>
+            <p class="gnote">Miễn phí, không cần nạp tiền: vào <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → Create Key). Khoá này dùng chung với Kimi qua OpenRouter.</p>
+            <div class="grow"><input id="tohOr" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá OpenRouter (sk-or-…) vào đây"><button class="btn pri" id="bTohOr">Lưu</button></div>
+          </div>
+        </div>
+        <div class="kblk" id="tohPkBlk">
+          <div class="kdone"><span>✓ Đã có khoá Pollinations</span><button class="btn kchg" type="button">Đổi khoá</button></div>
+          <div class="kform">
+            <label class="lab" for="tohPk">Khoá Pollinations: cho DeepSeek đọc ảnh</label>
+            <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí hồi 0,01 pollen mỗi giờ, tối đa 0,01: đủ đọc khoảng 10 ảnh mỗi giờ (mỗi ảnh khoảng 0,001), nhưng không đủ để DeepSeek vẽ (cần có sẵn khoảng 0,02). Vì vậy việc vẽ do Gemini (nếu đã có khoá ở mục Gemini) hoặc Nemotron làm. Nếu nạp thêm pollen, chọn DeepSeek ở ô “AI lập kế hoạch và vẽ” để vẽ nhanh hơn.</p>
+            <div class="grow"><input id="tohPk" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá Pollinations vào đây"><button class="btn pri" id="bTohPk">Lưu</button></div>
+          </div>
+        </div>
         <label class="lab" for="tohRd">AI đọc ảnh</label>
         <select id="tohRd" aria-label="AI đọc ảnh"></select>
         <label class="lab" for="tohPl">AI lập kế hoạch và vẽ</label>
@@ -2583,7 +2598,7 @@ window.VH_NO_WHY = true;
         if (e && e.name === 'AbortError') throw fail('cancelled', '');
         throw fail('network', netMsg('gọi Gemini'));
       }
-      if (res.status !== 503 || attempt >= 2) break;
+      if (res.status !== 503 || attempt >= (opts.retries != null ? opts.retries : 2)) break; // AI tổng hợp tự lo việc thử lại
       await wait(4000 * (attempt + 1));
     }
     if (!res.ok) throw await apiError(res);
@@ -3095,16 +3110,80 @@ window.VH_NO_WHY = true;
     return { text, truncated: finish === 'length' };
   }
 
-  // Gemini (nếu người dùng đã có khoá ở mục Gemini) dùng làm dự phòng, qua chính hàm gọi Gemini của trang
+  // Gemini (khoá lấy ở mục Gemini), gọi qua chính hàm gọi Gemini của trang; không để nó tự chờ thử lại khi quá tải
+  // vì trang tự lo: chuyển ngay sang AI dự phòng và thử lại Gemini ở nền (xem chain)
   async function viaGemini(prompt, images, o) {
     try {
-      const r = await gem().fn(prompt, { images, signal: o.signal, onText: o.onText ? ({ text }) => o.onText(text) : undefined });
+      const r = await gem().fn(prompt, { images, signal: o.signal, retries: 0, onText: o.onText ? ({ text }) => o.onText(text) : undefined });
       return { text: r.text, truncated: r.truncated };
     } catch (e) {
       if (e && e.code === 'cancelled') throw e;
       console.warn('AI tổng hợp: Gemini lỗi', e);
-      throw { skip: e && e.code === 'rate_limited' ? 'hết lượt lúc này' : e && e.code === 'bad_key' ? 'khoá không đúng' : 'lỗi' };
+      const vi = String((e && e.vi) || '');
+      // quá tải, máy chủ bận, mất kết nối, hết lượt theo phút: một lát sau có thể được; hạn mức bằng 0 thì không
+      const busy = !!e && (e.code === 'upstream_error' || e.code === 'network' || (e.code === 'rate_limited' && !/hạn mức bằng 0/.test(vi)));
+      throw { busy, skip: e && e.code === 'rate_limited' ? 'hết lượt lúc này' : e && e.code === 'bad_key' ? 'khoá không đúng' : busy ? 'quá tải' : 'lỗi' };
     }
+  }
+
+  // Thử lần lượt các AI trong danh sách. Riêng Gemini (nhanh, chuẩn nhưng hay quá tải): báo bận thì vừa chuyển
+  // sang AI dự phòng, vừa thử lại Gemini ở nền. Bên nào xong trước thì dùng bên đó, bên kia dừng lại.
+  // tryOne(m, signal, live) trả về {text, truncated}; live = được hiện chữ đang viết lên trang.
+  const GEM_RETRY = [4, 6, 10, 15], GEM_WAIT_MS = 360e3;
+  const link = outer => { const c = new AbortController(); if (outer) { if (outer.aborted) c.abort(); else outer.addEventListener('abort', () => c.abort(), { once: true }); } return c; };
+  async function chain(list, tryOne, o, log, verb) {
+    let bg = null; // Gemini đang thử lại ở nền: {ctl, win: Promise<{r, sec}|null>}
+    const stopBg = () => { if (bg) { bg.ctl.abort(); bg = null; } o.gemBusy = false; };
+    const t00 = Date.now();
+    const geminiAgain = m => {
+      const ctl = link(o.signal);
+      const win = (async () => {
+        for (let i = 0; Date.now() - t00 < GEM_WAIT_MS; i++) {
+          try { await wait(GEM_RETRY[Math.min(i, GEM_RETRY.length - 1)] * 1000, ctl.signal); } catch (e) { return null; }
+          try { return { r: await tryOne(m, ctl.signal, false), sec: Math.round((Date.now() - t00) / 1000) }; } catch (e) {
+            if (ctl.signal.aborted || !(e && e.busy)) return null;
+          }
+        }
+        return null;
+      })();
+      return { ctl, win };
+    };
+    const useGemini = x => {
+      runLog.push(`Gemini hết bận, ${verb} xong trước (${x.sec} giây)`);
+      if (o.onText) o.onText(x.r.text); // hiện bản của Gemini thay cho bản AI dự phòng đang viết dở
+      return x.r;
+    };
+    try {
+      for (const m of list) {
+        if (m.gemini && bg) continue;
+        o.stage(`${m.name} đang ${verb}`);
+        const ctl = link(o.signal), t0 = Date.now();
+        const fg = tryOne(m, ctl.signal, true).then(r => ({ r }), e => ({ e }));
+        const first = bg ? await Promise.race([fg, bg.win.then(x => (x ? { gem: x } : fg))]) : await fg;
+        if (first.gem) { ctl.abort(); return useGemini(first.gem); }
+        if (first.r) {
+          runLog.push(`${m.name} ${verb} (${Math.round((Date.now() - t0) / 1000)} giây)${bg ? ', xong trước Gemini' : ''}`);
+          return first.r;
+        }
+        const e = first.e;
+        if (e && e.code === 'cancelled') throw e;
+        const why = (e && e.skip) || 'lỗi';
+        log.push(`${m.name}: ${why}`);
+        if (m.gemini && e && e.busy) { bg = geminiAgain(m); o.gemBusy = true; runLog.push('Gemini quá tải, vẫn thử lại ở nền'); continue; }
+        tire(m, why);
+        runLog.push(`${m.name} ${why}`);
+        await wait(300, o.signal);
+      }
+      // hết AI dự phòng mà Gemini vẫn đang thử lại: chờ nó
+      if (bg) {
+        o.stage('Các AI khác không được');
+        const x = await bg.win;
+        if (o.signal && o.signal.aborted) throw fail('cancelled', '');
+        if (x) return useGemini(x);
+        runLog.push('Gemini vẫn quá tải');
+      }
+      return null;
+    } finally { stopBg(); }
   }
 
   // ---------------- 1) Đọc ảnh ----------------
@@ -3126,30 +3205,20 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   async function readOnce(im, note, skipIds, o, log) {
     const list = order(READERS, ls.get(RD_K)).filter(m => !skipIds.includes(m.id));
     let url = null;
-    for (const m of list) {
-      o.stage(`${m.name} đang đọc ảnh đề bài`);
-      const t0 = Date.now();
-      try {
-        let r;
-        if (m.gemini) r = await viaGemini(READ_PROMPT(whichOf(note)), [im], { signal: o.signal });
-        else {
-          url = url || await b64(im);
-          r = await chat(m, [{ type: 'image_url', image_url: { url } }, { type: 'text', text: READ_PROMPT(whichOf(note)) }],
-            { signal: o.signal, idle: READ_MS, total: READ_MS, maxTokens: m.maxTokens || 12000, onThinking: () => o.stage(`${m.name} đang đọc ảnh đề bài (đang nghĩ)`) });
-        }
-        const text = tidy(r.text);
-        if (text.length < 25 || !/[a-zà-ỹ]{3}/i.test(text)) throw { skip: 'không đọc ra đề' };
-        const sec = Math.round((Date.now() - t0) / 1000);
-        runLog.push(`${m.name} đọc ảnh (${sec} giây)`);
-        return { by: m, text, sec };
-      } catch (e) {
-        if (e && e.code === 'cancelled') throw e;
-        const why = (e && e.skip) || 'lỗi';
-        tire(m, why);
-        log.push(`${m.name}: ${why}`); runLog.push(`${m.name} ${why}`);
+    const tryRead = async (m, signal, live) => {
+      let r;
+      if (m.gemini) r = await viaGemini(READ_PROMPT(whichOf(note)), [im], { signal });
+      else {
+        url = url || await b64(im);
+        r = await chat(m, [{ type: 'image_url', image_url: { url } }, { type: 'text', text: READ_PROMPT(whichOf(note)) }],
+          { signal, idle: READ_MS, total: READ_MS, maxTokens: m.maxTokens || 12000, onThinking: live ? () => o.stage(`${m.name} đang đọc ảnh đề bài (đang nghĩ)`) : null });
       }
-    }
-    return null;
+      const text = tidy(r.text);
+      if (text.length < 25 || !/[a-zà-ỹ]{3}/i.test(text)) throw { skip: 'không đọc ra đề' };
+      return { text, by: m };
+    };
+    const r = await chain(list, tryRead, o, log, 'đọc ảnh đề bài');
+    return r ? { by: r.by, text: r.text } : null;
   }
   // lần đầu: một AI chép đề. Lần xem lại đề (trang gửi lại ảnh): nhờ thêm một AI đọc ảnh khác chép lần nữa để đối chiếu
   async function readImage(im, again, o) {
@@ -3178,27 +3247,18 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   // ---------------- 2) Lập kế hoạch, viết lệnh, tự sửa ----------------
   async function plan(prompt, o) {
     const log = [];
-    for (const m of order(PLANNERS, ls.get(PL_K))) {
-      o.stage(`${m.name} đang lập kế hoạch dựng hình`);
-      const t0 = Date.now();
-      try {
-        const opt = { signal: o.signal, onText: o.onText, onThinking: () => o.stage(`${m.name} đang suy nghĩ`) };
-        const r = m.gemini ? await viaGemini(prompt, [], opt)
-          : await chat(m, prompt, Object.assign(opt, { idle: IDLE_MS, total: PLAN_MS, maxTokens: 32000 }));
-        // câu trả lời phải theo khuôn dạng của trang (có mục @LENH, hoặc ít nhất @PHAN_TICH giải thích vì sao không vẽ được,
-        // ví dụ ảnh không có bài người dùng chỉ định); lời lạc đề hay thông báo lỗi thì chuyển AI khác
-        // (chỉ với yêu cầu vẽ hình; câu hỏi "Tại sao vẽ như vậy?" trả lời bằng lời thường)
-        if (/@LENH/.test(prompt) && !/^[ \t*_#>]*@\s*(LENH|PHAN_TICH)\b/mi.test(r.text)) throw { skip: 'trả lời sai khuôn dạng' };
-        runLog.push(`${m.name} ${o.fresh ? 'lập kế hoạch và vẽ' : 'sửa hình'} (${Math.round((Date.now() - t0) / 1000)} giây)`);
-        return r;
-      } catch (e) {
-        if (e && e.code === 'cancelled') throw e;
-        const why = (e && e.skip) || 'lỗi';
-        tire(m, why);
-        log.push(`${m.name}: ${why}`); runLog.push(`${m.name} ${why}`);
-        await wait(300, o.signal);
-      }
-    }
+    const tryPlan = async (m, signal, live) => {
+      const opt = { signal, onText: live ? o.onText : null, onThinking: live ? () => o.stage(`${m.name} đang suy nghĩ`) : null };
+      const r = m.gemini ? await viaGemini(prompt, [], opt)
+        : await chat(m, prompt, Object.assign(opt, { idle: IDLE_MS, total: PLAN_MS, maxTokens: 32000 }));
+      // câu trả lời phải theo khuôn dạng của trang (có mục @LENH, hoặc ít nhất @PHAN_TICH giải thích vì sao không vẽ được,
+      // ví dụ ảnh không có bài người dùng chỉ định); lời lạc đề hay thông báo lỗi thì chuyển AI khác
+      // (chỉ với yêu cầu vẽ hình; câu hỏi "Tại sao vẽ như vậy?" trả lời bằng lời thường)
+      if (/@LENH/.test(prompt) && !/^[ \t*_#>]*@\s*(LENH|PHAN_TICH)\b/mi.test(r.text)) throw { skip: 'trả lời sai khuôn dạng' };
+      return r;
+    };
+    const r = await chain(order(PLANNERS, ls.get(PL_K)), tryPlan, o, log, o.fresh ? 'lập kế hoạch và vẽ' : 'sửa hình');
+    if (r) return r;
     throw fail('upstream_error', `Không AI lập kế hoạch nào trả lời được lúc này (${log.join('; ')}). Thử lại sau ít phút.`);
   }
 
@@ -3207,7 +3267,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   async function combo(prompt, opts = {}) {
     const o = {
       signal: opts.signal,
-      stage: t => { if (opts.onStage) opts.onStage(t); },
+      stage: t => { if (opts.onStage) opts.onStage(t + (o.gemBusy ? ' · Gemini quá tải, vẫn đang thử lại' : '')); },
       onText: opts.onText ? text => opts.onText({ text }) : null,
     };
     // yêu cầu đọc đề mới (không phải sửa, xem lại đề hay chỉnh hình): bắt đầu nhật kí mới
@@ -3290,22 +3350,35 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   async function check(url, k, name) {
     try {
       const res = await fetch(url, { headers: { Authorization: 'Bearer ' + ls.get(k) } });
-      if (res.status === 401 || res.status === 403) return note(`Khoá ${name} không đúng hoặc đã bị xoá. Dán lại khoá.`, true);
+      if (res.status === 401 || res.status === 403) { note(`Khoá ${name} không đúng hoặc đã bị xoá. Dán lại khoá.`, true); return false; }
       note(`Đã lưu khoá ${name}.`);
     } catch (e) { note(`Đã lưu khoá ${name} (chưa kiểm tra được vì mạng).`); }
+    return true;
   }
   function saver(inp, btn, k, url, name) {
     btn.onclick = async () => {
       const v = inp.value.trim();
       if (!v) return inp.focus();
       ls.set(k, v); showState();
-      await check(url, k, name);
+      if (!(await check(url, k, name))) return;
+      editing.delete(k); showKeys();
+      if (ls.get(OR_K) && ls.get(PK_K)) setTimeout(() => { box.open = false; }, 1200);
+      else { const other = k === OR_K ? inPk : inOr; other.focus(); }
     };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
   }
   saver(inOr, $('#bTohOr'), OR_K, 'https://openrouter.ai/api/v1/key', 'OpenRouter');
   saver(inPk, $('#bTohPk'), PK_K, 'https://gen.pollinations.ai/account/profile', 'Pollinations');
-  $('#bTohClear').onclick = () => { ls.set(OR_K, ''); ls.set(PK_K, ''); showState(); note('Đã xoá hai khoá khỏi trình duyệt này.'); };
+  $('#bTohClear').onclick = () => { ls.set(OR_K, ''); ls.set(PK_K, ''); showState(); showKeys(); note('Đã xoá hai khoá khỏi trình duyệt này.'); };
+  // khoá đã lưu: chỉ hiện một dòng "✓ Đã có khoá …" với nút Đổi khoá, cho gọn
+  const editing = new Set();
+  function showKeys() {
+    for (const [k, blk] of [[OR_K, $('#tohOrBlk')], [PK_K, $('#tohPkBlk')]]) blk.classList.toggle('done', !!ls.get(k) && !editing.has(k));
+  }
+  for (const [k, blk, inp] of [[OR_K, $('#tohOrBlk'), inOr], [PK_K, $('#tohPkBlk'), inPk]]) {
+    blk.querySelector('.kchg').onclick = () => { editing.add(k); showKeys(); inp.focus(); inp.select(); };
+  }
+  showKeys();
   fill(sRd, READERS, RD_K); fill(sPl, PLANNERS, PL_K);
   box.addEventListener('toggle', () => { if (box.open) showState(); });
   showState();
