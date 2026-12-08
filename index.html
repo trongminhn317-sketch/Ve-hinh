@@ -350,7 +350,7 @@ ol.howList{list-style:none;margin:0;padding:0}
     <details class="manual gem" id="tohSet" hidden>
       <summary><span>Cài đặt AI tổng hợp <span class="gstate" id="tohState"></span></span></summary>
       <div class="mbody">
-        <p class="gnote">Mỗi AI làm một việc: một AI chuyên đọc ảnh chép lại đề, rồi trang tự chuyển đề sang AI giỏi lập kế hoạch để vẽ hình và tự sửa. AI nào lỗi, hết lượt hay quá chậm thì trang tự chuyển sang AI dự phòng, bạn không phải bấm gì. Chưa có khoá vẫn chạy được nhưng chậm và kém hơn.</p>
+        <p class="gnote">Mỗi AI làm một việc: một AI chuyên đọc ảnh chép lại đề, rồi trang tự chuyển đề sang AI giỏi lập kế hoạch để vẽ hình và tự sửa. Để Tự động thì AI nào lỗi, hết lượt hay quá chậm trang sẽ tự chuyển sang AI dự phòng; chọn hẳn một AI thì trang chỉ dùng AI đó. Chưa có khoá vẫn chạy được nhưng chậm và kém hơn.</p>
         <div class="kblk" id="tohOrBlk">
           <div class="kdone"><span>✓ Đã có khoá OpenRouter</span><button class="btn kchg" type="button">Đổi khoá</button></div>
           <div class="kform">
@@ -3001,10 +3001,14 @@ window.VH_NO_WHY = true;
   const rest = new Map(); // AI ở một vai -> lúc được dùng lại
   const resting = m => (rest.get(m) || 0) > Date.now();
   const tire = (m, why) => { if (/hết lượt|hết số dư|quá tải|quá chậm/.test(why)) rest.set(m, Date.now() + (/hết số dư/.test(why) ? 3600e3 : 300e3)); };
-  // AI người dùng chọn đứng đầu, các AI còn lại xếp sau làm dự phòng
+  // Tự động: xếp hàng các AI có khoá, AI vừa lỗi xuống cuối. Người dùng chọn một AI cụ thể: chỉ dùng đúng AI đó.
   function order(list, pick) {
     const p = list.find(m => m.id === pick);
-    const l = (p ? [p, ...list.filter(m => m !== p)] : list).filter(ready);
+    if (p) {
+      if (!ready(p)) throw fail('no_key', `Đang chọn ${p.name} nhưng chưa có ${needOf(p)}. Mở “Cài đặt AI tổng hợp” để dán khoá, hoặc chọn Tự động.`);
+      return Object.assign([p], { fixed: true });
+    }
+    const l = list.filter(ready);
     return l.filter(m => !resting(m)).concat(l.filter(resting));
   }
   const b64 = blob => new Promise((res, rej) => {
@@ -3048,17 +3052,19 @@ window.VH_NO_WHY = true;
       try {
         res = await fetch(h.url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
       } catch (e) {
-        throw { skip: why || (ctl.signal.aborted ? '' : 'không kết nối được') };
+        throw { skip: why || (ctl.signal.aborted ? '' : 'không kết nối được'), busy: !why };
       }
       if (!res.ok) {
         let j = null, raw = '';
         try { raw = await res.text(); j = JSON.parse(raw); } catch (e) { /* không phải JSON */ }
         const er = (j && j.error) || {};
-        throw { skip: reason(res.status, (typeof er === 'string' ? er : er.message) || raw.slice(0, 200)) };
+        const why2 = reason(res.status, (typeof er === 'string' ? er : er.message) || raw.slice(0, 200));
+        // quá tải / hết lượt theo phút thì thử lại được; hết số dư hay hết lượt trong ngày thì không
+        throw { skip: why2, busy: (res.status === 408 || res.status === 429 || res.status >= 500) && !/số dư/.test(why2) && !/per.?day|daily|quota/i.test(raw) };
       }
       kick();
       const eat = j => {
-        if (j.error) throw { skip: reason(Number(j.error.code) || 0, j.error.message) };
+        if (j.error) { const c0 = Number(j.error.code) || 0, w = reason(c0, j.error.message); throw { skip: w, busy: (c0 === 429 || c0 >= 500) && !/số dư/.test(w) && !/per.?day|daily|quota/i.test(j.error.message || '') }; }
         const c = j.choices && j.choices[0];
         if (!c) return;
         if (c.finish_reason) finish = c.finish_reason;
@@ -3096,7 +3102,7 @@ window.VH_NO_WHY = true;
       }
     } catch (e) {
       if (o.signal && o.signal.aborted) throw fail('cancelled', '');
-      if (e && e.skip !== undefined) throw { skip: e.skip || why || 'bị ngắt giữa chừng' };
+      if (e && e.skip !== undefined) throw { skip: e.skip || why || 'bị ngắt giữa chừng', busy: !!e.busy && !why };
       if (e && e.name === 'AbortError') throw { skip: why || 'bị ngắt giữa chừng' };
       throw { skip: why || 'bị ngắt giữa chừng' };
     } finally {
@@ -3132,55 +3138,65 @@ window.VH_NO_WHY = true;
   const GEM_RETRY = [4, 6, 10, 15], GEM_WAIT_MS = 360e3;
   const link = outer => { const c = new AbortController(); if (outer) { if (outer.aborted) c.abort(); else outer.addEventListener('abort', () => c.abort(), { once: true }); } return c; };
   async function chain(list, tryOne, o, log, verb) {
-    let bg = null; // Gemini đang thử lại ở nền: {ctl, win: Promise<{r, sec}|null>}
-    const stopBg = () => { if (bg) { bg.ctl.abort(); bg = null; } o.gemBusy = false; };
+    let bg = null; // AI đang thử lại ở nền (Gemini, hoặc AI người dùng chọn cố định): {ctl, win: Promise<{r, sec}|null>, m}
+    const stopBg = () => { if (bg) { bg.ctl.abort(); bg = null; } o.busyNote = ''; };
     const t00 = Date.now();
-    const geminiAgain = m => {
-      const ctl = link(o.signal);
+    // thử lại một AI đang bận: ở nền khi có AI dự phòng chạy song song (Tự động), hoặc ngay trên trang khi chỉ dùng AI đó
+    const again = m => {
+      const ctl = link(o.signal), t1 = Date.now();
       const win = (async () => {
-        for (let i = 0; Date.now() - t00 < GEM_WAIT_MS; i++) {
+        for (let i = 0; Date.now() - t1 < GEM_WAIT_MS; i++) {
           try { await wait(GEM_RETRY[Math.min(i, GEM_RETRY.length - 1)] * 1000, ctl.signal); } catch (e) { return null; }
-          try { return { r: await tryOne(m, ctl.signal, false), sec: Math.round((Date.now() - t00) / 1000) }; } catch (e) {
+          if (list.fixed) o.stage(`${m.name} đang ${verb} (thử lại lần ${i + 1})`);
+          try { return { r: await tryOne(m, ctl.signal, !!list.fixed), sec: Math.round((Date.now() - t00) / 1000) }; } catch (e) {
             if (ctl.signal.aborted || !(e && e.busy)) return null;
           }
         }
         return null;
       })();
-      return { ctl, win };
+      return { ctl, win, m };
     };
-    const useGemini = x => {
-      runLog.push(`Gemini hết bận, ${verb} xong trước (${x.sec} giây)`);
-      if (o.onText) o.onText(x.r.text); // hiện bản của Gemini thay cho bản AI dự phòng đang viết dở
+    const useBg = x => {
+      runLog.push(`${bg.m.name} hết bận, ${verb}${list.fixed ? '' : ' xong trước'} (${x.sec} giây)`);
+      if (o.onText) o.onText(x.r.text); // hiện bản này thay cho bản AI dự phòng đang viết dở
       return x.r;
     };
     try {
       for (const m of list) {
-        if (m.gemini && bg) continue;
+        if (bg && m === bg.m) continue;
         o.stage(`${m.name} đang ${verb}`);
         const ctl = link(o.signal), t0 = Date.now();
         const fg = tryOne(m, ctl.signal, true).then(r => ({ r }), e => ({ e }));
         const first = bg ? await Promise.race([fg, bg.win.then(x => (x ? { gem: x } : fg))]) : await fg;
-        if (first.gem) { ctl.abort(); return useGemini(first.gem); }
+        if (first.gem) { ctl.abort(); return useBg(first.gem); }
         if (first.r) {
-          runLog.push(`${m.name} ${verb} (${Math.round((Date.now() - t0) / 1000)} giây)${bg ? ', xong trước Gemini' : ''}`);
+          runLog.push(`${m.name} ${verb} (${Math.round((Date.now() - t0) / 1000)} giây)${bg ? `, xong trước ${bg.m.name}` : ''}`);
           return first.r;
         }
         const e = first.e;
         if (e && e.code === 'cancelled') throw e;
         const why = (e && e.skip) || 'lỗi';
         log.push(`${m.name}: ${why}`);
-        if (m.gemini && e && e.busy) { bg = geminiAgain(m); o.gemBusy = true; runLog.push('Gemini quá tải, vẫn thử lại ở nền'); continue; }
+        // Gemini bận ở chế độ Tự động, hoặc AI người dùng chọn cố định bận: thử lại (ở nền nếu còn AI dự phòng chạy song song)
+        if (e && e.busy && !bg && (m.gemini || list.fixed)) {
+          bg = again(m);
+          if (!list.fixed) o.busyNote = `${m.name} quá tải, vẫn đang thử lại`;
+          runLog.push(`${m.name} ${why}, ${list.fixed ? 'đang thử lại' : 'vẫn thử lại ở nền'}`);
+          continue;
+        }
         tire(m, why);
         runLog.push(`${m.name} ${why}`);
         await wait(300, o.signal);
       }
-      // hết AI dự phòng mà Gemini vẫn đang thử lại: chờ nó
+      // hết AI dự phòng (hoặc chỉ dùng một AI) mà AI kia vẫn đang thử lại: chờ nó
       if (bg) {
-        o.stage('Các AI khác không được');
+        o.busyNote = '';
+        if (!list.fixed) o.stage(`Các AI khác không được, đang chờ ${bg.m.name}`);
+        else o.stage(`${bg.m.name} đang bận, trang chờ rồi thử lại`);
         const x = await bg.win;
         if (o.signal && o.signal.aborted) throw fail('cancelled', '');
-        if (x) return useGemini(x);
-        runLog.push('Gemini vẫn quá tải');
+        if (x) return useBg(x);
+        runLog.push(`${bg.m.name} vẫn bận`);
       }
       return null;
     } finally { stopBg(); }
@@ -3203,7 +3219,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   }
   const cache = new Map(); // ảnh + ghi chú -> [{by, text, sec}]
   async function readOnce(im, note, skipIds, o, log) {
-    const list = order(READERS, ls.get(RD_K)).filter(m => !skipIds.includes(m.id));
+    const all = order(READERS, ls.get(RD_K)), list = Object.assign(all.filter(m => !skipIds.includes(m.id)), { fixed: all.fixed });
     let url = null;
     const tryRead = async (m, signal, live) => {
       let r;
@@ -3222,14 +3238,18 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   }
   // lần đầu: một AI chép đề. Lần xem lại đề (trang gửi lại ảnh): nhờ thêm một AI đọc ảnh khác chép lần nữa để đối chiếu
   async function readImage(im, again, o) {
-    const note = (($('#note') || {}).value || '').trim(), k = (await sigOf(im)) + '|' + note;
+    const note = (($('#note') || {}).value || '').trim(), k = (await sigOf(im)) + '|' + note + '|' + ls.get(RD_K);
     let got = cache.get(k) || [];
     const log = [];
     if (!got.length || (again && got.length < 2)) {
       const r = await readOnce(im, note, got.map(g => g.by.id), o, log);
       if (r) { got = got.concat(r); cache.set(k, got); }
     }
-    if (!got.length) throw fail('upstream_error', `Không AI nào đọc được ảnh lúc này (${log.join('; ')}). Thử lại sau ít phút, hoặc gõ đề bài vào ô chữ rồi bấm lại.`);
+    if (!got.length) {
+      const pick = READERS.find(m => m.id === ls.get(RD_K));
+      if (pick) throw fail('upstream_error', `${pick.name} không đọc được ảnh lúc này (${log.join('; ').replace(/^[^:]*: /, '')}). Thử lại sau, chọn Tự động ở ô “AI đọc ảnh”, hoặc gõ đề bài vào ô chữ.`);
+      throw fail('upstream_error', `Không AI nào đọc được ảnh lúc này (${log.join('; ')}). Thử lại sau ít phút, hoặc gõ đề bài vào ô chữ rồi bấm lại.`);
+    }
     return got;
   }
   // đưa đề đã chép vào yêu cầu gửi AI lập kế hoạch (AI này không nhìn ảnh)
@@ -3257,8 +3277,10 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
       if (/@LENH/.test(prompt) && !/^[ \t*_#>]*@\s*(LENH|PHAN_TICH)\b/mi.test(r.text)) throw { skip: 'trả lời sai khuôn dạng' };
       return r;
     };
-    const r = await chain(order(PLANNERS, ls.get(PL_K)), tryPlan, o, log, o.fresh ? 'lập kế hoạch và vẽ' : 'sửa hình');
+    const list = order(PLANNERS, ls.get(PL_K));
+    const r = await chain(list, tryPlan, o, log, o.fresh ? 'lập kế hoạch và vẽ' : 'sửa hình');
     if (r) return r;
+    if (list.fixed) throw fail('upstream_error', `${list[0].name} không lập kế hoạch được lúc này (${log.join('; ').replace(/^[^:]*: /, '')}). Thử lại sau, hoặc chọn Tự động ở ô “AI lập kế hoạch và vẽ” để trang tự đổi AI.`);
     throw fail('upstream_error', `Không AI lập kế hoạch nào trả lời được lúc này (${log.join('; ')}). Thử lại sau ít phút.`);
   }
 
@@ -3267,7 +3289,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   async function combo(prompt, opts = {}) {
     const o = {
       signal: opts.signal,
-      stage: t => { if (opts.onStage) opts.onStage(t + (o.gemBusy ? ' · Gemini quá tải, vẫn đang thử lại' : '')); },
+      stage: t => { if (opts.onStage) opts.onStage(t + (o.busyNote ? ' · ' + o.busyNote : '')); },
       onText: opts.onText ? text => opts.onText({ text }) : null,
     };
     // yêu cầu đọc đề mới (không phải sửa, xem lại đề hay chỉnh hình): bắt đầu nhật kí mới
@@ -3326,7 +3348,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
     const head = el.id === 'tohRd' ? 'Chép đúng' : 'Vẽ đúng';
     box.innerHTML = `<table class="aitab"><thead><tr><th>AI</th><th>${head}</th><th>Thời gian</th></tr></thead><tbody>`
       + list.map(m => `<tr data-id="${m.id}" class="${m.id === el.value ? 'on' : ''}${ready(m) ? '' : ' off'}"><td>${escH(m.name)}<small>${escH([needOf(m), m.x].filter(Boolean).join(' · '))}</small></td><td>${escH(m.ok)}</td><td>${escH(m.t || '–')}</td></tr>`).join('')
-      + `</tbody></table><p class="small">${TAB_NOTE[el.id]} Bấm vào một dòng để dùng AI đó trước; bấm lại để về Tự động.</p>`;
+      + `</tbody></table><p class="small">${TAB_NOTE[el.id]} Bấm vào một dòng để chỉ dùng AI đó; bấm lại để về Tự động.</p>`;
   }
   function showLast() {
     if (runLog.length) note('Lần vừa rồi: ' + runLog.join(' → ') + '.');
@@ -3339,12 +3361,12 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   function fill(el, list, k) {
     el.innerHTML = '';
     const a = document.createElement('option');
-    a.value = ''; a.textContent = 'Tự động (nên dùng): lỗi thì tự đổi AI';
+    a.value = ''; a.textContent = 'Tự động: lỗi thì tự đổi AI (nên dùng)';
     el.appendChild(a);
     for (const m of list) { const op = document.createElement('option'); op.value = m.id; op.textContent = m.name; el.appendChild(op); }
     el.value = ls.get(k);
     if (el.value !== ls.get(k)) el.value = '';
-    el.onchange = () => { ls.set(k, el.value); table(el, list); note(el.value ? 'AI này được dùng trước; lỗi hay hết lượt thì trang vẫn tự chuyển sang AI khác.' : ''); };
+    el.onchange = () => { ls.set(k, el.value); table(el, list); note(el.value ? 'Chỉ dùng AI này, không tự đổi sang AI khác (bận thì trang chờ và thử lại). Muốn trang tự đổi AI khi lỗi thì chọn Tự động.' : 'Tự động: AI nào lỗi, hết lượt hay quá chậm thì trang tự chuyển sang AI khác.'); };
   }
   // kiểm tra khoá vừa lưu bằng một yêu cầu nhỏ, không tốn lượt
   async function check(url, k, name) {
