@@ -1243,12 +1243,36 @@ window.VH_NO_WHY = true;
     const C = { objs: [], map: new Map(), errors: [], text: String(text) };
     parseScript(text).forEach(ln => addObj(C, ln));
     markRoles(C);
+    markTwins(C);
     return C;
   }
   function recompute(C) {
     for (const o of C.objs) {
       if (o.err) continue;
       try { o.val = compute(o, C.map); } catch (e) { o.val = null; }
+    }
+    markTwins(C);
+  }
+  // Hai điểm có tên nằm trùng một chỗ (thường là điểm phụ để định hướng, ví dụ U trên đường tròn trùng giao điểm M
+  // của cát tuyến KU): chỉ ghi một tên. Ưu tiên tên có trong đề bài, rồi điểm dựng ra, rồi điểm định nghĩa trước.
+  let PROB_PTS = null; // các chữ hoa là tên điểm trong đề (từ "KMQ" lấy K, M, Q); null = chưa biết đề
+  function setProblem(t) {
+    const set = new Set();
+    for (const w of String(t || '').match(/[A-Z][A-Z']*(?![\p{Ll}])/gu) || []) for (const ch of w.replace(/'/g, '')) set.add(ch);
+    PROB_PTS = set.size ? set : null;
+  }
+  function markTwins(C) {
+    const pts = C.objs.filter(o => o.type === 'point' && !o.err && o.val && Number.isFinite(o.val.x) && !(o.opts && (o.opts.hide || o.opts.nolabel)));
+    for (const o of pts) o.twin = false;
+    if (pts.length < 2) return;
+    const tol = figSize(C) * 1e-6;
+    const rank = o => (PROB_PTS && !PROB_PTS.has(o.name[0]) ? 2 : 0) + (o.kind === 'dep' ? 0 : 1);
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const a = pts[i], b = pts[j];
+        if (a.twin || b.twin || Math.hypot(a.val.x - b.val.x, a.val.y - b.val.y) > tol) continue;
+        (rank(b) < rank(a) ? a : b).twin = true;
+      }
     }
   }
   function dragTo(C, o, W) {
@@ -1260,6 +1284,61 @@ window.VH_NO_WHY = true;
   function restore(C, snap) {
     for (const [n, x, y, t] of snap) { const o = C.map.get(n); if (o) { o.x = x; o.y = y; o.param = t; } }
     recompute(C);
+  }
+  // Tự dàn lại hình khi AI chọn vị trí ban đầu làm các điểm dính vào nhau (ví dụ cát tuyến gần sát tiếp tuyến):
+  // chỉ dời các điểm "bất kỳ" chạy trên đường tròn / đường thẳng, trong một khoảng vừa phải quanh chỗ AI đặt,
+  // nên mọi quan hệ của đề vẫn đúng (hình dựng động). Điểm tự do (định hình dạng chính của đề) giữ nguyên.
+  // Trả về true nếu đã dời.
+  function layoutScore(C, pts) {
+    let m = Infinity;
+    for (const o of C.objs) if (!o.err && o.type && o.val === null) return -1; // có đối tượng không xác định
+    const sc = figSize(C);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i].val;
+      if (!a || !Number.isFinite(a.x)) return -1;
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j].val;
+        if (!b || !Number.isFinite(b.x)) return -1;
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > sc * 1e-6) m = Math.min(m, d); // hai điểm trùng hẳn (điểm phụ trùng điểm đề) không tính
+      }
+    }
+    return m === Infinity ? 1 : m / sc;
+  }
+  function tidyLayout(C, opt = {}) {
+    const GOOD = opt.good || 0.04;
+    // không dời đỉnh của hình chính (tam giác ABC nội tiếp…): đổi hình dạng có thể làm sai điều đề cho (tam giác nhọn, AB < AC…)
+    const keep = new Set();
+    for (const o of C.objs) if (o.main && o.ast && o.ast.args) for (const a of o.ast.args) if (a && a.k === 'ref') keep.add(a.name);
+    const movers = C.objs.filter(o => !o.err && o.val && o.kind === 'path' && o.pathVal && !keep.has(o.name));
+    if (!movers.length) return false;
+    const pts = C.objs.filter(o => o.type === 'point' && !o.err && o.val && !(o.opts && o.opts.hide) && !o.twin);
+    const s0 = layoutScore(C, pts);
+    if (s0 < 0 || s0 >= GOOD) return false;
+    const snap = snapshot(C), rnd = rng(opt.seed || 7331);
+    let best = null, bestS = s0;
+    for (let k = 0; k < (opt.samples || 400); k++) {
+      const amp = k < 200 ? 0.6 : 1.2; // thử dời gần trước, xa hơn sau
+      for (const [n, , , t] of snap) {
+        const o = C.map.get(n);
+        if (!movers.includes(o)) continue;
+        const pv = o.pathVal, d = rnd() * 2 - 1;
+        if (isL(pv)) {
+          let u = t + d * amp * 0.4;
+          if (pv.k === 'seg') u = clamp(u, 0.08, 0.92); else if (pv.k === 'ray') u = Math.max(0.05, u);
+          o.param = u;
+        } else o.param = t + d * amp;
+      }
+      recompute(C);
+      const sc = layoutScore(C, pts);
+      // nhỉnh hơn mức "dễ nhìn" là đủ; giữa các cách đủ tốt, chọn cách dời ít
+      if (sc > bestS + 1e-9 && (bestS < GOOD * 1.6 || k < 200)) { bestS = sc; best = snapshot(C); }
+      if (bestS >= GOOD * 1.6 && k >= 200) break;
+    }
+    C.tidy = { from: s0, to: bestS };
+    if (best && bestS > s0 * 1.4 && bestS > GOOD * 0.8) { restore(C, best); return true; }
+    restore(C, snap);
+    return false;
   }
   // ghi toạ độ hiện tại của điểm tự do / điểm trên đường vào văn bản lệnh
   function syncText(C) {
@@ -1721,7 +1800,7 @@ window.VH_NO_WHY = true;
     const s = { show: !op.hide, label: false, role: 'line', thick: THIN, dash: false, alpha: 0, size: 4, ticks: 0, main: false };
     if (S.opacity) s.opacity = S.opacity; // độ đục nét (0–255); không ghi là 255
     if (t === 'point') {
-      s.label = !op.nolabel;
+      s.label = !op.nolabel && !o.twin;
       s.size = o.kind === 'dep' ? S.pt[1] : S.pt[0];
       s.role = flatPts() || o.kind === 'dep' ? 'pt' : o.kind === 'free' ? 'pfree' : 'ppath';
     } else if (t === 'numeric' || t === 'vector') {
@@ -2520,7 +2599,7 @@ window.VH_NO_WHY = true;
   const toGgb = (C, v) => zip([{ name: 'geogebra.xml', data: toGgbXml(C, v) }, { name: 'geogebra_defaults2d.xml', data: defaultsXml() }]);
   const toGgbInZip = (C, v, base) => zip([{ name: base + '.ggb', data: toGgb(C, v) }]);
 
-  root.Geo = { checkFig, placeLabels, drawSteps, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
+  root.Geo = { setProblem, tidyLayout, checkFig, placeLabels, drawSteps, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
     toCommands, parse, pr, fmt, CMD_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -3451,7 +3530,9 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   const RULES = `QUY TẮC DỰNG HÌNH ĐỘNG
 - Chỉ vài điểm tự do (thường 2–4), viết bằng toạ độ số, ví dụ A = (0, 0). Mọi đối tượng khác PHẢI định nghĩa bằng lệnh từ các đối tượng đã có, để khi kéo điểm tự do mọi quan hệ của đề (thuộc, vuông góc, song song, trung điểm, tiếp tuyến, giao điểm…) vẫn đúng. Tuyệt đối không ghi toạ độ tính sẵn cho điểm phụ thuộc.
 - Điểm chạy trên một đường (điểm bất kỳ trên đường tròn, trên nửa đường tròn, trên đoạn…): X = Point(đường) ## at(x, y), với at là vị trí ban đầu gần đúng.
-- Chọn toạ độ ban đầu thoả MỌI điều kiện của đề (tam giác nhọn, AB < AC, M nằm ngoài đường tròn…), hình cân đối, dễ nhìn, toạ độ trong khoảng -10..10, bán kính khoảng 3–5. Tránh trường hợp đặc biệt đề không nói (tam giác cân, vuông, ba điểm thẳng hàng, điểm trùng).
+- Chọn toạ độ ban đầu thoả MỌI điều kiện của đề (tam giác nhọn, AB < AC, M nằm ngoài đường tròn…), hình cân đối, dễ nhìn, toạ độ trong khoảng -10..10, bán kính khoảng 3–5. Tránh trường hợp đặc biệt đề không nói (tam giác cân, vuông, ba điểm thẳng hàng, điểm trùng). Các đường không được gần trùng nhau, các điểm cách nhau rõ ràng: cát tuyến phải cắt đường tròn rõ (hai giao điểm cách xa nhau, không sát tiếp tuyến), hai cát tuyến tách hẳn nhau.
+- CÁT TUYẾN hay DÂY BẤT KỲ qua một điểm cho trước: lấy luôn điểm của đề làm điểm chạy trên đường tròn (M = Point(c) ## at(…)) rồi dựng giao điểm thứ hai (Q = Reflect(M, PerpendicularLine(O, Line(K, M)))). KHÔNG tạo thêm điểm phụ có tên nằm trùng chỗ với một điểm của đề.
+- KẾT LUẬN ĐỒNG QUY, THẲNG HÀNG, ĐI QUA ĐIỂM CỐ ĐỊNH: vẽ các đường đó bằng Line (hoặc đoạn đủ dài) và dựng luôn giao điểm của chúng (tên chưa dùng, ví dụ S = Intersect(Line(E, F), Line(M, N))) để nhìn hình thấy ngay điều cần chứng minh.
 - Đề cho số đo cụ thể thì dựng đúng số đo đó (Circle(A, 6), Rotate(B, 60°, A)…).
 - Ràng buộc thường gặp:
   • Tam giác vuông tại A: A, B tự do; C = Point(PerpendicularLine(A, Line(A, B))) ## at(..)
@@ -3972,11 +4053,17 @@ s9 = Segment(H, D)`,
   const viewRect = () => ({ xmin: V.cx - W / 2 / V.s, xmax: V.cx + W / 2 / V.s, ymin: V.cy - H / 2 / V.s, ymax: V.cy + H / 2 / V.s, axes: state.axes });
 
   // ---------------- Lệnh, kế hoạch, lỗi ----------------
-  function setCommands(text, { fitView = true, base = true, edit = false } = {}) {
+  function setCommands(text, { fitView = true, base = true, edit = false, tidy = false } = {}) {
     state.text = text;
     if (base) state.baseText = text;
     if (cmdBox.value !== text) cmdBox.value = text;
+    G.setProblem(state.problem);
     state.cons = G.build(text);
+    // hình mới của AI mà các điểm dính sát nhau: tự dời các điểm chạy trên đường cho thoáng, ghi lại vào lệnh
+    if (tidy && G.tidyLayout(state.cons)) {
+      text = G.syncText(state.cons);
+      state.text = text; state.baseText = text; cmdBox.value = text;
+    }
     if (!edit) { state.undo = []; labelPrev.clear(); draw.picks = []; draw.sel = null; renderDraw(); }
     if (fitView) fit();
     render();
@@ -4231,6 +4318,8 @@ s9 = Segment(H, D)`,
   }
   function renderPlan() {
     $('#prob').textContent = state.problem || 'Chưa có đề bài.';
+    G.setProblem(state.problem);
+    if (state.cons) G.recompute(state.cons);
     if (fnameProblem !== null && fnameProblem !== state.problem) { $('#fname').value = ''; fnameProblem = null; }
     $('#ana').textContent = state.analysis || '';
     $('#plan').innerHTML = state.plan.map(p => `<li>${esc(p)}</li>`).join('');
@@ -5065,7 +5154,8 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   }
   async function toJpeg(blob, maxSide) {
     let bmp;
-    try { bmp = await createImageBitmap(blob); } catch (e) { bmp = await loadImg(blob); }
+    // xoay ảnh theo cờ EXIF của máy ảnh (ảnh điện thoại thường lưu nằm ngang kèm cờ "xoay 90°"; nhiều AI bỏ qua cờ này)
+    try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { bmp = await loadImg(blob); }
     const k = Math.min(1, (maxSide || 1e9) / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -5075,7 +5165,8 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   async function setImage(file) {
     if (!file || !/^image\//.test(file.type || 'image/')) return status('err', 'Hãy chọn một file ảnh.');
     let blob = file;
-    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+    // ảnh JPEG (ảnh chụp) luôn được vẽ lại cho đúng chiều và gọn kích thước; PNG/WebP/GIF (ảnh chụp màn hình) giữ nguyên
+    if (!/^image\/(png|webp|gif)$/.test(file.type)) {
       try { blob = await toJpeg(file, 2400); } catch (e) { return status('err', 'Không đọc được định dạng ảnh này. Hãy chọn ảnh JPG hoặc PNG.'); }
     }
     state.image = blob;
@@ -5194,7 +5285,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     renderPlan();
     const cmds = sec.LENH != null ? cleanCmds(sec.LENH) : '';
     if (!cmds) { status('err', `${label}: ${AI} không đưa ra lệnh dựng hình. Xem phần Phân tích, hoặc ghi rõ hơn rồi thử lại.`); return false; }
-    setCommands(cmds);
+    setCommands(cmds, { tidy: true });
     return true;
   }
   // sau khi lỗi/dừng giữa chừng: bỏ hình vẽ dở, dựng lại từ lệnh đã có
