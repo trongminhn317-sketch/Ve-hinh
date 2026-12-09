@@ -161,6 +161,17 @@ textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:v
 .kbtn[aria-pressed=true]{border-color:var(--blue);background:var(--soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600}
 .kbtn:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .kdesc{margin:8px 0 0;font-size:13.5px;color:var(--mute);min-height:1.5em}
+.maubox{margin:10px 18px 0;padding:10px 14px 12px;border:1px solid var(--rule);border-radius:14px;background:var(--card)}
+.maubox[hidden]{display:none}
+.mauh{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.maulist{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:5px}
+.maulist[hidden]{display:none}
+.maulist li{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.4}
+.maulist i{flex:none;width:22px;height:5px;border-radius:3px;margin-top:8px}
+.maunote{margin:0 0 8px;font-size:13.5px;color:var(--mute)}
+.maunote[hidden]{display:none}
+#bMau{min-height:38px;font-size:14px}
+[data-kieu=ai] .legend .lwi{display:none}
 @media(max-width:600px){.klist{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -18px;padding:2px 18px 4px;scrollbar-width:none}.klist::-webkit-scrollbar{display:none}.kbtn{flex:none;scroll-snap-align:start}}
 .legend .lw{display:inline-block;width:20px;height:0;border-top:var(--lw-line,1.2px) var(--lw-ls,solid) var(--g-line);margin-right:7px;vertical-align:3px}.legend .lw.bold{border-top:var(--lw-main,2.4px) solid var(--g-main);vertical-align:2px}
 .fname{display:flex;align-items:center;gap:10px;padding:14px 18px 0;font-size:14px;font-weight:500;color:var(--mute)}
@@ -459,6 +470,12 @@ ol.howList{list-style:none;margin:0;padding:0}
       <span class="lwi"><b class="lw bold"></b>Hình chính</span>
       <span class="lwi"><b class="lw"></b>Đường phụ</span>
       <span id="count"></span>
+    </div>
+    <div class="maubox" id="mauBox" hidden>
+      <p class="mauh">Chú thích màu</p>
+      <ul class="maulist" id="mauList"></ul>
+      <p class="maunote" id="mauNote"></p>
+      <button class="btn" id="bMau" type="button">Nhờ AI tô màu hình này</button>
     </div>
     <div class="ask" id="fixAsk" hidden aria-live="polite">
       <p class="askT" id="askT"></p>
@@ -1152,13 +1169,18 @@ window.VH_NO_WHY = true;
 
   // ---------- văn bản lệnh ----------
   const OPT_WORDS = ['main', 'hide', 'aux', 'dash', 'hl', 'label', 'nolabel', 'fill'];
+  const hexRgb = h => { if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
   function parseOpts(s) {
     const o = {};
     const at = s.match(/at\s*\(\s*(-?[\d.]+)\s*[,;]\s*(-?[\d.]+)\s*\)/i);
     if (at) o.at = { x: +at[1], y: +at[2] };
     s.replace(/at\s*\([^)]*\)/gi, ' ').toLowerCase().split(/[\s,;]+/).forEach(w => {
       const t = w.match(/^tick([123])$/);
+      // màu và độ dày nét do AI chọn (chỉ dùng ở kiểu "Màu do AI chọn"): #1f3a93 hoặc #13a, w1…w10
+      const hx = w.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/), wt = w.match(/^w(\d{1,2})$/);
       if (t) o.ticks = +t[1];
+      else if (hx) o.color = hexRgb(hx[1]);
+      else if (wt) o.w = Math.max(1, Math.min(10, +wt[1]));
       else if (OPT_WORDS.includes(w)) o[w] = true;
     });
     return o;
@@ -1765,6 +1787,9 @@ window.VH_NO_WHY = true;
     // điểm tự do và điểm trên đường xanh (21, 101, 192) cỡ 5, điểm dựng ra xám cỡ 4; không đánh dấu góc vuông
     ggb: { col: { pt: [110, 109, 115], pfree: [21, 101, 192], ppath: [21, 101, 192], main: [110, 109, 115], line: [110, 109, 115], circ: [110, 109, 115], mark: [110, 109, 115], add: [110, 109, 115] },
       th: { main: 5, line: 5, circ: 5, mark: 4 }, pt: [5, 4], marks: false, flat: false, keepPtColor: true, noMain: true, opacity: 204 },
+    // màu do AI chọn: AI ghi màu cho từng đối tượng sau ## (ví dụ ## main #1f3a93); đối tượng không ghi màu thì như sách,
+    // mọi điểm một màu (điểm nào AI tô thì theo màu AI)
+    ai: { col: Object.assign({}, COL, { pfree: COL.pt, ppath: COL.pt }), th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [PT_FREE, PT_DEP], marks: true, flat: true, ai: true },
     sepia: { col: mono([74, 52, 40], [66, 45, 34], [120, 92, 74], [120, 92, 74], [120, 92, 74], [150, 126, 110]), th: { main: BOLD, line: THIN, circ: THIN, mark: THIN }, pt: [4, 3], marks: true, flat: true },
   };
   const STYLE_IDS = Object.keys(STYLES);
@@ -1830,8 +1855,15 @@ window.VH_NO_WHY = true;
       else if (S.dashLines && s.role === 'line') s.dash = true;
     }
     s.color = S.col[s.role];
+    // kiểu màu do AI chọn: màu, độ dày AI ghi cho đối tượng này (cc: màu riêng, để trang tô đúng màu)
+    if (S.ai && t !== 'numeric' && t !== 'vector') {
+      if (op.color) { s.color = op.color.slice(); s.cc = op.color.slice(); }
+      if (op.w && t !== 'point' && t !== 'angle') s.thick = op.w;
+    }
     return s;
   }
+  // hình có màu do AI chọn chưa (ít nhất một đối tượng hiện ra có ghi màu)
+  const hasAiColors = C => !!C && C.objs.some(o => o.opts && o.opts.color && !o.opts.hide);
   const plainStyleOf = styleOf;
 
   // ---------- cách vẽ tay: trên giấy (thước, compa, ê-ke) và trên GeoGebra (công cụ) ----------
@@ -2612,7 +2644,7 @@ window.VH_NO_WHY = true;
   const toGgb = (C, v) => zip([{ name: 'geogebra.xml', data: toGgbXml(C, v) }, { name: 'geogebra_defaults2d.xml', data: defaultsXml() }]);
   const toGgbInZip = (C, v, base) => zip([{ name: base + '.ggb', data: toGgb(C, v) }]);
 
-  root.Geo = { setProblem, tidyLayout, checkFig, placeLabels, drawSteps, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
+  root.Geo = { hasAiColors, setProblem, tidyLayout, checkFig, placeLabels, drawSteps, figSize, evalIn, build, recompute, dragTo, snapshot, restore, syncText, styleOf, plainStyleOf, setStyle, getStyle, styleDef, STYLE_IDS, toGgbXml, toGgb, toGgbInZip, toExecute,
     toCommands, parse, pr, fmt, CMD_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -3719,7 +3751,18 @@ KL: Distance(A, H)^2 = Distance(H, B) * Distance(H, C) | AH² = HB.HC
 
   // Kiểu "đơn giản": thay hai quy tắc về nét đậm và dấu góc vuông bằng lời dặn chỉ vẽ đúng những gì đề nêu
   const PLAIN_RULE = `- KIỂU VẼ ĐƠN GIẢN (người dùng đã chọn): vẽ như một người tự vẽ hình theo đề. Chỉ dựng đúng các điểm, đoạn, đường, đường tròn mà đề bài nêu (kể cả những đường cần có để thấy giao điểm, chân đường vuông góc, tiếp điểm mà đề nhắc tới). KHÔNG nối thêm đoạn hay kẻ thêm đường phụ mà đề không nói tới, KHÔNG đánh dấu góc (không viết dòng Angle nào chỉ để trang trí), KHÔNG ghi ## main. Đường chỉ dùng để dựng mà đề không nói tới thì thêm ## hide. Các ví dụ bên dưới vẽ theo kiểu sách: với kiểu đơn giản hãy bỏ ## main và các dòng Angle đánh dấu góc vuông.`;
+  // Kiểu "màu do AI chọn": AI tự chọn màu cho từng đối tượng, ghi sau ## và chú thích ở mục @MAU
+  const COLOR_RULE = `MÀU (người dùng chọn kiểu hình “Màu do AI chọn”): bạn tự chọn màu cho hình để học sinh nhìn là hiểu.
+- Ghi màu sau ## bằng mã #RRGGBB, cùng chỗ với tuỳ chọn khác, ví dụ  s1 = Segment(A, B) ## main #1F3A93  hoặc  H = ClosestPoint(Line(B, C), A) ## #C0392B. Có thể thêm độ dày nét w1–w8 khi cần nhấn mạnh (mặc định: hình chính 4, đường khác 2), ví dụ ## #C0392B w3.
+- Mỗi màu một ý nghĩa: hình chính đề cho một màu đậm; đường tròn chính một màu; đường kẻ thêm của từng câu a, b, c một màu riêng nếu khác nhau; những gì tạo nên điều cần chứng minh (đoạn bằng nhau, điểm thẳng hàng, đồng quy, góc vuông của câu đó) tô cùng màu với câu đó để nhìn là thấy. Dấu góc vuông tô cùng màu với đường tạo ra nó. Điểm thường để mặc định; chỉ tô điểm quan trọng (giao điểm, điểm cần chứng minh).
+- Dùng 3–5 màu trầm, rõ trên nền trắng và khi in đen trắng vẫn phân biệt được, ví dụ #1F3A93 xanh đậm, #C0392B đỏ gạch, #1E8449 xanh lá đậm, #D35400 cam đất, #7D3C98 tím, #5D6D7E xám xanh. Không dùng màu nhạt (vàng, xanh nõn chuối, hồng nhạt) hay màu chói. Đối tượng ## hide không cần màu; đối tượng không ghi màu giữ màu xám đậm mặc định.
+- Viết thêm mục @MAU ngay trước @KIEM_TRA: mỗi màu đã dùng một dòng  #RRGGBB | ý nghĩa ngắn  (ví dụ  #C0392B | câu b: đường cao AH và góc vuông tại H). Trang hiện mục này thành chú thích màu dưới hình.
+- Khi sửa lỗi hay chỉnh hình: giữ màu đã có, đối tượng mới chọn màu hợp ý nghĩa, viết lại mục @MAU nếu thêm hay đổi màu.`;
   function rules() {
+    if (G.getStyle() === 'ai') {
+      return RULES.split('\n').map(l => l.startsWith('- GÓC VUÔNG') ? l.replace('không tô màu, ', '') : l).join('\n')
+        .replace('Không dùng tuỳ chọn nào khác.', '#RRGGBB = màu, w1–w8 = độ dày nét (theo mục MÀU dưới đây). Không dùng tuỳ chọn nào khác.') + '\n\n' + COLOR_RULE;
+    }
     if (G.getStyle() !== 'plain') return RULES;
     const out = [];
     for (const l of RULES.split('\n')) {
@@ -3728,6 +3771,10 @@ KL: Distance(A, H)^2 = Distance(H, B) * Distance(H, C) | AH² = HB.HC
     }
     return out.join('\n');
   }
+  // khuôn dạng trả lời; kiểu màu do AI chọn thì có thêm mục @MAU (chú thích màu) trước @KIEM_TRA
+  const fmtText = () => G.getStyle() !== 'ai' ? FORMAT
+    : FORMAT.replace('\n@KIEM_TRA\n<các điều', '\n@MAU\n<mỗi màu đã dùng một dòng:  #RRGGBB | ý nghĩa ngắn>\n@KIEM_TRA\n<các điều')
+      .replace('\nVÍ DỤ (chỉ minh hoạ khuôn dạng):', '\nVÍ DỤ (chỉ minh hoạ khuôn dạng; ví dụ chưa có màu, còn bạn PHẢI ghi màu và mục @MAU như mục MÀU):');
   function mainPrompt(note, hasImage) {
     return `Bạn là giáo viên Toán giỏi hình học phẳng và thành thạo GeoGebra.
 ${hasImage === 'maybe' ? 'Nếu có ảnh đính kèm thì đó là đề bài hình học (có thể chụp từ sách, vở hoặc màn hình); nếu không có ảnh thì đề bài nằm ở cuối tin nhắn này.' : hasImage ? 'Ảnh đính kèm là một đề bài hình học (có thể chụp từ sách, vở hoặc màn hình).' : 'Đề bài hình học nằm ở cuối tin nhắn này.'}
@@ -3741,7 +3788,7 @@ ${rules()}
 
 ${CHECK_RULES}
 
-${FORMAT}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}`;
+${fmtText()}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}`;
   }
   const numbered = t => t.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
   const CK = { GT: 'GT', KL: 'KL', SAI: 'SAI', CO_LE: 'CO_LE' };
@@ -3859,6 +3906,32 @@ Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào k
 <đề xuất sửa: @DE_SUA, và @LENH_SUA, @KIEM_TRA_SUA nếu hình theo đề sửa khác hình hiện tại>
 @HET`;
   }
+  function colorPrompt(again) {
+    return `Bạn là giáo viên Toán thành thạo GeoGebra. Dưới đây là đề bài và danh sách lệnh dựng hình động đã dựng xong (tập con cú pháp GeoGebra). Người dùng chọn kiểu hình “Màu do AI chọn”: hãy ${again ? 'chọn một bộ màu KHÁC bộ màu đang có (đổi cách phân màu hoặc đổi tông màu)' : 'chọn màu'} cho hình. KHÔNG đổi, thêm hay bớt lệnh nào: chỉ thêm mã màu (và độ dày nét nếu cần) vào sau ## của các dòng cần tô.
+
+${COLOR_RULE}
+
+ĐỀ BÀI:
+${state.problem || '(không có)'}
+
+KẾ HOẠCH:
+${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n') || '(không có)'}
+
+DANH SÁCH LỆNH HIỆN TẠI:
+${state.text}
+
+MỤC KIỂM TRA HIỆN TẠI:
+${checksText()}
+
+Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào khác:
+@LENH
+<TOÀN BỘ danh sách lệnh, giữ nguyên từng dòng, chỉ thêm hoặc đổi mã màu sau ##>
+@MAU
+<mỗi màu đã dùng một dòng:  #RRGGBB | ý nghĩa ngắn>
+@KIEM_TRA
+<chép lại nguyên văn mục kiểm tra hiện tại>
+@HET`;
+  }
   function refinePrompt(req) {
     return `Bạn là giáo viên Toán thành thạo GeoGebra. Dưới đây là đề bài và danh sách lệnh dựng hình động hiện có (tập con cú pháp GeoGebra). Người dùng muốn chỉnh hình theo yêu cầu ở cuối. Hãy sửa hoặc thêm lệnh cho phù hợp, giữ nguyên tên các đối tượng không liên quan.
 
@@ -3906,25 +3979,33 @@ Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào k
       'Nối HD (câu c).',
     ],
     text: `O = (0, 0)
-c = Circle(O, 3)
+c = Circle(O, 3) ## #1F3A93
 M = (-7.2, 0.8)
 A = Rotate(O + Radius(c) * UnitVector(Vector(O, M)), acos(Radius(c) / Distance(O, M)), O)
 B = Reflect(A, Line(O, M))
-s1 = Segment(M, A) ## main
-s2 = Segment(M, B) ## main
-s3 = Segment(O, A)
-s4 = Segment(O, B)
-s5 = Segment(M, O)
-s6 = Segment(A, B)
-g1 = Angle(M, A, O)
-g2 = Angle(O, B, M)
-H = Intersect(Line(M, O), Line(A, B))
-g3 = Angle(A, H, M)
+s1 = Segment(M, A) ## main #1F3A93
+s2 = Segment(M, B) ## main #1F3A93
+s3 = Segment(O, A) ## #C0392B
+s4 = Segment(O, B) ## #C0392B
+s5 = Segment(M, O) ## #1E8449
+s6 = Segment(A, B) ## #1E8449
+g1 = Angle(M, A, O) ## #C0392B
+g2 = Angle(O, B, M) ## #C0392B
+H = Intersect(Line(M, O), Line(A, B)) ## #1E8449
+g3 = Angle(A, H, M) ## #1E8449
 C = Reflect(A, O)
-s7 = Segment(A, C)
-s8 = Segment(M, C)
+s7 = Segment(A, C) ## #5D6D7E
+s8 = Segment(M, C) ## #1E8449
 D = Reflect(C, PerpendicularLine(O, Line(M, C)))
-s9 = Segment(H, D)`,
+s9 = Segment(H, D) ## #D35400 w3`,
+    // chú thích màu của hình mẫu (kiểu màu do AI chọn)
+    colors: [
+      { c: [31, 58, 147], t: 'đường tròn (O) và hai tiếp tuyến MA, MB' },
+      { c: [192, 57, 43], t: 'câu a: bán kính OA, OB vuông góc với tiếp tuyến' },
+      { c: [30, 132, 73], t: 'câu b: MO cắt AB tại H, cát tuyến MC' },
+      { c: [211, 84, 0], t: 'câu c: đoạn HD' },
+      { c: [93, 109, 126], t: 'đường kính AC' },
+    ],
     checks: [
       { kind: 'GT', src: 'IsTangent(Line(M, A), c)', text: 'MA là tiếp tuyến của (O)' },
       { kind: 'GT', src: 'IsTangent(Line(M, B), c)', text: 'MB là tiếp tuyến của (O)' },
@@ -3942,7 +4023,8 @@ s9 = Segment(H, D)`,
     undo: [], image: null, ctl: null, busy: false, checks: [], result: [],
     fix: null,   // đề đã sửa khi đề gốc in sai ở giả thiết: { change, problem, text, checks }
     orig: null,   // khi đang vẽ theo đề đã sửa: hình theo đề gốc { problem, text, base, checks }
-    fixKept: false }; // người dùng đã chọn giữ nguyên đề
+    fixKept: false, // người dùng đã chọn giữ nguyên đề
+    colors: [] }; // chú thích màu do AI chọn: [{ c: [r, g, b], t: ý nghĩa }]
   const V = { cx: 0, cy: 0, s: 40 };
   const labelPrev = new Map(); // chỗ đặt tên điểm lần vẽ trước: giữ tên đứng yên khi kéo
   let pageLabels = null; // chỗ đặt tên điểm của lần vẽ gần nhất (file GeoGebra dùng lại)
@@ -3953,7 +4035,7 @@ s9 = Segment(H, D)`,
     try {
       localStorage.setItem(KEY, JSON.stringify({ problem: state.problem, analysis: state.analysis, plan: state.plan,
         text: state.text, base: state.baseText, axes: state.axes, sample: state.sample, note: $('#note').value,
-        checks: state.checks, fix: state.fix, orig: state.orig, fixKept: state.fixKept }));
+        checks: state.checks, fix: state.fix, orig: state.orig, fixKept: state.fixKept, colors: state.colors }));
     } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
   }
   function load() {
@@ -3964,6 +4046,24 @@ s9 = Segment(H, D)`,
   const toS = p => [W / 2 + (p.x - V.cx) * V.s, H / 2 - (p.y - V.cy) * V.s];
   const toW = (x, y) => ({ x: V.cx + (x - W / 2) / V.s, y: V.cy - (y - H / 2) / V.s });
   const n1 = v => Math.round(v * 10) / 10;
+  // màu riêng của một đối tượng (kiểu màu do AI chọn); chế độ tối lấy màu sáng tương ứng.
+  // data-c giữ màu gốc để ảnh PNG (nền trắng) dùng đúng màu
+  const LD = !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000, #fff)'));
+  const colorCss = c => LD ? `light-dark(rgb(${c.join(',')}), ${darkOf(c)})` : `rgb(${c.join(',')})`;
+  const own = (s, prop) => s.cc ? ` style="${prop}:${colorCss(s.cc)}" data-c="${s.cc.join(',')}" data-p="${prop}"` : '';
+  const hexOf = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  // mục @MAU: mỗi dòng  #RRGGBB | ý nghĩa
+  function mauItems(t) {
+    const out = [];
+    for (const l of String(t).split('\n')) {
+      const m = l.match(/^[\s\-•*]*#([0-9a-f]{6}|[0-9a-f]{3})\b\s*[|:=–—-]?\s*(.+)$/i);
+      if (!m) continue;
+      let h = m[1]; if (h.length === 3) h = [...h].map(c => c + c).join('');
+      const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), txt = m[2].trim().slice(0, 140);
+      if (txt && !out.some(x => x.c.join() === c.join())) out.push({ c, t: txt });
+    }
+    return out.slice(0, 8);
+  }
   const stroke = s => `stroke-width="${(s.thick * 0.6).toFixed(2)}"${s.dash ? ' stroke-dasharray="6 4"' : ''}${s.opacity && s.opacity < 255 ? ` stroke-opacity="${(s.opacity / 255).toFixed(2)}"` : ''}`;
 
   function measure() {
@@ -4014,10 +4114,10 @@ s9 = Segment(H, D)`,
     const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/), a = m ? m[1] : String(name), b = m ? m[2] : '';
     return [[...a].reduce((t, c) => t + chW(c), 0) + [...b].reduce((t, c) => t + chW(c) * 0.72, 0), b ? 15 : 11];
   }
-  function labelSvg(name, x, y, cls) {
+  function labelSvg(name, x, y, cls, extra) {
     const m = String(name).match(/^(.*?)_\{?([^}]*)\}?$/);
     const body = m ? `${esc(m[1])}<tspan dy="4" font-size="11">${esc(m[2])}</tspan>` : esc(name);
-    return `<text class="lbl${cls ? ' ' + cls : ''}" x="${n1(x)}" y="${n1(y)}" text-anchor="middle">${body}</text>`;
+    return `<text class="lbl${cls ? ' ' + cls : ''}" x="${n1(x)}" y="${n1(y)}" text-anchor="middle"${extra || ''}>${body}</text>`;
   }
   // vẽ hình thành mã SVG theo khung nhìn hiện tại (V, W, H).
   // opt.only: chỉ vẽ các đối tượng này; opt.hi: tô xanh (vừa vẽ ở bước này); opt.ghost: đường phụ đang ẩn, vẽ mờ nét đứt
@@ -4037,30 +4137,30 @@ s9 = Segment(H, D)`,
         if (opt.only && !opt.only.has(o) && !ghost) continue;
         let s = G.styleOf(o);
         const v = o.val;
-        if (ghost) s = Object.assign({}, s, { show: true, role: 'grey', dash: true, main: false, label: false, thick: Math.min(s.thick || 3, 3) });
-        else if (opt.hi && opt.hi.has(o)) s = Object.assign({}, s, { role: 'blue', thick: Math.max(s.thick || 3, 4), size: Math.max(s.size || 3, 4.5) });
-        else if (opt.mini && o.type === 'point') s = Object.assign({}, s, { role: 'pt' }); // hình nhỏ: chỉ điểm vừa vẽ mới có màu
+        if (ghost) s = Object.assign({}, s, { show: true, role: 'grey', dash: true, main: false, label: false, thick: Math.min(s.thick || 3, 3), cc: null });
+        else if (opt.hi && opt.hi.has(o)) s = Object.assign({}, s, { role: 'blue', thick: Math.max(s.thick || 3, 4), size: Math.max(s.size || 3, 4.5), cc: null });
+        else if (opt.mini && o.type === 'point') s = Object.assign({}, s, { role: 'pt', cc: null }); // hình nhỏ: chỉ điểm vừa vẽ mới có màu
         if (!s.show) continue;
         const r = s.role;
         if (o.type === 'point') {
           const [x, y] = toS(v);
           // quầng mờ chỉ có trên trang, để biết điểm nào kéo được (file GeoGebra không có)
           if (o.kind !== 'dep' && !opt.mini) pts += `<circle class="halo f-${o.kind === 'free' ? 'blue' : 'path'}" cx="${n1(x)}" cy="${n1(y)}" r="9" fill-opacity=".16"/>`;
-          pts += `<circle class="pt f-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${(s.size * 0.85).toFixed(1)}"/>`;
+          pts += `<circle class="pt f-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${(s.size * 0.85).toFixed(1)}"${own(s, 'fill')}/>`;
           const lp = s.label && lpos.get(o);
-          if (lp) lbl += labelSvg(o.name, x + lp.x, y + lp.y + (/_/.test(o.name) ? 2.5 : 5), r === 'pt' ? '' : 'c-' + r);
+          if (lp) lbl += labelSvg(o.name, x + lp.x, y + lp.y + (/_/.test(o.name) ? 2.5 : 5), r === 'pt' ? '' : 'c-' + r, own(s, 'fill'));
         } else if (v.t === 'line') {
           const c = clipLine(v);
           if (!c) continue;
           const [a, b] = c.map(toS);
-          const ln = `<line class="s-${r}" x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" ${stroke(s)} stroke-linecap="round"/>`;
+          const ln = `<line class="s-${r}" x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" ${stroke(s)} stroke-linecap="round"${own(s, 'stroke')}/>`;
           if (s.main) bold += ln; else lin += ln;
           if (s.ticks && v.k === 'seg') {
             const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
             const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
             for (let k = 0; k < s.ticks; k++) {
               const off = (k - (s.ticks - 1) / 2) * 5, px = mx + ux * off, py = my + uy * off;
-              lin += `<line class="s-${r}" x1="${n1(px - uy * 6)}" y1="${n1(py + ux * 6)}" x2="${n1(px + uy * 6)}" y2="${n1(py - ux * 6)}" stroke-width="1.6"/>`;
+              lin += `<line class="s-${r}" x1="${n1(px - uy * 6)}" y1="${n1(py + ux * 6)}" x2="${n1(px + uy * 6)}" y2="${n1(py - ux * 6)}" stroke-width="1.6"${own(s, 'stroke')}/>`;
             }
           }
           if (s.label) {
@@ -4069,7 +4169,7 @@ s9 = Segment(H, D)`,
           }
         } else if (v.t === 'circ') {
           const [x, y] = toS(v.c);
-          cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${n1(v.r * V.s)}" fill="none" ${stroke(s)}/>`;
+          cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${n1(v.r * V.s)}" fill="none" ${stroke(s)}${own(s, 'stroke')}/>`;
           if (s.label) lbl += labelSvg(o.name, x + (v.r * V.s + 12) * 0.7, y - (v.r * V.s + 12) * 0.7, 'sm');
         } else if (v.t === 'arc') {
           const S = toS({ x: v.c.x + v.r * Math.cos(v.a1), y: v.c.y + v.r * Math.sin(v.a1) });
@@ -4077,10 +4177,10 @@ s9 = Segment(H, D)`,
           const R = n1(v.r * V.s), big = v.a2 - v.a1 > Math.PI ? 1 : 0;
           if (v.a2 - v.a1 > 2 * Math.PI - 1e-9) {
             const [x, y] = toS(v.c);
-            cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${R}" fill="none" ${stroke(s)}/>`;
-          } else cur += `<path class="s-${r}" d="M${n1(S[0])} ${n1(S[1])}A${R} ${R} 0 ${big} 0 ${n1(E[0])} ${n1(E[1])}" fill="none" ${stroke(s)}/>`;
+            cur += `<circle class="s-${r}" cx="${n1(x)}" cy="${n1(y)}" r="${R}" fill="none" ${stroke(s)}${own(s, 'stroke')}/>`;
+          } else cur += `<path class="s-${r}" d="M${n1(S[0])} ${n1(S[1])}A${R} ${R} 0 ${big} 0 ${n1(E[0])} ${n1(E[1])}" fill="none" ${stroke(s)}${own(s, 'stroke')}/>`;
         } else if (v.t === 'poly') {
-          const poly = `<polygon class="s-${r}" points="${v.pts.map(p => toS(p).map(n1).join(',')).join(' ')}" fill="none" ${stroke(s)} stroke-linejoin="round"/>`;
+          const poly = `<polygon class="s-${r}" points="${v.pts.map(p => toS(p).map(n1).join(',')).join(' ')}" fill="none" ${stroke(s)} stroke-linejoin="round"${own(s, 'stroke')}/>`;
           if (s.main) bold += poly; else fill += poly;
         } else if (v.t === 'ang' && v.B) {
           let a0 = v.s, sw = v.v;
@@ -4088,10 +4188,10 @@ s9 = Segment(H, D)`,
           const [bx, by] = toS(v.B);
           if (Math.abs(sw - Math.PI / 2) < 1e-7) {
             const q = 10, u1 = [Math.cos(a0), -Math.sin(a0)], u2 = [Math.cos(a0 + sw), -Math.sin(a0 + sw)];
-            ang += `<path class="s-${r}" fill="none" stroke-width="1.2" d="M${n1(bx)} ${n1(by)}L${n1(bx + u1[0] * q)} ${n1(by + u1[1] * q)}L${n1(bx + (u1[0] + u2[0]) * q)} ${n1(by + (u1[1] + u2[1]) * q)}L${n1(bx + u2[0] * q)} ${n1(by + u2[1] * q)}Z"/>`;
+            ang += `<path class="s-${r}" fill="none" stroke-width="1.2"${own(s, 'stroke')} d="M${n1(bx)} ${n1(by)}L${n1(bx + u1[0] * q)} ${n1(by + u1[1] * q)}L${n1(bx + (u1[0] + u2[0]) * q)} ${n1(by + (u1[1] + u2[1]) * q)}L${n1(bx + u2[0] * q)} ${n1(by + u2[1] * q)}Z"/>`;
           } else {
             const q = 20, p1 = [bx + Math.cos(a0) * q, by - Math.sin(a0) * q], p2 = [bx + Math.cos(a0 + sw) * q, by - Math.sin(a0 + sw) * q];
-            ang += `<path class="s-${r}" fill="none" stroke-width="1.2" d="M${n1(bx)} ${n1(by)}L${n1(p1[0])} ${n1(p1[1])}A${q} ${q} 0 0 0 ${n1(p2[0])} ${n1(p2[1])}Z"/>`;
+            ang += `<path class="s-${r}" fill="none" stroke-width="1.2"${own(s, 'stroke')} d="M${n1(bx)} ${n1(by)}L${n1(p1[0])} ${n1(p1[1])}A${q} ${q} 0 0 0 ${n1(p2[0])} ${n1(p2[1])}Z"/>`;
           }
           if (s.label) {
             const m = a0 + sw / 2;
@@ -4157,6 +4257,7 @@ s9 = Segment(H, D)`,
     render();
     verify();
     renderErrors();
+    renderMau();
     save();
   }
   function renderErrors() {
@@ -4636,7 +4737,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   new ResizeObserver(() => { if (howData) howFig(); }).observe($('#howSvg'));
 
   function sections(text) {
-    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
+    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|MAU|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
     let m;
     while ((m = re.exec(text))) marks.push({ k: m[1].toUpperCase(), s: m.index, e: m.index + m[0].length });
     const out = {};
@@ -5161,6 +5262,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     ['ink', 'Mực xanh', 'Mực xanh: một màu xanh mực như vẽ bút bi trong vở.'],
     ['sepia', 'Mực nâu', 'Mực nâu: một màu nâu trầm như sách cũ, dịu mắt.'],
     ['color', 'Tô màu', 'Tô màu: hình chính màu xanh, đường tròn và dấu góc vuông màu đỏ, đường phụ màu xám. Hợp để giảng bài hoặc chiếu lên màn hình.'],
+    ['ai', 'Màu do AI chọn', 'Màu do AI chọn: AI tự tô màu theo ý nghĩa của từng phần (hình chính, đường tròn, đường kẻ thêm của từng câu, điều cần chứng minh) và ghi chú thích màu ngay dưới hình. File GeoGebra và ảnh tải về giữ đúng các màu này.'],
   ];
   const KIEU_MSG = {};
   KIEU.forEach(k => { KIEU_MSG[k[0]] = k[2]; });
@@ -5200,11 +5302,87 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     document.querySelectorAll('#klist [data-kieu]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kieu === n)));
     $('#kdesc').textContent = KIEU_MSG[n] || '';
     if (state.cons) render();
+    renderMau();
     if (announce) {
       const b = document.querySelector(`#klist [data-kieu="${n}"]`);
       if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // vừa chọn kiểu màu do AI chọn mà hình đang có chưa có màu: nhờ AI tô luôn (nếu trang gọi được AI)
+      if (n === 'ai' && state.cons && !state.busy && !G.hasAiColors(state.cons) && state.text.trim()) {
+        sampleP.then(sm => { if (sm && G.getStyle() === 'ai' && !state.busy && !G.hasAiColors(state.cons)) runColor(); });
+      }
     }
   }
+  // chú thích màu dưới hình (chỉ ở kiểu màu do AI chọn) và nút nhờ AI tô màu
+  function renderMau() {
+    const box = $('#mauBox');
+    if (!box) return;
+    const on = G.getStyle() === 'ai' && !!state.cons;
+    box.hidden = !on;
+    if (!on) return;
+    const has = G.hasAiColors(state.cons), list = has ? (state.colors || []) : [];
+    const ul = $('#mauList');
+    ul.innerHTML = list.map(m => `<li><i style="background:${colorCss(m.c)}"></i><span>${esc(m.t)}</span></li>`).join('');
+    ul.hidden = !list.length;
+    const note = has ? (list.length ? '' : `${AI} đã tô màu hình nhưng chưa ghi chú thích màu.`)
+      : `Hình này chưa có màu do ${AI} chọn. Bấm nút bên dưới để ${AI} tô màu (hình giữ nguyên).`;
+    $('#mauNote').textContent = note; $('#mauNote').hidden = !note;
+    const b = $('#bMau');
+    b.textContent = has ? `Nhờ ${AI} chọn bộ màu khác` : `Nhờ ${AI} tô màu hình này`;
+    b.disabled = !!state.busy;
+  }
+  // gắn màu AI chọn vào lệnh đang có, giữ nguyên mọi lệnh và tuỳ chọn khác; trả về số dòng được tô
+  const isColorTok = w => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(w) || /^w\d{1,2}$/i.test(w);
+  function colorMap(lenh) {
+    const m = new Map();
+    for (const l of String(lenh).split('\n')) {
+      const k = l.indexOf('##');
+      if (k < 0) continue;
+      const nm = (l.slice(0, k).match(/^\s*[-•]?\s*([A-Za-zͰ-Ͽ][A-Za-z0-9_'{}Ͱ-Ͽ]*)\s*:?=/) || [])[1];
+      const toks = l.slice(k + 2).trim().split(/\s+/).filter(isColorTok);
+      if (nm && toks.length) m.set(nm, toks);
+    }
+    return m;
+  }
+  function withColors(text, map) {
+    let n = 0;
+    const out = String(text).split('\n').map(l => {
+      const t = l.trim();
+      if (!t || /^(#|\/\/|@)/.test(t)) return l;
+      const k = l.indexOf('##'), body = (k < 0 ? l : l.slice(0, k)).replace(/\s+$/, '');
+      const nm = (body.match(/^\s*([^=:]+?)\s*:?=/) || [])[1];
+      const rest = (k < 0 ? '' : l.slice(k + 2)).trim().split(/\s+/).filter(w => w && !isColorTok(w));
+      const add = nm && map.get(nm.trim());
+      if (add) n++;
+      const opts = rest.concat(add || []);
+      return opts.length ? `${body} ## ${opts.join(' ')}` : body;
+    }).join('\n');
+    return { text: out, n };
+  }
+  async function runColor() {
+    if (!state.cons || !state.text.trim() || state.busy) return;
+    const again = G.hasAiColors(state.cons), prompt = colorPrompt(again);
+    if (!(await sampleP)) return external(prompt, 'yêu cầu tô màu', false);
+    busy(true, `${AI} đang chọn màu cho hình`);
+    try {
+      const { text } = await ask(prompt, {});
+      const sec = sections(text), map = colorMap(sec.LENH != null ? sec.LENH : text);
+      // tô vào lệnh đang có (kể cả lệnh gốc để nút Đặt lại vẫn giữ màu), không để AI đổi hình
+      const cur = withColors(state.text, map);
+      if (!cur.n) status('err', `${AI} chưa ghi màu nào cho hình. Bấm “Nhờ ${AI} tô màu hình này” để thử lại.`);
+      else {
+        state.colors = sec.MAU != null ? mauItems(sec.MAU) : [];
+        const base = withColors(state.baseText || state.text, map).text;
+        setCommands(cur.text, { fitView: false, base: false, edit: true });
+        state.baseText = base; save();
+        status('ok', `${AI} đã tô màu ${cur.n} đối tượng. Xem chú thích màu ngay dưới hình.`);
+      }
+    } catch (e) {
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
+    }
+    busy(false);
+    renderMau();
+  }
+  $('#bMau').onclick = runColor;
   document.body.dataset.pts = window.VH_PLAIN_POINTS ? 'plain' : '';
   $('#klist').innerHTML = KIEU.map(([id, name, desc]) => `<button type="button" class="kbtn" data-kieu="${id}" aria-pressed="false" title="${esc(desc)}">${esc(name)}</button>`).join('');
   document.querySelectorAll('#klist [data-kieu]').forEach(b => { b.onclick = () => setKieu(b.dataset.kieu, true); });
@@ -5302,7 +5480,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   let tick = 0, t0 = 0, firstText = false, thinking = false, busyLabel = '';
   function busy(on, label) {
     state.busy = on;
-    ['#bRun', '#bAsk', '#bFix', '#bApply'].forEach(s => { $(s).disabled = on; });
+    ['#bRun', '#bAsk', '#bFix', '#bApply', '#bMau'].forEach(s => { $(s).disabled = on; });
     $('#bStop').hidden = !on;
     $('#busy').classList.toggle('on', on);
     $('#fig').classList.toggle('busyon', on);
@@ -5359,6 +5537,9 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   function applyFinal(text, label, fresh) {
     clearTimeout(liveTimer); liveTimer = 0;
     const sec = sections(text);
+    // chú thích màu (kiểu màu do AI chọn); AI không ghi lại khi sửa thì giữ chú thích cũ
+    if (sec.MAU != null) state.colors = mauItems(sec.MAU);
+    else if (fresh) state.colors = [];
     // đề mới: lấy mục kiểm tra mới (có thể trống); sửa / chỉnh hình: AI không ghi lại thì giữ mục cũ
     if (sec.KIEM_TRA != null) state.checks = checkItems(sec.KIEM_TRA);
     else if (fresh) state.checks = [];
@@ -5692,6 +5873,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     const w = Math.max(40, x1 - x0), h = Math.max(40, y1 - y0);
     const cl = svg.cloneNode(true);
     cl.querySelectorAll('.halo').forEach(e => e.remove());
+    cl.querySelectorAll('[data-c]').forEach(e => e.setAttribute('style', `${e.getAttribute('data-p')}:rgb(${e.getAttribute('data-c')})`));
     ['id', 'role', 'aria-label', 'class', 'style'].forEach(a => cl.removeAttribute(a));
     cl.setAttribute('xmlns', NS);
     cl.setAttribute('viewBox', `${n1(x0)} ${n1(y0)} ${n1(w)} ${n1(h)}`);
@@ -5831,14 +6013,15 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   if (saved && saved.text && !saved.sample) {
     Object.assign(state, { problem: saved.problem || '', analysis: saved.analysis || '', plan: saved.plan || [],
       axes: !!saved.axes, sample: !!saved.sample, checks: Array.isArray(saved.checks) ? saved.checks : [],
-      fix: saved.fix && saved.fix.text ? saved.fix : null, orig: saved.fix && saved.orig && saved.orig.text ? saved.orig : null, fixKept: !!saved.fixKept });
+      fix: saved.fix && saved.fix.text ? saved.fix : null, orig: saved.fix && saved.orig && saved.orig.text ? saved.orig : null, fixKept: !!saved.fixKept,
+      colors: Array.isArray(saved.colors) ? saved.colors.filter(m => m && Array.isArray(m.c) && m.t) : [] });
     $('#note').value = saved.note || '';
     renderPlan();
     $('#bAxes').setAttribute('aria-pressed', String(state.axes));
     state.baseText = saved.base || saved.text;
     setCommands(saved.text, { base: false });
   } else {
-    Object.assign(state, { problem: SAMPLE.problem, analysis: SAMPLE.analysis, plan: SAMPLE.plan, sample: true, checks: SAMPLE.checks });
+    Object.assign(state, { problem: SAMPLE.problem, analysis: SAMPLE.analysis, plan: SAMPLE.plan, sample: true, checks: SAMPLE.checks, colors: SAMPLE.colors });
     renderPlan();
     setCommands(SAMPLE.text);
   }
