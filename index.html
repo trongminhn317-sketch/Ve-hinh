@@ -294,6 +294,18 @@ ol.howList{list-style:none;margin:0;padding:0}
 .aitab tr.on td{background:var(--soft)}
 .aitab tr.on td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
 .aitab tr.off td{opacity:.55}
+.tohck{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;font-size:14px;line-height:1.4;cursor:pointer}
+.tohck input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
+.tohask{margin:12px 0 0;padding:12px 14px;border:2px solid var(--blue);border-radius:14px;background:var(--soft);display:grid;gap:8px}
+.tohask[hidden]{display:none}
+.tohask .tk-h{margin:0;font-weight:700;font-size:16px;color:var(--blue)}
+.tohask .small{margin:0}
+.tohask textarea{width:100%;min-height:110px;font-size:16px;line-height:1.5;background:var(--card)}
+.tohask .tk-b{display:flex;flex-wrap:wrap;gap:8px}
+.tohask .tk-b .btn{flex:1 1 180px}
+.tohask .tk-b .btn[hidden]{display:none}
+.tohask details summary{cursor:pointer;font-size:14px;color:var(--blue)}
+.tohask .tk-old{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:6px 0 0;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);max-height:220px;overflow:auto}
 </style>
 </head>
 <body>
@@ -369,6 +381,7 @@ ol.howList{list-style:none;margin:0;padding:0}
         </div>
         <label class="lab" for="tohRd">AI đọc ảnh</label>
         <select id="tohRd" aria-label="AI đọc ảnh"></select>
+        <label class="tohck"><input type="checkbox" id="tohCheck" checked> Đọc ảnh xong thì cho tôi xem, sửa đề rồi mới vẽ (nên bật: AI đọc sai một chữ là vẽ sai cả hình)</label>
         <label class="lab" for="tohPl">AI lập kế hoạch và vẽ</label>
         <select id="tohPl" aria-label="AI lập kế hoạch và vẽ"></select>
         <p class="small" id="tohMsg"></p>
@@ -3040,6 +3053,9 @@ window.VH_NO_WHY = true;
   };
   // khoá OpenRouter dùng chung với Kimi qua OpenRouter (cùng một ô lưu)
   const OR_K = 'vehinh-or-key', PK_K = 'vehinh-poll-key', RD_K = 'vehinh-combo-reader', PL_K = 'vehinh-combo-planner';
+  // '0' = không dừng lại cho người dùng xem đề AI đọc được (mặc định: có dừng lại)
+  const CK_K = 'vehinh-combo-check';
+  const checkOn = () => ls.get(CK_K) !== '0';
   const HOST = {
     or: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: () => ls.get(OR_K) },
     pk: { name: 'Pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: () => ls.get(PK_K) },
@@ -3056,10 +3072,10 @@ window.VH_NO_WHY = true;
     { id: 'gemini', name: 'Gemini', gemini: true, ok: '97–100%', t: '6–32 giây', x: 'thử với Gemini 4 Hydrogen; có lần chậm tới 2,5 phút' },
     { id: 'qwen3vl', name: 'Qwen3-VL 30B', host: 'ovh', model: 'qwen3-vl-30b-a3b', ok: '95–100%', t: '2–4 giây', x: 'khoảng 1 lượt mỗi phút' },
     { id: 'omni', name: 'Nemotron 3 Nano Omni', host: 'or', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', ok: '93–100%', t: '7–44 giây' },
-    // đọc một ảnh chỉ tốn khoảng 1700 token (khoảng 0,001 pollen); Pollinations đòi có sẵn số dư đủ cho max_tokens,
-    // nên đặt giới hạn thấp để vẫn đọc được khi số dư còn ít
-    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash', maxTokens: 2500,
-      ok: '97–100%', t: '6–20 giây', x: 'tốn khoảng 0,001 pollen mỗi ảnh, cần có sẵn 0,002' },
+    // đọc một ảnh tốn khoảng 2000 token (khoảng 0,001 pollen); Pollinations đòi có sẵn số dư đủ cho max_tokens.
+    // Giữ 4000 cho chắc: ít hơn thì lần nào DeepSeek nghĩ dài sẽ bị cắt giữa chừng
+    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash', maxTokens: 4000,
+      ok: '97–100%', t: '6–20 giây', x: 'ảnh nghiêng thì đọc sai; tốn khoảng 0,001 pollen mỗi ảnh, cần có sẵn 0,003' },
     { id: 'particle', name: 'Particle-1', host: 'or', model: 'particle-ai/particle-1:free', ok: '97–100%', t: '9–19 giây', x: 'hay bị nghẽn' },
     { id: 'gemma', name: 'Gemma 4 26B', host: 'ovh', model: 'gemma-4-26b-a4b', ok: '97–100%', t: '8–15 giây' },
     { id: 'qwen38', name: 'Qwen3.8 27B', host: 'ovh', model: 'Qwen3.8-27B', ok: '88–100%', t: '3–6 giây', x: 'hay viết chữ thay kí hiệu △, ∠' },
@@ -3314,17 +3330,22 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
       if (text.length < 25 || !/[a-zà-ỹ]{3}/i.test(text)) throw { skip: 'không đọc ra đề' };
       return { text, by: m };
     };
+    const t0 = Date.now();
     const r = await chain(list, tryRead, o, log, 'đọc ảnh đề bài');
-    return r ? { by: r.by, text: r.text } : null;
+    return r ? { by: r.by, text: r.text, sec: Math.round((Date.now() - t0) / 1000) } : null;
   }
   // lần đầu: một AI chép đề. Lần xem lại đề (trang gửi lại ảnh): nhờ thêm một AI đọc ảnh khác chép lần nữa để đối chiếu
-  async function readImage(im, again, o) {
-    const note = (($('#note') || {}).value || '').trim(), k = (await sigOf(im)) + '|' + note + '|' + ls.get(RD_K);
+  const keyOf = async im => (await sigOf(im)) + '|' + (($('#note') || {}).value || '').trim() + '|' + ls.get(RD_K);
+  async function readImage(im, again, o, more) {
+    const note = (($('#note') || {}).value || '').trim(), k = await keyOf(im);
     let got = cache.get(k) || [];
+    if (got.length && got[0].checked) return got; // người dùng đã kiểm tra, sửa đề: tin đề đó, không đọc lại
     const log = [];
-    if (!got.length || (again && got.length < 2)) {
+    if (!got.length || (again && got.length < 2) || more) {
       const r = await readOnce(im, note, got.map(g => g.by.id), o, log);
       if (r) { got = got.concat(r); cache.set(k, got); }
+      // nhờ AI khác đọc lại mà không AI nào đọc được: giữ bản cũ, báo lí do
+      else if (more && got.length) got.moreFail = log.join('; ') || 'không còn AI nào khác';
     }
     if (!got.length) {
       const pick = READERS.find(m => m.id === ls.get(RD_K));
@@ -3339,10 +3360,72 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
     const p = prompt
       .replace('Ảnh đính kèm là một đề bài hình học (có thể chụp từ sách, vở hoặc màn hình).', 'Đề bài hình học được chép lại từ ảnh người dùng chụp (sách, vở hoặc màn hình), nằm ở cuối tin nhắn này.')
       .replace(' (ảnh đề bài được đính kèm lại: đọc lại thật kỹ từng chữ, tên điểm của câu a, b, c…)', ' (đối chiếu với đề chép từ ảnh ở cuối tin nhắn: đọc kỹ từng chữ, tên điểm của câu a, b, c…)');
+    if (got[0] && got[0].checked) {
+      return `${p}\n\nẢnh đề bài không gửi kèm: một AI đọc ảnh đã chép lại đề và người dùng đã kiểm tra, sửa lại cho đúng với ảnh. Dùng đúng đề này, chép nguyên văn vào @DE_BAI.\nĐỀ BÀI CHÉP TỪ ẢNH (người dùng đã kiểm tra):\n${got[0].text}`;
+    }
     const head = two
       ? 'Ảnh đề bài không gửi kèm. Hai AI đọc ảnh khác nhau đã chép lại đề ở dưới; chỗ hai bản khác nhau thì chọn cách đọc hợp lí về hình học.'
       : 'Ảnh đề bài không gửi kèm: một AI đọc ảnh đã chép lại đề ở dưới, có thể sai vài chữ hoặc kí hiệu; chỗ nào vô lí về hình học thì hiểu theo cách hợp lí nhất và nói rõ trong @PHAN_TICH.';
     return `${p}\n\n${head}\n` + got.map((g, i) => `ĐỀ BÀI CHÉP TỪ ẢNH${two ? ` (bản ${i + 1})` : ''}:\n${g.text}`).join('\n\n');
+  }
+
+  // Dừng lại cho người dùng xem đề AI vừa chép: sửa được ngay trong ô, rồi bấm vẽ (hoặc nhờ AI khác đọc lại).
+  // Trả về {text} khi người dùng đồng ý, {again: true} khi muốn đọc lại; bấm Dừng thì báo huỷ.
+  function askUser(got, o, canMore) {
+    const r = got[got.length - 1];
+    let el = $('#tohAsk');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'tohAsk'; el.className = 'tohask'; el.hidden = true;
+      el.innerHTML = '<p class="tk-h">Đề AI đọc được từ ảnh</p><p class="small" id="tohAskBy"></p>'
+        + '<textarea id="tohAskTx" rows="6" spellcheck="false" aria-label="Đề AI đọc được, sửa được"></textarea>'
+        + '<details id="tohAskOld" hidden><summary></summary><div class="tk-old"></div></details>'
+        + '<p class="small">So với ảnh ở trên. Chữ, tên điểm, kí hiệu nào sai thì sửa thẳng trong ô rồi bấm “Đúng rồi, vẽ hình”.</p>'
+        + '<div class="tk-b"><button class="btn pri" id="tohAskGo">Đúng rồi, vẽ hình</button><button class="btn" id="tohAskRe">Nhờ AI khác đọc lại</button></div>';
+      const at = $('#status');
+      at.parentNode.insertBefore(el, at);
+    }
+    const tx = $('#tohAskTx'), go = $('#tohAskGo'), re = $('#tohAskRe');
+    const fixedPick = !!READERS.find(m => m.id === ls.get(RD_K));
+    $('#tohAskBy').textContent = `${r.by.name} đọc trong ${r.sec != null ? r.sec + ' giây' : 'lúc trước'}.`
+      + (got.moreFail ? ` Không nhờ được AI khác đọc lại (${got.moreFail}).` : '')
+      + (fixedPick ? ' Đang chọn chỉ dùng AI này nên không đổi AI đọc lại được.' : '');
+    const old = $('#tohAskOld'), prev = got.slice(0, -1);
+    old.hidden = !prev.length;
+    if (prev.length) {
+      old.querySelector('summary').textContent = `Xem bản ${prev.map(g => g.by.name).join(', ')} đọc trước đó`;
+      old.querySelector('.tk-old').textContent = prev.map(g => `${g.by.name}:\n${g.text}`).join('\n\n');
+    }
+    tx.value = r.text;
+    tx.rows = Math.min(14, Math.max(4, Math.ceil(r.text.length / 60) + r.text.split('\n').length));
+    re.hidden = !canMore;
+    el.hidden = false;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    o.stage('Chờ bạn kiểm tra đề AI vừa đọc');
+    return new Promise((res, rej) => {
+      const done = () => { el.hidden = true; go.onclick = re.onclick = null; if (o.signal) o.signal.removeEventListener('abort', stop); };
+      const stop = () => { done(); rej(fail('cancelled', '')); };
+      if (o.signal) { if (o.signal.aborted) return stop(); o.signal.addEventListener('abort', stop, { once: true }); }
+      go.onclick = () => { const t = tx.value.trim(); if (!t) { tx.focus(); return; } done(); res({ text: t }); };
+      re.onclick = () => { done(); res({ again: true }); };
+    });
+  }
+  // đọc ảnh rồi (nếu bật) đưa đề cho người dùng kiểm tra; đề đã kiểm tra được nhớ lại cho các lần xem lại, sửa hình sau đó
+  async function readChecked(im, again, o) {
+    let got = await readImage(im, again, o);
+    if (!checkOn() || (got[0] && got[0].checked)) return got;
+    for (;;) {
+      const last = got[got.length - 1];
+      const fixed = !!READERS.find(m => m.id === ls.get(RD_K));
+      const others = READERS.filter(m => ready(m) && !got.some(g => g.by.id === m.id));
+      const ans = await askUser(got, o, !fixed && !got.moreFail && others.length > 0);
+      if (ans.again) { got = await readImage(im, false, o, true); continue; }
+      const edited = ans.text !== last.text;
+      runLog.push(edited ? 'bạn sửa lại đề' : 'bạn xác nhận đề');
+      got = [{ by: { id: 'user', name: 'Bạn' }, text: ans.text, checked: true, from: last.by.name }];
+      cache.set(await keyOf(im), got);
+      return got;
+    }
   }
 
   // ---------------- 2) Lập kế hoạch, viết lệnh, tự sửa ----------------
@@ -3380,7 +3463,7 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
       let p = prompt;
       if (opts.images && opts.images.length) {
         // trang gửi lại ảnh khi nhờ xem lại đề (hình đúng giả thiết mà kết luận sai)
-        const got = await readImage(opts.images[0], /đính kèm lại/.test(prompt), o);
+        const got = await readChecked(opts.images[0], /đính kèm lại/.test(prompt), o);
         // cho người dùng thấy ngay đề vừa chép, trong lúc AI lập kế hoạch làm việc
         if (o.onText) o.onText('@DE_BAI\n' + got[got.length - 1].text);
         p = withText(prompt, got);
@@ -3483,6 +3566,9 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   }
   showKeys();
   fill(sRd, READERS, RD_K); fill(sPl, PLANNERS, PL_K);
+  const cCk = $('#tohCheck');
+  cCk.checked = checkOn();
+  cCk.onchange = () => { ls.set(CK_K, cCk.checked ? '' : '0'); note(cCk.checked ? 'Đọc ảnh xong trang dừng lại cho bạn xem, sửa đề rồi mới vẽ.' : 'Đọc ảnh xong trang vẽ luôn, không dừng lại cho bạn xem đề.'); };
   box.addEventListener('toggle', () => { if (box.open) showState(); });
   showState();
 }
