@@ -2660,12 +2660,14 @@ window.VH_NO_WHY = true;
   });
 
   // ---------------- Thời gian vẽ ----------------
-  // Người dùng chọn thời gian tối đa cho mỗi lần bấm (đọc đề, vẽ, tự sửa đều tính chung). Trang điều khiển bằng:
+  // Người dùng chọn khoảng thời gian mong muốn cho mỗi lần bấm. Đây chỉ là mức ước chừng (người dùng muốn vậy):
+  // trang không cắt ngang khi quá giờ, Gemini chậm (Google quá tải, đề khó) thì trang vẫn chờ và vẫn tự sửa hình.
+  // Thời gian được điều khiển bằng:
   //  - mức suy nghĩ của Gemini (thinkingLevel): nghĩ ít thì nhanh hơn nhưng đề khó dễ sai hơn;
-  //  - chỉ chờ Google hết quá tải rồi thử lại khi còn đủ giờ;
-  //  - đến hạn thì dừng: Gemini đã viết xong lệnh dựng hình thì trang vẫn vẽ (app.js lo phần này).
+  //  - mức 30 giây dùng một bản Flash nhanh;
+  //  - lời dặn Gemini viết gọn phần lời (Gemini không có đồng hồ nên chỉ là lời dặn).
   const TIME_K = 'vehinh-gemini-time';
-  // Mức "Dưới 30 giây" dùng một bản Flash nhanh do người dùng chọn (Gemini 3.8 Flash hoặc bản thấp hơn):
+  // Mức "Khoảng 30 giây" dùng một bản Flash nhanh do người dùng chọn (Gemini 3.8 Flash hoặc bản thấp hơn):
   // đo thật, Gemini 4 Hydrogen nghĩ thầm quá lâu nên hay không kịp 30 giây. Các mức khác dùng mô hình trong
   // “Cài đặt Gemini” (mặc định Gemini 4 Hydrogen).
   const FAST_K = 'vehinh-gemini-fast', FAST_DEF = 'gemini-3.8-flash';
@@ -2678,9 +2680,9 @@ window.VH_NO_WHY = true;
   // Lời giải thích dưới ô chọn: ngắn gọn, chỉ nói mô hình nào nghĩ bao nhiêu (\u00a0 giữ số và đơn vị trên một dòng)
   const TIMES = [
     { id: 'free', sec: 0, label: 'Thoải mái', note: () => `${nameOf(model)} nghĩ kỹ nhất, không giới hạn thời gian.` },
-    { id: '120', sec: 120, label: 'Dưới 2 phút', note: () => `${nameOf(model)} nghĩ vừa phải để xong trong 2\u00a0phút.` },
-    { id: '60', sec: 60, label: 'Dưới 1 phút', note: () => `${nameOf(model)} nghĩ ít để xong trong 1\u00a0phút.` },
-    { id: '30', sec: 30, label: 'Dưới 30 giây', note: () => `${nameOf(fast)} nghĩ ít nhất để xong trong 30\u00a0giây.` },
+    { id: '120', sec: 120, label: 'Khoảng 2 phút', note: () => `${nameOf(model)} nghĩ vừa phải để xong trong khoảng 2\u00a0phút.` },
+    { id: '60', sec: 60, label: 'Khoảng 1 phút', note: () => `${nameOf(model)} nghĩ ít để xong trong khoảng 1\u00a0phút.` },
+    { id: '30', sec: 30, label: 'Khoảng 30 giây', note: () => `${nameOf(fast)} nghĩ ít nhất để xong trong khoảng 30\u00a0giây.` },
   ];
   let timeId = TIMES.some(t => t.id === ls.get(TIME_K)) ? ls.get(TIME_K) : 'free';
   const timeOf = () => TIMES.find(t => t.id === timeId) || TIMES[0];
@@ -2697,7 +2699,7 @@ window.VH_NO_WHY = true;
     if (/gemini-3(\.\d+)?-flash/.test(id)) return ['minimal', 'low', 'medium', 'high'];
     return ['low', 'medium', 'high']; // mô hình chưa biết (kể cả tên gọi gemini-flash-latest)
   }
-  // sec: số giây còn lại cho lần gọi này (Infinity = thoải mái). Còn nhiều giờ thì nghĩ kỹ, ít giờ thì nghĩ ít.
+  // sec: khoảng thời gian đã chọn, tính bằng giây (Infinity = thoải mái). Nhiều giờ thì nghĩ kỹ, ít giờ thì nghĩ ít.
   function thinkingFor(id, sec) {
     if (/gemini-2\.5/.test(id)) return { thinkingBudget: sec > 200 ? -1 : sec > 90 ? 4096 : sec > 40 ? 1024 : (/pro/.test(id) ? 128 : 0) };
     const ok = levelsOf(id).filter(x => !(x === 'minimal' && noMin.has(id))), want = LEVELS.indexOf(sec > 200 ? 'high' : sec > 90 ? 'medium' : sec > 40 ? 'low' : 'minimal');
@@ -2707,9 +2709,9 @@ window.VH_NO_WHY = true;
     return null;
   }
   const noThink = new Set(), noMin = new Set(); // mô hình báo không nhận mức suy nghĩ (hoặc mức minimal)
-  // thời gian ngắn: dặn Gemini viết gọn phần lời (phần lệnh vẫn phải đủ)
-  const hurry = sec => sec <= 130
-    ? `\n\nGIỚI HẠN THỜI GIAN: người dùng cần kết quả trong khoảng ${secText(sec)}. Suy nghĩ vừa đủ, viết thật ngắn các phần lời (phân tích, kế hoạch: mỗi phần 1–3 câu hoặc bước ngắn), nhưng vẫn phải viết đủ mọi lệnh và mọi điều cần kiểm tra theo đúng khuôn dạng.`
+  // có chọn khoảng thời gian: dặn Gemini viết gọn phần lời (phần lệnh vẫn phải đủ)
+  const hurry = sec => sec
+    ? `\n\nTHỜI GIAN: người dùng muốn có kết quả trong khoảng ${secText(sec)}. Suy nghĩ vừa đủ, viết thật ngắn các phần lời (phân tích, kế hoạch: mỗi phần 1–3 câu hoặc bước ngắn), nhưng vẫn phải viết đủ mọi lệnh và mọi điều cần kiểm tra theo đúng khuôn dạng.`
     : '';
   // Google quá tải (503) hoặc hết lượt trong phút này (429): số mili giây nên chờ trước khi thử lại; 0 = không thử lại
   const STEP = [3, 5, 8, 12, 15];
@@ -2719,36 +2721,33 @@ window.VH_NO_WHY = true;
     return 0;
   }
   const MIN_WORK = 12000; // thời gian tối thiểu để Gemini kịp trả lời sau khi thử lại
-  // đã thử lại mà Google vẫn quá tải hoặc hết lượt, và không còn đủ thời gian để chờ thêm
-  function tired(res, n, ms, limited, m = model) {
-    if (res.status === 429) return fail('rate_limited', `Gemini đã hết lượt trong phút này${limited ? ' và không còn đủ thời gian để chờ' : ''} (cần chờ khoảng ${Math.round(ms / 1000)} giây). Đợi một lát rồi bấm lại${limited ? ', hoặc chọn thời gian dài hơn' : ''}.`);
-    return fail('upstream_error', `Mô hình “${m}” đang quá tải bên Google (đã thử ${n} lần${limited ? ', không còn đủ thời gian để chờ thêm' : ''}). Thử lại sau ít phút${limited ? ', chọn thời gian dài hơn để trang chờ lâu hơn' : ''}, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
+  // đã chờ và thử lại gần 5 phút mà Google vẫn quá tải hoặc hết lượt
+  function tired(res, n, ms, m = model) {
+    if (res.status === 429) return fail('rate_limited', `Gemini đã hết lượt trong phút này (cần chờ khoảng ${Math.round(ms / 1000)} giây). Đợi một lát rồi bấm lại.`);
+    return fail('upstream_error', `Mô hình “${m}” đang quá tải bên Google (đã thử ${n} lần). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
   }
 
-  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal, deadline}) -> {text, truncated, timedOut}
-  // deadline: mốc giờ (ms) phải xong; hết giờ thì trả về phần đã nhận được kèm timedOut: true
+  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal}) -> {text, truncated}
   async function gemini(prompt, opts = {}) {
     if (!key) {
       openSettings();
       throw fail('no_key', 'Chưa có khoá API Gemini. Dán khoá vào “Cài đặt Gemini” ở trên (lấy miễn phí tại aistudio.google.com/apikey).');
     }
-    const m = modelFor(), dl = opts.deadline || 0, left = () => (dl ? dl - Date.now() : Infinity);
+    const m = modelFor(), about = timeOf().sec; // khoảng thời gian đã chọn (giây), 0 = thoải mái
     const parts = [];
     for (const im of opts.images || []) parts.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
-    parts.push({ text: prompt + (dl ? hurry(left() / 1000) : '') });
+    parts.push({ text: prompt + hurry(about) });
     const cfg = { temperature: 0.2 };
-    const th = noThink.has(m) ? null : thinkingFor(m, left() / 1000);
+    const th = noThink.has(m) ? null : thinkingFor(m, about || Infinity);
     if (th) cfg.thinkingConfig = th;
     const body = { contents: [{ role: 'user', parts }], generationConfig: cfg };
-    // dừng khi người dùng bấm Dừng (opts.signal) hoặc khi hết giờ
+    // dừng khi người dùng bấm Dừng (opts.signal)
     const ctl = new AbortController();
-    let timedOut = false;
     const stop = () => ctl.abort();
     if (opts.signal) {
       if (opts.signal.aborted) throw fail('cancelled', '');
       opts.signal.addEventListener('abort', stop, { once: true });
     }
-    const timer = dl ? setTimeout(() => { timedOut = true; ctl.abort(); }, Math.max(0, left())) : 0;
     const wait = ms => new Promise((ok, no) => {
       if (ctl.signal.aborted) return no(new DOMException('dừng', 'AbortError'));
       const off = () => { clearTimeout(t); no(new DOMException('dừng', 'AbortError')); };
@@ -2757,8 +2756,8 @@ window.VH_NO_WHY = true;
     });
     let text = '', finish = '', blocked = '';
     try {
-      // Còn giờ thì chờ rồi thử lại: thoải mái thì kiên nhẫn tới 5 phút, có hạn chót thì chỉ khi còn đủ thời gian
-      const until = dl || Date.now() + 5 * 60e3;
+      // Google quá tải hoặc hết lượt: chờ rồi thử lại, kiên nhẫn tới 5 phút ở mọi mức thời gian
+      const until = Date.now() + 5 * 60e3;
       let res;
       for (let attempt = 0; ; attempt++) {
         try {
@@ -2783,7 +2782,7 @@ window.VH_NO_WHY = true;
         }
         const ms = retryAfter(res, err, attempt);
         if (!ms) throw apiFail(res, err.msg, m);
-        if (Date.now() + ms + MIN_WORK > until) throw tired(res, attempt + 1, ms, !!dl, m);
+        if (Date.now() + ms + MIN_WORK > until) throw tired(res, attempt + 1, ms, m);
         if (opts.onStage) opts.onStage(res.status === 429
           ? `Gemini hết lượt trong phút này, ${Math.round(ms / 1000)} giây nữa thử lại`
           : `Google đang quá tải, ${Math.round(ms / 1000)} giây nữa Gemini thử lại (lần ${attempt + 2})`);
@@ -2817,13 +2816,9 @@ window.VH_NO_WHY = true;
         throw fail('network', 'Kết nối tới Gemini bị ngắt giữa chừng. Thử lại.');
       }
     } catch (e) {
-      if (e && e.name === 'AbortError') {
-        if (timedOut) return { text, truncated: true, timedOut: true };
-        throw fail('cancelled', '');
-      }
+      if (e && e.name === 'AbortError') throw fail('cancelled', '');
       throw e;
     } finally {
-      clearTimeout(timer);
       if (opts.signal) opts.signal.removeEventListener('abort', stop);
     }
     if (blocked) throw fail('refused', 'Gemini từ chối xử lý ảnh hoặc đề này. Thử ảnh khác hoặc gõ đề bài.');
@@ -2838,7 +2833,7 @@ window.VH_NO_WHY = true;
   // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi); hàng chọn thời gian chỉ hiện khi dùng Gemini
   (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = {
     label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key,
-    extra: tBox, timeLimit: () => timeOf().sec, // giây, 0 = không giới hạn
+    extra: tBox, timeAbout: () => timeOf().sec, // giây, 0 = thoải mái; chỉ là mức ước chừng, trang không cắt ngang
   };
   // ---------------- Chọn thời gian vẽ ----------------
   function showTime() {
@@ -3192,9 +3187,10 @@ window.VH_NO_WHY = true;
 </script>
 <script>
 /* ai-pick.js — chọn AI đọc đề (Gemini hoặc Kimi). Mỗi AI tự đăng ký vào window.AI_PROVIDERS
-   với {label, fn, box, open, hasKey, extra?, timeLimit?}; ở đây gộp lại thành một window.AI_PROVIDER cho app.js.
+   với {label, fn, box, open, hasKey, extra?, timeAbout?}; ở đây gộp lại thành một window.AI_PROVIDER cho app.js.
    extra: phần giao diện riêng của AI đó ngoài hộp cài đặt (ví dụ hàng chọn thời gian của Gemini);
-   timeLimit(): số giây tối đa cho mỗi lần bấm (0 = không giới hạn); AI_PROVIDER.timed cho biết AI đang chọn có mục này. */
+   timeAbout(): khoảng thời gian mong muốn cho mỗi lần bấm, tính bằng giây (0 = thoải mái); chỉ là mức ước chừng để hiện,
+   trang không cắt ngang. AI_PROVIDER.timed cho biết AI đang chọn có mục này. */
 {
   const P = window.AI_PROVIDERS || {}, ids = Object.keys(P), K = 'vehinh-ai';
   const get = () => { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
@@ -3223,8 +3219,8 @@ window.VH_NO_WHY = true;
   fn.limits = () => P[cur].fn.limits();
   window.AI_PROVIDER = {
     get label() { return P[cur].label; },
-    get timed() { return !!P[cur].timeLimit; }, // AI này có chọn thời gian vẽ (Gemini)
-    get timeLimit() { return P[cur].timeLimit ? P[cur].timeLimit() : 0; },
+    get timed() { return !!P[cur].timeAbout; }, // AI này có chọn thời gian vẽ (Gemini)
+    get timeAbout() { return P[cur].timeAbout ? P[cur].timeAbout() : 0; },
     fn,
   };
 
@@ -4038,7 +4034,7 @@ s9 = Segment(H, D) ## #D35400 w3`,
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
     let ok = false;
     try {
-      const text = usable(await ask(mainPrompt(f.problem, false), { onText: ({ text: t }) => onStream(t, false) }));
+      const text = (await ask(mainPrompt(f.problem, false), { onText: ({ text: t }) => onStream(t, false) })).text;
       ok = applyFinal(text, 'Vẽ theo đề đã sửa', true);
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
@@ -4963,7 +4959,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     startAct();
     busy(true, `${AI} đang chọn màu cho hình`);
     try {
-      const text = usable(await ask(prompt, {}));
+      const text = (await ask(prompt, {})).text;
       const sec = sections(text), map = colorMap(sec.LENH != null ? sec.LENH : text);
       // tô vào lệnh đang có (kể cả lệnh gốc để nút Đặt lại vẫn giữ màu), không để AI đổi hình
       const cur = withColors(state.text, map);
@@ -5078,39 +5074,21 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   };
   function status(kind, msg) { const el = $('#status'); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = msg; }
   let tick = 0, t0 = 0, firstText = false, thinking = false, busyLabel = '';
-  // Thời gian tối đa cho mỗi lần bấm, khi AI có mục chọn thời gian (Gemini): đọc đề, vẽ và tự sửa tính chung một hạn
-  let actT0 = 0, actLimit = 0, actDeadline = 0, actNotes = [];
+  // Khoảng thời gian người dùng chọn cho mỗi lần bấm, khi AI có mục chọn thời gian (Gemini).
+  // Chỉ là mức ước chừng để hiện: trang không cắt ngang, quá giờ vẫn chờ AI làm xong và vẫn tự sửa hình.
+  let actT0 = 0, actAbout = 0;
   const timed = () => !!(PROVIDER && PROVIDER.timed);
   function startAct() {
-    actT0 = Date.now(); actNotes = [];
-    actLimit = timed() ? PROVIDER.timeLimit || 0 : 0;
-    actDeadline = actLimit ? actT0 + actLimit * 1000 : 0;
+    actT0 = Date.now();
+    actAbout = timed() ? PROVIDER.timeAbout || 0 : 0;
   }
   const secVi = s => (s >= 90 ? `${Math.round(s / 60)} phút` : s >= 60 ? '1 phút' : `${Math.max(0, Math.round(s))} giây`);
-  // ghi thời gian đã dùng (và các ghi chú về thời gian) vào đầu dòng trạng thái
+  // ghi thời gian đã dùng vào đầu dòng trạng thái
   function stamp() {
     if (!timed() || !actT0) return;
     const el = $('#status'), kind = el.className.replace(/^status\s*/, '');
     const sec = Math.max(1, Math.round((Date.now() - actT0) / 1000));
-    status(kind, [`${AI} mất ${sec} giây${actLimit ? ` (tối đa ${secVi(actLimit)})` : ''}.`].concat(actNotes, el.textContent).filter(Boolean).join(' '));
-    actNotes = [];
-  }
-  // Hết giờ giữa chừng: lệnh dựng hình đã viết xong (đã sang mục sau) thì vẫn dùng, bỏ dòng cuối đang viết dở;
-  // chưa xong thì báo lỗi (trang giữ hình cũ)
-  function usable(r) {
-    if (!r.timedOut) return r.text;
-    let text = r.text.slice(0, Math.max(0, r.text.lastIndexOf('\n')));
-    // đề xuất sửa đề viết dở (có thể thiếu lệnh) thì bỏ hẳn
-    const fixAt = text.search(/^[ \t*_#>]*@\s*(DE_SUA|LENH_SUA|KIEM_TRA_SUA)\b/mi);
-    if (fixAt >= 0) text = text.slice(0, fixAt);
-    const sec = sections(text), last = Object.keys(sec).pop();
-    if (sec.LENH == null || !cleanCmds(sec.LENH) || last === 'LENH') {
-      throw { code: 'timeout', vi: `Hết ${secVi(actLimit)} mà ${AI} chưa viết xong lệnh dựng hình. Chọn thời gian dài hơn ở mục “Thời gian Gemini vẽ hình” rồi bấm lại.` };
-    }
-    actNotes.push(fixAt >= 0 ? `Hết giờ khi ${AI} đang viết đề xuất sửa đề nên bỏ đề xuất đó.`
-      : last === 'MAU' ? `Hết giờ khi ${AI} đang ghi chú thích màu nên chú thích có thể thiếu.`
-        : `Hết giờ khi ${AI} đang viết mục kiểm tra nên trang chỉ kiểm tra được phần đã viết.`);
-    return text;
+    status(kind, [`${AI} mất ${sec} giây${actAbout ? ` (mức khoảng ${secVi(actAbout)})` : ''}.`, el.textContent].filter(Boolean).join(' '));
   }
   function busy(on, label) {
     state.busy = on;
@@ -5122,9 +5100,9 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (on) {
       busyLabel = label; t0 = Date.now(); firstText = false; thinking = false;
       const upd = () => {
-        // có giới hạn thời gian: đếm từ lúc bấm (gồm cả lúc tự sửa) và ghi mức tối đa
-        const sec = Math.round((Date.now() - (actDeadline ? actT0 : t0)) / 1000);
-        $('#busyText').textContent = `${firstText ? AI + ' đang viết kế hoạch và lệnh' : thinking ? AI + ' đang suy nghĩ' : busyLabel} · ${sec} giây${actDeadline ? ' / tối đa ' + secVi(actLimit) : ''}`;
+        // có chọn khoảng thời gian: đếm từ lúc bấm (gồm cả lúc tự sửa) và ghi mức đã chọn
+        const sec = Math.round((Date.now() - (actAbout ? actT0 : t0)) / 1000);
+        $('#busyText').textContent = `${firstText ? AI + ' đang viết kế hoạch và lệnh' : thinking ? AI + ' đang suy nghĩ' : busyLabel} · ${sec} giây${actAbout ? ' / khoảng ' + secVi(actAbout) : ''}`;
       };
       upd();
       tick = setInterval(upd, 1000);
@@ -5140,7 +5118,6 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (PROVIDER) o.onThinking = () => { thinking = true; }; // AI suy luận trước khi viết (Kimi): báo cho người dùng biết vẫn đang chạy
     // AI báo chặng đang làm (ví dụ Google quá tải, đang chờ để thử lại) để hiện ở dòng chờ
     if (PROVIDER) o.onStage = t => { busyLabel = t; firstText = false; thinking = false; };
-    if (actDeadline) o.deadline = actDeadline;
     return s(prompt, o);
   }
   const inHost = !!(window.claude && typeof window.claude.use === 'function');
@@ -5281,11 +5258,11 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
     let ok = false;
     try {
-      const r = await ask(mainPrompt(note, !!state.image), opts), text = usable(r);
+      const r = await ask(mainPrompt(note, !!state.image), opts), text = r.text;
       const sec = sections(text);
       if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
       ok = applyFinal(text, 'Xong', true);
-      if (ok && r.truncated && !r.timedOut) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
+      if (ok && r.truncated) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       Object.assign(state, prev);
@@ -5301,14 +5278,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   async function autoFix() {
     const errs = state.cons.errors.length;
     if (!errs && givensOk()) report();
-    else if (errs || failing().length) {
-      // còn quá ít thời gian (dưới 15 giây, hoặc dưới nửa thời gian vừa vẽ): không tự sửa, để người dùng tự bấm sửa
-      const left = actDeadline ? actDeadline - Date.now() : Infinity;
-      if (left < Math.max(15e3, (Date.now() - actT0) / 2)) {
-        actNotes.push(`Không đủ thời gian để ${AI} tự sửa.`);
-        report();
-      } else await runRepair(true);
-    }
+    else if (errs || failing().length) await runRepair(true);
     else report();
   }
   // điểm xấu của một hình: lỗi lệnh nặng hơn điều sai
@@ -5327,7 +5297,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       score: score(), free: freedom(), claims: claimCount(), gts: new Set(state.checks.filter(c => c.kind === 'GT').map(c => normSrc(c.src))) };
     busy(true, review ? `Hình đã đúng giả thiết nhưng kết luận chưa đúng, ${AI} đang đọc lại đề` : auto ? (errs.length ? `Có lỗi, ${AI} đang tự sửa` : `Hình chưa khớp đề, ${AI} đang tự sửa`) : `${AI} đang sửa lỗi`);
     try {
-      const text = usable(await ask(repairPrompt(errs, bad, !!opts.images), opts));
+      const text = (await ask(repairPrompt(errs, bad, !!opts.images), opts)).text;
       if (applyFinal(text, review ? 'Xem lại đề' : 'Sửa lỗi')) {
         const added = state.checks.filter(c => c.kind === 'GT' && !before.gts.has(normSrc(c.src)));
         // bớt kết luận của đề cũng là tệ hơn
@@ -5357,13 +5327,6 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       }
     } catch (e) {
       busy(false);
-      // hết giờ khi đang sửa: vẫn giữ hình cũ, báo tình trạng hình như thường
-      if (e && e.code === 'timeout') {
-        actNotes.push(`Hết giờ nên ${AI} chưa sửa xong, vẫn giữ hình cũ.`);
-        report();
-        if (!auto) stamp();
-        return;
-      }
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       return;
     }
@@ -5380,7 +5343,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     busy(true, AI + ' đang chỉnh hình');
     let ok = false;
     try {
-      const text = usable(await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) }));
+      const text = (await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) })).text;
       ok = applyFinal(text, 'Chỉnh hình');
       if (ok) { $('#ask').value = ''; state.sample = false; renderPlan(); }
     } catch (e) {
