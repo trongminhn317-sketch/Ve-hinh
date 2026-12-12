@@ -278,6 +278,12 @@ ol.howList{list-style:none;margin:0;padding:0}
 .lbl{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;fill:var(--g-pt);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .lbl.sm{font-size:13px;font-weight:500;fill:var(--mute)}
 .gem{margin:0 0 14px}
+.tpick{margin:12px 0 0}
+.tpick[hidden]{display:none}
+.tpick .lab{display:block;margin:0 0 6px}
+.tlist{display:flex;flex-wrap:wrap;gap:6px}
+.tlist .kbtn{min-height:36px;padding:0 12px;font-size:14px}
+.tnote{margin:6px 0 0;font-size:13.5px;color:var(--mute);line-height:1.45}
 .gstate{margin-left:8px;font-size:13px;font-weight:600;color:var(--red)}.gstate.on{color:var(--blue)}
 .gnote{margin:0;font-size:14px;color:var(--mute)}
 .gem .lab{margin:4px 0 0}
@@ -290,33 +296,6 @@ ol.howList{list-style:none;margin:0;padding:0}
 .aipick small{display:block;font-size:12px;font-weight:500;opacity:.75}
 @media (max-width:520px){.aipick .lab{flex-basis:100%}}
 .small.gerr{color:var(--red)}
-.aitabw .small{margin:2px 0 6px}
-.kblk .kdone{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--soft);color:var(--blue);font-weight:600;font-size:15px}
-.kblk .kdone .btn{min-height:36px;padding:0 12px;font-size:14px}
-.kblk.done .kdone{display:flex}
-.kblk.done .kform{display:none}
-.kform{display:grid;gap:6px}
-.aitab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 0}
-.aitab th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mute);padding:4px 6px;border-bottom:1px solid var(--rule)}
-.aitab td{padding:6px;border-bottom:1px solid var(--rule);vertical-align:top}
-.aitab td:nth-child(n+2){white-space:nowrap}
-.aitab td small{display:block;margin-top:1px;color:var(--mute);font-size:12px;line-height:1.35}
-.aitab tbody tr{cursor:pointer}
-.aitab tr.on td{background:var(--soft)}
-.aitab tr.on td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
-.aitab tr.off td{opacity:.55}
-.tohck{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;font-size:14px;line-height:1.4;cursor:pointer}
-.tohck input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
-.tohask{margin:12px 0 0;padding:12px 14px;border:2px solid var(--blue);border-radius:14px;background:var(--soft);display:grid;gap:8px}
-.tohask[hidden]{display:none}
-.tohask .tk-h{margin:0;font-weight:700;font-size:16px;color:var(--blue)}
-.tohask .small{margin:0}
-.tohask textarea{width:100%;min-height:110px;font-size:16px;line-height:1.5;background:var(--card)}
-.tohask .tk-b{display:flex;flex-wrap:wrap;gap:8px}
-.tohask .tk-b .btn{flex:1 1 180px}
-.tohask .tk-b .btn[hidden]{display:none}
-.tohask details summary{cursor:pointer;font-size:14px;color:var(--blue)}
-.tohask .tk-old{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:6px 0 0;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--card);max-height:220px;overflow:auto}
 </style>
 </head>
 <body>
@@ -332,7 +311,6 @@ ol.howList{list-style:none;margin:0;padding:0}
       <span class="lab">AI đọc đề</span>
       <button class="btn" data-ai="gemini" aria-pressed="true">Gemini <small>miễn phí</small></button>
       <button class="btn" data-ai="kimi" aria-pressed="false">Kimi <small>trả phí</small></button>
-      <button class="btn" data-ai="tonghop" aria-pressed="false">AI tổng hợp <small>miễn phí</small></button>
     </div>
     <details class="manual gem" id="gemSet">
       <summary><span>Cài đặt Gemini <span class="gstate" id="gemState"></span></span></summary>
@@ -370,36 +348,6 @@ ol.howList{list-style:none;margin:0;padding:0}
         <button class="btn" id="bKimClear">Xoá khoá khỏi máy này</button>
       </div>
     </details>
-    <details class="manual gem" id="tohSet" hidden>
-      <summary><span>Cài đặt AI tổng hợp <span class="gstate" id="tohState"></span></span></summary>
-      <div class="mbody">
-        <p class="gnote">Mỗi AI làm một việc: một AI chuyên đọc ảnh chép lại đề, rồi trang tự chuyển đề sang AI giỏi lập kế hoạch để vẽ hình và tự sửa. Để Tự động thì AI nào lỗi, hết lượt hay quá chậm trang sẽ tự chuyển sang AI dự phòng; chọn hẳn một AI thì trang chỉ dùng AI đó. Chưa có khoá vẫn chạy được nhưng chậm và kém hơn.</p>
-        <div class="kblk" id="tohOrBlk">
-          <div class="kdone"><span>✓ Đã có khoá OpenRouter</span><button class="btn kchg" type="button">Đổi khoá</button></div>
-          <div class="kform">
-            <label class="lab" for="tohOr">Khoá OpenRouter: cho Nemotron vẽ hình (miễn phí)</label>
-            <p class="gnote">Miễn phí, không cần nạp tiền: vào <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> (đăng nhập → Create Key). Khoá này dùng chung với Kimi qua OpenRouter.</p>
-            <div class="grow"><input id="tohOr" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá OpenRouter (sk-or-…) vào đây"><button class="btn pri" id="bTohOr">Lưu</button></div>
-          </div>
-        </div>
-        <div class="kblk" id="tohPkBlk">
-          <div class="kdone"><span>✓ Đã có khoá Pollinations</span><button class="btn kchg" type="button">Đổi khoá</button></div>
-          <div class="kform">
-            <label class="lab" for="tohPk">Khoá Pollinations: cho DeepSeek đọc ảnh</label>
-            <p class="gnote">Vào <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a> (đăng nhập bằng GitHub → tạo khoá API). Tài khoản miễn phí hồi 0,01 pollen mỗi giờ, tối đa 0,01: đủ đọc khoảng 10 ảnh mỗi giờ (mỗi ảnh khoảng 0,001), nhưng không đủ để DeepSeek vẽ (cần có sẵn khoảng 0,02). Vì vậy việc vẽ do Gemini (nếu đã có khoá ở mục Gemini) hoặc Nemotron làm. Nếu nạp thêm pollen, chọn DeepSeek ở ô “AI lập kế hoạch và vẽ” để vẽ nhanh hơn.</p>
-            <div class="grow"><input id="tohPk" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá Pollinations vào đây"><button class="btn pri" id="bTohPk">Lưu</button></div>
-          </div>
-        </div>
-        <label class="lab" for="tohRd">AI đọc ảnh</label>
-        <select id="tohRd" aria-label="AI đọc ảnh"></select>
-        <label class="tohck"><input type="checkbox" id="tohCheck" checked> Đọc ảnh xong thì cho tôi xem, sửa đề rồi mới vẽ (nên bật: AI đọc sai một chữ là vẽ sai cả hình)</label>
-        <label class="lab" for="tohPl">AI lập kế hoạch và vẽ</label>
-        <select id="tohPl" aria-label="AI lập kế hoạch và vẽ"></select>
-        <p class="small" id="tohMsg"></p>
-        <p class="gnote">Khoá Gemini lấy ở mục Gemini (bấm nút Gemini ở trên để dán khoá, rồi bấm lại AI tổng hợp). Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới máy chủ của AI tương ứng. Đừng lưu khoá trên máy dùng chung.</p>
-        <button class="btn" id="bTohClear">Xoá hai khoá khỏi máy này</button>
-      </div>
-    </details>
     <label class="drop" id="drop">
       <input type="file" id="file" accept="image/*">
       <svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3.5l2-3h7l2 3H21v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>
@@ -412,6 +360,11 @@ ol.howList{list-style:none;margin:0;padding:0}
     </div>
     <label class="lab" for="note">Hoặc gõ đề bài / ghi chú thêm</label>
     <textarea id="note" rows="3" placeholder="Ví dụ: Cho tam giác ABC nhọn, đường cao AH… Có ảnh rồi thì ghi thêm như: chỉ vẽ câu a"></textarea>
+    <div class="tpick" id="gemTime" role="group" aria-labelledby="gemTimeLab">
+      <span class="lab" id="gemTimeLab">Thời gian Gemini vẽ hình</span>
+      <div class="tlist" id="gemTimeList"></div>
+      <p class="tnote" id="gemTimeNote" aria-live="polite"></p>
+    </div>
     <div class="run">
       <button class="btn pri big" id="bRun"><svg viewBox="0 0 24 24"><path d="M4 20 14 4l6 16M7.5 14h10"/></svg>Đọc đề và vẽ hình</button>
       <button class="btn big" id="bStop" hidden>Dừng</button>
@@ -2672,10 +2625,16 @@ window.VH_NO_WHY = true;
   const netMsg = what => embedded
     ? `Không kết nối được tới Google để ${what}: trang đang mở bên trong một ứng dụng khác (ví dụ xem trước file trong Claude) nên bị chặn mạng. Hãy mở trang từ link GitHub Pages bằng Safari/Chrome.`
     : `Không kết nối được tới Google để ${what}. Kiểm tra mạng; nếu đang mở file trực tiếp trên điện thoại, hãy đưa lên GitHub Pages rồi mở bằng Safari/Chrome.`;
-  async function apiError(res) {
+  // đọc lỗi Google trả về: lời báo, số giây nên chờ (RetryInfo) và loại hạn mức bị vượt (QuotaFailure)
+  async function readErr(res) {
     let j = null;
     try { j = await res.json(); } catch (e) { /* không phải JSON */ }
-    const msg = (j && j.error && j.error.message) || '';
+    const e = (j && j.error) || {}, det = Array.isArray(e.details) ? e.details : [];
+    const ri = det.find(d => /RetryInfo/.test((d && d['@type']) || '')), qf = det.find(d => /QuotaFailure/.test((d && d['@type']) || ''));
+    return { msg: e.message || '', retry: (ri && parseFloat(ri.retryDelay)) || 0, quota: qf ? JSON.stringify(qf.violations || []) : '' };
+  }
+  async function apiError(res) { return apiFail(res, (await readErr(res)).msg); }
+  function apiFail(res, msg) {
     if (res.status === 400 && /api.?key/i.test(msg)) return fail('bad_key', 'Khoá API Gemini không đúng. Mở “Cài đặt Gemini” để dán lại khoá.');
     if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${model}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
     if (res.status === 401 || res.status === 403) return fail('bad_key', 'Khoá API không dùng được (bị giới hạn hoặc chưa bật Gemini API). Tạo khoá mới tại aistudio.google.com/apikey.');
@@ -2694,63 +2653,157 @@ window.VH_NO_WHY = true;
     r.readAsDataURL(blob);
   });
 
-  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, signal}) -> {text, truncated}
+  // ---------------- Thời gian vẽ ----------------
+  // Người dùng chọn thời gian tối đa cho mỗi lần bấm (đọc đề, vẽ, tự sửa đều tính chung). Trang điều khiển bằng:
+  //  - mức suy nghĩ của Gemini (thinkingLevel): nghĩ ít thì nhanh hơn nhưng đề khó dễ sai hơn;
+  //  - chỉ chờ Google hết quá tải rồi thử lại khi còn đủ giờ;
+  //  - đến hạn thì dừng: Gemini đã viết xong lệnh dựng hình thì trang vẫn vẽ (app.js lo phần này).
+  const TIME_K = 'vehinh-gemini-time';
+  const CUT = 'Hết giờ mà lệnh dựng hình đã viết xong thì vẫn vẽ, chưa xong thì dừng và báo.';
+  const TIMES = [
+    { id: 'free', sec: 0, label: 'Thoải mái', note: 'Gemini nghĩ kỹ nhất, không giới hạn thời gian (thường vài chục giây, đề khó có khi hơn 2 phút). Google quá tải thì trang tự chờ rồi thử lại; hình chưa đúng thì Gemini tự sửa.' },
+    { id: '300', sec: 300, label: 'Dưới 5 phút', note: 'Gemini vẫn nghĩ kỹ, nhưng mỗi lần bấm tối đa 5 phút, tính cả lúc chờ Google và lúc tự sửa.' },
+    { id: '120', sec: 120, label: 'Dưới 2 phút', note: 'Gemini nghĩ vừa phải nên nhanh hơn; đề khó có thể sai hơn. Chỉ tự sửa khi còn đủ giờ.' },
+    { id: '60', sec: 60, label: 'Dưới 1 phút', note: 'Gemini nghĩ ít, viết ngắn; đề khó dễ sai hơn và thường không kịp tự sửa.' },
+    { id: '30', sec: 30, label: 'Dưới 30 giây', note: 'Nhanh nhất: Gemini nghĩ ít nhất, viết ngắn. Đề khó dễ sai, có khi không kịp vẽ xong.' },
+  ];
+  let timeId = TIMES.some(t => t.id === ls.get(TIME_K)) ? ls.get(TIME_K) : 'free';
+  const timeOf = () => TIMES.find(t => t.id === timeId) || TIMES[0];
+  const secText = s => (s >= 90 ? `${Math.round(s / 60)} phút` : s >= 60 ? '1 phút' : `${Math.max(1, Math.round(s))} giây`);
+
+  // Mức suy nghĩ mỗi mô hình nhận (bảng của Google, 12/2026). Gemini 4 không tắt hẳn được suy nghĩ: nhanh nhất là low.
+  const LEVELS = ['minimal', 'low', 'medium', 'high', 'xhigh'];
+  function levelsOf(id) {
+    if (/gemini-4-(hydrogen|neon)/.test(id)) return ['low', 'medium', 'high', 'xhigh'];
+    if (/gemini-4/.test(id) || /gemini-3\.8-flash/.test(id)) return ['low', 'medium', 'high'];
+    if (/gemini-3-pro/.test(id)) return ['low', 'high'];
+    if (/gemini-3(\.\d+)?-flash/.test(id)) return ['minimal', 'low', 'medium', 'high'];
+    return ['low', 'medium', 'high']; // mô hình chưa biết (kể cả tên gọi gemini-flash-latest)
+  }
+  // sec: số giây còn lại cho lần gọi này (Infinity = thoải mái). Còn nhiều giờ thì nghĩ kỹ, ít giờ thì nghĩ ít.
+  function thinkingFor(id, sec) {
+    if (/gemini-2\.5/.test(id)) return { thinkingBudget: sec > 200 ? -1 : sec > 90 ? 4096 : sec > 40 ? 1024 : (/pro/.test(id) ? 128 : 0) };
+    const ok = levelsOf(id), want = LEVELS.indexOf(sec > 200 ? 'high' : sec > 90 ? 'medium' : sec > 40 ? 'low' : 'minimal');
+    // mô hình không có đúng mức này: lấy mức gần nhất nhanh hơn, không có thì mức chậm hơn gần nhất
+    for (let j = want; j >= 0; j--) if (ok.includes(LEVELS[j])) return { thinkingLevel: LEVELS[j] };
+    for (let j = want + 1; j < LEVELS.length; j++) if (ok.includes(LEVELS[j])) return { thinkingLevel: LEVELS[j] };
+    return null;
+  }
+  const noThink = new Set(); // mô hình báo không nhận mức suy nghĩ: gửi không kèm
+  // thời gian ngắn: dặn Gemini viết gọn phần lời (phần lệnh vẫn phải đủ)
+  const hurry = sec => sec <= 130
+    ? `\n\nGIỚI HẠN THỜI GIAN: người dùng cần kết quả trong khoảng ${secText(sec)}. Suy nghĩ vừa đủ, viết thật ngắn các phần lời (phân tích, kế hoạch: mỗi phần 1–3 câu hoặc bước ngắn), nhưng vẫn phải viết đủ mọi lệnh và mọi điều cần kiểm tra theo đúng khuôn dạng.`
+    : '';
+  // Google quá tải (503) hoặc hết lượt trong phút này (429): số mili giây nên chờ trước khi thử lại; 0 = không thử lại
+  const STEP = [3, 5, 8, 12, 15];
+  function retryAfter(res, err, attempt) {
+    if ([500, 502, 503, 504].includes(res.status)) return STEP[Math.min(attempt, STEP.length - 1)] * 1000;
+    if (res.status === 429 && !/limit:\s*0\b/.test(err.msg) && !/per.?day|daily/i.test(err.msg + ' ' + err.quota)) return Math.min(60, err.retry || 20) * 1000 + 500;
+    return 0;
+  }
+  const MIN_WORK = 12000; // thời gian tối thiểu để Gemini kịp trả lời sau khi thử lại
+  // đã thử lại mà Google vẫn quá tải hoặc hết lượt, và không còn đủ thời gian để chờ thêm
+  function tired(res, n, ms, limited) {
+    if (res.status === 429) return fail('rate_limited', `Gemini đã hết lượt trong phút này${limited ? ' và không còn đủ thời gian để chờ' : ''} (cần chờ khoảng ${Math.round(ms / 1000)} giây). Đợi một lát rồi bấm lại${limited ? ', hoặc chọn thời gian dài hơn' : ''}.`);
+    return fail('upstream_error', `Mô hình “${model}” đang quá tải bên Google (đã thử ${n} lần${limited ? ', không còn đủ thời gian để chờ thêm' : ''}). Thử lại sau ít phút${limited ? ', chọn thời gian dài hơn để trang chờ lâu hơn' : ''}, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
+  }
+
+  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal, deadline}) -> {text, truncated, timedOut}
+  // deadline: mốc giờ (ms) phải xong; hết giờ thì trả về phần đã nhận được kèm timedOut: true
   async function gemini(prompt, opts = {}) {
     if (!key) {
       openSettings();
       throw fail('no_key', 'Chưa có khoá API Gemini. Dán khoá vào “Cài đặt Gemini” ở trên (lấy miễn phí tại aistudio.google.com/apikey).');
     }
+    const dl = opts.deadline || 0, left = () => (dl ? dl - Date.now() : Infinity);
     const parts = [];
     for (const im of opts.images || []) parts.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
-    parts.push({ text: prompt });
-    const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.2 } };
-    let res;
-    // Google hay báo 503 "high demand" khi mô hình mới đông người dùng: tự thử lại 2 lần, cách nhau vài giây
-    const wait = ms => new Promise((ok, no) => {
-      const t = setTimeout(ok, ms);
-      if (opts.signal) opts.signal.addEventListener('abort', () => { clearTimeout(t); no(fail('cancelled', '')); }, { once: true });
-    });
-    for (let attempt = 0; ; attempt++) {
-      try {
-        res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify(body),
-          signal: opts.signal,
-        });
-      } catch (e) {
-        if (e && e.name === 'AbortError') throw fail('cancelled', '');
-        throw fail('network', netMsg('gọi Gemini'));
-      }
-      if (res.status !== 503 || attempt >= (opts.retries != null ? opts.retries : 2)) break; // AI tổng hợp tự lo việc thử lại
-      await wait(4000 * (attempt + 1));
+    parts.push({ text: prompt + (dl ? hurry(left() / 1000) : '') });
+    const cfg = { temperature: 0.2 };
+    const th = noThink.has(model) ? null : thinkingFor(model, left() / 1000);
+    if (th) cfg.thinkingConfig = th;
+    const body = { contents: [{ role: 'user', parts }], generationConfig: cfg };
+    // dừng khi người dùng bấm Dừng (opts.signal) hoặc khi hết giờ
+    const ctl = new AbortController();
+    let timedOut = false;
+    const stop = () => ctl.abort();
+    if (opts.signal) {
+      if (opts.signal.aborted) throw fail('cancelled', '');
+      opts.signal.addEventListener('abort', stop, { once: true });
     }
-    if (!res.ok) throw await apiError(res);
-    const rd = res.body.getReader(), dec = new TextDecoder();
-    let buf = '', text = '', finish = '', blocked = '';
-    const eat = line => {
-      if (!line.startsWith('data:')) return;
-      let j;
-      try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
-      if (j.promptFeedback && j.promptFeedback.blockReason) blocked = j.promptFeedback.blockReason;
-      const c = j.candidates && j.candidates[0];
-      if (!c) return;
-      if (c.finishReason) finish = c.finishReason;
-      const delta = ((c.content && c.content.parts) || []).filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('');
-      if (delta) { text += delta; if (opts.onText) opts.onText({ text, delta }); }
-    };
+    const timer = dl ? setTimeout(() => { timedOut = true; ctl.abort(); }, Math.max(0, left())) : 0;
+    const wait = ms => new Promise((ok, no) => {
+      if (ctl.signal.aborted) return no(new DOMException('dừng', 'AbortError'));
+      const off = () => { clearTimeout(t); no(new DOMException('dừng', 'AbortError')); };
+      const t = setTimeout(() => { ctl.signal.removeEventListener('abort', off); ok(); }, ms);
+      ctl.signal.addEventListener('abort', off, { once: true });
+    });
+    let text = '', finish = '', blocked = '';
     try {
-      for (;;) {
-        const { value, done } = await rd.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let i;
-        while ((i = buf.indexOf('\n')) >= 0) { eat(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+      // Còn giờ thì chờ rồi thử lại: thoải mái thì kiên nhẫn tới 5 phút, có hạn chót thì chỉ khi còn đủ thời gian
+      const until = dl || Date.now() + 5 * 60e3;
+      let res;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body),
+            signal: ctl.signal,
+          });
+        } catch (e) {
+          if (e && e.name === 'AbortError') throw e;
+          if (attempt < 1 && until - Date.now() > MIN_WORK + 2000) { await wait(2000); continue; } // mạng chập chờn: thử lại một lần
+          throw fail('network', netMsg('gọi Gemini'));
+        }
+        if (res.ok) break;
+        const err = await readErr(res);
+        // mô hình không nhận mức suy nghĩ này: gửi lại không kèm
+        if (res.status === 400 && cfg.thinkingConfig && /think/i.test(err.msg)) { noThink.add(model); delete cfg.thinkingConfig; body.generationConfig = cfg; attempt--; continue; }
+        const ms = retryAfter(res, err, attempt);
+        if (!ms) throw apiFail(res, err.msg);
+        if (Date.now() + ms + MIN_WORK > until) throw tired(res, attempt + 1, ms, !!dl);
+        if (opts.onStage) opts.onStage(res.status === 429
+          ? `Gemini hết lượt trong phút này, ${Math.round(ms / 1000)} giây nữa thử lại`
+          : `Google đang quá tải, ${Math.round(ms / 1000)} giây nữa Gemini thử lại (lần ${attempt + 2})`);
+        await wait(ms);
+        if (opts.onStage) opts.onStage(`Gemini đang thử lại lần ${attempt + 2}`);
       }
-      if (buf.trim()) eat(buf.trim());
+      const rd = res.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      const eat = line => {
+        if (!line.startsWith('data:')) return;
+        let j;
+        try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
+        if (j.promptFeedback && j.promptFeedback.blockReason) blocked = j.promptFeedback.blockReason;
+        const c = j.candidates && j.candidates[0];
+        if (!c) return;
+        if (c.finishReason) finish = c.finishReason;
+        const delta = ((c.content && c.content.parts) || []).filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('');
+        if (delta) { text += delta; if (opts.onText) opts.onText({ text, delta }); }
+      };
+      try {
+        for (;;) {
+          const { value, done } = await rd.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) { eat(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+        }
+        if (buf.trim()) eat(buf.trim());
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        throw fail('network', 'Kết nối tới Gemini bị ngắt giữa chừng. Thử lại.');
+      }
     } catch (e) {
-      if (e && e.name === 'AbortError') throw fail('cancelled', '');
-      throw fail('network', 'Kết nối tới Gemini bị ngắt giữa chừng. Thử lại.');
+      if (e && e.name === 'AbortError') {
+        if (timedOut) return { text, truncated: true, timedOut: true };
+        throw fail('cancelled', '');
+      }
+      throw e;
+    } finally {
+      clearTimeout(timer);
+      if (opts.signal) opts.signal.removeEventListener('abort', stop);
     }
     if (blocked) throw fail('refused', 'Gemini từ chối xử lý ảnh hoặc đề này. Thử ảnh khác hoặc gõ đề bài.');
     if (!text.trim()) throw fail('empty_completion', finish === 'SAFETY' ? 'Gemini chặn câu trả lời này. Thử ảnh khác hoặc gõ đề bài.' : 'Gemini không trả lời. Thử lại.');
@@ -2760,8 +2813,29 @@ window.VH_NO_WHY = true;
 
   // ---------------- Cài đặt: khoá và mô hình ----------------
   const box = $('#gemSet'), inp = $('#gemKey'), sel = $('#gemModel'), msg = $('#gemMsg'), st = $('#gemState');
-  // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi)
-  (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = { label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key };
+  const tBox = $('#gemTime'), tList = $('#gemTimeList'), tNote = $('#gemTimeNote');
+  // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi); hàng chọn thời gian chỉ hiện khi dùng Gemini
+  (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = {
+    label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key,
+    extra: tBox, timeLimit: () => timeOf().sec, // giây, 0 = không giới hạn
+  };
+  // ---------------- Chọn thời gian vẽ ----------------
+  function showTime() {
+    tList.querySelectorAll('.kbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === timeId)));
+    const t = timeOf();
+    tNote.textContent = t.note + (t.sec ? ' ' + CUT : '');
+  }
+  if (tList && tNote) {
+    tList.innerHTML = TIMES.map(t => `<button type="button" class="kbtn" data-t="${t.id}" aria-pressed="false">${t.label}</button>`).join('');
+    tList.onclick = e => {
+      const b = e.target.closest('.kbtn');
+      if (!b) return;
+      timeId = b.dataset.t;
+      ls.set(TIME_K, timeId === 'free' ? '' : timeId);
+      showTime();
+    };
+    showTime();
+  }
   const note = (t, err) => { msg.textContent = t; msg.className = 'small' + (err ? ' gerr' : ''); };
   function showState() {
     st.textContent = key ? 'đã có khoá' : 'chưa có khoá';
@@ -3072,552 +3146,24 @@ window.VH_NO_WHY = true;
 
 </script>
 <script>
-/* combo.js — "AI tổng hợp": mỗi AI làm đúng việc nó giỏi nhất, trang tự chuyển tiếp, người dùng không phải bấm gì.
-   1) AI đọc ảnh: chỉ chép lại đề trong ảnh thành chữ.
-   2) AI lập kế hoạch: đọc đề đã chép, phân tích, lập kế hoạch, viết lệnh dựng hình; cũng là AI tự sửa khi máy báo hình sai.
-   Mỗi việc có một hàng AI dự phòng: AI trước lỗi, hết lượt hay quá chậm thì tự chuyển sang AI sau.
-   Khoá chỉ lưu trong trình duyệt này (localStorage) và chỉ gửi tới máy chủ của chính AI đó. */
-{
-  const $ = s => document.querySelector(s);
-  const ls = {
-    get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
-    set: (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* trình duyệt chặn lưu */ } },
-  };
-  // khoá OpenRouter dùng chung với Kimi qua OpenRouter (cùng một ô lưu)
-  const OR_K = 'vehinh-or-key', PK_K = 'vehinh-poll-key', RD_K = 'vehinh-combo-reader', PL_K = 'vehinh-combo-planner';
-  // '0' = không dừng lại cho người dùng xem đề AI đọc được (mặc định: có dừng lại)
-  const CK_K = 'vehinh-combo-check';
-  const checkOn = () => ls.get(CK_K) !== '0';
-  const HOST = {
-    or: { name: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', key: () => ls.get(OR_K) },
-    pk: { name: 'Pollinations', url: 'https://gen.pollinations.ai/v1/chat/completions', key: () => ls.get(PK_K) },
-    // hai máy chủ dưới không cần khoá nhưng ít lượt (khoảng 1 lượt mỗi phút cho mỗi mạng)
-    ovh: { name: 'OVHcloud', url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions' },
-    pfree: { name: 'Pollinations', url: 'https://text.pollinations.ai/openai' },
-  };
-  // Thứ tự theo kết quả thử trên đề thật (ảnh chụp sách, vở; đề khó nhiều bài trong một ảnh).
-  // DeepSeek chép đề đúng ngang Particle-1 (97–100%) mà nhanh và ít bị nghẽn hơn nên đứng đầu;
-  // khi xem lại đề, trang nhờ AI đọc thứ hai (khác AI đã đọc) chép lần nữa để đối chiếu.
-  const READERS = [
-    // Tự động dùng lần lượt theo thứ tự này (đo 12/2026 trên ảnh chụp thật, gồm Bài 23 chụp nghiêng): Gemini đúng nhất
-    // (cần khoá Gemini; bận thì AI sau chạy song song), Qwen3-VL đúng và nhanh nhưng ít lượt, DeepSeek tốn pollen.
-    { id: 'gemini', name: 'Gemini', gemini: true, ok: '97–100%', t: '6–32 giây', x: 'thử với Gemini 4 Hydrogen; có lần chậm tới 2,5 phút' },
-    { id: 'qwen3vl', name: 'Qwen3-VL 30B', host: 'ovh', model: 'qwen3-vl-30b-a3b', ok: '95–100%', t: '2–4 giây', x: 'khoảng 1 lượt mỗi phút' },
-    { id: 'omni', name: 'Nemotron 3 Nano Omni', host: 'or', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', ok: '93–100%', t: '7–44 giây' },
-    // đọc một ảnh tốn khoảng 2000 token (khoảng 0,001 pollen); Pollinations đòi có sẵn số dư đủ cho max_tokens.
-    // Giữ 4000 cho chắc: ít hơn thì lần nào DeepSeek nghĩ dài sẽ bị cắt giữa chừng
-    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash', maxTokens: 4000,
-      ok: '97–100%', t: '6–20 giây', x: 'ảnh nghiêng thì đọc sai; tốn khoảng 0,001 pollen mỗi ảnh, cần có sẵn 0,003' },
-    { id: 'particle', name: 'Particle-1', host: 'or', model: 'particle-ai/particle-1:free', ok: '97–100%', t: '9–19 giây', x: 'hay bị nghẽn' },
-    { id: 'gemma', name: 'Gemma 4 26B', host: 'ovh', model: 'gemma-4-26b-a4b', ok: '97–100%', t: '8–15 giây' },
-    { id: 'qwen38', name: 'Qwen3.8 27B', host: 'ovh', model: 'Qwen3.8-27B', ok: '88–100%', t: '3–6 giây', x: 'hay viết chữ thay kí hiệu △, ∠' },
-  ];
-  // DeepSeek lập kế hoạch tốt nhất nhưng mỗi lần cần có sẵn khoảng 0,02 pollen, mà tài khoản Pollinations miễn phí
-  // chỉ hồi tối đa 0,01: nên mặc định để sau Gemini và Nemotron (ai nạp thêm pollen thì chọn DeepSeek trong cài đặt)
-  const PLANNERS = [
-    { id: 'gemini', name: 'Gemini', gemini: true, ok: '8/8 bài', t: '15 giây–2 phút', x: 'hay quá tải: 3/8 bài phải chờ thử lại, lâu nhất 8 phút; 2 đề in sai đều phát hiện đúng' },
-    { id: 'nemotron', name: 'Nemotron 3.5 Super', host: 'or', model: 'nvidia/nemotron-3.5-super-vl:free', ok: '6/6 bài', t: '1,5–4,5 phút', x: 'có đề khó' },
-    { id: 'deepseek', name: 'DeepSeek V4.1 Flash', host: 'pk', model: 'deepseek/deepseek-v4.1-flash', ok: '5/5 bài', t: '1–3 phút', x: 'đề khó; mỗi lần cần sẵn 0,02 pollen' },
-    { id: 'gptoss', name: 'GPT-OSS 20B', host: 'pfree', model: 'openai', ok: '6/12 bài', t: '10–60 giây', x: 'hay sai ở đề khó' },
-  ];
-  const READ_MS = 120e3, IDLE_MS = 240e3, PLAN_MS = 900e3;
-
-  const fail = (code, vi) => ({ code, vi, message: vi });
-  const gem = () => (window.AI_PROVIDERS || {}).gemini;
-  const ready = m => m.gemini ? !!(gem() && gem().hasKey()) : !HOST[m.host].key || !!HOST[m.host].key();
-  // AI vừa báo hết lượt hay quá tải thì tạm xếp xuống cuối hàng một lúc, khỏi mất thời gian chờ nó lần nữa
-  // (tính riêng từng vai: DeepSeek chưa đủ số dư để lập kế hoạch vẫn có thể đủ để đọc ảnh)
-  const rest = new Map(); // AI ở một vai -> lúc được dùng lại
-  const resting = m => (rest.get(m) || 0) > Date.now();
-  const tire = (m, why) => { if (/hết lượt|hết số dư|quá tải|quá chậm/.test(why)) rest.set(m, Date.now() + (/hết số dư/.test(why) ? 3600e3 : 300e3)); };
-  // Tự động: xếp hàng các AI có khoá, AI vừa lỗi xuống cuối. Người dùng chọn một AI cụ thể: chỉ dùng đúng AI đó.
-  function order(list, pick) {
-    const p = list.find(m => m.id === pick);
-    if (p) {
-      if (!ready(p)) throw fail('no_key', `Đang chọn ${p.name} nhưng chưa có ${needOf(p)}. Mở “Cài đặt AI tổng hợp” để dán khoá, hoặc chọn Tự động.`);
-      return Object.assign([p], { fixed: true });
-    }
-    const l = list.filter(ready);
-    return l.filter(m => !resting(m)).concat(l.filter(resting));
-  }
-  const b64 = blob => new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(String(r.result));
-    r.onerror = () => rej(r.error);
-    r.readAsDataURL(blob);
-  });
-  const wait = (ms, signal) => new Promise((ok, no) => {
-    const t = setTimeout(ok, ms);
-    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); no(fail('cancelled', '')); }, { once: true });
-  });
-
-  // lí do ngắn gọn khi một AI không dùng được (để báo người dùng và chuyển sang AI sau)
-  function reason(status, msg) {
-    msg = String(msg || '');
-    if (status === 401 || status === 403) return 'khoá không đúng';
-    if (status === 402 || /balance|credit|insufficient|pollen/i.test(msg)) return 'hết lượt hoặc hết số dư';
-    if (status === 429 || /rate.?limit/i.test(msg)) return 'hết lượt lúc này';
-    if (/data policy|privacy|guardrail/i.test(msg)) return 'cần bật mô hình miễn phí trong openrouter.ai/settings/privacy';
-    if (status === 404) return 'không còn mô hình này';
-    if (status === 408 || status >= 500) return 'máy chủ đang quá tải';
-    return 'lỗi ' + (status || '') + (msg ? ': ' + msg.slice(0, 80) : '');
-  }
-
-  // Gọi một AI kiểu chat/completions (OpenAI). Có luồng chữ thì đọc dần; quá lâu không thấy gì thì bỏ để chuyển AI khác.
-  async function chat(m, content, o) {
-    const h = HOST[m.host], ctl = new AbortController();
-    let why = '', timer = 0, total = 0;
-    const kick = () => { clearTimeout(timer); timer = setTimeout(() => { why = 'quá chậm'; ctl.abort(); }, o.idle); };
-    const stop = () => ctl.abort();
-    if (o.signal) { if (o.signal.aborted) throw fail('cancelled', ''); o.signal.addEventListener('abort', stop, { once: true }); }
-    total = setTimeout(() => { why = 'quá chậm'; ctl.abort(); }, o.total);
-    kick();
-    const headers = { 'Content-Type': 'application/json' };
-    if (h.key) headers.Authorization = 'Bearer ' + h.key();
-    const body = { model: m.model, messages: [{ role: 'user', content }], stream: true, max_tokens: o.maxTokens };
-    let text = '', finish = '', thinking = false;
-    try {
-      let res;
-      try {
-        res = await fetch(h.url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
-      } catch (e) {
-        throw { skip: why || (ctl.signal.aborted ? '' : 'không kết nối được'), busy: !why };
-      }
-      if (!res.ok) {
-        let j = null, raw = '';
-        try { raw = await res.text(); j = JSON.parse(raw); } catch (e) { /* không phải JSON */ }
-        const er = (j && j.error) || {};
-        const why2 = reason(res.status, (typeof er === 'string' ? er : er.message) || raw.slice(0, 200));
-        // quá tải / hết lượt theo phút thì thử lại được; hết số dư hay hết lượt trong ngày thì không
-        throw { skip: why2, busy: (res.status === 408 || res.status === 429 || res.status >= 500) && !/số dư/.test(why2) && !/per.?day|daily|quota/i.test(raw) };
-      }
-      kick();
-      const eat = j => {
-        if (j.error) { const c0 = Number(j.error.code) || 0, w = reason(c0, j.error.message); throw { skip: w, busy: (c0 === 429 || c0 >= 500) && !/số dư/.test(w) && !/per.?day|daily|quota/i.test(j.error.message || '') }; }
-        const c = j.choices && j.choices[0];
-        if (!c) return;
-        if (c.finish_reason) finish = c.finish_reason;
-        const d = c.delta || c.message || {};
-        if ((d.reasoning_content || d.reasoning) && !thinking) { thinking = true; if (o.onThinking) o.onThinking(); }
-        let piece = d.content;
-        if (Array.isArray(piece)) piece = piece.map(x => x.text || '').join('');
-        if (typeof piece === 'string' && piece) {
-          text = c.message ? piece : text + piece;
-          if (o.onText) o.onText(text);
-        }
-      };
-      if (/application\/json/i.test(res.headers.get('content-type') || '')) {
-        eat(await res.json());
-      } else {
-        const rd = res.body.getReader(), dec = new TextDecoder();
-        let buf = '';
-        const line = l => {
-          if (!l.startsWith('data:')) return; // dòng giữ kết nối, ví dụ ": OPENROUTER PROCESSING"
-          const d = l.slice(5).trim();
-          if (!d || d === '[DONE]') return;
-          let j;
-          try { j = JSON.parse(d); } catch (e) { return; }
-          eat(j);
-        };
-        for (;;) {
-          const { value, done } = await rd.read();
-          if (done) break;
-          kick();
-          buf += dec.decode(value, { stream: true });
-          let i;
-          while ((i = buf.indexOf('\n')) >= 0) { line(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
-        }
-        if (buf.trim()) line(buf.trim());
-      }
-    } catch (e) {
-      if (o.signal && o.signal.aborted) throw fail('cancelled', '');
-      if (e && e.skip !== undefined) throw { skip: e.skip || why || 'bị ngắt giữa chừng', busy: !!e.busy && !why };
-      if (e && e.name === 'AbortError') throw { skip: why || 'bị ngắt giữa chừng' };
-      throw { skip: why || 'bị ngắt giữa chừng' };
-    } finally {
-      clearTimeout(timer); clearTimeout(total);
-      if (o.signal) o.signal.removeEventListener('abort', stop);
-    }
-    text = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-    // Pollinations hết số dư vẫn trả mã 200, kèm lời nhắn nạp thêm thay cho câu trả lời
-    if (m.host === 'pk' && /more than your balance|enter\.pollinations\.ai\/(quests|top-up)/i.test(text.slice(0, 600))) throw { skip: 'hết số dư Pollinations' };
-    if (!text) throw { skip: finish === 'length' ? 'nghĩ quá dài, hết chỗ trả lời' : 'không trả lời' };
-    return { text, truncated: finish === 'length' };
-  }
-
-  // Gemini (khoá lấy ở mục Gemini), gọi qua chính hàm gọi Gemini của trang; không để nó tự chờ thử lại khi quá tải
-  // vì trang tự lo: chuyển ngay sang AI dự phòng và thử lại Gemini ở nền (xem chain)
-  async function viaGemini(prompt, images, o) {
-    try {
-      const r = await gem().fn(prompt, { images, signal: o.signal, retries: 0, onText: o.onText ? ({ text }) => o.onText(text) : undefined });
-      return { text: r.text, truncated: r.truncated };
-    } catch (e) {
-      if (e && e.code === 'cancelled') throw e;
-      console.warn('AI tổng hợp: Gemini lỗi', e);
-      const vi = String((e && e.vi) || '');
-      // quá tải, máy chủ bận, mất kết nối, hết lượt theo phút: một lát sau có thể được; hạn mức bằng 0 thì không
-      const busy = !!e && (e.code === 'upstream_error' || e.code === 'network' || (e.code === 'rate_limited' && !/hạn mức bằng 0/.test(vi)));
-      throw { busy, skip: e && e.code === 'rate_limited' ? 'hết lượt lúc này' : e && e.code === 'bad_key' ? 'khoá không đúng' : busy ? 'quá tải' : 'lỗi' };
-    }
-  }
-
-  // Thử lần lượt các AI trong danh sách. Riêng Gemini (nhanh, chuẩn nhưng hay quá tải): báo bận thì vừa chuyển
-  // sang AI dự phòng, vừa thử lại Gemini ở nền. Bên nào xong trước thì dùng bên đó, bên kia dừng lại.
-  // tryOne(m, signal, live) trả về {text, truncated}; live = được hiện chữ đang viết lên trang.
-  const GEM_RETRY = [4, 6, 10, 15], GEM_WAIT_MS = 360e3;
-  const link = outer => { const c = new AbortController(); if (outer) { if (outer.aborted) c.abort(); else outer.addEventListener('abort', () => c.abort(), { once: true }); } return c; };
-  async function chain(list, tryOne, o, log, verb) {
-    let bg = null; // AI đang thử lại ở nền (Gemini, hoặc AI người dùng chọn cố định): {ctl, win: Promise<{r, sec}|null>, m}
-    const stopBg = () => { if (bg) { bg.ctl.abort(); bg = null; } o.busyNote = ''; };
-    const t00 = Date.now();
-    // thử lại một AI đang bận: ở nền khi có AI dự phòng chạy song song (Tự động), hoặc ngay trên trang khi chỉ dùng AI đó
-    const again = m => {
-      const ctl = link(o.signal), t1 = Date.now();
-      const win = (async () => {
-        for (let i = 0; Date.now() - t1 < GEM_WAIT_MS; i++) {
-          try { await wait(GEM_RETRY[Math.min(i, GEM_RETRY.length - 1)] * 1000, ctl.signal); } catch (e) { return null; }
-          if (list.fixed) o.stage(`${m.name} đang ${verb} (thử lại lần ${i + 1})`);
-          try { return { r: await tryOne(m, ctl.signal, !!list.fixed), sec: Math.round((Date.now() - t00) / 1000) }; } catch (e) {
-            if (ctl.signal.aborted || !(e && e.busy)) return null;
-          }
-        }
-        return null;
-      })();
-      return { ctl, win, m };
-    };
-    const useBg = x => {
-      runLog.push(`${bg.m.name} hết bận, ${verb}${list.fixed ? '' : ' xong trước'} (${x.sec} giây)`);
-      if (o.onText) o.onText(x.r.text); // hiện bản này thay cho bản AI dự phòng đang viết dở
-      return x.r;
-    };
-    try {
-      for (const m of list) {
-        if (bg && m === bg.m) continue;
-        o.stage(`${m.name} đang ${verb}`);
-        const ctl = link(o.signal), t0 = Date.now();
-        const fg = tryOne(m, ctl.signal, true).then(r => ({ r }), e => ({ e }));
-        const first = bg ? await Promise.race([fg, bg.win.then(x => (x ? { gem: x } : fg))]) : await fg;
-        if (first.gem) { ctl.abort(); return useBg(first.gem); }
-        if (first.r) {
-          runLog.push(`${m.name} ${verb} (${Math.round((Date.now() - t0) / 1000)} giây)${bg ? `, xong trước ${bg.m.name}` : ''}`);
-          return first.r;
-        }
-        const e = first.e;
-        if (e && e.code === 'cancelled') throw e;
-        const why = (e && e.skip) || 'lỗi';
-        log.push(`${m.name}: ${why}`);
-        // Gemini bận ở chế độ Tự động, hoặc AI người dùng chọn cố định bận: thử lại (ở nền nếu còn AI dự phòng chạy song song)
-        if (e && e.busy && !bg && (m.gemini || list.fixed)) {
-          bg = again(m);
-          if (!list.fixed) o.busyNote = `${m.name} quá tải, vẫn đang thử lại`;
-          runLog.push(`${m.name} ${why}, ${list.fixed ? 'đang thử lại' : 'vẫn thử lại ở nền'}`);
-          continue;
-        }
-        tire(m, why);
-        runLog.push(`${m.name} ${why}`);
-        await wait(300, o.signal);
-      }
-      // hết AI dự phòng (hoặc chỉ dùng một AI) mà AI kia vẫn đang thử lại: chờ nó
-      if (bg) {
-        o.busyNote = '';
-        if (!list.fixed) o.stage(`Các AI khác không được, đang chờ ${bg.m.name}`);
-        else o.stage(`${bg.m.name} đang bận, trang chờ rồi thử lại`);
-        const x = await bg.win;
-        if (o.signal && o.signal.aborted) throw fail('cancelled', '');
-        if (x) return useBg(x);
-        runLog.push(`${bg.m.name} vẫn bận`);
-      }
-      return null;
-    } finally { stopBg(); }
-  }
-
-  // ---------------- 1) Đọc ảnh ----------------
-  const READ_PROMPT = which => `Ảnh là một đề bài hình học tiếng Việt (chụp từ sách, vở hoặc màn hình). ${which}
-Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b), c)), giữ đúng tên điểm, kí hiệu, số. Viết công thức bằng chữ thường (ví dụ AH² = HB.HC, KQ ⊥ BC, góc ABC = 90°), không dùng LaTeX, không Markdown. Không giải, không giải thích, chỉ in ra đề.`;
-  function whichOf(note) {
-    if (!note) return 'Nếu ảnh có nhiều bài thì chép tất cả các bài hình học trong ảnh.';
-    return `Người dùng ghi chú: «${note.slice(0, 300)}». Nếu ghi chú chỉ định bài nào (ví dụ "Bài 23", "câu 2") thì chỉ chép bài đó; nếu không thì chép bài hình học trong ảnh.`;
-  }
-  const tidy = t => t.replace(/^```[a-z]*\s*|```\s*$/gim, '').replace(/\*\*|__/g, '').replace(/\$([^$\n]*)\$/g, '$1').trim();
-  // khoá nhận dạng ảnh: kích thước + băm vài chục KB đầu (đủ để biết là cùng một ảnh)
-  async function sigOf(blob) {
-    const a = new Uint8Array(await blob.slice(0, 65536).arrayBuffer());
-    let h = 2166136261;
-    for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619);
-    return blob.size + ':' + (h >>> 0).toString(36);
-  }
-  const cache = new Map(); // ảnh + ghi chú -> [{by, text, sec}]
-  async function readOnce(im, note, skipIds, o, log) {
-    const all = order(READERS, ls.get(RD_K)), list = Object.assign(all.filter(m => !skipIds.includes(m.id)), { fixed: all.fixed });
-    let url = null;
-    const tryRead = async (m, signal, live) => {
-      let r;
-      if (m.gemini) r = await viaGemini(READ_PROMPT(whichOf(note)), [im], { signal });
-      else {
-        url = url || await b64(im);
-        r = await chat(m, [{ type: 'image_url', image_url: { url } }, { type: 'text', text: READ_PROMPT(whichOf(note)) }],
-          { signal, idle: READ_MS, total: READ_MS, maxTokens: m.maxTokens || 12000, onThinking: live ? () => o.stage(`${m.name} đang đọc ảnh đề bài (đang nghĩ)`) : null });
-      }
-      const text = tidy(r.text);
-      if (text.length < 25 || !/[a-zà-ỹ]{3}/i.test(text)) throw { skip: 'không đọc ra đề' };
-      return { text, by: m };
-    };
-    const t0 = Date.now();
-    const r = await chain(list, tryRead, o, log, 'đọc ảnh đề bài');
-    return r ? { by: r.by, text: r.text, sec: Math.round((Date.now() - t0) / 1000) } : null;
-  }
-  // lần đầu: một AI chép đề. Lần xem lại đề (trang gửi lại ảnh): nhờ thêm một AI đọc ảnh khác chép lần nữa để đối chiếu
-  const keyOf = async im => (await sigOf(im)) + '|' + (($('#note') || {}).value || '').trim() + '|' + ls.get(RD_K);
-  async function readImage(im, again, o, more) {
-    const note = (($('#note') || {}).value || '').trim(), k = await keyOf(im);
-    let got = cache.get(k) || [];
-    if (got.length && got[0].checked) return got; // người dùng đã kiểm tra, sửa đề: tin đề đó, không đọc lại
-    const log = [];
-    if (!got.length || (again && got.length < 2) || more) {
-      const r = await readOnce(im, note, got.map(g => g.by.id), o, log);
-      if (r) { got = got.concat(r); cache.set(k, got); }
-      // nhờ AI khác đọc lại mà không AI nào đọc được: giữ bản cũ, báo lí do
-      else if (more && got.length) got.moreFail = log.join('; ') || 'không còn AI nào khác';
-    }
-    if (!got.length) {
-      const pick = READERS.find(m => m.id === ls.get(RD_K));
-      if (pick) throw fail('upstream_error', `${pick.name} không đọc được ảnh lúc này (${log.join('; ').replace(/^[^:]*: /, '')}). Thử lại sau, chọn Tự động ở ô “AI đọc ảnh”, hoặc gõ đề bài vào ô chữ.`);
-      throw fail('upstream_error', `Không AI nào đọc được ảnh lúc này (${log.join('; ')}). Thử lại sau ít phút, hoặc gõ đề bài vào ô chữ rồi bấm lại.`);
-    }
-    return got;
-  }
-  // đưa đề đã chép vào yêu cầu gửi AI lập kế hoạch (AI này không nhìn ảnh)
-  function withText(prompt, got) {
-    const two = got.length > 1;
-    const p = prompt
-      .replace('Ảnh đính kèm là một đề bài hình học (có thể chụp từ sách, vở hoặc màn hình).', 'Đề bài hình học được chép lại từ ảnh người dùng chụp (sách, vở hoặc màn hình), nằm ở cuối tin nhắn này.')
-      .replace(' (ảnh đề bài được đính kèm lại: đọc lại thật kỹ từng chữ, tên điểm của câu a, b, c…)', ' (đối chiếu với đề chép từ ảnh ở cuối tin nhắn: đọc kỹ từng chữ, tên điểm của câu a, b, c…)');
-    if (got[0] && got[0].checked) {
-      return `${p}\n\nẢnh đề bài không gửi kèm: một AI đọc ảnh đã chép lại đề và người dùng đã kiểm tra, sửa lại cho đúng với ảnh. Dùng đúng đề này, chép nguyên văn vào @DE_BAI.\nĐỀ BÀI CHÉP TỪ ẢNH (người dùng đã kiểm tra):\n${got[0].text}`;
-    }
-    const head = two
-      ? 'Ảnh đề bài không gửi kèm. Hai AI đọc ảnh khác nhau đã chép lại đề ở dưới; chỗ hai bản khác nhau thì chọn cách đọc hợp lí về hình học.'
-      : 'Ảnh đề bài không gửi kèm: một AI đọc ảnh đã chép lại đề ở dưới, có thể sai vài chữ hoặc kí hiệu; chỗ nào vô lí về hình học thì hiểu theo cách hợp lí nhất và nói rõ trong @PHAN_TICH.';
-    return `${p}\n\n${head}\n` + got.map((g, i) => `ĐỀ BÀI CHÉP TỪ ẢNH${two ? ` (bản ${i + 1})` : ''}:\n${g.text}`).join('\n\n');
-  }
-
-  // Dừng lại cho người dùng xem đề AI vừa chép: sửa được ngay trong ô, rồi bấm vẽ (hoặc nhờ AI khác đọc lại).
-  // Trả về {text} khi người dùng đồng ý, {again: true} khi muốn đọc lại; bấm Dừng thì báo huỷ.
-  function askUser(got, o, canMore) {
-    const r = got[got.length - 1];
-    let el = $('#tohAsk');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'tohAsk'; el.className = 'tohask'; el.hidden = true;
-      el.innerHTML = '<p class="tk-h">Đề AI đọc được từ ảnh</p><p class="small" id="tohAskBy"></p>'
-        + '<textarea id="tohAskTx" rows="6" spellcheck="false" aria-label="Đề AI đọc được, sửa được"></textarea>'
-        + '<details id="tohAskOld" hidden><summary></summary><div class="tk-old"></div></details>'
-        + '<p class="small">So với ảnh ở trên. Chữ, tên điểm, kí hiệu nào sai thì sửa thẳng trong ô rồi bấm “Đúng rồi, vẽ hình”.</p>'
-        + '<div class="tk-b"><button class="btn pri" id="tohAskGo">Đúng rồi, vẽ hình</button><button class="btn" id="tohAskRe">Nhờ AI khác đọc lại</button></div>';
-      const at = $('#status');
-      at.parentNode.insertBefore(el, at);
-    }
-    const tx = $('#tohAskTx'), go = $('#tohAskGo'), re = $('#tohAskRe');
-    const fixedPick = !!READERS.find(m => m.id === ls.get(RD_K));
-    $('#tohAskBy').textContent = `${r.by.name} đọc trong ${r.sec != null ? r.sec + ' giây' : 'lúc trước'}.`
-      + (got.moreFail ? ` Không nhờ được AI khác đọc lại (${got.moreFail}).` : '')
-      + (fixedPick ? ' Đang chọn chỉ dùng AI này nên không đổi AI đọc lại được.' : '');
-    const old = $('#tohAskOld'), prev = got.slice(0, -1);
-    old.hidden = !prev.length;
-    if (prev.length) {
-      old.querySelector('summary').textContent = `Xem bản ${prev.map(g => g.by.name).join(', ')} đọc trước đó`;
-      old.querySelector('.tk-old').textContent = prev.map(g => `${g.by.name}:\n${g.text}`).join('\n\n');
-    }
-    tx.value = r.text;
-    tx.rows = Math.min(14, Math.max(4, Math.ceil(r.text.length / 60) + r.text.split('\n').length));
-    re.hidden = !canMore;
-    el.hidden = false;
-    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
-    o.stage('Chờ bạn kiểm tra đề AI vừa đọc');
-    return new Promise((res, rej) => {
-      const done = () => { el.hidden = true; go.onclick = re.onclick = null; if (o.signal) o.signal.removeEventListener('abort', stop); };
-      const stop = () => { done(); rej(fail('cancelled', '')); };
-      if (o.signal) { if (o.signal.aborted) return stop(); o.signal.addEventListener('abort', stop, { once: true }); }
-      go.onclick = () => { const t = tx.value.trim(); if (!t) { tx.focus(); return; } done(); res({ text: t }); };
-      re.onclick = () => { done(); res({ again: true }); };
-    });
-  }
-  // đọc ảnh rồi (nếu bật) đưa đề cho người dùng kiểm tra; đề đã kiểm tra được nhớ lại cho các lần xem lại, sửa hình sau đó
-  async function readChecked(im, again, o) {
-    let got = await readImage(im, again, o);
-    if (!checkOn() || (got[0] && got[0].checked)) return got;
-    for (;;) {
-      const last = got[got.length - 1];
-      const fixed = !!READERS.find(m => m.id === ls.get(RD_K));
-      const others = READERS.filter(m => ready(m) && !got.some(g => g.by.id === m.id));
-      const ans = await askUser(got, o, !fixed && !got.moreFail && others.length > 0);
-      if (ans.again) { got = await readImage(im, false, o, true); continue; }
-      const edited = ans.text !== last.text;
-      runLog.push(edited ? 'bạn sửa lại đề' : 'bạn xác nhận đề');
-      got = [{ by: { id: 'user', name: 'Bạn' }, text: ans.text, checked: true, from: last.by.name }];
-      cache.set(await keyOf(im), got);
-      return got;
-    }
-  }
-
-  // ---------------- 2) Lập kế hoạch, viết lệnh, tự sửa ----------------
-  async function plan(prompt, o) {
-    const log = [];
-    const tryPlan = async (m, signal, live) => {
-      const opt = { signal, onText: live ? o.onText : null, onThinking: live ? () => o.stage(`${m.name} đang suy nghĩ`) : null };
-      const r = m.gemini ? await viaGemini(prompt, [], opt)
-        : await chat(m, prompt, Object.assign(opt, { idle: IDLE_MS, total: PLAN_MS, maxTokens: 32000 }));
-      // câu trả lời phải theo khuôn dạng của trang (có mục @LENH, hoặc ít nhất @PHAN_TICH giải thích vì sao không vẽ được,
-      // ví dụ ảnh không có bài người dùng chỉ định); lời lạc đề hay thông báo lỗi thì chuyển AI khác
-      // (chỉ với yêu cầu vẽ hình; câu hỏi "Tại sao vẽ như vậy?" trả lời bằng lời thường)
-      if (/@LENH/.test(prompt) && !/^[ \t*_#>]*@\s*(LENH|PHAN_TICH)\b/mi.test(r.text)) throw { skip: 'trả lời sai khuôn dạng' };
-      return r;
-    };
-    const list = order(PLANNERS, ls.get(PL_K));
-    const r = await chain(list, tryPlan, o, log, o.fresh ? 'lập kế hoạch và vẽ' : 'sửa hình');
-    if (r) return r;
-    if (list.fixed) throw fail('upstream_error', `${list[0].name} không lập kế hoạch được lúc này (${log.join('; ').replace(/^[^:]*: /, '')}). Thử lại sau, hoặc chọn Tự động ở ô “AI lập kế hoạch và vẽ” để trang tự đổi AI.`);
-    throw fail('upstream_error', `Không AI lập kế hoạch nào trả lời được lúc này (${log.join('; ')}). Thử lại sau ít phút.`);
-  }
-
-  const runLog = []; // các chặng của lần chạy gần nhất, để báo trong phần cài đặt
-  // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal}) -> {text, truncated}
-  async function combo(prompt, opts = {}) {
-    const o = {
-      signal: opts.signal,
-      stage: t => { if (opts.onStage) opts.onStage(t + (o.busyNote ? ' · ' + o.busyNote : '')); },
-      onText: opts.onText ? text => opts.onText({ text }) : null,
-    };
-    // yêu cầu đọc đề mới (không phải sửa, xem lại đề hay chỉnh hình): bắt đầu nhật kí mới
-    o.fresh = /^Bạn là giáo viên Toán giỏi hình học phẳng/.test(prompt);
-    if (o.fresh) runLog.length = 0;
-    try {
-      let p = prompt;
-      if (opts.images && opts.images.length) {
-        // trang gửi lại ảnh khi nhờ xem lại đề (hình đúng giả thiết mà kết luận sai)
-        const got = await readChecked(opts.images[0], /đính kèm lại/.test(prompt), o);
-        // cho người dùng thấy ngay đề vừa chép, trong lúc AI lập kế hoạch làm việc
-        if (o.onText) o.onText('@DE_BAI\n' + got[got.length - 1].text);
-        p = withText(prompt, got);
-      }
-      return await plan(p, o);
-    } finally { showLast(); }
-  }
-  combo.limits = async () => ({ maxPromptBytes: 1e6, images: { maxCount: 1, maxInputBytes: 4e6, mediaTypes: ['image/jpeg', 'image/png'] } });
-
-  // ---------------- Cài đặt ----------------
-  const box = $('#tohSet'), msg = $('#tohMsg'), st = $('#tohState');
-  const inOr = $('#tohOr'), inPk = $('#tohPk'), sRd = $('#tohRd'), sPl = $('#tohPl');
-  const hasKey = () => !!(ls.get(OR_K) || ls.get(PK_K));
-  (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).tonghop = { label: 'AI tổng hợp', fn: combo, box, open: openSettings, hasKey };
-  const note = (t, err) => { msg.textContent = t; msg.className = 'small' + (err ? ' gerr' : ''); };
-  function showState() {
-    const n = [ls.get(OR_K) && 'OpenRouter', ls.get(PK_K) && 'Pollinations'].filter(Boolean);
-    st.textContent = n.length ? 'có khoá ' + n.join(', ') : 'chưa có khoá';
-    st.className = 'gstate' + (n.length ? ' on' : '');
-    inOr.value = ls.get(OR_K); inPk.value = ls.get(PK_K);
-    const need = (list, el) => [...el.options].forEach(op => {
-      const m = list.find(x => x.id === op.value);
-      if (m) op.textContent = [m.name, m.ok, m.t].filter(Boolean).join(' · ') + (ready(m) ? '' : ` (cần ${needOf(m)})`);
-    });
-    need(READERS, sRd); need(PLANNERS, sPl);
-    table(sRd, READERS); table(sPl, PLANNERS);
-  }
-  const needOf = m => m.gemini ? 'khoá Gemini' : HOST[m.host].key ? 'khoá ' + HOST[m.host].name : 'không cần khoá';
-  const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const TAB_NOTE = {
-    tohRd: 'Chép đúng: phần trăm chữ giống đề gốc, thử trên 5–7 ảnh chụp thật (có 2 ảnh đề khó). Thời gian: mỗi ảnh.',
-    tohPl: 'Vẽ đúng: số bài máy kéo thử thấy hình đúng mọi điều của đề, trên số bài đã thử. Thời gian: mỗi bài, kể cả lần tự sửa.',
-  };
-  function table(el, list) {
-    let box = el.nextElementSibling;
-    if (!box || !box.classList.contains('aitabw')) {
-      box = document.createElement('div'); box.className = 'aitabw';
-      el.insertAdjacentElement('afterend', box);
-      box.addEventListener('click', e => {
-        const tr = e.target.closest('tr[data-id]');
-        if (!tr) return;
-        el.value = tr.dataset.id === el.value ? '' : tr.dataset.id; // bấm lại dòng đang chọn: về Tự động
-        el.onchange();
-      });
-    }
-    const head = el.id === 'tohRd' ? 'Chép đúng' : 'Vẽ đúng';
-    box.innerHTML = `<table class="aitab"><thead><tr><th>AI</th><th>${head}</th><th>Thời gian</th></tr></thead><tbody>`
-      + list.map(m => `<tr data-id="${m.id}" class="${m.id === el.value ? 'on' : ''}${ready(m) ? '' : ' off'}"><td>${escH(m.name)}<small>${escH([needOf(m), m.x].filter(Boolean).join(' · '))}</small></td><td>${escH(m.ok)}</td><td>${escH(m.t || '–')}</td></tr>`).join('')
-      + `</tbody></table><p class="small">${TAB_NOTE[el.id]} Bấm vào một dòng để chỉ dùng AI đó; bấm lại để về Tự động.</p>`;
-  }
-  function showLast() {
-    if (runLog.length) note('Lần vừa rồi: ' + runLog.join(' → ') + '.');
-  }
-  function openSettings() {
-    box.open = true;
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    (ls.get(OR_K) ? inPk : inOr).focus();
-  }
-  function fill(el, list, k) {
-    el.innerHTML = '';
-    const a = document.createElement('option');
-    a.value = ''; a.textContent = 'Tự động: lỗi thì tự đổi AI (nên dùng)';
-    el.appendChild(a);
-    for (const m of list) { const op = document.createElement('option'); op.value = m.id; op.textContent = m.name; el.appendChild(op); }
-    el.value = ls.get(k);
-    if (el.value !== ls.get(k)) el.value = '';
-    el.onchange = () => { ls.set(k, el.value); table(el, list); note(el.value ? 'Chỉ dùng AI này, không tự đổi sang AI khác (bận thì trang chờ và thử lại). Muốn trang tự đổi AI khi lỗi thì chọn Tự động.' : 'Tự động: AI nào lỗi, hết lượt hay quá chậm thì trang tự chuyển sang AI khác.'); };
-  }
-  // kiểm tra khoá vừa lưu bằng một yêu cầu nhỏ, không tốn lượt
-  async function check(url, k, name) {
-    try {
-      const res = await fetch(url, { headers: { Authorization: 'Bearer ' + ls.get(k) } });
-      if (res.status === 401 || res.status === 403) { note(`Khoá ${name} không đúng hoặc đã bị xoá. Dán lại khoá.`, true); return false; }
-      note(`Đã lưu khoá ${name}.`);
-    } catch (e) { note(`Đã lưu khoá ${name} (chưa kiểm tra được vì mạng).`); }
-    return true;
-  }
-  function saver(inp, btn, k, url, name) {
-    btn.onclick = async () => {
-      const v = inp.value.trim();
-      if (!v) return inp.focus();
-      ls.set(k, v); showState();
-      if (!(await check(url, k, name))) return;
-      editing.delete(k); showKeys();
-      if (ls.get(OR_K) && ls.get(PK_K)) setTimeout(() => { box.open = false; }, 1200);
-      else { const other = k === OR_K ? inPk : inOr; other.focus(); }
-    };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
-  }
-  saver(inOr, $('#bTohOr'), OR_K, 'https://openrouter.ai/api/v1/key', 'OpenRouter');
-  saver(inPk, $('#bTohPk'), PK_K, 'https://gen.pollinations.ai/account/profile', 'Pollinations');
-  $('#bTohClear').onclick = () => { ls.set(OR_K, ''); ls.set(PK_K, ''); showState(); showKeys(); note('Đã xoá hai khoá khỏi trình duyệt này.'); };
-  // khoá đã lưu: chỉ hiện một dòng "✓ Đã có khoá …" với nút Đổi khoá, cho gọn
-  const editing = new Set();
-  function showKeys() {
-    for (const [k, blk] of [[OR_K, $('#tohOrBlk')], [PK_K, $('#tohPkBlk')]]) blk.classList.toggle('done', !!ls.get(k) && !editing.has(k));
-  }
-  for (const [k, blk, inp] of [[OR_K, $('#tohOrBlk'), inOr], [PK_K, $('#tohPkBlk'), inPk]]) {
-    blk.querySelector('.kchg').onclick = () => { editing.add(k); showKeys(); inp.focus(); inp.select(); };
-  }
-  showKeys();
-  fill(sRd, READERS, RD_K); fill(sPl, PLANNERS, PL_K);
-  const cCk = $('#tohCheck');
-  cCk.checked = checkOn();
-  cCk.onchange = () => { ls.set(CK_K, cCk.checked ? '' : '0'); note(cCk.checked ? 'Đọc ảnh xong trang dừng lại cho bạn xem, sửa đề rồi mới vẽ.' : 'Đọc ảnh xong trang vẽ luôn, không dừng lại cho bạn xem đề.'); };
-  box.addEventListener('toggle', () => { if (box.open) showState(); });
-  showState();
-}
-
-</script>
-<script>
 /* ai-pick.js — chọn AI đọc đề (Gemini hoặc Kimi). Mỗi AI tự đăng ký vào window.AI_PROVIDERS
-   với {label, fn, box, open, hasKey}; ở đây gộp lại thành một window.AI_PROVIDER cho app.js. */
+   với {label, fn, box, open, hasKey, extra?, timeLimit?}; ở đây gộp lại thành một window.AI_PROVIDER cho app.js.
+   extra: phần giao diện riêng của AI đó ngoài hộp cài đặt (ví dụ hàng chọn thời gian của Gemini);
+   timeLimit(): số giây tối đa cho mỗi lần bấm (0 = không giới hạn); AI_PROVIDER.timed cho biết AI đang chọn có mục này. */
 {
   const P = window.AI_PROVIDERS || {}, ids = Object.keys(P), K = 'vehinh-ai';
   const get = () => { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
   const set = v => { try { localStorage.setItem(K, v); } catch (e) { /* trình duyệt chặn lưu */ } };
+  // "AI tổng hợp" đã bỏ: xoá các cài đặt và khoá chỉ nó dùng (khoá OpenRouter vẫn giữ vì Kimi qua OpenRouter dùng chung)
+  try {
+    for (const k of ['vehinh-poll-key', 'vehinh-combo-reader', 'vehinh-combo-planner', 'vehinh-combo-check']) localStorage.removeItem(k);
+    if (localStorage.getItem(K) === 'tonghop') localStorage.removeItem(K);
+  } catch (e) { /* trình duyệt chặn lưu */ }
   let cur = P[get()] ? get() : ids[0];
   const btns = [...document.querySelectorAll('#aiPick [data-ai]')];
 
   function apply() {
-    for (const id of ids) P[id].box.hidden = id !== cur;
+    for (const id of ids) { P[id].box.hidden = id !== cur; if (P[id].extra) P[id].extra.hidden = id !== cur; }
     for (const b of btns) b.setAttribute('aria-pressed', String(b.dataset.ai === cur));
     document.querySelectorAll('.ainame').forEach(el => { el.textContent = P[cur].label; });
   }
@@ -3630,7 +3176,12 @@ Hãy chép lại NGUYÊN VĂN đề bài (kể cả "Bài ...", các câu a), b)
   }
   const fn = (prompt, opts) => P[cur].fn(prompt, opts);
   fn.limits = () => P[cur].fn.limits();
-  window.AI_PROVIDER = { get label() { return P[cur].label; }, fn };
+  window.AI_PROVIDER = {
+    get label() { return P[cur].label; },
+    get timed() { return !!P[cur].timeLimit; }, // AI này có chọn thời gian vẽ (Gemini)
+    get timeLimit() { return P[cur].timeLimit ? P[cur].timeLimit() : 0; },
+    fn,
+  };
 
   apply();
   if (!P[cur].hasKey()) P[cur].box.open = true;
@@ -4437,11 +3988,12 @@ s9 = Segment(H, D) ## #D35400 w3`,
     const orig = { problem: state.problem, text: state.text, base: state.baseText, checks: state.checks };
     state.problem = f.problem; state.analysis = ''; state.plan = [];
     renderPlan();
+    startAct();
     busy(true, `${AI} đang vẽ lại theo đề đã sửa`);
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
     let ok = false;
     try {
-      const { text } = await ask(mainPrompt(f.problem, false), { onText: ({ text: t }) => onStream(t, false) });
+      const text = usable(await ask(mainPrompt(f.problem, false), { onText: ({ text: t }) => onStream(t, false) }));
       ok = applyFinal(text, 'Vẽ theo đề đã sửa', true);
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
@@ -4462,6 +4014,7 @@ s9 = Segment(H, D) ## #D35400 w3`,
     if (state.orig && state.fix) { state.fix.text = state.text; state.fix.checks = state.checks.map(c => Object.assign({}, c)); save(); }
     renderChecks();
     report();
+    stamp();
   }
   function askNo() { state.fixKept = true; save(); renderAsk(); report(); }
   // một dòng trong danh sách dưới hình: [lớp, biểu tượng, nhãn, lời giải thích]
@@ -5362,9 +4915,10 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (!state.cons || !state.text.trim() || state.busy) return;
     const again = G.hasAiColors(state.cons), prompt = colorPrompt(again);
     if (!(await sampleP)) return external(prompt, 'yêu cầu tô màu', false);
+    startAct();
     busy(true, `${AI} đang chọn màu cho hình`);
     try {
-      const { text } = await ask(prompt, {});
+      const text = usable(await ask(prompt, {}));
       const sec = sections(text), map = colorMap(sec.LENH != null ? sec.LENH : text);
       // tô vào lệnh đang có (kể cả lệnh gốc để nút Đặt lại vẫn giữ màu), không để AI đổi hình
       const cur = withColors(state.text, map);
@@ -5375,6 +4929,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
         setCommands(cur.text, { fitView: false, base: false, edit: true });
         state.baseText = base; save();
         status('ok', `${AI} đã tô màu ${cur.n} đối tượng. Xem chú thích màu ngay dưới hình.`);
+        stamp();
       }
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
@@ -5478,6 +5033,40 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   };
   function status(kind, msg) { const el = $('#status'); el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = msg; }
   let tick = 0, t0 = 0, firstText = false, thinking = false, busyLabel = '';
+  // Thời gian tối đa cho mỗi lần bấm, khi AI có mục chọn thời gian (Gemini): đọc đề, vẽ và tự sửa tính chung một hạn
+  let actT0 = 0, actLimit = 0, actDeadline = 0, actNotes = [];
+  const timed = () => !!(PROVIDER && PROVIDER.timed);
+  function startAct() {
+    actT0 = Date.now(); actNotes = [];
+    actLimit = timed() ? PROVIDER.timeLimit || 0 : 0;
+    actDeadline = actLimit ? actT0 + actLimit * 1000 : 0;
+  }
+  const secVi = s => (s >= 90 ? `${Math.round(s / 60)} phút` : s >= 60 ? '1 phút' : `${Math.max(0, Math.round(s))} giây`);
+  // ghi thời gian đã dùng (và các ghi chú về thời gian) vào đầu dòng trạng thái
+  function stamp() {
+    if (!timed() || !actT0) return;
+    const el = $('#status'), kind = el.className.replace(/^status\s*/, '');
+    const sec = Math.max(1, Math.round((Date.now() - actT0) / 1000));
+    status(kind, [`${AI} mất ${sec} giây${actLimit ? ` (tối đa ${secVi(actLimit)})` : ''}.`].concat(actNotes, el.textContent).filter(Boolean).join(' '));
+    actNotes = [];
+  }
+  // Hết giờ giữa chừng: lệnh dựng hình đã viết xong (đã sang mục sau) thì vẫn dùng, bỏ dòng cuối đang viết dở;
+  // chưa xong thì báo lỗi (trang giữ hình cũ)
+  function usable(r) {
+    if (!r.timedOut) return r.text;
+    let text = r.text.slice(0, Math.max(0, r.text.lastIndexOf('\n')));
+    // đề xuất sửa đề viết dở (có thể thiếu lệnh) thì bỏ hẳn
+    const fixAt = text.search(/^[ \t*_#>]*@\s*(DE_SUA|LENH_SUA|KIEM_TRA_SUA)\b/mi);
+    if (fixAt >= 0) text = text.slice(0, fixAt);
+    const sec = sections(text), last = Object.keys(sec).pop();
+    if (sec.LENH == null || !cleanCmds(sec.LENH) || last === 'LENH') {
+      throw { code: 'timeout', vi: `Hết ${secVi(actLimit)} mà ${AI} chưa viết xong lệnh dựng hình. Chọn thời gian dài hơn ở mục “Thời gian Gemini vẽ hình” rồi bấm lại.` };
+    }
+    actNotes.push(fixAt >= 0 ? `Hết giờ khi ${AI} đang viết đề xuất sửa đề nên bỏ đề xuất đó.`
+      : last === 'MAU' ? `Hết giờ khi ${AI} đang ghi chú thích màu nên chú thích có thể thiếu.`
+        : `Hết giờ khi ${AI} đang viết mục kiểm tra nên trang chỉ kiểm tra được phần đã viết.`);
+    return text;
+  }
   function busy(on, label) {
     state.busy = on;
     ['#bRun', '#bAsk', '#bFix', '#bApply', '#bMau'].forEach(s => { $(s).disabled = on; });
@@ -5488,8 +5077,9 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (on) {
       busyLabel = label; t0 = Date.now(); firstText = false; thinking = false;
       const upd = () => {
-        const sec = Math.round((Date.now() - t0) / 1000);
-        $('#busyText').textContent = `${firstText ? AI + ' đang viết kế hoạch và lệnh' : thinking ? AI + ' đang suy nghĩ' : busyLabel} · ${sec} giây`;
+        // có giới hạn thời gian: đếm từ lúc bấm (gồm cả lúc tự sửa) và ghi mức tối đa
+        const sec = Math.round((Date.now() - (actDeadline ? actT0 : t0)) / 1000);
+        $('#busyText').textContent = `${firstText ? AI + ' đang viết kế hoạch và lệnh' : thinking ? AI + ' đang suy nghĩ' : busyLabel} · ${sec} giây${actDeadline ? ' / tối đa ' + secVi(actLimit) : ''}`;
       };
       upd();
       tick = setInterval(upd, 1000);
@@ -5503,8 +5093,9 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     state.ctl = new AbortController();
     const o = Object.assign({ modelTier: 'complex', cache: false, signal: state.ctl.signal }, opts);
     if (PROVIDER) o.onThinking = () => { thinking = true; }; // AI suy luận trước khi viết (Kimi): báo cho người dùng biết vẫn đang chạy
-    // AI tổng hợp báo từng chặng (AI nào đang đọc ảnh, AI nào đang lập kế hoạch) để hiện ở dòng chờ
+    // AI báo chặng đang làm (ví dụ Google quá tải, đang chờ để thử lại) để hiện ở dòng chờ
     if (PROVIDER) o.onStage = t => { busyLabel = t; firstText = false; thinking = false; };
+    if (actDeadline) o.deadline = actDeadline;
     return s(prompt, o);
   }
   const inHost = !!(window.claude && typeof window.claude.use === 'function');
@@ -5639,16 +5230,17 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     state.analysis = ''; state.plan = [];
     renderPlan();
     status('', '');
+    startAct();
     busy(true, AI + ' đang đọc đề');
     // trên điện thoại: cuộn xuống để thấy hình được vẽ dần
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
     let ok = false;
     try {
-      const { text, truncated } = await ask(mainPrompt(note, !!state.image), opts);
+      const r = await ask(mainPrompt(note, !!state.image), opts), text = usable(r);
       const sec = sections(text);
       if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
       ok = applyFinal(text, 'Xong', true);
-      if (ok && truncated) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
+      if (ok && r.truncated && !r.timedOut) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       Object.assign(state, prev);
@@ -5657,13 +5249,21 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     } finally { busy(false); }
     if (!ok) return;
     await autoFix();
+    stamp();
   }
   // Sau mỗi lần AI vẽ: còn lỗi lệnh hoặc hình chưa đúng giả thiết thì tự nhờ AI sửa một lần, không cần bấm gì.
   // Hình đúng mọi giả thiết mà kết luận sai (đề có thể sai): không tự sửa, trang hỏi người dùng.
   async function autoFix() {
     const errs = state.cons.errors.length;
     if (!errs && givensOk()) report();
-    else if (errs || failing().length) await runRepair(true);
+    else if (errs || failing().length) {
+      // còn quá ít thời gian (dưới 15 giây, hoặc dưới nửa thời gian vừa vẽ): không tự sửa, để người dùng tự bấm sửa
+      const left = actDeadline ? actDeadline - Date.now() : Infinity;
+      if (left < Math.max(15e3, (Date.now() - actT0) / 2)) {
+        actNotes.push(`Không đủ thời gian để ${AI} tự sửa.`);
+        report();
+      } else await runRepair(true);
+    }
     else report();
   }
   // điểm xấu của một hình: lỗi lệnh nặng hơn điều sai
@@ -5676,12 +5276,13 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     const s = await sampleP;
     if (!s) return external(repairPrompt(errs, bad, review && !!state.image), review ? 'yêu cầu xem lại đề' : 'yêu cầu sửa lỗi', review && !!state.image);
     const opts = { onText: () => { firstText = true; } };
+    if (!auto) startAct();
     if (review && state.image) { const img = await imageFor(s); if (img.img) opts.images = [img.img]; }
     const before = { text: state.text, base: state.baseText, checks: state.checks, plan: state.plan, problem: state.problem, analysis: state.analysis, fix: state.fix, orig: state.orig,
       score: score(), free: freedom(), claims: claimCount(), gts: new Set(state.checks.filter(c => c.kind === 'GT').map(c => normSrc(c.src))) };
     busy(true, review ? `Hình đã đúng giả thiết nhưng kết luận chưa đúng, ${AI} đang đọc lại đề` : auto ? (errs.length ? `Có lỗi, ${AI} đang tự sửa` : `Hình chưa khớp đề, ${AI} đang tự sửa`) : `${AI} đang sửa lỗi`);
     try {
-      const { text } = await ask(repairPrompt(errs, bad, !!opts.images), opts);
+      const text = usable(await ask(repairPrompt(errs, bad, !!opts.images), opts));
       if (applyFinal(text, review ? 'Xem lại đề' : 'Sửa lỗi')) {
         const added = state.checks.filter(c => c.kind === 'GT' && !before.gts.has(normSrc(c.src)));
         // bớt kết luận của đề cũng là tệ hơn
@@ -5696,6 +5297,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
           report();
           const kind = $('#status').className.replace(/^status\s*/, '');
           status(kind || 'err', `${forced ? `${AI} định thêm điều kiện mà đề không có để kết luận đúng (hình bị bớt điểm kéo được), nên vẫn giữ hình cũ.` : `${AI} sửa nhưng hình không tốt hơn nên vẫn giữ hình cũ.`} ${$('#status').textContent}`);
+          if (!auto) stamp();
           return;
         }
         if (review && normSrc(state.text) !== normSrc(before.text)) {
@@ -5709,22 +5311,33 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
         if (review) { state.fixKept = false; save(); }
       }
     } catch (e) {
-      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       busy(false);
+      // hết giờ khi đang sửa: vẫn giữ hình cũ, báo tình trạng hình như thường
+      if (e && e.code === 'timeout') {
+        actNotes.push(`Hết giờ nên ${AI} chưa sửa xong, vẫn giữ hình cũ.`);
+        report();
+        if (!auto) stamp();
+        return;
+      }
+      status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       return;
     }
     busy(false);
     report();
     renderAsk();
+    if (!auto) stamp();
   }
   async function runRefine() {
     const req = $('#ask').value.trim();
     if (!req) return $('#ask').focus();
     if (!(await sampleP)) return external(refinePrompt(req), 'yêu cầu chỉnh hình', false);
+    startAct();
     busy(true, AI + ' đang chỉnh hình');
+    let ok = false;
     try {
-      const { text } = await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) });
-      if (applyFinal(text, 'Chỉnh hình')) { $('#ask').value = ''; state.sample = false; renderPlan(); }
+      const text = usable(await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) }));
+      ok = applyFinal(text, 'Chỉnh hình');
+      if (ok) { $('#ask').value = ''; state.sample = false; renderPlan(); }
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       restoreCmds();
@@ -5732,7 +5345,9 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       return;
     }
     busy(false);
+    if (!ok) { restoreCmds(); return; }
     await autoFix();
+    stamp();
   }
   $('#bRun').onclick = runMain;
   $('#bFix').onclick = () => runRepair(false);
