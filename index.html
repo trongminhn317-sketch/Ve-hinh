@@ -281,13 +281,11 @@ ol.howList{list-style:none;margin:0;padding:0}
 .tpick{margin:12px 0 0}
 .tpick[hidden]{display:none}
 .tpick .lab{display:block;margin:0 0 6px}
-.tlist{display:flex;flex-wrap:wrap;gap:6px}
-.tlist .kbtn{min-height:36px;padding:0 12px;font-size:14px}
 .tnote{margin:6px 0 0;font-size:13.5px;color:var(--mute);line-height:1.45}
 .tfast{margin:10px 0 0}
 .tfast[hidden]{display:none}
 .tfast .lab{display:block;margin:0 0 4px}
-.tfast select{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-family:inherit;font-size:16px}
+.tpick select{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-family:inherit;font-size:16px}
 .gstate{margin-left:8px;font-size:13px;font-weight:600;color:var(--red)}.gstate.on{color:var(--blue)}
 .gnote{margin:0;font-size:14px;color:var(--mute)}
 .gem .lab{margin:4px 0 0}
@@ -364,9 +362,9 @@ ol.howList{list-style:none;margin:0;padding:0}
     </div>
     <label class="lab" for="note">Hoặc gõ đề bài / ghi chú thêm</label>
     <textarea id="note" rows="3" placeholder="Ví dụ: Cho tam giác ABC nhọn, đường cao AH… Có ảnh rồi thì ghi thêm như: chỉ vẽ câu a"></textarea>
-    <div class="tpick" id="gemTime" role="group" aria-labelledby="gemTimeLab">
-      <span class="lab" id="gemTimeLab">Thời gian Gemini vẽ hình</span>
-      <div class="tlist" id="gemTimeList"></div>
+    <div class="tpick" id="gemTime">
+      <label class="lab" for="gemTimeSel">Thời gian Gemini vẽ hình</label>
+      <select id="gemTimeSel" aria-describedby="gemTimeNote"></select>
       <div class="tfast" id="gemFastRow" hidden>
         <label class="lab" for="gemFast">Mô hình cho mức 30 giây</label>
         <select id="gemFast"></select>
@@ -2667,28 +2665,22 @@ window.VH_NO_WHY = true;
   //  - chỉ chờ Google hết quá tải rồi thử lại khi còn đủ giờ;
   //  - đến hạn thì dừng: Gemini đã viết xong lệnh dựng hình thì trang vẫn vẽ (app.js lo phần này).
   const TIME_K = 'vehinh-gemini-time';
-  const CUT = 'Hết giờ mà lệnh dựng hình đã viết xong thì vẫn vẽ, chưa xong thì dừng và báo.';
   // Mức "Dưới 30 giây" dùng một bản Flash nhanh do người dùng chọn (Gemini 3.8 Flash hoặc bản thấp hơn):
   // đo thật, Gemini 4 Hydrogen nghĩ thầm quá lâu nên hay không kịp 30 giây. Các mức khác dùng mô hình trong
-  // “Cài đặt Gemini” (mặc định Gemini 4 Hydrogen). Số "đo thử" là lần thử thật 12/2026 với ảnh đề.
+  // “Cài đặt Gemini” (mặc định Gemini 4 Hydrogen).
   const FAST_K = 'vehinh-gemini-fast', FAST_DEF = 'gemini-3.8-flash';
   const FAST_IDS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
   // bản Flash (hoặc Flash-Lite) từ 3.8 trở xuống, không tính bản thử (preview) và tên gọi chung (latest)
   const fastVer = id => { const m = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/.exec(id || ''); return m && +m[1] <= 3.8 ? +m[1] : 0; };
-  const FAST_NOTE = {
-    'gemini-3.8-flash': 'Đo thử: 16–18 giây, hình đúng và đủ đường.',
-    'gemini-3.6-flash': 'Đo thử: 5–7 giây, hình đúng nhưng đề khó có khi vẽ thiếu đường.',
-  };
   let fast = fastVer(ls.get(FAST_K)) ? ls.get(FAST_K) : FAST_DEF;
   const names = {}; // tên dễ đọc của mô hình, theo danh sách Google trả về
   const nameOf = id => names[id] || id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  const hy = () => /hydrogen/.test(model); // số đo thử ở các mức dài là của Hydrogen
+  // Lời giải thích dưới ô chọn: ngắn gọn, chỉ nói mô hình nào nghĩ bao nhiêu (\u00a0 giữ số và đơn vị trên một dòng)
   const TIMES = [
-    { id: 'free', sec: 0, label: 'Thoải mái', note: () => `${nameOf(model)} nghĩ kỹ nhất, không giới hạn thời gian (${hy() ? 'đo thử: 27 giây tới hơn 3 phút với đề khó' : 'thường vài chục giây, đề khó có khi vài phút'}). Google quá tải thì trang tự chờ rồi thử lại; hình chưa đúng thì Gemini tự sửa.` },
-    { id: '300', sec: 300, label: 'Dưới 5 phút', note: () => `${nameOf(model)} vẫn nghĩ kỹ, nhưng mỗi lần bấm tối đa 5 phút, tính cả lúc chờ Google và lúc tự sửa.` },
-    { id: '120', sec: 120, label: 'Dưới 2 phút', note: () => `${nameOf(model)} nghĩ vừa phải nên nhanh hơn${hy() ? ' (đo thử: 11–74 giây, hình đều đúng)' : ''}. Chỉ tự sửa khi còn đủ giờ.` },
-    { id: '60', sec: 60, label: 'Dưới 1 phút', note: () => `${nameOf(model)} nghĩ ít, viết ngắn${hy() ? ' (đo thử: 12–32 giây, hình đều đúng)' : ''}; thường không kịp tự sửa.` },
-    { id: '30', sec: 30, label: 'Dưới 30 giây', note: () => `Dùng bản Flash chọn ở trên, nghĩ ít nhất, viết ngắn. ${FAST_NOTE[fast] || 'Bản này chưa đo thử; bản càng thấp thường càng nhanh nhưng dễ sai hoặc vẽ thiếu hơn.'}` },
+    { id: 'free', sec: 0, label: 'Thoải mái', note: () => `${nameOf(model)} nghĩ kỹ nhất, không giới hạn thời gian.` },
+    { id: '120', sec: 120, label: 'Dưới 2 phút', note: () => `${nameOf(model)} nghĩ vừa phải để xong trong 2\u00a0phút.` },
+    { id: '60', sec: 60, label: 'Dưới 1 phút', note: () => `${nameOf(model)} nghĩ ít để xong trong 1\u00a0phút.` },
+    { id: '30', sec: 30, label: 'Dưới 30 giây', note: () => `${nameOf(fast)} nghĩ ít nhất để xong trong 30\u00a0giây.` },
   ];
   let timeId = TIMES.some(t => t.id === ls.get(TIME_K)) ? ls.get(TIME_K) : 'free';
   const timeOf = () => TIMES.find(t => t.id === timeId) || TIMES[0];
@@ -2842,7 +2834,7 @@ window.VH_NO_WHY = true;
 
   // ---------------- Cài đặt: khoá và mô hình ----------------
   const box = $('#gemSet'), inp = $('#gemKey'), sel = $('#gemModel'), msg = $('#gemMsg'), st = $('#gemState');
-  const tBox = $('#gemTime'), tList = $('#gemTimeList'), tNote = $('#gemTimeNote'), fastRow = $('#gemFastRow'), fastSel = $('#gemFast');
+  const tBox = $('#gemTime'), tSel = $('#gemTimeSel'), tNote = $('#gemTimeNote'), fastRow = $('#gemFastRow'), fastSel = $('#gemFast');
   // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi); hàng chọn thời gian chỉ hiện khi dùng Gemini
   (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = {
     label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key,
@@ -2850,11 +2842,11 @@ window.VH_NO_WHY = true;
   };
   // ---------------- Chọn thời gian vẽ ----------------
   function showTime() {
-    if (!tList || !tNote) return;
-    tList.querySelectorAll('.kbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === timeId)));
+    if (!tSel || !tNote) return;
     const t = timeOf();
+    tSel.value = t.id;
     if (fastRow) fastRow.hidden = t.id !== '30';
-    tNote.textContent = t.note() + (t.sec ? ' ' + CUT : '');
+    tNote.textContent = t.note();
   }
   // danh sách bản Flash cho mức 30 giây: Gemini 3.8 Flash trở xuống mà khoá dùng được (chưa có khoá thì dùng danh sách sẵn)
   function fillFast(list) {
@@ -2872,12 +2864,15 @@ window.VH_NO_WHY = true;
     fastSel.value = fast;
   }
   if (fastSel) fastSel.onchange = () => { fast = fastSel.value; ls.set(FAST_K, fast); showTime(); };
-  if (tList && tNote) {
-    tList.innerHTML = TIMES.map(t => `<button type="button" class="kbtn" data-t="${t.id}" aria-pressed="false">${t.label}</button>`).join('');
-    tList.onclick = e => {
-      const b = e.target.closest('.kbtn');
-      if (!b) return;
-      timeId = b.dataset.t;
+  if (tSel && tNote) {
+    // ô danh sách: mỗi mức thời gian là một dòng
+    for (const t of TIMES) {
+      const o = document.createElement('option');
+      o.value = t.id; o.textContent = t.label;
+      tSel.appendChild(o);
+    }
+    tSel.onchange = () => {
+      timeId = tSel.value;
       ls.set(TIME_K, timeId === 'free' ? '' : timeId);
       showTime();
     };
