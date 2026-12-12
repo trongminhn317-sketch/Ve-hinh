@@ -284,6 +284,10 @@ ol.howList{list-style:none;margin:0;padding:0}
 .tlist{display:flex;flex-wrap:wrap;gap:6px}
 .tlist .kbtn{min-height:36px;padding:0 12px;font-size:14px}
 .tnote{margin:6px 0 0;font-size:13.5px;color:var(--mute);line-height:1.45}
+.tfast{margin:10px 0 0}
+.tfast[hidden]{display:none}
+.tfast .lab{display:block;margin:0 0 4px}
+.tfast select{width:100%;min-height:44px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-family:inherit;font-size:16px}
 .gstate{margin-left:8px;font-size:13px;font-weight:600;color:var(--red)}.gstate.on{color:var(--blue)}
 .gnote{margin:0;font-size:14px;color:var(--mute)}
 .gem .lab{margin:4px 0 0}
@@ -363,6 +367,10 @@ ol.howList{list-style:none;margin:0;padding:0}
     <div class="tpick" id="gemTime" role="group" aria-labelledby="gemTimeLab">
       <span class="lab" id="gemTimeLab">Thời gian Gemini vẽ hình</span>
       <div class="tlist" id="gemTimeList"></div>
+      <div class="tfast" id="gemFastRow" hidden>
+        <label class="lab" for="gemFast">Mô hình cho mức 30 giây</label>
+        <select id="gemFast"></select>
+      </div>
       <p class="tnote" id="gemTimeNote" aria-live="polite"></p>
     </div>
     <div class="run">
@@ -2634,15 +2642,15 @@ window.VH_NO_WHY = true;
     return { msg: e.message || '', retry: (ri && parseFloat(ri.retryDelay)) || 0, quota: qf ? JSON.stringify(qf.violations || []) : '' };
   }
   async function apiError(res) { return apiFail(res, (await readErr(res)).msg); }
-  function apiFail(res, msg) {
+  function apiFail(res, msg, m = model) {
     if (res.status === 400 && /api.?key/i.test(msg)) return fail('bad_key', 'Khoá API Gemini không đúng. Mở “Cài đặt Gemini” để dán lại khoá.');
-    if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${model}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
+    if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${m}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
     if (res.status === 401 || res.status === 403) return fail('bad_key', 'Khoá API không dùng được (bị giới hạn hoặc chưa bật Gemini API). Tạo khoá mới tại aistudio.google.com/apikey.');
-    if (res.status === 429 && /limit:\s*0\b/.test(msg)) markNoFree(model);
-    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${model}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”. Nếu tài khoản Google của bạn (ví dụ tài khoản trường) dùng được ${model} trong ứng dụng Gemini: mở mục “Dùng AI khác”, bấm Chép yêu cầu, dán sang ứng dụng Gemini kèm ảnh đề, rồi chép câu trả lời dán lại vào trang.`);
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) markNoFree(m);
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${m}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”. Nếu tài khoản Google của bạn (ví dụ tài khoản trường) dùng được ${m} trong ứng dụng Gemini: mở mục “Dùng AI khác”, bấm Chép yêu cầu, dán sang ứng dụng Gemini kèm ảnh đề, rồi chép câu trả lời dán lại vào trang.`);
     if (res.status === 429) return fail('rate_limited', 'Đã hết lượt dùng Gemini trong lúc này (gói miễn phí có giới hạn mỗi phút và mỗi ngày). Đợi một lát rồi thử lại. Nếu đang chọn mô hình trả phí (Neon, Carbon, Argon, Pro) thì đổi sang Hydrogen hoặc Flash.');
-    if (res.status === 404) return fail('bad_model', `Không dùng được mô hình “${model}”. Chọn mô hình khác trong “Cài đặt Gemini”.`);
-    if (res.status === 503) return fail('upstream_error', `Mô hình “${model}” đang quá tải bên Google (quá nhiều người dùng cùng lúc). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
+    if (res.status === 404) return fail('bad_model', `Không dùng được mô hình “${m}”. Chọn mô hình khác trong “Cài đặt Gemini”.`);
+    if (res.status === 503) return fail('upstream_error', `Mô hình “${m}” đang quá tải bên Google (quá nhiều người dùng cùng lúc). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
     if (res.status >= 500) return fail('upstream_error', 'Máy chủ Gemini đang bận. Thử lại sau ít phút.');
     return fail('upstream_error', 'Gemini báo lỗi: ' + (msg || 'mã ' + res.status));
   }
@@ -2660,15 +2668,32 @@ window.VH_NO_WHY = true;
   //  - đến hạn thì dừng: Gemini đã viết xong lệnh dựng hình thì trang vẫn vẽ (app.js lo phần này).
   const TIME_K = 'vehinh-gemini-time';
   const CUT = 'Hết giờ mà lệnh dựng hình đã viết xong thì vẫn vẽ, chưa xong thì dừng và báo.';
+  // Mức "Dưới 30 giây" dùng một bản Flash nhanh do người dùng chọn (Gemini 3.8 Flash hoặc bản thấp hơn):
+  // đo thật, Gemini 4 Hydrogen nghĩ thầm quá lâu nên hay không kịp 30 giây. Các mức khác dùng mô hình trong
+  // “Cài đặt Gemini” (mặc định Gemini 4 Hydrogen). Số "đo thử" là lần thử thật 12/2026 với ảnh đề.
+  const FAST_K = 'vehinh-gemini-fast', FAST_DEF = 'gemini-3.8-flash';
+  const FAST_IDS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  // bản Flash (hoặc Flash-Lite) từ 3.8 trở xuống, không tính bản thử (preview) và tên gọi chung (latest)
+  const fastVer = id => { const m = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/.exec(id || ''); return m && +m[1] <= 3.8 ? +m[1] : 0; };
+  const FAST_NOTE = {
+    'gemini-3.8-flash': 'Đo thử: 16–18 giây, hình đúng và đủ đường.',
+    'gemini-3.6-flash': 'Đo thử: 5–7 giây, hình đúng nhưng đề khó có khi vẽ thiếu đường.',
+  };
+  let fast = fastVer(ls.get(FAST_K)) ? ls.get(FAST_K) : FAST_DEF;
+  const names = {}; // tên dễ đọc của mô hình, theo danh sách Google trả về
+  const nameOf = id => names[id] || id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const hy = () => /hydrogen/.test(model); // số đo thử ở các mức dài là của Hydrogen
   const TIMES = [
-    { id: 'free', sec: 0, label: 'Thoải mái', note: 'Gemini nghĩ kỹ nhất, không giới hạn thời gian (thường vài chục giây, đề khó có khi hơn 2 phút). Google quá tải thì trang tự chờ rồi thử lại; hình chưa đúng thì Gemini tự sửa.' },
-    { id: '300', sec: 300, label: 'Dưới 5 phút', note: 'Gemini vẫn nghĩ kỹ, nhưng mỗi lần bấm tối đa 5 phút, tính cả lúc chờ Google và lúc tự sửa.' },
-    { id: '120', sec: 120, label: 'Dưới 2 phút', note: 'Gemini nghĩ vừa phải nên nhanh hơn; đề khó có thể sai hơn. Chỉ tự sửa khi còn đủ giờ.' },
-    { id: '60', sec: 60, label: 'Dưới 1 phút', note: 'Gemini nghĩ ít, viết ngắn; đề khó dễ sai hơn và thường không kịp tự sửa.' },
-    { id: '30', sec: 30, label: 'Dưới 30 giây', note: 'Nhanh nhất: Gemini nghĩ ít nhất, viết ngắn. Đề khó dễ sai, có khi không kịp vẽ xong.' },
+    { id: 'free', sec: 0, label: 'Thoải mái', note: () => `${nameOf(model)} nghĩ kỹ nhất, không giới hạn thời gian (${hy() ? 'đo thử: 27 giây tới hơn 3 phút với đề khó' : 'thường vài chục giây, đề khó có khi vài phút'}). Google quá tải thì trang tự chờ rồi thử lại; hình chưa đúng thì Gemini tự sửa.` },
+    { id: '300', sec: 300, label: 'Dưới 5 phút', note: () => `${nameOf(model)} vẫn nghĩ kỹ, nhưng mỗi lần bấm tối đa 5 phút, tính cả lúc chờ Google và lúc tự sửa.` },
+    { id: '120', sec: 120, label: 'Dưới 2 phút', note: () => `${nameOf(model)} nghĩ vừa phải nên nhanh hơn${hy() ? ' (đo thử: 11–74 giây, hình đều đúng)' : ''}. Chỉ tự sửa khi còn đủ giờ.` },
+    { id: '60', sec: 60, label: 'Dưới 1 phút', note: () => `${nameOf(model)} nghĩ ít, viết ngắn${hy() ? ' (đo thử: 12–32 giây, hình đều đúng)' : ''}; thường không kịp tự sửa.` },
+    { id: '30', sec: 30, label: 'Dưới 30 giây', note: () => `Dùng bản Flash chọn ở trên, nghĩ ít nhất, viết ngắn. ${FAST_NOTE[fast] || 'Bản này chưa đo thử; bản càng thấp thường càng nhanh nhưng dễ sai hoặc vẽ thiếu hơn.'}` },
   ];
   let timeId = TIMES.some(t => t.id === ls.get(TIME_K)) ? ls.get(TIME_K) : 'free';
   const timeOf = () => TIMES.find(t => t.id === timeId) || TIMES[0];
+  // mô hình cho lần gọi này: mức 30 giây dùng bản Flash đã chọn, các mức khác dùng mô hình chính
+  const modelFor = () => (timeOf().id === '30' ? fast : model);
   const secText = s => (s >= 90 ? `${Math.round(s / 60)} phút` : s >= 60 ? '1 phút' : `${Math.max(1, Math.round(s))} giây`);
 
   // Mức suy nghĩ mỗi mô hình nhận (bảng của Google, 12/2026). Gemini 4 không tắt hẳn được suy nghĩ: nhanh nhất là low.
@@ -2683,13 +2708,13 @@ window.VH_NO_WHY = true;
   // sec: số giây còn lại cho lần gọi này (Infinity = thoải mái). Còn nhiều giờ thì nghĩ kỹ, ít giờ thì nghĩ ít.
   function thinkingFor(id, sec) {
     if (/gemini-2\.5/.test(id)) return { thinkingBudget: sec > 200 ? -1 : sec > 90 ? 4096 : sec > 40 ? 1024 : (/pro/.test(id) ? 128 : 0) };
-    const ok = levelsOf(id), want = LEVELS.indexOf(sec > 200 ? 'high' : sec > 90 ? 'medium' : sec > 40 ? 'low' : 'minimal');
+    const ok = levelsOf(id).filter(x => !(x === 'minimal' && noMin.has(id))), want = LEVELS.indexOf(sec > 200 ? 'high' : sec > 90 ? 'medium' : sec > 40 ? 'low' : 'minimal');
     // mô hình không có đúng mức này: lấy mức gần nhất nhanh hơn, không có thì mức chậm hơn gần nhất
     for (let j = want; j >= 0; j--) if (ok.includes(LEVELS[j])) return { thinkingLevel: LEVELS[j] };
     for (let j = want + 1; j < LEVELS.length; j++) if (ok.includes(LEVELS[j])) return { thinkingLevel: LEVELS[j] };
     return null;
   }
-  const noThink = new Set(); // mô hình báo không nhận mức suy nghĩ: gửi không kèm
+  const noThink = new Set(), noMin = new Set(); // mô hình báo không nhận mức suy nghĩ (hoặc mức minimal)
   // thời gian ngắn: dặn Gemini viết gọn phần lời (phần lệnh vẫn phải đủ)
   const hurry = sec => sec <= 130
     ? `\n\nGIỚI HẠN THỜI GIAN: người dùng cần kết quả trong khoảng ${secText(sec)}. Suy nghĩ vừa đủ, viết thật ngắn các phần lời (phân tích, kế hoạch: mỗi phần 1–3 câu hoặc bước ngắn), nhưng vẫn phải viết đủ mọi lệnh và mọi điều cần kiểm tra theo đúng khuôn dạng.`
@@ -2703,9 +2728,9 @@ window.VH_NO_WHY = true;
   }
   const MIN_WORK = 12000; // thời gian tối thiểu để Gemini kịp trả lời sau khi thử lại
   // đã thử lại mà Google vẫn quá tải hoặc hết lượt, và không còn đủ thời gian để chờ thêm
-  function tired(res, n, ms, limited) {
+  function tired(res, n, ms, limited, m = model) {
     if (res.status === 429) return fail('rate_limited', `Gemini đã hết lượt trong phút này${limited ? ' và không còn đủ thời gian để chờ' : ''} (cần chờ khoảng ${Math.round(ms / 1000)} giây). Đợi một lát rồi bấm lại${limited ? ', hoặc chọn thời gian dài hơn' : ''}.`);
-    return fail('upstream_error', `Mô hình “${model}” đang quá tải bên Google (đã thử ${n} lần${limited ? ', không còn đủ thời gian để chờ thêm' : ''}). Thử lại sau ít phút${limited ? ', chọn thời gian dài hơn để trang chờ lâu hơn' : ''}, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
+    return fail('upstream_error', `Mô hình “${m}” đang quá tải bên Google (đã thử ${n} lần${limited ? ', không còn đủ thời gian để chờ thêm' : ''}). Thử lại sau ít phút${limited ? ', chọn thời gian dài hơn để trang chờ lâu hơn' : ''}, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
   }
 
   // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal, deadline}) -> {text, truncated, timedOut}
@@ -2715,12 +2740,12 @@ window.VH_NO_WHY = true;
       openSettings();
       throw fail('no_key', 'Chưa có khoá API Gemini. Dán khoá vào “Cài đặt Gemini” ở trên (lấy miễn phí tại aistudio.google.com/apikey).');
     }
-    const dl = opts.deadline || 0, left = () => (dl ? dl - Date.now() : Infinity);
+    const m = modelFor(), dl = opts.deadline || 0, left = () => (dl ? dl - Date.now() : Infinity);
     const parts = [];
     for (const im of opts.images || []) parts.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
     parts.push({ text: prompt + (dl ? hurry(left() / 1000) : '') });
     const cfg = { temperature: 0.2 };
-    const th = noThink.has(model) ? null : thinkingFor(model, left() / 1000);
+    const th = noThink.has(m) ? null : thinkingFor(m, left() / 1000);
     if (th) cfg.thinkingConfig = th;
     const body = { contents: [{ role: 'user', parts }], generationConfig: cfg };
     // dừng khi người dùng bấm Dừng (opts.signal) hoặc khi hết giờ
@@ -2745,7 +2770,7 @@ window.VH_NO_WHY = true;
       let res;
       for (let attempt = 0; ; attempt++) {
         try {
-          res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+          res = await fetch(`${API}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify(body),
@@ -2758,11 +2783,15 @@ window.VH_NO_WHY = true;
         }
         if (res.ok) break;
         const err = await readErr(res);
-        // mô hình không nhận mức suy nghĩ này: gửi lại không kèm
-        if (res.status === 400 && cfg.thinkingConfig && /think/i.test(err.msg)) { noThink.add(model); delete cfg.thinkingConfig; body.generationConfig = cfg; attempt--; continue; }
+        // mô hình không nhận mức suy nghĩ này: "minimal" thì đổi sang "low", mức khác thì gửi lại không kèm
+        if (res.status === 400 && cfg.thinkingConfig && /think/i.test(err.msg)) {
+          if (cfg.thinkingConfig.thinkingLevel === 'minimal') { noMin.add(m); cfg.thinkingConfig = { thinkingLevel: 'low' }; }
+          else { noThink.add(m); delete cfg.thinkingConfig; }
+          attempt--; continue;
+        }
         const ms = retryAfter(res, err, attempt);
-        if (!ms) throw apiFail(res, err.msg);
-        if (Date.now() + ms + MIN_WORK > until) throw tired(res, attempt + 1, ms, !!dl);
+        if (!ms) throw apiFail(res, err.msg, m);
+        if (Date.now() + ms + MIN_WORK > until) throw tired(res, attempt + 1, ms, !!dl, m);
         if (opts.onStage) opts.onStage(res.status === 429
           ? `Gemini hết lượt trong phút này, ${Math.round(ms / 1000)} giây nữa thử lại`
           : `Google đang quá tải, ${Math.round(ms / 1000)} giây nữa Gemini thử lại (lần ${attempt + 2})`);
@@ -2813,7 +2842,7 @@ window.VH_NO_WHY = true;
 
   // ---------------- Cài đặt: khoá và mô hình ----------------
   const box = $('#gemSet'), inp = $('#gemKey'), sel = $('#gemModel'), msg = $('#gemMsg'), st = $('#gemState');
-  const tBox = $('#gemTime'), tList = $('#gemTimeList'), tNote = $('#gemTimeNote');
+  const tBox = $('#gemTime'), tList = $('#gemTimeList'), tNote = $('#gemTimeNote'), fastRow = $('#gemFastRow'), fastSel = $('#gemFast');
   // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi); hàng chọn thời gian chỉ hiện khi dùng Gemini
   (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = {
     label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key,
@@ -2821,10 +2850,28 @@ window.VH_NO_WHY = true;
   };
   // ---------------- Chọn thời gian vẽ ----------------
   function showTime() {
+    if (!tList || !tNote) return;
     tList.querySelectorAll('.kbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === timeId)));
     const t = timeOf();
-    tNote.textContent = t.note + (t.sec ? ' ' + CUT : '');
+    if (fastRow) fastRow.hidden = t.id !== '30';
+    tNote.textContent = t.note() + (t.sec ? ' ' + CUT : '');
   }
+  // danh sách bản Flash cho mức 30 giây: Gemini 3.8 Flash trở xuống mà khoá dùng được (chưa có khoá thì dùng danh sách sẵn)
+  function fillFast(list) {
+    if (!fastSel) return;
+    let ids = list.map(x => x.id).filter(fastVer);
+    if (!ids.length) ids = FAST_IDS.slice();
+    ids.sort((a, b) => fastVer(b) - fastVer(a) || /lite/.test(a) - /lite/.test(b));
+    if (!ids.includes(fast)) fast = ids.includes(FAST_DEF) ? FAST_DEF : ids[0];
+    fastSel.innerHTML = '';
+    for (const id of ids) {
+      const o = document.createElement('option');
+      o.value = id; o.textContent = nameOf(id) + (id === FAST_DEF ? ' (nên dùng)' : '');
+      fastSel.appendChild(o);
+    }
+    fastSel.value = fast;
+  }
+  if (fastSel) fastSel.onchange = () => { fast = fastSel.value; ls.set(FAST_K, fast); showTime(); };
   if (tList && tNote) {
     tList.innerHTML = TIMES.map(t => `<button type="button" class="kbtn" data-t="${t.id}" aria-pressed="false">${t.label}</button>`).join('');
     tList.onclick = e => {
@@ -2860,6 +2907,8 @@ window.VH_NO_WHY = true;
   }
   // list đã xếp mô hình nên dùng lên đầu; giữ mô hình người dùng đã chọn nếu còn dùng được
   function fillModels(list) {
+    for (const m of list) names[m.id] = m.label;
+    fillFast(list);
     const ids = list.map(m => m.id);
     if (ids.length && (!chosen || !ids.includes(model))) model = ids[0];
     if (!ids.includes(model)) list = [{ id: model, label: model }].concat(list);
@@ -2871,6 +2920,7 @@ window.VH_NO_WHY = true;
     }
     relabel();
     sel.value = model;
+    showTime();
   }
   async function listModels() {
     let res;
@@ -2904,7 +2954,7 @@ window.VH_NO_WHY = true;
     if (await check()) setTimeout(() => { box.open = false; }, 1200);
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#bGemSave').click(); });
-  sel.onchange = () => { model = chosen = sel.value; ls.set(MODEL_K, model); note(`Đang dùng mô hình ${model}.`); };
+  sel.onchange = () => { model = chosen = sel.value; ls.set(MODEL_K, model); note(`Đang dùng mô hình ${model}.`); showTime(); };
   $('#bGemClear').onclick = () => {
     key = ''; ls.set(KEY_K, ''); inp.value = ''; showState();
     note('Đã xoá khoá khỏi trình duyệt này.');
