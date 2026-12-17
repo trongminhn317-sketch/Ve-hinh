@@ -1,0 +1,9 @@
+{
+  "name": "ve-hinh",
+  "private": true,
+  "description": "Vẽ hình từ đề bài: trang tĩnh index.html và máy chủ nhỏ api/gemini.js (Vercel) giữ khoá Gemini",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -298,6 +298,28 @@ ol.howList{list-style:none;margin:0;padding:0}
 .aipick small{display:block;font-size:12px;font-weight:500;opacity:.75}
 @media (max-width:520px){.aipick .lab{flex-basis:100%}}
 .small.gerr{color:var(--red)}
+.gnote.gsrv{color:var(--ink);background:var(--soft);border-radius:10px;padding:10px 12px}
+.gsrv[hidden]{display:none}
+/* AI hỏi lại khi đề mơ hồ */
+.hoi{margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--amber);border-radius:12px;background:var(--paper);font-size:14.5px;line-height:1.5}
+.hoi[hidden]{display:none}
+.hoi p{margin:0 0 8px}
+.hoi .hoiT{font-weight:700;color:var(--amber)}
+.hoi .hoiQ{white-space:pre-wrap;font-weight:600}
+.hoi textarea{min-height:64px;margin:0 0 8px;background:var(--card)}
+.hoi .small{margin:0 0 8px}
+.hoi .askBtns .btn{flex:1 1 auto}
+/* đề có nhiều hình: chọn hình */
+.figpick{padding:0 18px 12px}
+.figpick[hidden]{display:none}
+.figpick .lab{margin:0 0 8px}
+.figpick .klist .kbtn{white-space:normal;text-align:left;line-height:1.3;padding:7px 13px;min-height:38px}
+@media(max-width:600px){.figpick .klist{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+/* quay lại hình trước / xem lại hình mới */
+.prevbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 18px 0;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);font-size:14px;color:var(--mute)}
+.prevbar[hidden]{display:none}
+.prevbar span{flex:1 1 200px}
+.prevbar .btn{min-height:40px}
 </style>
 </head>
 <body>
@@ -317,6 +339,7 @@ ol.howList{list-style:none;margin:0;padding:0}
     <details class="manual gem" id="gemSet">
       <summary><span>Cài đặt Gemini <span class="gstate" id="gemState"></span></span></summary>
       <div class="mbody">
+        <p class="gnote gsrv" id="gemSrv" hidden></p>
         <p class="gnote">Lấy khoá API miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (đăng nhập Google → Create API key), rồi dán vào đây. Khoá chỉ lưu trong trình duyệt này và chỉ gửi tới Google. Đừng lưu khoá trên máy dùng chung.</p>
         <label class="lab" for="gemKey">Khoá API Gemini</label>
         <div class="grow"><input id="gemKey" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá API vào đây"><button class="btn pri" id="bGemSave">Lưu</button></div>
@@ -376,6 +399,14 @@ ol.howList{list-style:none;margin:0;padding:0}
       <button class="btn big" id="bStop" hidden>Dừng</button>
     </div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="hoi" id="hoiBox" hidden aria-live="polite">
+      <p class="hoiT" id="hoiT"></p>
+      <p class="hoiQ" id="hoiQ"></p>
+      <label class="lab" for="hoiA">Trả lời của bạn</label>
+      <textarea id="hoiA" rows="2" placeholder="Ví dụ: E nằm trên cạnh AC"></textarea>
+      <p class="small" id="hoiN"></p>
+      <div class="askBtns"><button class="btn pri" id="bHoi" type="button">Trả lời và vẽ</button><button class="btn" id="bHoiSkip" type="button">Bỏ qua, cứ vẽ</button></div>
+    </div>
     <button class="btn" id="bFix" hidden>Nhờ <span class="ainame">Gemini</span> sửa lỗi</button>
     <details class="manual" id="manual">
       <summary>Dùng AI khác (ChatGPT, Gemini, Claude…)</summary>
@@ -398,6 +429,10 @@ ol.howList{list-style:none;margin:0;padding:0}
       <h2 id="hFig"><span class="n">2</span>Hình vẽ</h2>
       <span class="tag" id="sampleTag">Ví dụ mẫu</span>
     </div>
+    <div class="figpick" id="figPick" hidden>
+      <span class="lab" id="figPickLab">Đề này cần nhiều hình, chọn hình để xem</span>
+      <div class="klist" id="figList" role="group" aria-labelledby="figPickLab"></div>
+    </div>
     <div class="kieu" id="kieu">
       <span class="lab" id="kieuLab">Kiểu hình</span>
       <div class="klist" id="klist" role="group" aria-labelledby="kieuLab"></div>
@@ -414,6 +449,7 @@ ol.howList{list-style:none;margin:0;padding:0}
       <div class="busy" id="busy" role="status"><span class="dot"></span><span id="busyText">Đang đọc đề…</span></div>
       <div class="hint">Kéo điểm có quầng xanh để đổi hình · kéo nền để dời · chụm hai ngón hoặc cuộn chuột để phóng to</div>
     </div>
+    <div class="prevbar" id="prevBar" hidden aria-live="polite"><span id="prevMsg"></span><button class="btn" id="bPrev" type="button"></button></div>
     <div class="drawbar" id="drawbar" hidden>
       <div class="drow">
         <div class="dtools" id="dtools" role="group" aria-label="Công cụ vẽ thêm"></div>
@@ -2625,6 +2661,36 @@ window.VH_NO_WHY = true;
   let noFree = new Set((() => { try { return JSON.parse(ls.get(NOFREE_K) || '[]'); } catch (e) { return []; } })());
   const markNoFree = id => { if (noFree.has(id)) return; noFree.add(id); ls.set(NOFREE_K, JSON.stringify([...noFree])); relabel(); };
 
+  // ---------------- Gemini có sẵn (máy chủ của trang giữ khoá, như olyGeo) ----------------
+  // Trang mở từ máy chủ Vercel thì gọi /api/gemini cùng địa chỉ. Trang mở từ GitHub Pages gọi máy chủ ở REMOTE
+  // (điền địa chỉ Vercel vào đây sau khi tạo; để trống thì GitHub Pages vẫn dùng khoá riêng như trước).
+  // Người dùng đã dán khoá riêng thì luôn dùng khoá riêng (gọi thẳng Google, không tính lượt của trang).
+  const REMOTE = '';
+  const SERVER = (() => {
+    if (typeof window.VEHINH_SERVER === 'string') return window.VEHINH_SERVER.replace(/\/$/, '');
+    if (location.protocol === 'file:') return REMOTE || null;
+    if (/\.github\.io$/i.test(location.hostname)) return REMOTE || null;
+    return '';
+  })();
+  let srv = null; // { models, model, left, perIp } khi máy chủ dùng được
+  const viaSrv = () => !key && !!srv;
+  const srvModel = m => (srv && srv.models.some(x => x.id === m) ? m : srv && srv.model);
+  let probing = null; // đang hỏi máy chủ: các lần gọi cùng lúc dùng chung một lần hỏi
+  const probe = () => probing || (probing = probeOnce().finally(() => { if (!srv) probing = null; }));
+  async function probeOnce() {
+    if (SERVER === null) return;
+    try {
+      const r = await fetch(SERVER + '/api/gemini', { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (!j || !j.ok || !Array.isArray(j.models) || !j.models.length) return;
+      srv = { models: j.models, model: j.model || j.models[0].id, left: +j.left, perIp: +j.perIp || 0 };
+      for (const m of j.models) names[m.id] = m.label;
+      if (!key) { fillModels(srv.models); if (!touched) box.open = false; }
+      showState();
+    } catch (e) { /* chưa có máy chủ: dùng khoá riêng như trước */ }
+  }
+
   const fail = (code, vi) => ({ code, vi, message: vi });
   // Trang bị nhúng trong ứng dụng khác (ví dụ xem trước file ngay trong Claude) thì thường bị chặn mạng
   const embedded = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
@@ -2637,7 +2703,8 @@ window.VH_NO_WHY = true;
     try { j = await res.json(); } catch (e) { /* không phải JSON */ }
     const e = (j && j.error) || {}, det = Array.isArray(e.details) ? e.details : [];
     const ri = det.find(d => /RetryInfo/.test((d && d['@type']) || '')), qf = det.find(d => /QuotaFailure/.test((d && d['@type']) || ''));
-    return { msg: e.message || '', retry: (ri && parseFloat(ri.retryDelay)) || 0, quota: qf ? JSON.stringify(qf.violations || []) : '' };
+    return { msg: e.message || '', retry: (ri && parseFloat(ri.retryDelay)) || 0, quota: qf ? JSON.stringify(qf.violations || []) : '',
+      code: typeof e.code === 'string' ? e.code : '' }; // mã chữ: lỗi riêng của máy chủ trang (server_quota…)
   }
   async function apiError(res) { return apiFail(res, (await readErr(res)).msg); }
   function apiFail(res, msg, m = model) {
@@ -2729,11 +2796,13 @@ window.VH_NO_WHY = true;
 
   // Cùng giao diện với claude "sample": fn(prompt, {images, onText, onStage, signal}) -> {text, truncated}
   async function gemini(prompt, opts = {}) {
-    if (!key) {
+    if (!key && !srv) await probe(); // trang vừa mở: thử lại máy chủ một lần
+    if (!key && !srv) {
       openSettings();
       throw fail('no_key', 'Chưa có khoá API Gemini. Dán khoá vào “Cài đặt Gemini” ở trên (lấy miễn phí tại aistudio.google.com/apikey).');
     }
-    const m = modelFor(), about = timeOf().sec; // khoảng thời gian đã chọn (giây), 0 = thoải mái
+    const S = viaSrv(); // gọi qua máy chủ của trang (không cần khoá) hay gọi thẳng Google bằng khoá riêng
+    const m = S ? srvModel(modelFor()) : modelFor(), about = timeOf().sec; // khoảng thời gian đã chọn (giây), 0 = thoải mái
     const parts = [];
     for (const im of opts.images || []) parts.push({ inline_data: { mime_type: im.type || 'image/jpeg', data: await b64(im) } });
     parts.push({ text: prompt + hurry(about) });
@@ -2761,19 +2830,25 @@ window.VH_NO_WHY = true;
       let res;
       for (let attempt = 0; ; attempt++) {
         try {
-          res = await fetch(`${API}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
+          res = await fetch(S ? `${SERVER}/api/gemini?model=${encodeURIComponent(m)}` : `${API}/models/${encodeURIComponent(m)}:streamGenerateContent?alt=sse`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            headers: S ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify(body),
             signal: ctl.signal,
           });
         } catch (e) {
           if (e && e.name === 'AbortError') throw e;
           if (attempt < 1 && until - Date.now() > MIN_WORK + 2000) { await wait(2000); continue; } // mạng chập chờn: thử lại một lần
-          throw fail('network', netMsg('gọi Gemini'));
+          throw fail('network', S ? 'Không kết nối được tới máy chủ AI của trang. Kiểm tra mạng rồi thử lại, hoặc dán khoá Gemini riêng trong “Cài đặt Gemini”.' : netMsg('gọi Gemini'));
         }
+        if (S) { const l = parseInt(res.headers.get('X-Left'), 10); if (Number.isFinite(l)) { srv.left = l; showState(); } }
         if (res.ok) break;
         const err = await readErr(res);
+        // lỗi riêng của máy chủ trang: hết lượt hôm nay, khoá của máy chủ hỏng… (không thử lại)
+        if (S && ['server_quota', 'server_key', 'server_off', 'bad_request', 'origin'].includes(err.code)) {
+          if (err.code === 'server_quota') { srv.left = 0; showState(); }
+          throw fail(err.code === 'server_quota' ? 'rate_limited' : 'upstream_error', err.msg);
+        }
         // mô hình không nhận mức suy nghĩ này: "minimal" thì đổi sang "low", mức khác thì gửi lại không kèm
         if (res.status === 400 && cfg.thinkingConfig && /think/i.test(err.msg)) {
           if (cfg.thinkingConfig.thinkingLevel === 'minimal') { noMin.add(m); cfg.thinkingConfig = { thinkingLevel: 'low' }; }
@@ -2825,14 +2900,15 @@ window.VH_NO_WHY = true;
     if (!text.trim()) throw fail('empty_completion', finish === 'SAFETY' ? 'Gemini chặn câu trả lời này. Thử ảnh khác hoặc gõ đề bài.' : 'Gemini không trả lời. Thử lại.');
     return { text, truncated: finish === 'MAX_TOKENS' };
   }
-  gemini.limits = async () => ({ maxPromptBytes: 1e6, images: { maxCount: 1, maxInputBytes: 4e6, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] } });
+  // qua máy chủ của trang: ảnh nhỏ hơn (máy chủ Vercel nhận tối đa khoảng 4,5 MB mỗi yêu cầu), ảnh lớn được nén lại trước khi gửi
+  gemini.limits = async () => (!key && !srv && await probe(), { maxPromptBytes: 1e6, images: { maxCount: 1, maxInputBytes: viaSrv() ? 2.5e6 : 4e6, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] } });
 
   // ---------------- Cài đặt: khoá và mô hình ----------------
   const box = $('#gemSet'), inp = $('#gemKey'), sel = $('#gemModel'), msg = $('#gemMsg'), st = $('#gemState');
   const tBox = $('#gemTime'), tSel = $('#gemTimeSel'), tNote = $('#gemTimeNote'), fastRow = $('#gemFastRow'), fastSel = $('#gemFast');
   // ai-pick.js chọn giữa các AI đã đăng ký ở đây (Gemini, Kimi); hàng chọn thời gian chỉ hiện khi dùng Gemini
   (window.AI_PROVIDERS = window.AI_PROVIDERS || {}).gemini = {
-    label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key,
+    label: 'Gemini', fn: gemini, box, open: openSettings, hasKey: () => !!key || !!srv,
     extra: tBox, timeAbout: () => timeOf().sec, // giây, 0 = thoải mái; chỉ là mức ước chừng, trang không cắt ngang
   };
   // ---------------- Chọn thời gian vẽ ----------------
@@ -2875,9 +2951,18 @@ window.VH_NO_WHY = true;
   }
   const note = (t, err) => { msg.textContent = t; msg.className = 'small' + (err ? ' gerr' : ''); };
   function showState() {
-    st.textContent = key ? 'đã có khoá' : 'chưa có khoá';
-    st.className = 'gstate' + (key ? ' on' : '');
+    const s = !key && srv;
+    st.textContent = key ? 'đã có khoá' : s ? (srv.left > 0 ? `có sẵn · còn ${srv.left} lượt hôm nay` : 'có sẵn · hết lượt hôm nay') : 'chưa có khoá';
+    st.className = 'gstate' + (key || (s && srv.left > 0) ? ' on' : '');
+    const n = $('#gemSrv');
+    if (!n) return;
+    n.hidden = !srv;
+    if (srv) n.textContent = key
+      ? `Đang dùng khoá riêng của bạn. Trang cũng có sẵn Gemini dùng chung (mỗi máy ${srv.perIp} lượt mỗi ngày): bấm “Xoá khoá khỏi máy này” nếu muốn dùng lại.`
+      : `Không cần khoá: trang đã có sẵn Gemini dùng chung, mỗi máy được ${srv.perIp} lượt mỗi ngày (còn ${Math.max(0, srv.left)}). Mỗi lần trang gọi AI (vẽ, tự sửa, chỉnh hình…) tính một lượt. Muốn dùng nhiều hơn hoặc chọn mô hình mạnh hơn thì dán khoá Gemini riêng bên dưới.`;
   }
+  let touched = false; // người dùng đã tự mở hoặc đóng hộp cài đặt: không tự đóng nữa
+  box.querySelector('summary').addEventListener('click', () => { touched = true; });
   function openSettings() {
     box.open = true;
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2947,13 +3032,15 @@ window.VH_NO_WHY = true;
   sel.onchange = () => { model = chosen = sel.value; ls.set(MODEL_K, model); note(`Đang dùng mô hình ${model}.`); showTime(); };
   $('#bGemClear').onclick = () => {
     key = ''; ls.set(KEY_K, ''); inp.value = ''; showState();
-    note('Đã xoá khoá khỏi trình duyệt này.');
+    if (srv) fillModels(srv.models);
+    note(srv ? 'Đã xoá khoá khỏi trình duyệt này. Trang dùng Gemini có sẵn.' : 'Đã xoá khoá khỏi trình duyệt này.');
   };
 
   inp.value = key;
   fillModels([]);
   showState();
   if (key) check();
+  probe();
 }
 
 </script>
@@ -3367,6 +3454,13 @@ KL: Distance(A, H)^2 = Distance(H, B) * Distance(H, C) | AH² = HB.HC
   const fmtText = () => G.getStyle() !== 'ai' ? FORMAT
     : FORMAT.replace('\n@KIEM_TRA\n<các điều', '\n@MAU\n<mỗi màu đã dùng một dòng:  #RRGGBB | ý nghĩa ngắn>\n@KIEM_TRA\n<các điều')
       .replace('\nVÍ DỤ (chỉ minh hoạ khuôn dạng):', '\nVÍ DỤ (chỉ minh hoạ khuôn dạng; ví dụ chưa có màu, còn bạn PHẢI ghi màu và mục @MAU như mục MÀU):');
+  // Học theo olyGeo: AI được hỏi lại khi đề mơ hồ (@HOI) và vẽ nhiều hình khi đề cần (@HINH)
+  const ASK_FIG_RULES = `HỎI LẠI (mục @HOI, chỉ khi thật cần): nếu đề mơ hồ tới mức không chọn được một cách vẽ hợp lý (ảnh mờ mất đúng chữ quyết định hình, thiếu dữ kiện quyết định hình dạng, tên điểm mâu thuẫn nhau), viết mục @HOI ngay sau @PHAN_TICH: 1–3 câu hỏi ngắn, mỗi câu một dòng, nêu rõ các cách hiểu để người dùng chọn; khi đó để TRỐNG @KE_HOACH, @LENH, @KIEM_TRA. Còn chọn được một cách hiểu hợp lý thì cứ vẽ, nói rõ cách hiểu trong @PHAN_TICH, KHÔNG hỏi.
+NHIỀU HÌNH (dòng @HINH): chỉ khi đề cần nhiều hình khác nhau — đề bắt xét các trường hợp; đề không nói rõ vị trí nên có các cấu hình khác hẳn nhau mà kết luận phải đúng cho mọi cấu hình (ví dụ D thuộc đường thẳng BC có thể nằm trong hoặc ngoài đoạn BC); hoặc các câu a, b, c đặt thêm giả thiết khác nhau nên không vẽ chung một hình được — thì vẽ tối đa 4 hình. @DE_BAI và @PHAN_TICH viết một lần ở đầu; mỗi hình bắt đầu bằng một dòng  @HINH <nhãn ngắn, ví dụ: Trường hợp D nằm ngoài đoạn BC>  rồi tới @KE_HOACH, @LENH, @KIEM_TRA (và @MAU nếu có) của riêng hình đó; mỗi hình dựng đầy đủ từ đầu, dùng đúng tên điểm của đề. Đề vẽ được trên một hình thì KHÔNG viết @HINH.`;
+  let clars = []; // các câu AI đã hỏi lại và câu trả lời của người dùng: [{ q, a }]
+  const clarText = () => clars.length
+    ? `\n\nTRẢ LỜI CỦA NGƯỜI DÙNG CHO CÁC CÂU BẠN ĐÃ HỎI (đã rõ: dùng để vẽ, không hỏi lại):\n${clars.map(c => `Hỏi: ${c.q}\nĐáp: ${c.a}`).join('\n')}${clars.length >= 3 ? '\nKhông hỏi thêm nữa: chỗ nào còn chưa rõ thì chọn cách hiểu hợp lý nhất rồi vẽ.' : ''}`
+    : '';
   function mainPrompt(note, hasImage) {
     return `Bạn là giáo viên Toán giỏi hình học phẳng và thành thạo GeoGebra.
 ${hasImage === 'maybe' ? 'Nếu có ảnh đính kèm thì đó là đề bài hình học (có thể chụp từ sách, vở hoặc màn hình); nếu không có ảnh thì đề bài nằm ở cuối tin nhắn này.' : hasImage ? 'Ảnh đính kèm là một đề bài hình học (có thể chụp từ sách, vở hoặc màn hình).' : 'Đề bài hình học nằm ở cuối tin nhắn này.'}
@@ -3380,7 +3474,9 @@ ${rules()}
 
 ${CHECK_RULES}
 
-${fmtText()}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}`;
+${ASK_FIG_RULES}
+
+${fmtText()}${note ? `\n\n${hasImage === 'maybe' ? 'ĐỀ BÀI HOẶC GHI CHÚ CỦA NGƯỜI DÙNG' : hasImage ? 'GHI CHÚ / YÊU CẦU THÊM CỦA NGƯỜI DÙNG' : 'ĐỀ BÀI'}:\n${note}` : ''}${clarText()}`;
   }
   const numbered = t => t.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
   const CK = { GT: 'GT', KL: 'KL', SAI: 'SAI', CO_LE: 'CO_LE' };
@@ -3420,7 +3516,7 @@ ${rules()}
 ${CHECK_RULES}
 
 ĐỀ BÀI:
-${state.problem || '(không có)'}
+${state.problem || '(không có)'}${figCtx()}
 
 KẾ HOẠCH HIỆN TẠI:
 ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
@@ -3472,7 +3568,7 @@ ${rules()}
 ${CHECK_RULES}
 
 ĐỀ BÀI${withImage ? ' (máy đã chép từ ảnh, có thể sai)' : ''}:
-${state.problem || '(không có)'}
+${state.problem || '(không có)'}${figCtx()}
 
 KẾ HOẠCH HIỆN TẠI:
 ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
@@ -3504,7 +3600,7 @@ Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào k
 ${COLOR_RULE}
 
 ĐỀ BÀI:
-${state.problem || '(không có)'}
+${state.problem || '(không có)'}${figCtx()}
 
 KẾ HOẠCH:
 ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n') || '(không có)'}
@@ -3530,7 +3626,7 @@ Trả lời đúng khuôn dạng sau, không markdown, không thêm lời nào k
 ${rules()}
 
 ĐỀ BÀI:
-${state.problem || '(không có)'}
+${state.problem || '(không có)'}${figCtx()}
 
 KẾ HOẠCH HIỆN TẠI:
 ${state.plan.map((p, i) => `${i + 1}. ${p}`).join('\n')}
@@ -3616,7 +3712,10 @@ s9 = Segment(H, D) ## #D35400 w3`,
     fix: null,   // đề đã sửa khi đề gốc in sai ở giả thiết: { change, problem, text, checks }
     orig: null,   // khi đang vẽ theo đề đã sửa: hình theo đề gốc { problem, text, base, checks }
     fixKept: false, // người dùng đã chọn giữ nguyên đề
-    colors: [] }; // chú thích màu do AI chọn: [{ c: [r, g, b], t: ý nghĩa }]
+    colors: [], // chú thích màu do AI chọn: [{ c: [r, g, b], t: ý nghĩa }]
+    figs: [], figIdx: 0, // đề cần nhiều hình: [{ label, raw? (câu trả lời chưa dựng), text, base, plan, checks, … }], hình đang xem
+    prev: null, prevNew: false, // hình trước lần vẽ gần nhất (để quay lại, so sánh); prevNew: đang xem hình trước
+    hoi: null }; // câu AI hỏi lại đang chờ người dùng trả lời
   const V = { cx: 0, cy: 0, s: 40 };
   const labelPrev = new Map(); // chỗ đặt tên điểm lần vẽ trước: giữ tên đứng yên khi kéo
   let pageLabels = null; // chỗ đặt tên điểm của lần vẽ gần nhất (file GeoGebra dùng lại)
@@ -3624,15 +3723,164 @@ s9 = Segment(H, D) ## #D35400 w3`,
   let W = 600, H = 400;
 
   function save() {
+    storeFig();
     try {
       localStorage.setItem(KEY, JSON.stringify({ problem: state.problem, analysis: state.analysis, plan: state.plan,
         text: state.text, base: state.baseText, axes: state.axes, sample: state.sample, note: $('#note').value,
-        checks: state.checks, fix: state.fix, orig: state.orig, fixKept: state.fixKept, colors: state.colors }));
+        checks: state.checks, fix: state.fix, orig: state.orig, fixKept: state.fixKept, colors: state.colors,
+        figs: state.figs, figIdx: state.figIdx }));
     } catch (e) { /* bộ nhớ trình duyệt không dùng được */ }
   }
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
+
+  // ---------------- Đề cần nhiều hình (học theo olyGeo: mỗi trường hợp một hình, người dùng chọn hình để xem) ----------------
+  const multi = () => state.figs.length > 1;
+  const figLabel = (i = state.figIdx) => {
+    const f = state.figs[i];
+    return !f ? '' : /^hình\s*\d/i.test(f.label) ? f.label : `Hình ${i + 1}: ${f.label}`;
+  };
+  const figCtx = () => (multi() ? `\n(Đề này cần ${state.figs.length} hình; đang xét ${figLabel()}. Chỉ làm việc với hình này, KHÔNG viết @HINH.)` : '');
+  // Tách câu trả lời có @HINH thành từng hình { label, text }. text của mỗi hình gồm @DE_BAI, @PHAN_TICH chung và các mục
+  // riêng của hình đó, nên đưa thẳng vào applyFinal được. Không có @HINH thì trả về null.
+  const FIG_RE = /^[ \t*_#>]*@\s*HINH\b[ \t:.\-–]*([^\n]*)$/gmi;
+  function splitFigs(text) {
+    const marks = [...String(text).matchAll(FIG_RE)];
+    if (!marks.length) return null;
+    const head = text.slice(0, marks[0].index), hs = sections(head);
+    const shared = ['DE_BAI', 'PHAN_TICH'].filter(k => hs[k] != null).map(k => `@${k}\n${hs[k]}`).join('\n');
+    const lab = (t, i) => t.replace(/^[\s|:"“*_]+|[\s"”*_]+$/g, '').slice(0, 80) || `Hình ${i + 1}`;
+    const figs = marks.map((m, i) => ({
+      label: lab(m[1], i),
+      text: shared + '\n' + text.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : text.length),
+    }));
+    // AI viết hình đầu không có dòng @HINH, các hình sau mới có
+    if (hs.LENH != null && cleanCmds(hs.LENH)) figs.unshift({ label: 'Hình 1', text: head });
+    return figs.slice(0, 4);
+  }
+  // đặt danh sách hình mới từ câu trả lời của AI; trả về phần câu trả lời của hình đầu
+  function takeFigs(figs, text) {
+    if (!figs || figs.length < 2) { state.figs = []; state.figIdx = 0; return figs ? figs[0].text : text; }
+    state.figs = figs.map((f, i) => (i ? { label: f.label, raw: f.text } : { label: f.label, fixed: true }));
+    state.figIdx = 0;
+    return figs[0].text;
+  }
+  // ghi hình đang xem vào danh sách hình (hình chưa mở lần nào thì còn nguyên câu trả lời của AI)
+  function storeFig() {
+    const f = state.figs && state.figs[state.figIdx];
+    if (!f || f.raw != null) return;
+    Object.assign(f, { problem: state.problem, analysis: state.analysis, plan: state.plan, text: state.text, base: state.baseText,
+      checks: state.checks, colors: state.colors, fix: state.fix, orig: state.orig, fixKept: state.fixKept });
+  }
+  function renderFigs() {
+    const box = $('#figPick'), list = $('#figList');
+    box.hidden = !multi();
+    if (!multi()) { list.innerHTML = ''; return; }
+    list.innerHTML = state.figs.map((f, i) => `<button class="kbtn" type="button" data-fig="${i}" aria-pressed="${i === state.figIdx}"${state.busy ? ' disabled' : ''}>${esc(figLabel(i))}</button>`).join('');
+  }
+  async function showFig(i) {
+    const f = state.figs[i], from = state.figIdx;
+    if (state.busy || !f || i === from) return;
+    storeFig();
+    if (f.raw != null) {
+      // lần đầu mở hình này: dựng từ câu trả lời của AI
+      const keep = { problem: state.problem, analysis: state.analysis, plan: state.plan };
+      const sec = sections(f.raw);
+      if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
+      state.figIdx = i;
+      const raw = f.raw;
+      delete f.raw;
+      if (!applyFinal(raw, figLabel(i), true)) { f.raw = raw; state.figIdx = from; Object.assign(state, keep); renderPlan(); renderFigs(); return; }
+    } else {
+      state.figIdx = i;
+      Object.assign(state, { problem: f.problem, analysis: f.analysis, plan: f.plan, checks: f.checks || [], colors: f.colors || [],
+        fix: f.fix || null, orig: f.orig || null, fixKept: !!f.fixKept });
+      renderPlan();
+      state.baseText = f.base || f.text;
+      setCommands(f.text, { base: false });
+    }
+    renderFigs();
+    renderAsk();
+    if (!f.fixed) { f.fixed = true; save(); await autoFix(); } else report();
+  }
+  $('#figList').onclick = e => { const b = e.target.closest('[data-fig]'); if (b) showFig(+b.dataset.fig); };
+
+  // ---------------- Hình trước lần vẽ gần nhất: xem lại, so sánh rồi giữ hình nào cũng được ----------------
+  function snapAll() {
+    storeFig();
+    return JSON.parse(JSON.stringify({ problem: state.problem, analysis: state.analysis, plan: state.plan, text: state.text, base: state.baseText,
+      checks: state.checks, colors: state.colors, fix: state.fix, orig: state.orig, fixKept: state.fixKept,
+      figs: state.figs, figIdx: state.figIdx, sample: state.sample }));
+  }
+  function restoreAll(sn) {
+    Object.assign(state, { problem: sn.problem, analysis: sn.analysis, plan: sn.plan, checks: sn.checks || [], colors: sn.colors || [],
+      fix: sn.fix || null, orig: sn.orig || null, fixKept: !!sn.fixKept, figs: sn.figs || [], figIdx: sn.figIdx || 0, sample: !!sn.sample });
+    renderPlan();
+    renderFigs();
+    state.baseText = sn.base || sn.text;
+    setCommands(sn.text, { base: false });
+    renderAsk();
+    report();
+  }
+  // sn: hình trước lần vẽ vừa xong (ví dụ mẫu thì không cần quay lại)
+  function setPrev(sn) {
+    state.prev = sn && !sn.sample && sn.text && sn.text !== state.text ? sn : null;
+    state.prevNew = false;
+    renderPrev();
+  }
+  function renderPrev() {
+    const bar = $('#prevBar');
+    bar.hidden = !state.prev;
+    if (!state.prev) return;
+    $('#prevMsg').textContent = state.prevNew
+      ? 'Đang xem hình trước. Muốn dùng hình mới thì bấm xem lại.'
+      : `Đây là hình ${AI} vừa vẽ, hình cũ vẫn còn. Xem lại để so sánh và giữ hình bạn thích.`;
+    $('#bPrev').textContent = state.prevNew ? 'Xem lại hình mới' : 'Xem lại hình trước';
+  }
+  $('#bPrev').onclick = () => {
+    if (state.busy || !state.prev) return;
+    const cur = snapAll();
+    restoreAll(state.prev);
+    state.prev = cur;
+    state.prevNew = !state.prevNew;
+    renderPrev();
+  };
+
+  // ---------------- AI hỏi lại khi đề mơ hồ ----------------
+  // drawn: AI vẫn vẽ theo cách hiểu hợp lý nhất, chỉ hỏi để chắc chắn; không thì AI chưa vẽ, chờ người dùng trả lời
+  function showHoi(q, drawn) {
+    state.hoi = q;
+    const box = $('#hoiBox');
+    box.dataset.drawn = drawn ? '1' : '';
+    $('#hoiT').textContent = drawn ? `${AI} đã vẽ theo cách hiểu hợp lý nhất, nhưng còn chỗ chưa chắc:` : `${AI} cần hỏi lại trước khi vẽ:`;
+    $('#hoiQ').textContent = q;
+    $('#hoiA').value = '';
+    $('#hoiN').textContent = clars.length >= 2 ? `Đây là lần hỏi cuối: lần sau ${AI} sẽ tự chọn cách hiểu hợp lý nhất.` : '';
+    $('#bHoi').textContent = drawn ? 'Trả lời và vẽ lại' : 'Trả lời và vẽ';
+    $('#bHoiSkip').textContent = drawn ? 'Giữ hình này' : 'Bỏ qua, cứ vẽ';
+    box.hidden = false;
+    if (!drawn) setTimeout(() => { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#hoiA').focus({ preventScroll: true }); }, 50);
+  }
+  function hideHoi() { state.hoi = null; $('#hoiBox').hidden = true; }
+  $('#bHoi').onclick = () => {
+    const a = $('#hoiA').value.trim();
+    if (!a) return $('#hoiA').focus();
+    if (state.busy) return;
+    clars.push({ q: state.hoi || '', a });
+    hideHoi();
+    runMain();
+  };
+  $('#bHoiSkip').onclick = () => {
+    if (state.busy) return;
+    if ($('#hoiBox').dataset.drawn) return hideHoi();
+    clars.push({ q: state.hoi || '', a: '(Người dùng không trả lời: tự chọn cách hiểu hợp lý nhất rồi vẽ, không hỏi thêm.)' });
+    hideHoi();
+    runMain();
+  };
+  $('#hoiA').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#bHoi').click(); });
+  // đề đổi (gõ lại, đổi ảnh): các câu đã hỏi không còn đúng
+  const newProblem = () => { clars = []; hideHoi(); };
 
   // ---------------- Vẽ ----------------
   const toS = p => [W / 2 + (p.x - V.cx) * V.s, H / 2 - (p.y - V.cy) * V.s];
@@ -4258,7 +4506,7 @@ s9 = Segment(H, D) ## #D35400 w3`,
     return `Bạn là giáo viên Toán THCS ở Việt Nam, đang giải thích cho học sinh cách vẽ một hình hình học ${g ? 'trên phần mềm GeoGebra' : 'trên giấy bằng thước thẳng, compa, ê-ke, thước đo góc'}.
 
 ĐỀ BÀI:
-${state.problem || '(không có đề, chỉ có hình)'}
+${state.problem || '(không có đề, chỉ có hình)'}${figCtx()}
 
 HÌNH ĐƯỢC DỰNG BẰNG CÁC LỆNH GEOGEBRA SAU (để bạn biết chính xác hình, không cần nhắc lại cho học sinh):
 ${state.text}
@@ -4331,7 +4579,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   new ResizeObserver(() => { if (howData) howFig(); }).observe($('#howSvg'));
 
   function sections(text) {
-    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|KE_HOACH|LENH|MAU|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
+    const re = /^[ \t*_#>]*@\s*(DE_BAI|PHAN_TICH|HOI|KE_HOACH|LENH|MAU|KIEM_TRA|DE_SUA|LENH_SUA|KIEM_TRA_SUA|HET)\b[^\n]*$/gmi, marks = [];
     let m;
     while ((m = re.exec(text))) marks.push({ k: m[1].toUpperCase(), s: m.index, e: m.index + m[0].length });
     const out = {};
@@ -5026,6 +5274,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   }
   async function setImage(file) {
     if (!file || !/^image\//.test(file.type || 'image/')) return status('err', 'Hãy chọn một file ảnh.');
+    newProblem();
     let blob = file;
     // ảnh JPEG (ảnh chụp) luôn được vẽ lại cho đúng chiều và gọn kích thước; PNG/WebP/GIF (ảnh chụp màn hình) giữ nguyên
     if (!/^image\/(png|webp|gif)$/.test(file.type)) {
@@ -5040,7 +5289,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     status('', 'Đã chọn ảnh. Bấm “Đọc đề và vẽ hình”.');
   }
   $('#file').onchange = e => { setImage(e.target.files[0]); e.target.value = ''; };
-  $('#bRmImg').onclick = () => { state.image = null; $('#thumb').classList.remove('on'); $('#drop').hidden = false; status('', ''); };
+  $('#bRmImg').onclick = () => { newProblem(); state.image = null; $('#thumb').classList.remove('on'); $('#drop').hidden = false; status('', ''); };
   const drop = $('#drop');
   ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -5049,7 +5298,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
     if (it) { e.preventDefault(); setImage(it.getAsFile()); }
   });
-  $('#note').addEventListener('input', () => save());
+  $('#note').addEventListener('input', () => { newProblem(); save(); });
 
   // ---------------- Claude ----------------
   const use = name => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
@@ -5092,7 +5341,8 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   }
   function busy(on, label) {
     state.busy = on;
-    ['#bRun', '#bAsk', '#bFix', '#bApply', '#bMau'].forEach(s => { $(s).disabled = on; });
+    ['#bRun', '#bAsk', '#bFix', '#bApply', '#bMau', '#bHoi', '#bHoiSkip', '#bPrev'].forEach(s => { $(s).disabled = on; });
+    document.querySelectorAll('#figList button').forEach(b => { b.disabled = on; });
     $('#bStop').hidden = !on;
     $('#busy').classList.toggle('on', on);
     $('#fig').classList.toggle('busyon', on);
@@ -5133,7 +5383,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   let liveTimer = 0;
   function onStream(text, withProblem) {
     firstText = true;
-    const sec = sections(text);
+    const figs = splitFigs(text), sec = sections(figs ? figs[0].text : text);
     if (withProblem && sec.DE_BAI != null) state.problem = sec.DE_BAI;
     if (sec.PHAN_TICH != null) state.analysis = sec.PHAN_TICH;
     if (sec.KE_HOACH != null) state.plan = planItems(sec.KE_HOACH);
@@ -5187,6 +5437,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       else if (sum && sum.kind === 'warn') status('warn', `Đã dựng ${n} đối tượng. ${sum.msg}${state.orig ? ' Bấm “Tải file GeoGebra” để lưu hình theo đề đã sửa.' : (state.fixKept ? '' : ' Trang hỏi bạn có sửa đề không ngay dưới hình.') + ' Hình dựng đúng giả thiết nên vẫn tải về dùng được.'}`);
       else status('ok', `Đã dựng ${n} đối tượng.${sum ? ' ' + sum.msg : ''} Bấm “Tải file GeoGebra” để lưu.`);
     }
+    if (multi()) { const el = $('#status'); el.textContent = `${figLabel()} · ${el.textContent}`; }
   }
 
   // ---- Dùng AI khác (ChatGPT, Gemini, Claude…): chép yêu cầu, dán câu trả lời vào lại ----
@@ -5214,11 +5465,19 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
   $('#bPaste').onclick = () => {
     const t = unMd($('#paste').value.trim());
     if (!t) return $('#paste').focus();
-    const sec = sections(t);
-    if (sec.LENH == null) return status('err', 'Không thấy phần @LENH trong đoạn đã dán. Hãy chép toàn bộ câu trả lời của AI rồi dán lại.');
+    const sec = sections(t), figs = splitFigs(t), first = figs ? figs[0].text : t;
+    if (sections(first).LENH == null) {
+      return status(sec.HOI ? 'warn' : 'err', sec.HOI
+        ? `AI cần hỏi lại trước khi vẽ: ${sec.HOI.replace(/\s*\n\s*/g, ' ')} Trả lời AI bên đó, rồi chép câu trả lời mới dán vào đây.`
+        : 'Không thấy phần @LENH trong đoạn đã dán. Hãy chép toàn bộ câu trả lời của AI rồi dán lại.');
+    }
+    const before = snapAll();
     if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
     state.sample = false;
-    if (!applyFinal(t, 'Câu trả lời đã dán', true)) return;
+    if (!applyFinal(takeFigs(figs, t), 'Câu trả lời đã dán', true)) { state.figs = before.figs; state.figIdx = before.figIdx; return; }
+    renderFigs();
+    setPrev(before);
+    hideHoi();
     $('#paste').value = '';
     $('#promptBox').hidden = true;
     report();
@@ -5247,6 +5506,8 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       opts.images = [img.img];
     }
     const prev = { problem: state.problem, analysis: state.analysis, plan: state.plan, sample: state.sample };
+    const before = snapAll(); // hình đang có: giữ lại để người dùng xem lại, so sánh với hình mới
+    hideHoi();
     state.sample = false;
     state.problem = note && !state.image ? note : '';
     state.analysis = ''; state.plan = [];
@@ -5256,12 +5517,28 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     busy(true, AI + ' đang đọc đề');
     // trên điện thoại: cuộn xuống để thấy hình được vẽ dần
     if (narrow()) $('#fig').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    let ok = false;
+    let ok = false, hoi = '';
     try {
       const r = await ask(mainPrompt(note, !!state.image), opts), text = r.text;
-      const sec = sections(text);
+      const sec = sections(text), figs = splitFigs(text);
       if (sec.DE_BAI != null) state.problem = sec.DE_BAI;
-      ok = applyFinal(text, 'Xong', true);
+      hoi = (sec.HOI || '').trim();
+      const first = figs ? figs[0].text : text, fsec = figs ? sections(first) : sec;
+      if (hoi && !(fsec.LENH != null && cleanCmds(fsec.LENH))) {
+        // AI cần hỏi lại trước khi vẽ: giữ nguyên hình đang có, hiện câu hỏi
+        state.sample = prev.sample;
+        if (sec.PHAN_TICH != null) state.analysis = sec.PHAN_TICH;
+        state.plan = [];
+        renderPlan();
+        restoreCmds();
+        status('warn', 'Trả lời câu hỏi ngay dưới đây để vẽ hình.');
+        busy(false);
+        showHoi(hoi, false);
+        stamp();
+        return;
+      }
+      ok = applyFinal(takeFigs(figs, text), 'Xong', true);
+      if (!ok) { state.figs = before.figs; state.figIdx = before.figIdx; }
       if (ok && r.truncated) status('err', 'Câu trả lời bị cắt ngắn. Có thể thiếu một vài đối tượng.');
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
@@ -5269,8 +5546,15 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       renderPlan();
       restoreCmds();
     } finally { busy(false); }
+    renderFigs();
     if (!ok) return;
+    setPrev(before);
+    if (hoi) showHoi(hoi, true);
     await autoFix();
+    if (multi()) {
+      const el = $('#status');
+      el.textContent += ` Đề này cần ${state.figs.length} hình: bấm tên hình ngay trên khung hình để xem từng hình.`;
+    }
     stamp();
   }
   // Sau mỗi lần AI vẽ: còn lỗi lệnh hoặc hình chưa đúng giả thiết thì tự nhờ AI sửa một lần, không cần bấm gì.
@@ -5340,12 +5624,13 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     if (!req) return $('#ask').focus();
     if (!(await sampleP)) return external(refinePrompt(req), 'yêu cầu chỉnh hình', false);
     startAct();
+    const before = snapAll();
     busy(true, AI + ' đang chỉnh hình');
     let ok = false;
     try {
       const text = (await ask(refinePrompt(req), { onText: ({ text: t }) => onStream(t, false) })).text;
       ok = applyFinal(text, 'Chỉnh hình');
-      if (ok) { $('#ask').value = ''; state.sample = false; renderPlan(); }
+      if (ok) { $('#ask').value = ''; state.sample = false; renderPlan(); setPrev(before); }
     } catch (e) {
       status(e && e.code === 'cancelled' ? '' : 'err', failMsg(e));
       restoreCmds();
@@ -5377,6 +5662,7 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
       const d = new Date(), p2 = n => String(n).padStart(2, '0');
       base = `${slug(state.problem || 'hinh geogebra', 7).toLowerCase() || 'hinh-geogebra'}_${p2(d.getDate())}-${p2(d.getMonth() + 1)}_${p2(d.getHours())}h${p2(d.getMinutes())}`;
     }
+    if (multi()) base += `_hinh${state.figIdx + 1}`;
     let b = base;
     for (let k = 2; savedNames.has(b + ext); k++) b = `${base}-${k}`;
     savedNames.add(b + ext);
@@ -5637,9 +5923,12 @@ Hãy trả lời bằng tiếng Việt, ngắn gọn (khoảng 80–150 chữ), 
     Object.assign(state, { problem: saved.problem || '', analysis: saved.analysis || '', plan: saved.plan || [],
       axes: !!saved.axes, sample: !!saved.sample, checks: Array.isArray(saved.checks) ? saved.checks : [],
       fix: saved.fix && saved.fix.text ? saved.fix : null, orig: saved.fix && saved.orig && saved.orig.text ? saved.orig : null, fixKept: !!saved.fixKept,
-      colors: Array.isArray(saved.colors) ? saved.colors.filter(m => m && Array.isArray(m.c) && m.t) : [] });
+      colors: Array.isArray(saved.colors) ? saved.colors.filter(m => m && Array.isArray(m.c) && m.t) : [],
+      figs: Array.isArray(saved.figs) && saved.figs.length > 1 ? saved.figs.filter(f => f && typeof f.label === 'string') : [] });
+    state.figIdx = state.figs[saved.figIdx] ? saved.figIdx : 0;
     $('#note').value = saved.note || '';
     renderPlan();
+    renderFigs();
     $('#bAxes').setAttribute('aria-pressed', String(state.axes));
     state.baseText = saved.base || saved.text;
     setCommands(saved.text, { base: false });
