@@ -322,7 +322,7 @@ ol.howList{list-style:none;margin:0;padding:0}
         <div class="grow"><input id="gemKey" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khoá API vào đây"><button class="btn pri" id="bGemSave">Lưu</button></div>
         <label class="lab" for="gemModel">Mô hình</label>
         <select id="gemModel" aria-label="Mô hình Gemini"></select>
-        <p class="small" id="gemMsg">Hydrogen, Flash: nhanh, có gói miễn phí. Neon, Carbon, Pro: suy luận kỹ hơn nhưng cần trả phí hoặc ít lượt miễn phí.</p>
+        <p class="small" id="gemMsg">Helium (mới nhất), Hydrogen, Flash: nhanh, có gói miễn phí. Neon, Carbon, Pro: suy luận kỹ hơn nhưng cần trả phí hoặc ít lượt miễn phí.</p>
         <button class="btn" id="bGemClear">Xoá khoá khỏi máy này</button>
       </div>
     </details>
@@ -2645,8 +2645,8 @@ window.VH_NO_WHY = true;
     if (res.status === 400 && /image|modalit/i.test(msg)) return fail('image_rejected', `Mô hình “${m}” không nhận ảnh qua API. Chọn mô hình Gemini khác trong “Cài đặt Gemini”, hoặc gõ đề bài.`);
     if (res.status === 401 || res.status === 403) return fail('bad_key', 'Khoá API không dùng được (bị giới hạn hoặc chưa bật Gemini API). Tạo khoá mới tại aistudio.google.com/apikey.');
     if (res.status === 429 && /limit:\s*0\b/.test(msg)) markNoFree(m);
-    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${m}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”. Nếu tài khoản Google của bạn (ví dụ tài khoản trường) dùng được ${m} trong ứng dụng Gemini: mở mục “Dùng AI khác”, bấm Chép yêu cầu, dán sang ứng dụng Gemini kèm ảnh đề, rồi chép câu trả lời dán lại vào trang.`);
-    if (res.status === 429) return fail('rate_limited', 'Đã hết lượt dùng Gemini trong lúc này (gói miễn phí có giới hạn mỗi phút và mỗi ngày). Đợi một lát rồi thử lại. Nếu đang chọn mô hình trả phí (Neon, Carbon, Argon, Pro) thì đổi sang Hydrogen hoặc Flash.');
+    if (res.status === 429 && /limit:\s*0\b/.test(msg)) return fail('rate_limited', `Mô hình “${m}” không có lượt miễn phí với khoá này (Google để hạn mức bằng 0). Muốn dùng phải bật thanh toán trong AI Studio; nếu không, chọn Gemini Helium, Gemini 4 Hydrogen hoặc một mô hình Flash trong “Cài đặt Gemini”. Nếu tài khoản Google của bạn (ví dụ tài khoản trường) dùng được ${m} trong ứng dụng Gemini: mở mục “Dùng AI khác”, bấm Chép yêu cầu, dán sang ứng dụng Gemini kèm ảnh đề, rồi chép câu trả lời dán lại vào trang.`);
+    if (res.status === 429) return fail('rate_limited', 'Đã hết lượt dùng Gemini trong lúc này (gói miễn phí có giới hạn mỗi phút và mỗi ngày). Đợi một lát rồi thử lại. Nếu đang chọn mô hình trả phí (Neon, Carbon, Argon, Pro) thì đổi sang Helium, Hydrogen hoặc Flash.');
     if (res.status === 404) return fail('bad_model', `Không dùng được mô hình “${m}”. Chọn mô hình khác trong “Cài đặt Gemini”.`);
     if (res.status === 503) return fail('upstream_error', `Mô hình “${m}” đang quá tải bên Google (quá nhiều người dùng cùng lúc). Thử lại sau ít phút, hoặc chọn mô hình khác trong “Cài đặt Gemini”, ví dụ một bản Flash.`);
     if (res.status >= 500) return fail('upstream_error', 'Máy chủ Gemini đang bận. Thử lại sau ít phút.');
@@ -2669,7 +2669,7 @@ window.VH_NO_WHY = true;
   const TIME_K = 'vehinh-gemini-time';
   // Mức "Khoảng 30 giây" dùng một bản Flash nhanh do người dùng chọn (Gemini 3.8 Flash hoặc bản thấp hơn):
   // đo thật, Gemini 4 Hydrogen nghĩ thầm quá lâu nên hay không kịp 30 giây. Các mức khác dùng mô hình trong
-  // “Cài đặt Gemini” (mặc định Gemini 4 Hydrogen).
+  // “Cài đặt Gemini” (mặc định bản mới nhất có gói miễn phí: Gemini Helium, trước đó là Gemini 4 Hydrogen).
   const FAST_K = 'vehinh-gemini-fast', FAST_DEF = 'gemini-3.8-flash';
   const FAST_IDS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
   // bản Flash (hoặc Flash-Lite) từ 3.8 trở xuống, không tính bản thử (preview) và tên gọi chung (latest)
@@ -2693,6 +2693,7 @@ window.VH_NO_WHY = true;
   // Mức suy nghĩ mỗi mô hình nhận (bảng của Google, 12/2026). Gemini 4 không tắt hẳn được suy nghĩ: nhanh nhất là low.
   const LEVELS = ['minimal', 'low', 'medium', 'high', 'xhigh'];
   function levelsOf(id) {
+    if (/gemini-helium/.test(id)) return ['minimal', 'low', 'medium', 'high', 'xhigh'];
     if (/gemini-4-(hydrogen|neon)/.test(id)) return ['low', 'medium', 'high', 'xhigh'];
     if (/gemini-4/.test(id) || /gemini-3\.8-flash/.test(id)) return ['low', 'medium', 'high'];
     if (/gemini-3-pro/.test(id)) return ['low', 'high'];
@@ -2885,12 +2886,13 @@ window.VH_NO_WHY = true;
   }
   // Mô hình nên dùng mặc định: bản nhanh có gói miễn phí, số phiên bản cao nhất.
   // Gemini 4 đặt tên theo nguyên tố: Hydrogen (nhanh, có gói miễn phí), Neon, Carbon (mạnh nhất), Argon; Carbon và Argon chỉ dùng khi trả phí.
-  const ver = id => { const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
-  const tier = id => /-(flash|hydrogen)$/.test(id) ? 3 : /-(pro|neon)$/.test(id) ? 2 : /flash|hydrogen/.test(id) && !/lite/.test(id) ? 1 : /carbon|argon/.test(id) ? -2 : 0;
+  // Gemini Helium (gemini-helium, 18/12/2026, không có số trong tên) thay Hydrogen: nhanh hơn, có gói miễn phí, nên xếp trên Hydrogen.
+  const ver = id => { if (/^gemini-helium/.test(id)) return 4.1; const m = id.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0; };
+  const tier = id => /-(flash|hydrogen|helium)$/.test(id) ? 3 : /-(pro|neon)$/.test(id) ? 2 : /flash|hydrogen|helium/.test(id) && !/lite/.test(id) ? 1 : /carbon|argon/.test(id) ? -2 : 0;
   const rank = id => ver(id) * 10 + tier(id) - (/preview|exp/.test(id) ? 5 : 0);
   // ghi chú cạnh tên mô hình: có lượt miễn phí hay thường phải trả phí (theo tên); đã thử mà Google báo hạn mức 0 thì ghi rõ
   const freeNote = id => (noFree.has(id) ? ' · khoá này không có lượt miễn phí'
-    : /(hydrogen|flash)/.test(id) ? ' · có lượt miễn phí'
+    : /(helium|hydrogen|flash)/.test(id) ? ' · có lượt miễn phí'
       : /(neon|carbon|argon|pro)/.test(id) ? ' · thường phải bật thanh toán' : '');
   function relabel() {
     for (const o of sel.options) o.textContent = (o.dataset.base || o.textContent) + freeNote(o.value);
