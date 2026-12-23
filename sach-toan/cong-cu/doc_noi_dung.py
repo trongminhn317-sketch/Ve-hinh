@@ -140,6 +140,7 @@ def tex_dong(t):
             s += tex_chu(seg)
     s = re.sub(r'\*\*(.+?)\*\*', r'\\textbf{\1}', s, flags=re.S)
     s = re.sub(r'(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)', r'\\emph{\1}', s, flags=re.S)
+    s = re.sub(r'"([^"\n]+)"', r"``\1''", s)
     def tra(m):
         seg = kho[int(m.group(1))]
         if seg.startswith('$$'):
