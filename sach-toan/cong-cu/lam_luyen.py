@@ -11,7 +11,7 @@ def bac(m, t): i = BAC.index(m); return BAC[min(len(BAC) - 1, i + (1 if t > .55 
 HRE = re.compile(r'^\s*@@(\d+)\s*$', re.M)
 def tx(t, b):   # hình của bài: dòng @@0, @@1 trỏ vào b['hinh']
     o = []; v = 0
-    for m in HRE.finditer(t): o += [tex(t[v:m.start()]), '\\begin{center}\n' + b['hinh'][int(m.group(1))].tikz() + '\n\\end{center}']; v = m.end()
+    for m in HRE.finditer(t): o += [tex(t[v:m.start()]), '\\nopagebreak\\begin{center}\n' + b['hinh'][int(m.group(1))].tikz() + '\n\\end{center}\\nopagebreak']; v = m.end()
     return '\n\n'.join(x for x in o + [tex(t[v:])] if x.strip())
 def hx(t, b):
     o = []; v = 0
@@ -20,7 +20,7 @@ def hx(t, b):
 
 def main():
     ma, ra = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(ra, exist_ok=True)
-    for f in sorted(glob.glob(os.path.join(HERE, '..', 'luyen', ma + '*.py'))): importlib.import_module(os.path.basename(f)[:-3])
+    for f in sorted(f for f in glob.glob(os.path.join(HERE, '..', 'luyen', ma + '*.py')) if re.fullmatch(ma + r'\d*\.py', os.path.basename(f))): importlib.import_module(os.path.basename(f)[:-3])
     D = khung.DS[ma]; to, nho = SACH[ma]; ten = 'l' + ma
     T = [PRE, '\\renewcommand{\\daucach}{%s. Luyện kỹ năng}\\renewcommand{\\dauphai}{Tài liệu tự học}' % nho]
     J = {'ma': ten, 'ten': nho, 'dang': []}; C = []; nb = 0

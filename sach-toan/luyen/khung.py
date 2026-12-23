@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Khung cho phần luyện kỹ năng: mỗi dạng là một hàm sinh bài có lời giải từng bước.
 Hàm nhận (r, t): r là random.Random, t từ 0 đến 1 là mức khó tăng dần; trả về dict
-  de, giai, dap (văn bản theo quy ước của doc_noi_dung.py), may (đáp số cho máy so, có thể bỏ)
+  de, giai, dap (văn bản theo quy ước của doc_noi_dung.py), may (đáp số cho máy so, có thể bỏ),
+  khoa (chuỗi để nhận ra bài trùng, mặc định là đề; cần khi các đề chỉ khác nhau ở hình)
 hoặc None nếu bộ số không hợp. Mỗi hàm tự kiểm đáp số bằng cách tính khác rồi mới trả về.
 Chuỗi mô tả của hàm là mục "Cách làm"."""
-import random, math, re
+import random, math, re, os, sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cong-cu'))
+from hinh import Hinh
 from fractions import Fraction as F
 from math import gcd, isqrt
 
@@ -20,11 +23,11 @@ def sinh(d, hat):
     r = random.Random(hat); ra = []; da_co = set(); n = d['n']; hong = 0
     while len(ra) < n:
         t = len(ra) / max(1, n - 1); b = d['f'](r, t)
-        if b is None or b['de'] in da_co:
+        if b is None or b.get('khoa', b['de']) in da_co:
             hong += 1
             if hong > 40000: raise SystemExit('không sinh đủ: %s (%d/%d)' % (d['ten'], len(ra), n))
             continue
-        da_co.add(b['de']); ra.append(b)
+        da_co.add(b.get('khoa', b['de'])); ra.append(b)
     return ra
 
 # ---------- số và chữ ----------
@@ -71,6 +74,12 @@ def buoc(*ds, thu=None):
     o = ['**%d\\. %s.**%s%s' % (i + 1, a, '\n' if b.startswith('- ') else ' ', b) for i, (a, b) in enumerate(ds)]
     if thu: o.append('**Thử lại.** ' + thu)
     return '\n\n'.join(o)
+
+# ---------- tổ hợp ----------
+def C_(n, k): return 'C_{%d}^{%d}' % (n, k)
+def A_(n, k): return 'A_{%d}^{%d}' % (n, k)
+def lap(X): return '\\{%s\\}' % ';'.join(map(so, X))
+def vc(n, k): return '%s=%s' % (C_(n, k), so(math.comb(n, k)))
 
 # ---------- số học ----------
 def uoc(n):

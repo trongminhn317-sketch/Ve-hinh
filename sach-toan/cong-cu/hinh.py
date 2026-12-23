@@ -73,6 +73,13 @@ class Hinh:
         for a, b in cap: s.doan(a, b, kieu, day)
         return s
     def dagiac(s, *p, kieu='', day=0.9, to=None): s.obj.append(('G', list(p), kieu, day, to)); s._k(*p); return s
+    def to(s, *p, dam=22): s.obj.append(('F', list(p), dam)); s._k(*p); return s   # tô đa giác, dam: 0..100
+    def o_vuong(s, x, y, dam=22): return s.to(x + y * 1j, x + 1 + y * 1j, x + 1 + (y + 1) * 1j, x + (y + 1) * 1j, dam=dam)
+    def viet(s, z, chu, co='small'): s.obj.append(('X', z, str(chu), co)); s._k(z); return s   # chữ đặt tại z, không có chấm
+    def luoi(s, a, b, day=.35, kieu=''):
+        for x in range(a + 1): s.doan(complex(x, 0), complex(x, b), kieu, day)
+        for y in range(b + 1): s.doan(complex(0, y), complex(a, y), kieu, day)
+        return s
     def duong(s, a, b, t0=0.15, t1=0.15, kieu='', day=0.6):
         return s.doan(a - (b - a) * t0, b + (b - a) * t1, kieu, day)
     def tron(s, o, r, kieu='', day=0.7, tinh=True):
@@ -148,6 +155,8 @@ class Hinh:
             if q[0] == 'L': o.append('\\draw[%sline width=%.1fpt] %s -- %s;' % (st[q[2]], q[3], f(q[1][0]), f(q[1][1])))
             elif q[0] == 'G':
                 o.append('\\draw[%sline width=%.1fpt%s] %s -- cycle;' % (st[q[2]], q[3], ',fill=black!8' if q[4] else '', ' -- '.join(map(f, q[1]))))
+            elif q[0] == 'F': o.append('\\fill[black!%d] %s -- cycle;' % (q[2], ' -- '.join(map(f, q[1]))))
+            elif q[0] == 'X': o.append('\\node[inner sep=0pt] at %s {\\%s$%s$};' % (f(q[1]), q[3], q[2]))
             elif q[0] == 'C': o.append('\\draw[%sline width=%.1fpt] %s circle (%.3f);' % (st[q[3]], q[4], f(q[1]), q[2] * k))
             elif q[0] == 'A':
                 r = q[2][1] if isinstance(q[2], tuple) else q[2] * k
@@ -179,6 +188,8 @@ class Hinh:
         for q in s.obj:
             if q[0] == 'L': o.append('<path d="M%.1f %.1fL%.1f %.1f" stroke-width="%.1f"%s/>' % (X(q[1][0]), Y(q[1][0]), X(q[1][1]), Y(q[1][1]), q[3] * 2.1, st[q[2]]))
             elif q[0] == 'G': o.append('<path d="M%sZ" stroke-width="%.1f"%s%s/>' % ('L'.join('%.1f %.1f' % (X(z), Y(z)) for z in q[1]), q[3] * 2.1, st[q[2]], ' fill="currentColor" fill-opacity=".07"' if q[4] else ''))
+            elif q[0] == 'F': o.append('<path d="M%sZ" stroke="none" fill="currentColor" fill-opacity="%.2f"/>' % ('L'.join('%.1f %.1f' % (X(z), Y(z)) for z in q[1]), q[2] / 100))
+            elif q[0] == 'X': o.append('<text x="%.1f" y="%.1f" stroke="none" fill="currentColor" font-family="KaTeX_Main,Times New Roman,serif" font-size="%d" text-anchor="middle" dominant-baseline="central">%s</text>' % (X(q[1]), Y(q[1]), {'small': 17, 'footnotesize': 15, 'scriptsize': 13, 'normalsize': 19}[q[3]], q[2].replace('-', '−')))
             elif q[0] == 'C': o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" stroke-width="%.1f"%s/>' % (X(q[1]), Y(q[1]), q[2] * k, q[4] * 2.1, st[q[3]]))
             elif q[0] == 'A':
                 r = q[2][1] * 46 if isinstance(q[2], tuple) else q[2] * k
