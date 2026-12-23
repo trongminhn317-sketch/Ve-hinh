@@ -11,7 +11,7 @@ def bac(m, t): i = BAC.index(m); return BAC[min(len(BAC) - 1, i + (1 if t > .55 
 HRE = re.compile(r'^\s*@@(\d+)\s*$', re.M)
 def tx(t, b):   # hình của bài: dòng @@0, @@1 trỏ vào b['hinh']
     o = []; v = 0
-    for m in HRE.finditer(t): o += [tex(t[v:m.start()]), '\\nopagebreak\\begin{center}\n' + b['hinh'][int(m.group(1))].tikz() + '\n\\end{center}\\nopagebreak']; v = m.end()
+    for m in HRE.finditer(t): o += [tex(t[v:m.start()]), '\\begin{hinhbai}\n' + b['hinh'][int(m.group(1))].tikz() + '\n\\end{hinhbai}']; v = m.end()
     return '\n\n'.join(x for x in o + [tex(t[v:])] if x.strip())
 def hx(t, b):
     o = []; v = 0
@@ -26,7 +26,7 @@ def main():
     J = {'ma': ten, 'ten': nho, 'dang': []}; C = []; nb = 0
     for i, d in enumerate(D):
         stt = i + 1; B = khung.sinh(dict(d, n=d['n'] + 1), zlib.crc32((ma + d['ten']).encode())); mau = B.pop(len(B) // 2); n = len(B); nb += n
-        o = ['\\chapter{%s}' % tex_dong(d['ten']), '\\renewcommand{\\dauphai}{Dạng %d. %s}' % (stt, tex_dong(d['ten'])), '\\section{Cách làm}', tex(d['cach']), '\\section{Bài mẫu}',
+        o = ['\\chapter{%s}' % tex_dong(d['ten']), '\\renewcommand{\\dauphai}{Dạng %d. %s}' % (stt, tex_dong(d['ten'])), '\\section{Cách làm}', tex(d['cach']), '\\canho{9\\baselineskip}\\section{Bài mẫu}',
              '\\begin{khvd}{}%s\n\\end{khvd}\n\\begin{khcm}{Lời giải}%s\n\n\\textbf{Đáp số:} %s\n\\end{khcm}' % (tx(mau['de'], mau), tx(mau['giai'], mau), tex_dong(mau['dap'])), '\\section{Bài tập}']
         jb = []
         for k, b in enumerate(B):

@@ -16,13 +16,15 @@ PRE = r'''\documentclass[12pt,letterpaper,openany]{book}
 \usepackage[vietnamese]{babel}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage[left=0.95in,right=0.95in,top=1in,bottom=0.95in,headheight=16pt]{geometry}
-\usepackage{enumitem,fancyhdr,titlesec,array,longtable,multicol,needspace}
+\usepackage{enumitem,fancyhdr,titlesec,array,longtable,multicol}
 \usepackage{tikz}\usetikzlibrary{calc}
 \usepackage[hidelinks,bookmarksnumbered,unicode]{hyperref}
 \newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}
 \providecommand{\lcm}{}\renewcommand{\lcm}{\operatorname{lcm}}
 \linespread{1.14}\lineskip=4pt\lineskiplimit=3pt\normallineskip=4pt\normallineskiplimit=3pt\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt minus 1pt}
-\allowdisplaybreaks\raggedbottom\emergencystretch=3em
+\allowdisplaybreaks\raggedbottom\emergencystretch=3em\clubpenalty=10000\widowpenalty=10000
+% \canho{x}: sang trang mới nếu trang còn trống ít hơn x (không kéo giãn trang như \needspace)
+\makeatletter\newcommand{\canho}[1]{\par\if@nobreak\else\begingroup\dimen0=\pagegoal\advance\dimen0-\pagetotal\ifdim\dimen0<#1\endgroup\newpage\else\endgroup\fi\fi}\makeatother
 \setlist{itemsep=2pt,topsep=3pt,parsep=2pt,leftmargin=1.7em}
 \pagestyle{fancy}\fancyhf{}
 \newcommand{\daucach}{}\newcommand{\dauphai}{}
@@ -37,12 +39,13 @@ PRE = r'''\documentclass[12pt,letterpaper,openany]{book}
 \newcounter{dl}[chapter]\newcounter{bd}[chapter]\newcounter{hq}[chapter]\newcounter{dn}[chapter]\newcounter{vd}[chapter]
 \newcommand{\tenkh}[1]{\ifx\relax#1\relax\else\ (#1)\fi}
 \newenvironment{khdl}[2]{\par\medskip\refstepcounter{#1}\textbf{#2 \arabic{#1}.} \itshape}{\par\medskip}
-\newenvironment{khvd}[1]{\par\medskip\needspace{4\baselineskip}\refstepcounter{vd}\textbf{Ví dụ \arabic{vd}.} #1}{\par}
+\newenvironment{khvd}[1]{\par\medskip\canho{4\baselineskip}\refstepcounter{vd}\textbf{Ví dụ \arabic{vd}.} #1}{\par}
 \newenvironment{khcm}[1]{\par\textit{#1.} }{\hfill$\square$\par\medskip}
 \newenvironment{khcy}{\par\medskip\textbf{Chú ý.} }{\par\medskip}
 \newlength{\rongbai}
 \newenvironment{bai}[1]{\settowidth{\rongbai}{\textbf{Bài #1:}}\begin{list}{\textbf{Bài #1:}}{\setlength{\labelwidth}{\rongbai}\setlength{\labelsep}{0.4em}\setlength{\leftmargin}{\dimexpr\rongbai+0.4em\relax}\setlength{\topsep}{5pt}\setlength{\parsep}{4pt plus 1pt}\setlength{\listparindent}{0pt}}\item}{\end{list}}
-\newcommand{\dokho}[1]{\par{\small\textit{#1}}}
+\newcommand{\dokho}[1]{\par\nobreak{\small\textit{#1}}}
+\newenvironment{hinhbai}{\par\nobreak\vspace{2pt}\nobreak\noindent\hspace*{\fill}}{\hspace*{\fill}\par\nobreak\vspace{2pt}}
 \begin{document}
 '''
 def dong_muc(b):
@@ -52,7 +55,7 @@ def dong_muc(b):
 
 def tex_hinh(ten, kho):
     if ten not in kho: raise SystemExit('chưa có hình ' + ten)
-    return '\\begin{center}\n' + kho[ten].tikz() + '\n\\end{center}'
+    return '\\begin{hinhbai}\n' + kho[ten].tikz() + '\n\\end{hinhbai}'
 
 HINHRE = re.compile(r'^\s*@@(\S+)\s*$', re.M)   # hình nằm trong lời giải:  @@ten
 def tex_co_hinh(t, kho):

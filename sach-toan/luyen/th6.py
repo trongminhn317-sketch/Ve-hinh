@@ -161,8 +161,7 @@ def phubang(r, t):
     r"""Bảng $a\times b$ lát kín bằng các quân cho trước (được xoay), mỗi ô thuộc đúng một quân.
 
     1. **Kiểm tra diện tích:** số ô phải chia hết cho số ô của quân.
-    2. **Tô màu** sao cho mỗi quân luôn chiếm số ô mỗi màu như nhau (hoặc cùng tính chẵn lẻ), rồi đếm số ô mỗi màu:
-       tô bàn cờ (domino, chữ T); tô theo $(i+j)$ chia $k$ (thanh $1\times k$); tô các ô ở hàng lẻ, cột lẻ (quân $2\times 2$, chữ L).
+    2. **Tô màu** sao cho mỗi quân luôn chiếm số ô mỗi màu như nhau (hoặc cùng tính chẵn lẻ), rồi đếm số ô mỗi màu. Domino và chữ T: tô bàn cờ. Thanh $1\times k$: tô theo số dư của $i+j$ khi chia cho $k$. Quân $2\times 2$ và chữ L: tô các ô ở hàng lẻ, cột lẻ.
     3. Nếu không có mâu thuẫn thì tìm **cách lát cụ thể**: chia bảng thành các khối nhỏ dễ lát.
     4. Bài "ít nhất bao nhiêu ô": chỉ ra $m$ quân rời nhau (cần ít nhất $m$ ô), rồi chỉ ra cách chọn đúng $m$ ô."""
     kieu = r.choice(['1k', '1k', 'domino', 'domino', 'T', 'L3', 'itnhat', 'itnhat', '22'] if t > .3 else ['1k', 'domino', 'domino', 'L3']); a, b = r.randint(4, 12), r.randint(4, 12)

@@ -65,8 +65,8 @@ def dongquy(a, b, c, d, e, f, ten='đồng quy'):
     k = giao(a, b, c, d); thang(e, f, k, ten)
 
 class Hinh:
-    def __init__(s, ten, rong=7.0, chu=None):
-        s.ten = ten; s.rong = rong; s.obj = []; s.nhan = []; s.chu = chu or ''; s.khung = []
+    def __init__(s, ten, rong=7.0, chu=None, cao=9.0):
+        s.ten = ten; s.rong = rong; s.cao = cao; s.obj = []; s.nhan = []; s.chu = chu or ''; s.khung = []
     def _k(s, *z): s.khung += list(z)
     def doan(s, a, b, kieu='', day=0.6): s.obj.append(('L', [a, b], kieu, day)); s._k(a, b); return s
     def cacdoan(s, *cap, kieu='', day=0.6):
@@ -112,7 +112,7 @@ class Hinh:
         xs = [z.real for z in s.khung]; ys = [z.imag for z in s.khung]
         w = max(xs) - min(xs) or 1
         h = max(ys) - min(ys) or 1
-        k = min(s.rong / w, 9.0 / h)
+        k = min(s.rong / w, s.cao / h)
         return min(xs), min(ys), max(xs), max(ys), k
     @staticmethod
     def _ten(k):
@@ -145,12 +145,20 @@ class Hinh:
             a, b = hs[i], hs[(i + 1) % len(hs)] + (360 if i == len(hs) - 1 else 0)
             if b - a > best[0]: best = (b - a, (a + b) / 2)
         return best[1]
+    def sat(s, r=0.27):
+        """True nếu hai tên điểm (hoặc tên điểm và chấm khác) chồng lên nhau trên hình in"""
+        k = s._ty()[4]; P = [(z * k, z * k + 0.30 * cmath.exp(1j * math.radians(s._huong(z, h, k)))) for _, z, h in s.nhan]
+        for i, (a, x) in enumerate(P):
+            for b, y in P[:i]:
+                if abs(x - y) < r or abs(a - y) < .17 or abs(b - x) < .17 or abs(a - b) < .15: return True
+        return False
     def tikz(s):
         x0, y0, x1, y1, k = s._ty()
         f = lambda z: '(%.3f,%.3f)' % ((z.real - x0) * k, (z.imag - y0) * k)
         st = {'': '', 'dut': 'dashed,', 'cham': 'dotted,', 'dam': 'line width=1.1pt,', 'xam': 'gray,'}
         o = ['\\begin{tikzpicture}[line cap=round,line join=round]']
-        o.append('\\clip (-0.75,-0.65) rectangle (%.3f,%.3f);' % ((x1 - x0) * k + 0.75, (y1 - y0) * k + 0.65))
+        lx, ly = (0.75, 0.65) if s.nhan else (0.1, 0.1)   # không có tên điểm thì không cần lề
+        o.append('\\clip (-%.2f,-%.2f) rectangle (%.3f,%.3f);' % (lx, ly, (x1 - x0) * k + lx, (y1 - y0) * k + ly))
         for q in s.obj:
             if q[0] == 'L': o.append('\\draw[%sline width=%.1fpt] %s -- %s;' % (st[q[2]], q[3], f(q[1][0]), f(q[1][1])))
             elif q[0] == 'G':
@@ -179,7 +187,7 @@ class Hinh:
         o.append('\\end{tikzpicture}')
         return '\n'.join(o)
     def svg(s):
-        x0, y0, x1, y1, k = s._ty(); k *= 46; p = 34
+        x0, y0, x1, y1, k = s._ty(); k *= 46; p = 34 if s.nhan else 6
         X = lambda z: (z.real - x0) * k + p
         Y = lambda z: (y1 - z.imag) * k + p
         W, Hh = (x1 - x0) * k + 2 * p, (y1 - y0) * k + 2 * p
