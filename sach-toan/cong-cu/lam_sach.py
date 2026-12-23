@@ -97,7 +97,7 @@ def chuong_tex(ch, stt, kho, ma):
         o.append('Mỗi gợi ý chỉ mở thêm một bước. Ngồi tự nghĩ trước, bí hẳn mới đọc gợi ý thứ nhất, làm tiếp, rồi mới đọc gợi ý sau.')
         for b in bais:
             if not b['goi']: continue
-            o.append('\\begin{bai}{%d.%s}%s\n\\end{bai}' % (stt, b['so'], '\n\n'.join('\\textbf{%d)} ' % (i + 1) + tex(g) for i, g in enumerate(b['goi']))))
+            o.append('\\begin{bai}{%d.%s}%s\n\\end{bai}' % (stt, b['so'], '\n\n'.join('\\textbf{%d)} ' % (i + 1) + tex(goi_y(g)) for i, g in enumerate(b['goi']))))
         o.append('\\section{Lời giải}')
         for b in bais:
             s = '\\begin{bai}{%d.%s}%s\n\\end{bai}\n\\begin{khcm}{Lời giải}%s' % (stt, b['so'], tex_co_hinh(b['de'], kho), tex_co_hinh(b['giai'], kho))
@@ -115,7 +115,7 @@ def chuong_json(ch, stt, kho, ma):
         elif L == 'hinh': r['khoi'].append(['van', '', '<figure>' + kho[k['nd']].svg() + '</figure>'])
         elif L == 'bai':
             r['bai'].append({'ma': '%s%d.%s' % (ma.upper(), stt, b_so(k)), 'muc': k['muc'], 'dokho': ten_muc(k['muc']), 'nguon': k['nguon'],
-                             'chude': k['chude'], 'de': htm_co_hinh(k['de'], kho), 'goi': [htm(g) for g in k['goi']],
+                             'chude': k['chude'], 'de': htm_co_hinh(k['de'], kho), 'goi': [htm(goi_y(g)) for g in k['goi']],
                              'giai': htm_co_hinh(k['giai'], kho), 'dap': h_dong(k['dap']) if k['dap'] else ''})
         else:
             if L in ('dl', 'bd', 'hq', 'dn', 'vd'):

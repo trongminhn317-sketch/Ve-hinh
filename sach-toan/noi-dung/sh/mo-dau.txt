@@ -1,4 +1,4 @@
-Sách viết theo từng chương, số chương giữ cố định nên có thể còn khuyết vài số. Mỗi chương có lý thuyết kèm chứng minh, ví dụ có lời giải, bài tập, gợi ý và lời giải. Gợi ý và lời giải để riêng ở cuối chương.
+Cuốn sách gồm 13 chương. Mỗi chương có lý thuyết kèm chứng minh, ví dụ có lời giải, bài tập, gợi ý và lời giải. Gợi ý và lời giải để riêng ở cuối chương.
 
 Cách dùng:
 

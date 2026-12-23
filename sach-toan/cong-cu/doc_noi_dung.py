@@ -151,7 +151,7 @@ def tex_dong(t):
 
 LI = re.compile(r'^(\s*)(-|\d+[.)]|[a-z]\))\s+(.*)$')
 def khoi_van(t):
-    """tách văn bản thành khối: ('p',text) | ('ul',[..]) | ('ol',[..]) | ('al',[..])"""
+    """tách văn bản thành khối: ('p',text) | ('ul',[..]) | ('ol',[..]) | ('al',[..]); danh sách có thêm số thứ tự bắt đầu"""
     # gom công thức nhiều dòng thành một dòng logic
     giu = []
     def cat(m):
@@ -173,7 +173,7 @@ def khoi_van(t):
             dong()
             if out and out[-1][0] == 'ngat' and len(out) > 1 and out[-2][0] == k: out.pop()
             if out and out[-1][0] == k: out[-1][1].append(tra(m.group(3)))
-            else: out.append((k, [tra(m.group(3))]))
+            else: out.append((k, [tra(m.group(3))], 1 if k == 'ul' else (ord(m.group(2)[0]) - 96 if k == 'al' else int(m.group(2)[:-1]))))
         elif out and out[-1][0] in ('ul', 'ol', 'al') and not para and L.startswith((' ', '\t')):
             out[-1][1][-1] += '\n' + tra(L.strip())
         else:
@@ -183,10 +183,12 @@ def khoi_van(t):
 
 def tex(t):
     out = []
-    for k, v in khoi_van(t):
+    for k, v, *bd in khoi_van(t):
         if k == 'p': out.append(tex_dong(v))
         else:
-            env, opt = {'ul': ('itemize', ''), 'ol': ('enumerate', ''), 'al': ('enumerate', '[label=\\alph*)]')}[k]
+            env = 'itemize' if k == 'ul' else 'enumerate'
+            opt = ','.join((['label=\\alph*)'] if k == 'al' else []) + ([f'start={bd[0]}'] if bd[0] != 1 else []))
+            opt = f'[{opt}]' if opt else ''
             out.append('\\begin{%s}%s\n' % (env, opt) + '\n'.join('\\item ' + tex_dong(x) for x in v) + '\n\\end{%s}' % env)
     return '\n\n'.join(out)
 
@@ -201,12 +203,17 @@ def h_dong(t):
     return re.sub('\x00(\\d+)\x01', lambda m: kho[int(m.group(1))], s)
 def htm(t):
     out = []
-    for k, v in khoi_van(t):
+    for k, v, *bd in khoi_van(t):
         if k == 'p': out.append('<p>' + h_dong(v) + '</p>')
         else:
-            tag, a = {'ul': ('ul', ''), 'ol': ('ol', ''), 'al': ('ol', ' type="a"')}[k]
+            tag = 'ul' if k == 'ul' else 'ol'
+            a = (' type="a"' if k == 'al' else '') + (f' start="{bd[0]}"' if bd[0] != 1 else '')
             out.append(f'<{tag}{a}>' + ''.join('<li>' + h_dong(x) + '</li>' for x in v) + f'</{tag}>')
     return ''.join(out)
+
+def goi_y(t):
+    """gợi ý mở đầu bằng "b) …" là chỉ dẫn cho ý b, không phải một danh sách mới"""
+    return re.sub(r'^([a-z])\) ', '*Ý \\1.* ', t.strip())
 
 def doc_sach(thu_muc):
     """số chương lấy theo hai chữ số đầu tên tệp, để mã bài không đổi khi thêm chương"""
