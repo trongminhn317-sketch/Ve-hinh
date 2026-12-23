@@ -146,7 +146,7 @@ def main():
     T = [PRE, '\\renewcommand{\\daucach}{%s}\\renewcommand{\\dauphai}{Tài liệu tự học}' % nho]
     T.append('\\frontmatter\n\\begin{titlepage}\\centering\\vspace*{5.5cm}{\\Huge\\bfseries %s\\par}\\vspace{0.8cm}{\\large Lý thuyết, ví dụ và bài tập có gợi ý, lời giải\\par}\\vfill{Tài liệu tự học, bản tháng 12 năm 2026\\par}\\end{titlepage}' % to)
     mo = os.path.join(GOC, 'noi-dung', ma, 'mo-dau.txt')
-    if os.path.exists(mo): T.append('\\chapter*{Cách dùng sách}\n' + tex(open(mo, encoding='utf-8').read()))
+    if os.path.exists(mo): T.append('\\renewcommand{\\dauphai}{Cách dùng sách}\\chapter*{Cách dùng sách}\n' + tex(open(mo, encoding='utf-8').read()) + '\n\\clearpage')
     T.append('\\renewcommand{\\dauphai}{Mục lục}\\tableofcontents\n\\mainmatter')
     J = {'ma': ma, 'ten': nho, 'chuong': []}
     for i, ch in enumerate(chs):

@@ -1,0 +1,11 @@
+Cuốn sách gồm 13 chương. Mỗi chương có lý thuyết kèm chứng minh, ví dụ có lời giải, bài tập, gợi ý và lời giải. Gợi ý và lời giải để riêng ở cuối chương.
+
+Cách dùng:
+
+- Đọc lý thuyết và ví dụ, che lời giải ví dụ rồi tự viết lại.
+- Làm bài tập theo thứ tự. Bí quá 30 phút thì xem gợi ý thứ nhất, làm tiếp, rồi mới xem gợi ý sau.
+- Sau khi xem lời giải, vài ngày sau tự viết lại từ đầu. Bài nào chưa viết lại được thì coi như chưa làm được.
+
+Độ khó ghi theo các mức: câu đại trà; mức HSG tỉnh; câu dễ, cỡ Bài 1, 5; câu trung bình, cỡ Bài 2, 3, 6; câu khó, cỡ Bài 4, 7; mức TST, IMO. Dấu + nghĩa là khó hơn mức đó một chút.
+
+Kí hiệu: $|A|$ là số phần tử của tập $A$; $\dbinom nk$ là số cách chọn $k$ phần tử từ $n$ phần tử; $\lfloor x\rfloor$, $\lceil x\rceil$ là số nguyên lớn nhất không vượt quá $x$, số nguyên nhỏ nhất không nhỏ hơn $x$; $F_n$ là dãy Fibonacci với $F_1=F_2=1$.
