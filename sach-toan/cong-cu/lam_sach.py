@@ -150,7 +150,7 @@ def main():
     T.append('\\renewcommand{\\dauphai}{Mục lục}\\tableofcontents\n\\mainmatter')
     J = {'ma': ma, 'ten': nho, 'chuong': []}
     for i, ch in enumerate(chs):
-        stt = i + 1
+        stt = ch['stt']
         if chi and stt not in chi: continue
         T.append('\\setcounter{chapter}{%d}' % (stt - 1)); T.append(chuong_tex(ch, stt, kho, ma)); J['chuong'].append(chuong_json(ch, stt, kho, ma))
     T.append('\\end{document}')

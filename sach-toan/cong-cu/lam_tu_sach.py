@@ -24,7 +24,7 @@ for ma in ['sh', 'ds', 'th', 'hh', 'lsh', 'lds', 'lth', 'lhh']:
             so = '%d.%d' % (c['stt'], k + 1); d = chu(b['de']); d = d if len(d) < (150 if luyen else 420) else d[:150 if luyen else 420].rsplit(' ', 1)[0] + ' …'
             if d.count('$') % 2: d = re.sub(r'\$[^$]*$', '…', d)
             if luyen and k % 4: continue      # tập luyện: chỉ mục lấy một phần tư số bài cho nhẹ
-            T.append([ma, so, vt.get(so, c['trang'] if 'trang' in c else ch[c['stt'] - 1]['trang']), b.get('nguon', '') or '', b.get('chude', '') or c['ten'], b['dokho'], d])
+            T.append([ma, so, vt.get(so, c['trang'] if 'trang' in c else next(x['trang'] for x in ch if x['stt'] == c['stt'])), b.get('nguon', '') or '', b.get('chude', '') or c['ten'], b['dokho'], d])
     q = os.path.join(web, 'pdf', ma + '.pdf'); shutil.copy(p, q)
     S.append({'ma': ma, 'mon': MON[ma[-2:]], 'luyen': luyen, 'trang': n, 'bai': sum(c['bai'] for c in ch), 'byte': os.path.getsize(q), 'phan': ch})
 json.dump(S, open(os.path.join(web, 'sach.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

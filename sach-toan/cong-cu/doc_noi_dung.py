@@ -209,4 +209,5 @@ def htm(t):
     return ''.join(out)
 
 def doc_sach(thu_muc):
-    return [doc_tep(p) for p in sorted(glob.glob(os.path.join(thu_muc, '*.md')))]
+    """số chương lấy theo hai chữ số đầu tên tệp, để mã bài không đổi khi thêm chương"""
+    return [dict(doc_tep(p), stt=int(os.path.basename(p)[:2])) for p in sorted(glob.glob(os.path.join(thu_muc, '*.md')))]

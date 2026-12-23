@@ -102,7 +102,6 @@ vì $n$ lẻ nên $a-b$ lẻ, $(a-b)^2\ge1$. Vậy $S\ge\dfrac{m(n-1)^2}4$.
 **4. Kết luận.** $k\cdot\dfrac{n(n-1)}2\ge\dfrac{m(n-1)^2}4$, tức $\dfrac km\ge\dfrac{n-1}{2n}$.
 :::
 
-## Bài tập
 
 @bai 1 | dt | | cặp nam nữ
 Trong một lớp học, mỗi bạn nam quen đúng $4$ bạn nữ và mỗi bạn nữ quen đúng $5$ bạn nam (quen là quan hệ hai chiều). Lớp có nhiều hơn $30$ và ít hơn $40$ học sinh. Hỏi lớp có bao nhiêu học sinh?
