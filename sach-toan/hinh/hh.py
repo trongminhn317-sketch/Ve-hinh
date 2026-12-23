@@ -141,3 +141,114 @@ def i10():
     t=math.radians(16);AB=(B-A);F=giao(A,A+AB*cmath.exp(1j*t),B,C);E=giao2(A,A+(C-A)*cmath.exp(-1j*t),O);bang(goc(B,A,F),goc(C,A,E));G=tdiem(I,F);T=giao(D,G,E,I);bang(kc(O,T),R)
     H('imo2010b2',6).dagiac(A,B,C).tron(O,R).doan(A,Ia).doan(A,F).doan(A,E).doan(E,T).doan(D,T).doan(I,F).doan(Ia,F,'dut').vach(I,G).vach(G,F).diem(A=A,B=B,C=C,I=(I,30),D=(D,-40),E=E,F=(F,-110),G=(G,170),T=T,Ia=Ia)
 i10()
+# ===== Chương 3
+def i95():
+    A,B,C,D=P(0,0),P(1.7,0),P(3.6,0),P(5.6,0);o1,o2=tdiem(A,C),tdiem(B,D);r1,r2=kc(o1,A),kc(o2,B);X,Y=tron_tron(o1,r1,o2,r2)
+    if X.imag<Y.imag:X,Y=Y,X
+    Z=giao(X,Y,A,D);p=Z+1j*.95;M=dx(C,o1,giao(o1,o1+(p-C)*1j,(p+C)/2,(p+C)/2+(p-C)*1j)) if False else giao2(C,p,o1);N=giao2(B,p,o2);dongvien(A,D,M,N);dongvien(B,C,M,N);T=giao(A,M,D,N);thang(T,X,Y)
+    H('imo1995b1',6).tron(o1,r1).tron(o2,r2).doan(A,D).doan(T,Y).doan(C,M).doan(B,N).doan(A,T).doan(D,T).diem(A=A,B=(B,-120),C=(C,-60),D=D,X=(X,20),Y=(Y,-90),Z=(Z,-40),P=(p,25),M=(M,150),N=(N,30),T=T)
+i95()
+def tham():
+    A,B,C=tg(1.5,4.2,5.4);O=tamngoai(A,B,C);h=tructam(A,B,C);D,E,F=chan(A,B,C),chan(B,C,A),chan(C,A,B);M=tdiem(B,C);T=giao(E,F,B,C);K=giao2(A,T,O);thang(K,h,M);vuong(T,h,A,M)
+    H('THAM',7.4).dagiac(A,B,C).tron(O,kc(O,A)).doan(T,C).doan(T,E).doan(T,A).cacdoan((A,D),(B,E),(C,F)).doan(K,M,'dut').doan(A,M).doan(T,h).vg(A,D,C).vg(A,K,M).diem(A=A,B=(B,-90),C=C,T=T,H=(h,-35),D=(D,-90),M=(M,-90),E=E,F=(F,110),K=K)
+tham()
+def gauss():
+    B,C,D,A=P(0,0),P(4.6,0),P(3.7,2.0),P(.9,2.7);E=giao(A,B,C,D);F=giao(A,D,B,C)
+    I,J,K=tdiem(A,C),tdiem(B,D),tdiem(E,F);thang(I,J,K)
+    hs=[tructam(E,B,C),tructam(E,A,D),tructam(F,A,B),tructam(F,C,D)];thang(*hs[:3]);thang(*hs[1:]);vuong(I,J,hs[0],hs[1])
+    H('gauss',7.4).doan(E,B).doan(E,C).doan(B,F).doan(A,F).doan(A,C).doan(B,D).doan(E,F,'dut').duong(I,K,.12,.1,day=1).diem(A=(A,170),B=B,C=(C,-90),D=(D,60),E=E,F=F,I=(I,-110),J=(J,-60),K=(K,60))
+gauss()
+def tchung():
+    o1,r1,o2,r2=P(0,2),2.0,P(2.6,1.5),1.5;a,b=tron_tron(o1,r1,o2,r2)
+    if a.imag<b.imag:a,b=b,a
+    M,N=P(0,0),P(2.6,0);I=giao(a,b,M,N);bang(kc(I,M),kc(I,N))
+    H('tiepchung',5).tron(o1,r1).tron(o2,r2).doan(M-.7,N+.7).doan(a,I).vach(M,I).vach(I,N).diem(A=(a,90),B=(b,20),M=(M,-90),N=(N,-90),I=(I,-90))
+tchung()
+def cat():
+    O=P(0,0);R=2;p=P(-5,0);A,B=tieptuyen(p,O,R);A,B=(A,B) if A.imag>B.imag else (B,A);h=giao(A,B,O,p);C,D=dt_tron(p,p+cmath.exp(1j*math.radians(13)),O,R)
+    if kc(p,C)>kc(p,D):C,D=D,C
+    dongvien(C,D,O,h);bang(goc(C,h,A),goc(A,h,D))
+    H('cattuyen',6.6).tron(O,R).doan(p,A).doan(p,B).doan(A,B).doan(p,O).doan(p,D).doan(h,C).doan(h,D).doan(O,C,'dut').doan(O,D,'dut').vg(p,h,A).diem(P=p,A=(A,100),B=(B,-100),O=(O,-30),H=(h,-135),C=(C,150),D=D)
+cat()
+def us90():
+    A,B,C=P(2.0,4.4),P(0,0),P(5.4,0);h=tructam(A,B,C);D,E,F=chan(A,B,C),chan(B,C,A),chan(C,A,B);o1,o2=tdiem(A,B),tdiem(A,C)
+    M,N=dt_tron(C,F,o1,kc(o1,A));p,q=dt_tron(B,E,o2,kc(o2,A));dongvien(M,N,p,q);thang(M,N,h)
+    H('usamo1990',6).dagiac(A,B,C).tron(o1,kc(o1,A)).tron(o2,kc(o2,A)).duong(M,N,.0,.0).doan(C,M if kc(C,M)>kc(C,N) else N).doan(B,p if kc(B,p)>kc(B,q) else q).doan(A,D).vg(A,D,C).diem(A=(A,90),B=B,C=C,D=(D,-90),H=(h,20),M=M,N=N,P=p,Q=q,E=(E,20),F=(F,150))
+us90()
+def dtd():
+    O=P(0,0);R=1.8;A=P(-4.4,.3);B,C=tieptuyen(A,O,R);M,N=tdiem(A,B),tdiem(A,C);p=N+(M-N)*1.9;Q=max(tieptuyen(p,O,R),key=lambda z:z.imag);bang(kc(p,A),kc(p,Q))
+    H('duongtrondiem',5.8).tron(O,R).doan(A,B).doan(A,C).duong(N,p,.25,.15).doan(p,A).doan(p,Q).vach(A,M).vach(M,B).vach(A,N,2).vach(N,C,2).diem(A=A,B=B,C=C,O=O,M=M,N=N,P=p,Q=Q)
+dtd()
+def i00():
+    a,b=P(0,0),P(3.0,0);r1,r2=2.2,1.75;o1,o2=a-1j*r1,b-1j*r2;M,N=tron_tron(o1,r1,o2,r2)
+    if M.imag<N.imag:M,N=N,M
+    C=2*P(o1.real,M.imag)-M;D=2*P(o2.real,M.imag)-M;E=giao(C,a,D,b);p=giao(a,N,C,D);q=giao(b,N,C,D);bang(kc(E,p),kc(E,q))
+    H('imo2000b1',6.4).tron(o1,r1).tron(o2,r2).doan(a-1.0,b+1.0).doan(C,D).doan(C,E).doan(D,E).doan(a,N).doan(b,N).doan(E,p).doan(E,q).doan(E,M,'dut').doan(M,N,'dut').doan(a,M).doan(b,M).diem(A=(a,120),B=(b,60),C=(C,200),D=(D,-20),E=E,M=(M,-60),N=(N,-90),P=(p,-110),Q=(q,-70))
+i00()
+def i09():
+    # chon P tren CA, tim Q de AP.PC=AQ.QB
+    A,B,C=P(1.7,4.2),P(0,0),P(5.6,0);p=chia(A,C,.42);k=kc(A,p)*kc(p,C);c=kc(A,B);x=(c-math.sqrt(c*c-4*k))/2 if c*c>4*k else None
+    if x is None:
+        p=chia(A,C,.16);k=kc(A,p)*kc(p,C);x=(c+math.sqrt(c*c-4*k))/2
+    Q=A+(B-A)*x/c;O=tamngoai(A,B,C);bang(kc(O,p),kc(O,Q));K,L,M=tdiem(B,p),tdiem(C,Q),tdiem(p,Q);w=tamngoai(K,L,M);bang(tich(w-M,p-Q),0)
+    H('imo2009b2',5.8).dagiac(A,B,C).doan(p,Q).doan(B,p).doan(C,Q).dagiac(K,L,M).tron(w,kc(w,M)).doan(O,p,'dut').doan(O,Q,'dut').diem(A=A,B=B,C=C,P=p,Q=Q,K=(K,-150),L=(L,-30),M=(M,70),O=(O,-60))
+i09()
+def i13():
+    A,B,C=P(2.1,4.4),P(0,0),P(5.4,0);h=tructam(A,B,C);M,N=chan(B,C,A),chan(C,A,B);W=P(3.1,0);L=chan(A,B,C);o1,o2=tamngoai(B,W,N),tamngoai(C,W,M);X,Y=2*o1-W,2*o2-W;Z=dx(W,o1,o2);thang(A,Z,W);thang(X,Y,h);thang(X,Y,Z)
+    H('imo2013b4',6).dagiac(A,B,C).tron(o1,kc(o1,W)).tron(o2,kc(o2,W)).doan(A,W).doan(X,Y).doan(A,L).doan(B,M).doan(C,N).doan(W,X,'dut').doan(W,Y,'dut').diem(A=(A,90),B=(B,200),C=(C,-20),W=(W,-90),L=(L,-90),M=(M,40),N=(N,150),H=(h,140),X=X,Y=Y,Z=(Z,40))
+i13()
+def i85():
+    A,B,C=P(0,0),P(.35,4.6),P(4.4,0);O=P(2.2,.9);r=kc(O,A);K=giao2(A,B,O);N=giao2(C,B,O);o1,o2=tamngoai(A,B,C),tamngoai(K,B,N);M=dx(B,o1,o2);p=giao(A,C,K,N);thang(p,B,M);bang(tich(O-M,B-M),0)
+    H('imo1985b5',7.4).dagiac(A,B,C).tron(O,r).tron(o1,kc(o1,A)).tron(o2,kc(o2,B)).doan(A,p).doan(K,p).doan(B,p).doan(O,M,'dut').doan(O,B,'dut').doan(M,N).doan(M,C).vg(O,M,B).diem(A=(A,200),B=(B,90),C=(C,-70),K=(K,150),N=(N,-110),M=(M,30),O=(O,-90),P=p)
+i85()
+def i12b():
+    A,B,C=P(0,0),P(5.6,0),None;x=2.15;C=P(x,math.sqrt(x*(5.6-x)));D=P(x,0);X=P(x,C.imag*.42);a,b=kc(A,C),kc(B,C)
+    k=[z for z in dt_tron(A,X,B,b) if tich(z-A,z-X)<0];l=[z for z in dt_tron(B,X,A,a) if tich(z-B,z-X)<0];K,L=k[0],l[0];M=giao(A,L,B,K);bang(kc(M,K),kc(M,L))
+    H('imo2012b5',7).dagiac(A,B,C).doan(C,D).doan(A,X).doan(B,X).doan(A,L).doan(B,K).cung(A,a,0,80,'dut').cung(B,b,100,180,'dut').vg(C,D,B).vg(A,C,B).diem(A=A,B=B,C=C,D=(D,-90),X=(X,60),K=(K,150),L=(L,40),M=(M,-90))
+i12b()
+# ===== Chương 4
+def dangg():
+    A,B,C=tg(1.6,4.4,5.8);p=P(2.6,1.0);
+    def dxpg(X,U,V):
+        d=((U-X)/abs(U-X))*((V-X)/abs(V-X));return X+d/((p-X)/abs(p-X))
+    q=giao(A,dxpg(A,B,C),B,dxpg(B,C,A));thang(C,dxpg(C,A,B),q)
+    H('danggiac',5.6).dagiac(A,B,C).cacdoan((A,p),(B,p),(C,p)).cacdoan((A,q),(B,q),(C,q),kieu='dut').gocdau(B,A,min((p,q),key=lambda z:goc(B,A,z)),.8).gocdau(max((p,q),key=lambda z:goc(B,A,z)),A,C,.8).diem(A=A,B=B,C=C,P=p,Q=q)
+dangg()
+def i96():
+    A,B,C=P(1.4,4.6),P(0,0),P(5.6,0);c,b=kc(A,B),kc(A,C);t=c/b  # BP/CP=c/b: duong tron Apollonius
+    D=phangiac(A,B,C);E=(B*b-C*c)/(b-c) if abs(b-c)>1e-9 else None;w=tdiem(D,E);r=kc(w,D);best=None
+    for g in range(0,360):
+        z=w+r*cmath.exp(1j*math.radians(g))
+        if z.imag>1.0 and z.imag<2.2 and (best is None or abs(z.imag-1.6)<abs(best.imag-1.6)) and tich((B-A)*1j,z-A)*tich((B-A)*1j,C-A)>0 and tich((C-A)*1j,z-A)*tich((C-A)*1j,B-A)>0:best=z
+    p=best;d,e=tamnoi(A,p,B),tamnoi(A,p,C);S=giao(B,d,C,e);thang(A,p,S);bang(goc(A,p,B)-goc(A,C,B),goc(A,p,C)-goc(A,B,C))
+    H('imo1996b2',5.8).dagiac(A,B,C).cacdoan((A,p),(B,p),(C,p)).doan(B,S).doan(C,S).diem(A=A,B=B,C=C,P=(p,-90),D=(d,-100),E=(e,60),S=(S,60))
+i96()
+def m1():
+    A,B,C=tg(1.4,4.0,6);D=chia(B,C,2/3);E=tdiem(A,D);F=giao(B,E,A,C);bang(kc(A,F)/kc(F,C),2/3)
+    H('menelaus1',5.2).dagiac(A,B,C).doan(A,D).doan(B,F).vach(A,E).vach(E,D).diem(A=A,B=B,C=C,D=(D,-90),E=(E,60),F=F)
+m1()
+def va():
+    A,B,C=tg(1.8,4.2,5.6);k=P(2.5,1.5);D,E,F=giao(A,k,B,C),giao(B,k,C,A),giao(C,k,A,B);bang(kc(A,k)/kc(k,D),kc(A,F)/kc(F,B)+kc(A,E)/kc(E,C))
+    H('vanaubel',5).dagiac(A,B,C).doan(A,D).doan(B,E).doan(C,F).diem(A=A,B=B,C=C,D=(D,-90),E=E,F=F,K=(k,20))
+va()
+def bl():
+    A,B,C=tg(1.9,4.2,5.6);D=chan(A,B,C);M=chia(A,D,.6);E,F=giao(B,M,A,C),giao(C,M,A,B);p,q=giao(D,E,A,A+1),giao(D,F,A,A+1);bang(goc(E,D,A),goc(A,D,F));bang(kc(A,p),kc(A,q))
+    H('blanchet',5.6).dagiac(A,B,C).doan(A,D).doan(B,E).doan(C,F).doan(D,p).doan(D,q).doan(p,q).vg(A,D,C).gocdau(E,D,A,.7).gocdau(A,D,F,.7).diem(A=(A,90),B=B,C=C,D=(D,-90),M=(M,-20),E=(E,-20),F=(F,190),P=(p,60),Q=(q,120))
+bl()
+def sau():
+    A,B,C=tg(1.9,4.4,5.8);I=tamnoi(A,B,C)+P(.05,.1);r=abs(tamnoi(A,B,C).imag)*1.13;D,D2=dt_tron(B,C,I,r);E,E2=dt_tron(C,A,I,r);F,F2=dt_tron(A,B,I,r)
+    H('sauDiem',5.4).dagiac(A,B,C).tron(I,r).diem(A=A,B=B,C=C,D=(D,-100),D_p=(D2,-80),E=(E,20),E_p=(E2,50),F=(F,140),F_p=(F2,170))
+sau()
+def kiep():
+    A,B,C=tg(1.9,3.9,5);t=math.tan(math.radians(25))/2;f=lambda U,V:tdiem(U,V)+(V-U)*-1j*t;a,b,c=f(B,C),f(C,A),f(A,B);S=giao(A,a,B,b);thang(C,c,S)
+    H('kiepert',5.6).dagiac(A,B,C).cacdoan((B,a),(a,C),(C,b),(b,A),(A,c),(c,B)).cacdoan((A,a),(B,b),(C,c),kieu='dut').diem(A=A,B=B,C=C,A_p=a,B_p=b,C_p=c)
+kiep()
+def i82():
+    v=[2.4*cmath.exp(1j*math.radians(120-60*i)) for i in range(6)];A,B,C,D,E,F=v;r=1/math.sqrt(3);M=chia(A,C,r);N=chia(C,E,r);thang(B,M,N);K=giao(B,E,A,C)
+    H('imo1982b5',5).dagiac(*v).doan(A,C).doan(C,E).doan(B,E,'dut').doan(B,N).diem(A=A,B=B,C=C,D=D,E=E,F=F,M=(M,80),N=(N,-20),K=(K,170))
+i82()
+def g3():
+    A=P(0,0);C=P(0,0)+3.0;g=math.radians(38);k=1.12;q=k*cmath.exp(1j*g);B,C,D,E=[A+2.5*cmath.exp(1j*math.radians(25))*q**i for i in range(4)]
+    p=giao(B,D,C,E);S=giao(A,p,C,D);bang(kc(S,C),kc(S,D));Q,R=giao(A,C,B,D),giao(A,D,C,E)
+    H('isl2006g3',5).dagiac(A,B,C,D,E).cacdoan((A,C),(A,D),(B,D),(C,E)).doan(A,S).diem(A=A,B=B,C=C,D=D,E=E,P=(p,0),Q=(Q,-60),R=(R,190),S=S)
+g3()
