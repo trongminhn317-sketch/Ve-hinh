@@ -164,6 +164,7 @@ def chia(a, b):
 def hop(a, b):   # a(b(x))
     r = [0]
     for c in reversed(a): r = nhan(r, b); r[0] += c
+    while len(r) > 1 and r[-1] == 0: r.pop()
     return r
 def dg(s): return s if not (('+' in s[1:]) or ('-' in s[1:]) or s.startswith('-')) else '(' + s + ')'
 def cg(s): return s if s.startswith('-') else '+' + s
