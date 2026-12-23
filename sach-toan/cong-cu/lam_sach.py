@@ -21,7 +21,7 @@ PRE = r'''\documentclass[12pt,letterpaper,openany]{book}
 \usepackage[hidelinks,bookmarksnumbered,unicode]{hyperref}
 \newcommand{\N}{\mathbb N}\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}
 \providecommand{\lcm}{}\renewcommand{\lcm}{\operatorname{lcm}}
-\linespread{1.14}\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\linespread{1.14}\lineskip=4pt\lineskiplimit=3pt\normallineskip=4pt\normallineskiplimit=3pt\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt minus 1pt}
 \allowdisplaybreaks\raggedbottom\emergencystretch=3em
 \setlist{itemsep=2pt,topsep=3pt,parsep=2pt,leftmargin=1.7em}
 \pagestyle{fancy}\fancyhf{}
@@ -122,6 +122,15 @@ def chuong_json(ch, stt, kho, ma):
     return r
 def b_so(k): return k['so']
 
+def dich(ra, ma, lan_):
+    for lan in range(lan_):
+        r = subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', ma + '.tex'], cwd=ra, capture_output=True, text=True, errors='replace')
+        if r.returncode:
+            lg = r.stdout; k = lg.find('\n!'); print(lg[k:k + 1500]); sys.exit(1)
+    m = re.search(r'Output written on .*?\((\d+) pages', r.stdout.replace('\n', ' ')); print('số trang:', m and m.group(1))
+    ov = re.findall(r'Overfull \\hbox \((\d+\.\d+)pt[^\n]*lines (\d+)', r.stdout); big = sorted((float(x), int(d)) for x, d in ov if float(x) > 12)
+    print('tràn dòng >12pt:', len(big), big[-6:])
+
 def main():
     ma, ra = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(ra, exist_ok=True)
     chi = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else None
@@ -147,11 +156,5 @@ def main():
     json.dump(J, open(os.path.join(ra, ma + '.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     nb = sum(len(c['bai']) for c in J['chuong']); print(ma, 'chương', len(J['chuong']), 'bài', nb)
     if '--tex' in sys.argv: return
-    for lan in range(2 if chi else 3):
-        r = subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', ma + '.tex'], cwd=ra, capture_output=True, text=True, errors='replace')
-        if r.returncode:
-            lg = r.stdout; k = lg.find('\n!'); print(lg[k:k + 1500]); sys.exit(1)
-    m = re.search(r'Output written on .*?\((\d+) pages', r.stdout.replace('\n', ' ')); print('số trang:', m and m.group(1))
-    ov = re.findall(r'Overfull \\hbox \((\d+\.\d+)pt', r.stdout); big = [float(x) for x in ov if float(x) > 12]
-    print('tràn dòng >12pt:', len(big), sorted(big)[-5:])
+    dich(ra, ma, 2 if chi else 3)
 if __name__ == '__main__': main()
