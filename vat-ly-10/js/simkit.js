@@ -546,7 +546,8 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   });
   const tha = () => { if (k.dangKeo) { const id2 = k.dangKeo; k.dangKeo = null; cv.style.cursor = ''; d.tha?.(S, id2); nutChay(); ve(); yeuCau(); } };
   cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', tha);
-  cv.addEventListener('keydown', e => { if (e.key === ' ' && !d.tinh) { e.preventDefault(); nC.click(); } });
+  cv.addEventListener('keydown', e => { if (e.key === ' ' && !d.tinh) { e.preventDefault(); nC.click(); } else if (d.phim?.(S, e.key, true)) { e.preventDefault(); nutChay(); yeuCau(); } });
+  if (d.phim) for (const e of ['keyup', 'blur']) cv.addEventListener(e, v => { d.phim(S, v.key, false); });
 
   /* --- gợi ý thử --- */
   if (!o.gon && d.thu?.length) {
