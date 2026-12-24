@@ -9,7 +9,7 @@ tn('hop-luc', r`Một khí cầu khí tượng khối lượng 6 kg đang lơ l�
     ['Tính trọng lượng', r`$$P=mg=6\cdot10=60\dv{N}$$(1)`],
     ['Cách hiểu theo bộ số của đề', r`Câu này cùng khuôn với câu 1 của các đề khác (lực giữ vật phải chống cả trọng lực lẫn gió), và bộ số $60-80-100$ cho thấy người ra đề dùng Pythagore: $$T=\sqrt{P^2+F_g^2}=\sqrt{60^2+80^2}=\sqrt{10\,000}=100\dv{N}$$(2)
 Đáp án dự kiến là **B**.`],
-    ['Cách hiểu sát từng chữ', r`"Lơ lửng nhờ lực nâng của khí helium" nghĩa là lực nâng $F_A$ đã cân bằng trọng lực: $F_A=P=60\dv{N}$. Khi đó dây chỉ còn phải giữ gió: $$T=\sqrt{(F_A-P)^2+F_g^2}=\sqrt{0^2+80^2}=80\dv{N}$$(3)
+    ['Cách hiểu sát từng chữ', r`“Lơ lửng nhờ lực nâng của khí helium” nghĩa là lực nâng $F_A$ đã cân bằng trọng lực: $F_A=P=60\dv{N}$. Khi đó dây chỉ còn phải giữ gió: $$T=\sqrt{(F_A-P)^2+F_g^2}=\sqrt{0^2+80^2}=80\dv{N}$$(3)
 Hiểu vậy thì ra **D**.`],
     ['Nên làm gì khi gặp câu này', r`Đề không cho $F_A$ nên có hai cách hiểu, trang này chấm đúng cả B và D. Trong phòng thi hãy hỏi giám thị hoặc chọn theo khuôn quen thuộc (B). Câu 3 phần III của đề 04 cho rõ $F_A$ nên chỉ có một đáp số.`]],
     thu: r`Đáp số $100\dv{N}$ ứng với trường hợp lực nâng gấp đôi trọng lượng: $F_A-P=120-60=60\dv{N}$, $T=\sqrt{60^2+80^2}=100\dv{N}$.`, dap: r`**B.** $T=100\dv{N}$ (theo bộ số của đề); hiểu sát chữ thì $T=80\dv{N}$ (**D**)`, kq: { T: 100 },
@@ -21,7 +21,7 @@ tn('newton3', r`Trong một buổi tập luyện, một vận động viên đ�
   r`Tay đẩy bao cát thì bao cát đẩy lại tay. Theo **định luật III Newton**: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Điều này đúng ở mọi thời điểm chạm nhau, dù bao cát đang đứng yên hay đã văng đi. Đấm càng mạnh thì tay càng đau vì $F_2$ cũng lớn lên theo $F_1$. Găng đấm kéo dài thời gian va chạm nên lực nhỏ lại, nhưng hai lực vẫn bằng nhau.`,
   ['Bao cát đứng yên lúc đầu không có nghĩa là nó đẩy lại yếu hơn.', 'Bao cát nặng hơn tay nên khó dịch chuyển, nhưng lực vẫn bằng nhau.', '', 'Nếu bao cát không đẩy lại thì tay đã không thấy đau.'],
-  ['newton3', { che: 'truot' }, 'Đổi khối lượng hai bên: hai lực vẫn bằng nhau, chỉ gia tốc là khác.']),
+  ['newton3', { che: 'truot' }, 'Đổi khối lượng hai bên rồi xem hai lực và hai gia tốc, thứ nào đổi theo.']),
 tn('thang-may', r`Một thang máy chở khách đang chuyển động thẳng đều đi xuống với tốc độ $2,0\dv{m/s}$. Nhận xét nào sau đây về lực căng dây cáp $T$ và tổng trọng lượng $P$ của cabin cùng hành khách là đúng?`,
   ['$T>P$.', '$T<P$.', '$T=P$.', '$T=0$.'], 'C',
   r`Thẳng đều nghĩa là $a=0$, đi lên hay đi xuống đều như nhau. Chọn chiều dương hướng xuống, định luật II Newton cho: $$P-T=ma=0\Rightarrow T=P$$(1)
@@ -51,21 +51,21 @@ tn('newton1', 'Một chiếc xe ô tô đỗ đứng yên trên một mặt đư
   r`Hai lực cân bằng phải đủ bốn điều kiện: đặt vào **cùng một vật**, cùng giá, ngược chiều, cùng độ lớn. Xe đỗ yên trên đường ngang chịu trọng lực $\vec P$ hướng xuống và phản lực $\vec N$ hướng lên, cả hai đặt vào xe: $$\vec P+\vec N=\vec0\Rightarrow N=P$$(1)
 Đây là câu hay bẫy giữa **hai lực cân bằng** (cùng một vật) và **lực – phản lực** (hai vật khác nhau).`,
   ['', 'Trọng lực đặt vào xe, áp lực đặt vào mặt đường. Khác vật nên không phải hai lực cân bằng.', 'Đây là cặp lực và phản lực của định luật III: một lực đặt vào đường, một lực đặt vào xe.', 'Xe đang đỗ, động cơ không kéo và không khí cũng không cản.'],
-  ['thang-may', { che: 'nguoi', chieu: 'len', m: 60, V: 3, t1: 2, t2: 4, t3: 2, g: 10 }, 'Lúc đứng yên hoặc chạy đều, phản lực bằng trọng lực (cân bằng). Lúc tăng tốc hai lực này lệch nhau ngay, nên chúng không phải lực và phản lực.']),
+  ['thang-may', { che: 'nguoi', chieu: 'len', m: 60, V: 3, t1: 2, t2: 4, t3: 2, g: 10 }, 'Đọc hai lực lúc thang đứng yên, lúc tăng tốc và lúc chạy đều. Lực và phản lực thì phải luôn bằng nhau: hai lực này có thế không?']),
 tn('newton1', 'Khi giũ mạnh chiếc áo khoác bị ướt nước mưa, các giọt nước bắn văng ra khỏi vải áo. Hiện tượng này giải thích dựa trên',
   ['lực đẩy Archimedes.', 'quán tính của các giọt nước.', 'lực ma sát nghỉ.', 'định luật vạn vật hấp dẫn.'], 'B',
   r`Khi giũ, tay làm áo chuyển động nhanh rồi **dừng (đổi chiều) đột ngột**. Giọt nước chỉ bám vào vải bằng lực rất nhỏ. Muốn giọt nước dừng theo áo cần lực $F=ma$ với $a$ rất lớn; lực bám không đủ nên giọt nước giữ nguyên vận tốc cũ và văng ra theo **quán tính**.
 
 Ví dụ áo đang $4\dv{m/s}$ dừng trong $0,02\dv{s}$ thì $a=\dfrac{4}{0,02}=200\dv{m/s²}$, gấp khoảng 20 lần $g$.`,
   ['Lực đẩy Archimedes của không khí lên giọt nước nhỏ không đáng kể và không đổi khi giũ.', '', 'Lực bám giữ giọt nước lại trên vải, còn hiện tượng ở đây là nước rời khỏi vải.', 'Trọng lực luôn có, dù giũ hay không. Nó không làm nước bắn ngang ra.'],
-  ['quan-tinh', { che: 'ao' }, 'Giũ nhẹ rồi giũ mạnh: chỉ khi áo dừng đủ gấp thì nước mới văng ra.']),
+  ['quan-tinh', { che: 'ao' }, 'Giũ nhẹ rồi giũ mạnh, xem lúc nào nước mới văng ra.']),
 tn('trong-luc', 'Gia tốc rơi tự do trên Sao Thuỷ bằng khoảng 0,37 lần gia tốc rơi tự do trên Trái Đất. Một thiết bị thăm dò có khối lượng 200 kg được đưa từ Trái Đất lên Sao Thuỷ thì khối lượng của thiết bị trên Sao Thuỷ là',
   ['74 kg.', '200 kg.', '540 kg.', '100 kg.'], 'B',
   r`Khối lượng đo lượng chất chứa trong vật, không phụ thuộc nơi đặt vật. Thiết bị không mất đi bộ phận nào nên khối lượng vẫn là $200\dv{kg}$.
 
 Chỉ trọng lượng thay đổi: trên Trái Đất $P_1=200\cdot9,8=1960\dv{N}$, trên Sao Thuỷ $$P_2=mg_2=200\cdot(0,37\cdot9,8)\approx725\dv{N}$$(1)`,
   ['Lấy $200\\cdot0,37$. Hệ số 0,37 áp dụng cho **trọng lượng**, không áp dụng cho khối lượng.', '', 'Lấy $200:0,37$. Khối lượng không đổi theo $g$ nên không nhân cũng không chia.', 'Không có lí do nào để khối lượng còn một nửa.'],
-  ['hanh-tinh', { noi: 'thuy', m: 200 }, 'Lực kế chỉ số khác, còn cân đĩa vẫn thăng bằng với đúng những quả cân cũ.']),
+  ['hanh-tinh', { noi: 'thuy', m: 200 }, 'Đọc lực kế và cân đĩa ở hai nơi rồi so.']),
 tn('newton3', 'Một người đứng trên một chiếc ván trượt đang đứng yên trên sàn nhẵn, sau đó người này ném mạnh một quả bóng tạ nặng về phía trước thì thấy chiếc ván trượt cùng người lùi về phía sau. Chuyển động lùi này tuân theo',
   ['định luật III Newton về lực và phản lực.', 'định luật I Newton về quán tính.', 'lực ma sát lăn của bánh xe ván trượt.', 'lực hấp dẫn giữa người và quả bóng.'], 'A',
   r`Tay đẩy bóng về phía trước lực $\vec F$ thì bóng đẩy lại tay lực $\vec F'=-\vec F$ về phía sau. Sàn nhẵn nên lực này là lực ngang duy nhất lên người và ván, làm cả hai lùi lại.
@@ -78,9 +78,9 @@ tn('ma-sat', 'Khi đẩy một chiếc tủ gỗ nặng trượt trên sàn nhà
   r`Muốn tủ **bắt đầu** trượt, lực đẩy phải vượt ma sát nghỉ cực đại $F_{max}=\mu_nN$. Khi tủ đã trượt đều, lực đẩy chỉ cần bằng ma sát trượt $F_t=\mu_tN$. Cùng $N=mg$, thấy lực đẩy nhỏ hơn nghĩa là $$\mu_tN<\mu_nN\Rightarrow F_t<F_{max}$$(1)
 Ví dụ tủ $60\dv{kg}$ có $N=600\dv{N}$, $\mu_n=0,5$ và $\mu_t=0,4$: cần $300\dv{N}$ để nhúc nhích nhưng chỉ $240\dv{N}$ để giữ trượt đều.`,
   ['', '$P=mg$ không phụ thuộc vật đứng yên hay chuyển động.', 'Ma sát trượt luôn **ngược** chiều chuyển động. Nếu cùng chiều thì buông tay ra tủ sẽ tự chạy nhanh dần.', 'Sàn vẫn đỡ tủ: $N=P$. Phản lực bằng 0 thì tủ đã rơi xuyên sàn.'],
-  ['ma-sat', { che: 'day', m: 60, mn: .5, mt: .4, F: 200, g: 10 }, 'Tăng lực đẩy từ từ: đồ thị ma sát leo tới đỉnh rồi tụt xuống ngay khi tủ trượt.']),
+  ['ma-sat', { che: 'day', m: 60, mn: .5, mt: .4, F: 200, g: 10 }, 'Tăng lực đẩy từ từ và theo dõi đồ thị ma sát đúng lúc tủ bắt đầu trượt.']),
 tn('roi', r`Đồ thị vận tốc – thời gian của một viên bi rơi tự do trong ống chân không được ghi lại như hình dưới. Quãng đường viên bi rơi được trong 0,3 s đầu tiên bằng`,
-  ['0,90 m.', '0,45 m.', '3,00 m.', '0,30 m.'], 'B', K.roiDoThi(.4, 4, 's', .3), null, K.roiSim('Bật đồ thị $v-t$: quãng đường rơi bằng diện tích tam giác dưới đường.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
+  ['0,90 m.', '0,45 m.', '3,00 m.', '0,30 m.'], 'B', K.roiDoThi(.4, 4, 's', .3), null, K.roiSim('Thả rồi tính diện tích tam giác dưới đường $v-t$, so với quãng đường ghi trên hình.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
 ],
 ds: [
 ds('ma-sat', r`Một máy kéo dùng dây cáp nằm ngang kéo một khối bê tông nặng 400 kg trượt trên nền đường đất phẳng nằm ngang. Hệ số ma sát trượt giữa khối bê tông và mặt đường là $\mu=0,3$. Lấy $g=10\dv{m/s²}$.`, [
@@ -89,7 +89,7 @@ ds('ma-sat', r`Một máy kéo dùng dây cáp nằm ngang kéo một khối bê
   [r`Nếu máy kéo tác dụng lực kéo ngang 1 600 N thì khối bê tông thu được gia tốc $1,0\dv{m/s²}$.`, true, r`$$a=\dfrac{F-F_{ms}}{m}=\dfrac{1600-1200}{400}=1,0\dv{m/s²}$$(3)`],
   [r`Nếu giữ nguyên lực kéo 1 600 N nhưng đặt thêm lên khối bê tông một bao cát nặng 100 kg thì gia tốc của hệ giảm còn $0,2\dv{m/s²}$.`, true, r`Khối lượng hệ $m'=400+100=500\dv{kg}$. Ma sát cũng tăng theo: $$F'_{ms}=0,3\cdot500\cdot10=1500\dv{N}$$(4)$$a'=\dfrac{1600-1500}{500}=0,2\dv{m/s²}$$(5)
 Khối lượng chỉ tăng $25\%$ mà gia tốc giảm 5 lần, vì phần lực dư sau khi thắng ma sát còn rất ít.`]
-], ['ma-sat', { che: 'day', m: 400, mn: .33, mt: .3, F: 1600, g: 10 }, 'Đổi khối lượng từ 400 lên 500 kg mà giữ nguyên lực kéo.']),
+], ['ma-sat', { che: 'day', m: 400, mn: .33, mt: .3, F: 1600, g: 10 }, 'Tăng khối lượng mà giữ nguyên lực kéo, xem lực ma sát và gia tốc đổi thế nào.']),
 ds('do-thi-dt', r`Một xe điện tự hành di chuyển trên một tuyến đường thẳng từ kho $A$ đến trạm phân phối $B$ rồi quay lại. Chọn gốc toạ độ tại kho $A$, chiều dương từ $A$ đến $B$. Đồ thị $(d-t)$ của cả ca làm việc được cho ở Hình 1 và đồ thị $(v-t)$ trong một lần kiểm tra vận hành được cho ở Hình 2.`, [
   ['Theo Hình 1, tốc độ trung bình của xe điện trong cả 75 phút là 0,32 km/phút.', true, r`Quãng đường tính cả đi và về: $s=12+0+12=24\dv{km}$. $$v_{tb}=\dfrac{s}{t}=\dfrac{24}{75}=0,32\dv{km/phút}$$(1)`],
   ['Vận tốc trung bình của xe điện trong cả 75 phút bằng 0.', true, r`Cuối ca xe về lại kho $A$ nên độ dịch chuyển bằng 0: $$\vec v_{tb}=\dfrac{\vec d}{t}\Rightarrow v_{tb}=\dfrac{0-0}{75}=0$$(2)
@@ -97,7 +97,7 @@ Tốc độ trung bình dùng quãng đường, vận tốc trung bình dùng đ
   ['Trong khoảng thời gian từ phút thứ 30 đến phút thứ 45, xe đứng yên tại trạm B để bốc dỡ hàng.', true, r`Đoạn đồ thị nằm ngang ở $d=12\dv{km}$: vị trí không đổi, $v=\dfrac{12-12}{45-30}=0$. Trạm $B$ cách kho đúng $12\dv{km}$.`],
   [r`Theo Hình 2, gia tốc của xe trong 8 s đầu tiên là $2,0\dv{m/s²}$.`, false, r`Đọc trên Hình 2: $v$ tăng từ $0$ đến $8\dv{m/s}$ trong $8\dv{s}$. $$a=\dfrac{\Delta v}{\Delta t}=\dfrac{8-0}{8-0}=1,0\dv{m/s²}$$(3)
 Với $a=2,0\dv{m/s²}$ thì xe đạt $8\dv{m/s}$ ngay ở giây thứ 4.`]
-], ['do-thi', { che: 'dt', pts: [[0, 0], [30, 12], [45, 12], [75, 0]], truc: ['t (phút)', 'd (km)'], kia: { pts: [[0, 0], [8, 8], [20, 8]], truc: ['t (s)', 'v (m/s)'] } }, 'Cho xe chạy và nhìn quãng đường tăng mãi trong khi độ dịch chuyển quay về 0.'],
+], ['do-thi', { che: 'dt', pts: [[0, 0], [30, 12], [45, 12], [75, 0]], truc: ['t (phút)', 'd (km)'], kia: { pts: [[0, 0], [8, 8], [20, 8]], truc: ['t (s)', 'v (m/s)'] } }, 'Cho xe chạy tới hết rồi so quãng đường với độ dịch chuyển.'],
 { hinh: [K.dt([[0, 0], [30, 12], [45, 12], [75, 0]], [0, 15, 30, 45, 60, 75], [3, 6, 9, 12], 'Hình 1. Đồ thị $(d-t)$', 't (phút)', 'd (km)'), K.vt([[0, 0], [8, 8], [20, 8]], [0, 4, 8, 12, 16, 20], [2, 4, 6, 8], 'Hình 2. Đồ thị $(v-t)$', { m: 'q-f' })] })
 ],
 tln: [

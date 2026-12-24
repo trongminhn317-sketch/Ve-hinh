@@ -25,14 +25,15 @@ VL.sim('acsimet', {
   gia: 'Lực kế và dây treo coi như không có khối lượng. Bình tràn đầy tới miệng vòi, nước tràn ra được hứng hết vào cốc đặt trên cân. Người và phao lấy khối lượng riêng trung bình của cả người lẫn phao.',
   p: { che: ['Thí nghiệm', 'luc-ke', { 'luc-ke': 'Lực kế và cốc tràn', tha: 'Thả vật xem nổi hay chìm' }], P: ['Trọng lượng của vật', 12, .5, 50, .5, 'N'], V: ['Thể tích của vật', .4, .05, 3, .01, 'dm³'], vat: ['Thả vật gì', 'go', Object.fromEntries(Object.entries(VATT).map(([a, b]) => [a, b[0]]))], long: ['Chất lỏng', 'nuoc', Object.fromEntries(Object.entries(LONG).map(([a, b]) => [a, b[0]]))], rho: ['Khối lượng riêng chất lỏng', 1000, 500, 14000, 5, 'kg/m³'], g: ['Gia tốc $g$', 10, 1.6, 12, .1, 'm/s²'] },
   an: { P: p => p.che === 'tha', V: p => p.che === 'tha', vat: p => p.che !== 'tha' }, anh: { t: 1.700 },
-  doi(S, key) { const p = S.p; if (key === 'long' && LONG[p.long][1]) p.rho = LONG[p.long][1]; if (key === 'rho') p.long = 'tu'; S.yeuCau(); if (key === 'che' || key === 'vat') { S.lai(); S.chay = false; } },
+  doi(S, key) { const p = S.p; if (key === 'long' && LONG[p.long][1]) p.rho = LONG[p.long][1]; if (key === 'rho') p.long = 'tu'; S.yeuCau(); if (key === 'che' || key === 'vat') { S.lai(); S.chay = false; } else if (p.che === 'luc-ke' && S.xong) { S.d.tran(S); const q = S.d.gt(S); if (!q.noi && S.h < 1) { S.xong = false; S.loi = null; S.chay = true; } else S.loi = [S.d.ket(q), 'dat']; } else if (S.xong) S.d.tha(S, 'y'); /* đổi chất lỏng thì vật tự tìm lại chỗ nổi */ },
+  ket: q => q.noi ? `Chìm ${so(q.nz * 100, 0)}% là đã nổi, lực kế chỉ 0` : `Đã chìm hẳn: hạ thêm vẫn chỉ ${so(q.F, 2)} N`,
   khoi(S) { S.h = 0; S.Q = 0; S.v = 0; S.y = COV(S.p)[1]; S.cham_ = false; S.tDay = 0; S.tS = null; S.tTr = null; },
   /* hạ hoặc nhấc vật: ghi lại lượng nước đã tràn */
   tran(S) { const p = S.p, nz = p.P / (p.rho * p.g * p.V / 1000), q0 = Math.min(1, S.h, nz); if (S.h > nz) S.h = Math.min(S.h, nz + .1); if (q0 > S.Q) { if (Math.floor(q0 * 14) !== Math.floor(S.Q * 14) && !S.chay) S.keu('giot', { to: .5 }); S.Q = q0; S.tTr = S.k?.tg; } },
   buoc(S, dt) {
     const p = S.p; if (p.che === 'luc-ke') {
       const h0 = S.h; S.h = Math.min(1.350, S.h + .45 * dt); S.d.tran(S); const q = S.d.gt(S); S.luu('F', S.h * 100, q.F); if (h0 < .02 && S.h >= .02) S.keu('thuy', { to: .5 }); if (h0 < 1 && S.h >= 1) S.ban('bot', 'vat', { n: 7, rong: 14 });
-      if (q.noi && S.h >= q.nz + .099) S.het(`Chìm ${so(q.nz * 100, 0)}% là đã nổi, lực kế chỉ 0`, 'dat'); else if (S.h >= 1.350) S.het(`Đã chìm hẳn: hạ thêm vẫn chỉ ${so(q.F, 2)} N`, 'dat'); return;
+      if (q.noi && S.h >= q.nz + .099 || S.h >= 1.350) S.het(S.d.ket(q), 'dat'); return;
     }
     const D = VATT[p.vat][1], yd = COV(p)[2], r = p.rho / D, ng = kep(.5 - S.y, 0, 1), a = p.g * (r * ng - 1) / (1 + .5 * r * ng) * .8 - S.v * (ng > 0 ? (ng < 1 ? 1.500 : .2) + 2.400 * Math.abs(S.v) : .02); S.v += a * dt; S.y += S.v * dt;
     if (ng > 0 && !S.cham_) { S.cham_ = true; const m = Math.abs(S.v); S.tS = S.k?.tg; S.vS = kep(m * 3, 1.500, 9); S.keu(m > .8 ? 'tum' : 'thuy', { to: kep(m / 3, .3, 1) }); if (m > .5) S.ban('nuoc', 'mat', { n: Math.round(8 + m * 9), toa: 62, rong: 16, c: p.long === 'hg' ? '#aab3c4' : undefined }); } if (ng === 0 && S.v > 0) S.cham_ = false;

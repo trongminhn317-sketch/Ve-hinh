@@ -128,6 +128,7 @@ class Ve {
   /* chữ trên hình: _ là chỉ số dưới, ^ là số mũ, có viền nền cho dễ đọc */
   chu(s, x, y, o = {}) {
     if (this.mini && !o.mini) return 0;
+    if (this.che && !this.dangTruc) s = this.che(s, !o.kq);
     const c = this.c, co = o.co || 14, ng = o.ng ? 'italic ' : '';
     const manh = []; let i = 0; s = String(s);
     while (i < s.length) {
@@ -161,6 +162,7 @@ class Ve {
   /* chữ trên tấm nền, đọc được dù đặt đè lên hình; trả về mép trái và mép phải của tấm */
   tam(s, x, y, o = {}) {
     if (this.mini) return [x, x];
+    if (this.che) s = this.che(s, true);
     const co = o.co || 14, c = this.c; c.font = `700 ${co}px "Be Vietnam Pro",system-ui,sans-serif`;
     const W = c.measureText(s).width + 16, H = co + 10, px = kep(x - W / 2, 3, Math.max(3, this.w - W - 3));
     this.ph(px, y - H / 2, W, H, { to: 'nen', c: 'ke2', w: 1.2, bo: 7 });
@@ -265,11 +267,11 @@ class Ve {
     for (const i of vach(xa, xb, bx / nx)) { const p = Math.round(k.X(i * bx / nx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); }
     for (const i of vach(ya, yb, by / ny)) { const p = Math.round(k.Y(i * by / ny)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); }
     c.stroke(); c.strokeStyle = k.m('ke2'); c.beginPath();
-    const nhan = [], cx = o.x ? String(o.x).length * 7.4 + 14 : 30;
-    for (const i of vach(xa, xb, bx)) { const p = Math.round(k.X(i * bx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); if (p < k.X(xb) + le[1] - cx) nhan.push([soVach(i * bx, bx), p, day + 15, 'center']); }
+    const nhan = [], cx = o.x ? k.rongChu(o.x, 13, 600) + 15 : 20;
+    for (const i of vach(xa, xb, bx)) { const p = Math.round(k.X(i * bx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); const t = soVach(i * bx, bx); if (p + k.rongChu(t, 13, 400) / 2 < k.X(xb) + le[1] - cx) nhan.push([t, p, day + 15, 'center']); }
     for (const i of vach(ya, yb, by)) { const p = Math.round(k.Y(i * by)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); nhan.push([soVach(i * by, by), k.X(xa) - 7, p, 'right']); }
     c.stroke();
-    for (const [t, x, y, can] of nhan) k.chu(t, x, y, { co: 13, c: 'nhat', can, dam: 400 });
+    k.dangTruc = true; for (const [t, x, y, can] of nhan) k.chu(t, x, y, { co: 13, c: 'nhat', can, dam: 400 }); k.dangTruc = false;
     const y0 = ya <= 0 && yb >= 0 ? 0 : ya;
     k.pd(k.X(xa), k.Y(y0), k.X(xb), k.Y(y0), { w: 1.6 }); k.pd(k.X(xa), day, k.X(xa), k.Y(yb), { w: 1.6 });
     if (o.y) k.chu(o.y, Math.max(6, k.X(xa) - 44), k.Y(yb) - 15, { co: 13, can: 'left', dam: 600 });
@@ -310,7 +312,7 @@ const doThi = (k, g, chi) => {
   c.restore();
   for (const n of g.ngang || []) if (n.ten) k.chu(n.ten, k.X(xb) - 4, k.Y(n.y) - 9, { co: 13, can: 'right' });
   for (const n of g.doc || []) if (n.ten) k.chu(n.ten, k.X(n.x) + 5, k.Y(yb) + 10, { co: 13, can: 'left' });
-  for (const p of g.diem || []) { if (p.x < xa || p.x > xb) continue; k.pt(k.X(p.x), k.Y(p.y), 5.5, { to: p.c || 'tim', c: 'nen', w: 2 }); if (p.ten) k.chu(p.ten, k.X(p.x) + (p.x > (xa + xb) / 2 ? -9 : 9), k.Y(p.y) - 12, { co: 13, dam: 600, can: p.x > (xa + xb) / 2 ? 'right' : 'left' }); }
+  for (const p of g.diem || []) { if (p.x < xa || p.x > xb) continue; k.pt(k.X(p.x), k.Y(p.y), 5.5, { to: p.c || 'tim', c: 'nen', w: 2 }); if (p.ten) k.chu(p.ten, k.X(p.x) + (p.x > (xa + xb) / 2 ? -9 : 9), k.Y(p.y) - 12, { co: 13, dam: 600, kq: true, can: p.x > (xa + xb) / 2 ? 'right' : 'left' }); }
   /* di chuột hoặc chạm để đọc số */
   if (chi != null && !k.mini) {
     const x = kep(k.iX(chi), xa, xb); let y = 34; const ra = [];
@@ -347,6 +349,12 @@ VL.anhMP = (cv, id) => {
   k.bat(); d.ve(S, k);
 };
 
+/* một con số trong dòng chữ: 1 500 hoặc 7,5 hoặc 2,00·10⁻⁴ */
+const SO = /(?<![\d,.])[-−]?(?:\d{1,3}(?:[\u00a0\u202f ]\d{3})+|\d+)(?:,\d+)?(?:·10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?/g, MU = '⁰¹²³⁴⁵⁶⁷⁸⁹', DON_VI = /(?<!\p{L})(?:km\/h|m\/s²?|N·m|kg\/m³|kg|km|cm|mm|ms|kN|MN|giờ|phút)(?!\p{L})/gu;
+const doc1 = s => { const [a, b] = s.split('·10'); return VL.docSo(a) * (b ? 10 ** +b.replace('⁻', '-').replace(/[^-]/g, x => MU.indexOf(x)) : 1); };
+
+/* o.gon: nằm trong một câu hỏi hay một dạng bài. o.kin: câu chưa làm xong, nên bảng tính đóng sẵn và số nào trùng đáp án (o.dap) hiện thành "?"
+   tới khi bấm "Hiện số", làm được trong mô phỏng, hoặc trả lời đúng câu hỏi */
 VL.gan = (cho, id, dat = {}, o = {}) => {
   const d = VL.sims[id], S = taoS(d);
   const cv = h('canvas', { role: 'img', 'aria-label': `Mô phỏng ${d.ten}. ${d.mo}`, tabindex: 0 });
@@ -365,6 +373,28 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   const san = h('div.mp-san', cv, bao);
   const thanh = h('div.mp-thanh'), doc = h('dl.mp-doc'), chinh = h('div.mp-chinh'), toan = h('div.mp-toan'), vung = h('div.mp-do'), thu = h('div.mp-thu');
   const uid = 'mp' + Math.random().toString(36).slice(2, 7);
+  /* che số đề hỏi */
+  let dap = o.kin && o.dap?.length ? o.dap : null, coChe = false, daDung = false, baoDau = '';
+  const giau = (s, hinh, dv = '') => {
+    s = String(s); if (!dap) return s;
+    /* số đứng một mình trên hình (vạch thước, mốc đường) thì để nguyên, trừ số lớn ghi cạnh đồ thị */
+    if (hinh && !/[=±≈]|\p{L}{2}/u.test(s.replace(DON_VI, ' ')) && !/^\s*\d{1,3}([\u00a0\u202f ]\d{3})+\s*$/.test(s)) return s;
+    return s.replace(SO, (m, vt) => { const x = doc1(m), u = dv.split(' ')[0] || s.slice(vt + m.length).match(/^[\u00a0\u202f ]?([\p{L}°%][\p{L}°%·/²³]*)/u)?.[1]; return dap.some(([y, w]) => Math.abs(x - y) <= Math.abs(y) * 1e-6 && (!u || !w || u === w)) ? '?' : m; });
+  };
+  /* số đứng yên mới che, số đang chạy lướt qua đáp án thì để nguyên cho khỏi nháy. so_khung đếm số lần vẽ: h là hình, d là ô số, g là đồ thị */
+  const lau = new Map(), so_khung = { h: 0, d: 0, g: 0 };
+  const cheLau = (loai, khoa, s, hinh, dv) => {
+    const moi = giau(s, hinh, dv); s = String(s); if (moi === s) return s;
+    const f = so_khung[loai]; let a = lau.get(loai + khoa);
+    if (!a || a.f < f - 1 || a.s !== s) lau.set(loai + khoa, a = { s, n: 0, che: false }); else if (a.f !== f) a.n++;
+    a.f = f; if (!S.chay || a.n > 8 || f < 4) a.che = coChe = true;
+    return a.che ? moi : s;
+  };
+  k.che = dap && ((s, hinh) => cheLau('h', s, s, hinh));
+  const hien = () => { if (!dap) return; dap = k.che = null; oChe.hidden = true; for (const x of cacDo) x.k.che = null; ve(); yeuCau(); };
+  const oChe = h('p.mp-che', { hidden: true }, h('span', { html: 'Dấu <b>?</b> là số đề hỏi, đang che để bạn tự tính trước.' }), h('button.nut', { type: 'button', onclick: hien }, 'Hiện số'));
+  let moToan = !o.kin;
+  const nToan = moToan ? null : h('button.nut', { type: 'button', 'aria-expanded': false, onclick: () => { moToan = !moToan; toan.hidden = !moToan; nToan.setAttribute('aria-expanded', moToan); } }, 'Cách tính với số này');
   let raf = 0, truoc = 0, het = false;
 
   /* --- thông số --- */
@@ -450,13 +480,13 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   };
   const oDoc = [];
   const capDoc = () => {
-    const a = d.doc?.(S) || [];
+    const a = d.doc?.(S) || []; so_khung.d++;
     while (oDoc.length < a.length) { const t = h('dt'), v = h('dd'), s = h('small'); const so_ = document.createTextNode(''); v.append(so_, ' ', s); const e = h('div', t, v); doc.append(e); oDoc.push({ e, t, so_, s, c: [] }); }
     oDoc.forEach((x, i) => {
       x.e.hidden = i >= a.length; if (i >= a.length) return;
       const [t, v, dv = ''] = a[i];
       if (x.c[0] !== t) x.t.innerHTML = mdi(x.c[0] = t);
-      if (x.c[1] !== v) x.so_.nodeValue = x.c[1] = String(v);
+      const v2 = cheLau('d', i, v, false, dv); if (x.c[1] !== v2) x.so_.nodeValue = x.c[1] = v2;
       if (x.c[2] !== dv) x.s.textContent = x.c[2] = dv;
     });
     doc.hidden = !a.length;
@@ -469,13 +499,14 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     if (now - toanLuc < 90) { clearTimeout(toanHen); toanHen = setTimeout(capToan, 100); return; }
     toanCu = s; toanLuc = now;
     toan.innerHTML = a.map(([n, f]) => `<div class="dong"><span>${mdi(n)}</span>${f ? `<div class="cuon">${VL.tex(f, true)}</div>` : ''}</div>`).join('');
-    toan.hidden = !a.length;
+    toan.hidden = !a.length || !moToan; if (nToan) nToan.hidden = !a.length;
   };
   const cacDo = [];
   const capDo = () => {
     const a = (d.dothi?.(S) || []).filter(Boolean);
     while (cacDo.length < a.length) {
-      const c2 = h('canvas'), cap = h('figcaption'), f = h('figure', cap, c2), x = { f, cap, k: new Ve(c2), chi: null, c: '' };
+      const i_ = cacDo.length + ':';
+      const c2 = h('canvas'), cap = h('figcaption'), f = h('figure', cap, c2), x = { f, cap, k: new Ve(c2), chi: null, c: '' }; x.k.che = dap && ((s, hinh) => cheLau('g', i_ + s, s, hinh));
       c2.addEventListener('pointermove', e => { x.chi = e.offsetX; if (!raf) veDo(); });
       c2.addEventListener('pointerdown', e => { x.chi = e.offsetX; if (!raf) veDo(); });
       c2.addEventListener('pointerleave', () => { x.chi = null; if (!raf) veDo(); });
@@ -490,21 +521,22 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     vung.hidden = !a.length;
     veDo();
   };
-  const veDo = () => { for (const x of cacDo) if (!x.f.hidden && x.g) { x.k.bat(); doThi(x.k, x.g, x.chi); } };
+  const veDo = () => { so_khung.g++; for (const x of cacDo) if (!x.f.hidden && x.g) { x.k.bat(); doThi(x.k, x.g, x.chi); } };
   let baoCu = null;
   const capBao = () => {
     const l = S.loi, moi = typeof d.moi === 'function' ? d.moi(S) : d.moi;
     const t = l ? l[0] : !coBao ? '' : d.tinh || d.song ? moi || '' : S.chay ? 'Đang chạy…' : S.xong ? 'Đã chạy xong.' : S.t > 0 ? 'Đang dừng. Bấm “Tiếp tục” để chạy nốt.' : moi || `Bấm “${d.nut || 'Chạy'}” để xem kết quả.`;
-    const kieu = l ? 'mp-bao ' + (l[1] || 'tin') : 'mp-bao';
+    const kieu = l ? 'mp-bao ' + (l[1] || 'tin') : 'mp-bao'; if (!daDung) baoDau = t;
+    if (dap && l?.[1] === 'dat' && t !== baoDau) { hien(); return; } /* làm được trong mô phỏng thì thôi che */
     if (baoCu === kieu + t) return; baoCu = kieu + t;
-    bao.className = kieu; bao.innerHTML = mdi(t); bao.hidden = !coBao && !l;
+    const t2 = giau(t); if (t2 !== String(t)) coChe = true; bao.className = kieu; bao.innerHTML = mdi(t2); bao.hidden = !coBao && !l;
   };
 
   /* --- vòng lặp --- */
-  const veHinh = () => { k.lech = rung > .3 ? [rung * Math.sin(k.tg * 71), rung * Math.cos(k.tg * 57)] : null; k.bat(); k.daHat = false; d.ve(S, k); if (!k.daHat) k.hat(S); };
+  const veHinh = () => { so_khung.h++; k.lech = rung > .3 ? [rung * Math.sin(k.tg * 71), rung * Math.cos(k.tg * 57)] : null; k.bat(); k.daHat = false; d.ve(S, k); if (!k.daHat) k.hat(S); };
   const ve = () => {
     if (het || !cv.isConnected) return;
-    veHinh(); capDoc(); capBao(); capToan(); capBang(); capLua(); capDo();
+    veHinh(); capDoc(); capBao(); capToan(); capBang(); capLua(); capDo(); oChe.hidden = !dap || !coChe;
   };
   const khungHinh = now => {
     raf = 0; if (het) return;
@@ -565,17 +597,19 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   /* mỗi tình huống thử là một bộ số trọn vẹn, không mang theo số của câu hỏi đang mở */
   const nap = p => { S.p = macDinh(d, p); veLai(S); datCao(); S.chay = !!d.song; dongBo(); nutChay(); ve(); yeuCau(); };
 
+  const motNut = thanh.children.length === 1; /* chỉ có nút loa thì để chung hàng với các lựa chọn */
   const than = h('div.mp-than', che,
-    h('div.mp-trai', san, oLua, d.tinh && !thanh.childNodes.length ? null : thanh, doc, oBang, vung),
-    h('div.mp-phai', chinh, toan),
+    h('div.mp-trai', san, motNut ? h('div.mp-cung', oLua, thanh) : [oLua, thanh.children.length ? thanh : null], doc, oChe, oBang, vung),
+    h('div.mp-phai', chinh, nToan, toan),
     thu.childNodes.length ? h('div.rong', thu) : null,
     d.gia && !o.gon ? h('p.rong.nhat', { style: 'font-size:14px;max-width:86ch', html: '<b>Mô hình.</b> ' + mdi(d.gia) }) : null);
+  for (const e of ['pointerdown', 'keydown', 'input']) than.addEventListener(e, () => { daDung = true; }, true);
   cho.append(h('div.mp', than));
   function datCao() { const W = san.clientWidth || 600; cv.style.height = Math.round(kep(W * (typeof d.cao === 'function' ? d.cao(S, W) : d.cao || .58), 250, d.caoMax || 470)) + 'px'; }
   const ro = new ResizeObserver(() => { datCao(); ve(); }); ro.observe(san);
   VL.nghe.add(ve);
   S.p = macDinh(d, dat); datCao(); veLai(S); S.chay = !!d.song; dongBo(); nutChay();
   ve(); truoc = performance.now(); yeuCau();
-  return { S, nap, ve, huy() { het = true; cancelAnimationFrame(raf); clearTimeout(toanHen); ro.disconnect(); io.disconnect(); VL.nghe.delete(ve); d.huy?.(S); } };
+  return { S, nap, ve, hien, huy() { het = true; cancelAnimationFrame(raf); clearTimeout(toanHen); ro.disconnect(); io.disconnect(); VL.nghe.delete(ve); d.huy?.(S); } };
 };
 })();

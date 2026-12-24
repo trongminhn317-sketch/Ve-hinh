@@ -5,23 +5,23 @@ VL.themDe('d01', 'Đề luyện tập số 01', {
 tn: [
 tn('hop-luc', r`Một flycam khảo sát địa hình có khối lượng tổng cộng 9 kg đang lơ lửng đứng yên trên không. Gió thổi theo phương ngang tác dụng lên flycam một lực không đổi 120 N. Lấy $g=10\dv{m/s²}$. Để flycam giữ nguyên vị trí đứng yên, tổng lực do hệ thống cánh quạt tạo ra phải có độ lớn bằng`,
   ['30 N.', '210 N.', '150 N.', '120 N.'], 'C', G('drone', { m: 9, Fg: 120 }), null,
-  ['hop-luc', { che: 'drone', m: 9, Fg: 120, g: 10, lai: true }, 'Tự lái: kéo mũi tên lực cánh quạt cho tới khi flycam đứng yên, rồi đọc độ lớn của lực.']),
+  ['hop-luc', { che: 'drone', m: 9, Fg: 120, g: 10, lai: true }, 'Kéo mũi tên lực cánh quạt thử vài hướng, xem flycam trôi về đâu.']),
 tn('newton3', r`Trong một pha sút phạt bóng đá, cầu thủ sút mạnh làm quả bóng bay vọt đi. Gọi $F_1$ là độ lớn lực bàn chân tác dụng lên bóng và $F_2$ là độ lớn lực quả bóng tác dụng ngược lại bàn chân. Nhận định nào sau đây đúng?`,
   ['$F_1>F_2$.', '$F_1=F_2$.', '$F_1<F_2$.', '$F_1$ và $F_2$ cùng hướng.'], 'B',
   r`Theo **định luật III Newton**, khi hai vật tương tác thì lực và phản lực luôn cùng giá, ngược chiều, **cùng độ lớn** và đặt vào hai vật khác nhau: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Bóng bay vọt đi còn chân thì không, vì khối lượng khác nhau nên gia tốc khác nhau: $a=\dfrac Fm$. Lấy lực $900\dv{N}$ làm ví dụ: bóng $0,45\dv{kg}$ có $a=\dfrac{900}{0,45}=2000\dv{m/s²}$, cẳng chân cỡ $5\dv{kg}$ chỉ có $a=\dfrac{900}{5}=180\dv{m/s²}$.`,
   ['Bóng văng xa là do khối lượng nhỏ nên gia tốc lớn. Độ lớn hai lực vẫn bằng nhau.', '', 'Chân thấy đau vì bóng đẩy lại chân, nhưng lực đó cũng chỉ bằng lực của chân.', 'Chân đẩy bóng về phía trước, bóng đẩy chân về phía sau: hai lực luôn ngược chiều.'],
-  ['newton3', { che: 'bong' }, 'Hai lực kế ở góc hình luôn chỉ cùng một số, trong khi bóng và chân chuyển động rất khác nhau.']),
+  ['newton3', { che: 'bong' }, 'Đọc hai đồng hồ lực ở góc hình lúc chân chạm bóng, rồi so gia tốc của chân và của bóng.']),
 tn('newton1', r`Một kiện hàng nằm yên trên băng chuyền ở sân bay đang chuyển động thẳng đều theo phương ngang với tốc độ $1,5\dv{m/s}$. Phát biểu nào sau đây về các lực tác dụng lên kiện hàng là chính xác?`,
   ['Hợp lực tác dụng lên kiện hàng bằng không.', 'Lực ma sát nghỉ đẩy kiện hàng về phía trước.', 'Hợp lực hướng về phía sau ngược chiều băng chuyền.', 'Hợp lực có độ lớn bằng trọng lượng của kiện hàng.'], 'A',
   r`Kiện hàng chuyển động **thẳng đều** cùng băng chuyền nên gia tốc $a=0$. Theo định luật II Newton: $$F_{hl}=ma=m\cdot0=0$$(1)
 Theo phương thẳng đứng, phản lực của băng cân bằng trọng lực: $N=P$. Theo phương ngang không có lực nào, kể cả ma sát. Nếu có thì kiện hàng đã nhanh dần hoặc chậm dần rồi.`,
   ['', 'Ma sát nghỉ chỉ đẩy hàng về trước lúc băng đang **tăng tốc** (vừa khởi động). Khi đã chạy đều mà vẫn còn lực đẩy thì hàng phải nhanh dần lên.', 'Hợp lực hướng về sau sẽ làm hàng chậm dần, trái với giả thiết thẳng đều.', 'Trọng lượng đã bị phản lực của băng cân bằng hết.'],
-  ['san-xe', { che: 'bang', v: 1.5, a: 0, m: 20, mu: .3 }, 'Để gia tốc bằng 0 thì mũi tên ma sát biến mất. Cho băng tăng tốc, nó hiện ra ngay.']),
+  ['san-xe', { che: 'bang', v: 1.5, a: 0, m: 20, mu: .3 }, 'Để băng chạy đều rồi cho băng tăng tốc, xem lúc nào có mũi tên ma sát.']),
 tn('roi', r`Trong thí nghiệm thả rơi tự do một viên bi thép từ trạng thái nghỉ, cảm biến cổng quang điện ghi lại quãng đường $s$ vật rơi được theo thời gian $t$ như bảng dưới. Dựa vào bảng số liệu, tốc độ của viên bi ở thời điểm $t=0,4\dv{s}$ bằng`,
   ['1,96 m/s.', '3,92 m/s.', '0,784 m/s.', '9,80 m/s.'], 'B',
   (g => ({ ...g, nham: [...g.nham, [.784, 'Đó là quãng đường 0,784 m ghi trong bảng, không phải tốc độ.'], [9.8, r`Đó là gia tốc $g$, cũng là tốc độ sau đúng $1\dv{s}$. Ở đây mới rơi $0,4\dv{s}$.`]] }))(G('roi-bang', { t: .4, s: .784, T: .4 }, { hoi: 'v' })), null,
-  K.roiSim('Đọc cột $v$ ở $0,4\\dv{s}$ rồi so với $s/t$: tốc độ cuối gấp đôi tốc độ trung bình.'), K.bang([.1, .2, .3, .4], [.049, .196, .441, .784])),
+  K.roiSim('Đọc tốc độ ở $0,4\\dv{s}$ rồi so với $s/t$, xem hai số hơn kém nhau mấy lần.'), K.bang([.1, .2, .3, .4], [.049, .196, .441, .784])),
 tn('ma-sat', 'Khi vặn mở một nắp chai thuỷ tinh bị kẹt chặt, người ta thường dùng một miếng cao su nhám bọc quanh nắp chai trước khi xoay. Về mặt vật lí, việc làm này nhằm mục đích chính nào sau đây?',
   ['Giảm trọng lượng của nắp chai.', 'Tăng lực ma sát nghỉ cực đại giữa tay và nắp chai.', 'Giảm lực ép của bàn tay lên thành nắp chai.', 'Triệt tiêu lực ma sát trượt giữa nắp và cổ chai.'], 'B',
   r`Lực làm xoay nắp là **ma sát nghỉ** của tay lên thành nắp. Lực này có giới hạn: $$F_{max}=\mu_nN$$(1)
@@ -52,7 +52,7 @@ tn('trong-luc', 'Một tàu vũ trụ mang mẫu đất đá có khối lượng
   r`**Khối lượng** là lượng chất của vật, đem đi đâu cũng vậy: vẫn $4,0\dv{kg}$. **Trọng lượng** là độ lớn lực hút của thiên thể, tỉ lệ với $g$ tại nơi đó. Gọi $g_1$, $g_2$ là gia tốc rơi tự do trên Mặt Trăng và Trái Đất: $$\dfrac{P_2}{P_1}=\dfrac{mg_2}{mg_1}=\dfrac{g_2}{g_1}\approx6$$(1)
 Cụ thể: $P_1=4,0\cdot1,63\approx6,5\dv{N}$, còn $P_2=4,0\cdot9,8=39,2\dv{N}$.`,
   ['', 'Ngược lại mới đúng. Lượng đất đá trong hộp không tự nhiều lên khi đổi chỗ.', 'Khối lượng không phụ thuộc $g$ nên không tăng.', 'Trọng lượng $P=mg$ phải đổi vì $g$ đổi.'],
-  ['hanh-tinh', { noi: 'trang', m: 4 }, 'Cân đĩa so khối lượng thì không đổi, lực kế đo trọng lượng thì đổi.']),
+  ['hanh-tinh', { noi: 'trang', m: 4 }, 'Đọc cân đĩa và lực kế ở hai nơi, xem số nào đổi, số nào giữ nguyên.']),
 tn('newton3', 'Khi bắn một viên đạn ra khỏi nòng súng trường, khẩu súng bị giật lùi mạnh về phía sau tì vào vai người bắn. Hiện tượng súng giật lùi này là hệ quả trực tiếp của',
   ['định luật I Newton.', 'định luật II Newton.', 'định luật III Newton.', 'lực ma sát trượt.'], 'C',
   r`Súng đẩy đạn về phía trước một lực $\vec F$ thì theo **định luật III Newton**, đạn đẩy lại súng một lực $\vec F'=-\vec F$ hướng về phía sau. Chính lực này làm súng giật lùi.
@@ -65,10 +65,10 @@ tn('ma-sat', 'Trong các động cơ đốt trong, người ta dùng bơm dầu 
   r`Màng dầu ngăn hai mặt kim loại cọ trực tiếp vào nhau nên hệ số ma sát trượt nhỏ đi nhiều lần. Từ $$F_{ms}=\mu_tN$$(1)
 ta thấy cùng lực ép $N=200\dv{N}$, thép khô có $\mu_t\approx0,5$ thì $F_{ms}\approx100\dv{N}$, còn có dầu $\mu_t\approx0,08$ thì chỉ còn khoảng $16\dv{N}$. Ma sát nhỏ nên máy ít nóng, ít mòn và đỡ hao nhiên liệu.`,
   ['', 'Pit-tông phải trượt lên xuống hàng nghìn lần mỗi phút. Ma sát lớn sẽ làm kẹt máy.', 'Lớp dầu rất mỏng, khối lượng không đáng kể.', 'Áp lực đẩy pit-tông do khí cháy giãn nở sinh ra, dầu bôi trơn không tạo ra lực đó.'],
-  ['ma-sat', { che: 'day', cap: 'thep', mn: .74, mt: .57, m: 20, F: 150, g: 10, dau: false }, 'Gạt "Bôi dầu mỡ" để thấy lực ma sát tụt xuống.']),
+  ['ma-sat', { che: 'day', cap: 'thep', mn: .74, mt: .57, m: 20, F: 150, g: 10, dau: false }, 'Bật rồi tắt “Bôi dầu mỡ”, so độ dài mũi tên ma sát.']),
 tn('roi', r`Trong thí nghiệm biểu diễn với ống Newton đã hút chân không, đồ thị vận tốc – thời gian $(v-t)$ của một vật rơi tự do từ trạng thái nghỉ được ghi lại như hình dưới. Gia tốc rơi tự do của vật trong thí nghiệm này bằng`,
   ['9,8 m/s².', '10,0 m/s².', '4,9 m/s².', '19,6 m/s².'], 'A', K.roiDoThi(.5, 4.9, 'g'), null,
-  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.2, kk: false }, 'Trong ống chân không, lông chim và viên bi có cùng một đường $v-t$.'], K.roiHinh(.5, 4.9, [1.6, 3.2, 4.8, 4.9], [[.5, 4.9]]))
+  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.2, kk: false }, 'Thả rồi so hai đường $v-t$ của lông chim và viên bi.'], K.roiHinh(.5, 4.9, [1.6, 3.2, 4.8, 4.9], [[.5, 4.9]]))
 ],
 ds: [
 ds('ma-sat', r`Một xe tự hành AGV trong nhà máy thông minh kéo một xe hàng có khối lượng tổng cộng 250 kg trượt thẳng trên sàn kho phẳng nằm ngang bằng thanh kéo nằm ngang. Lực ma sát cản trở chuyển động của xe hàng có độ lớn bằng 6% trọng lượng của xe. Lấy $g=10\dv{m/s²}$.`, [
@@ -77,7 +77,7 @@ ds('ma-sat', r`Một xe tự hành AGV trong nhà máy thông minh kéo một xe
   ['Khi xe hàng chuyển động thẳng đều, lực kéo của xe tự hành AGV bằng 150 N.', true, r`Thẳng đều thì $a=0$, hợp lực bằng 0 nên lực kéo cân bằng với ma sát: $$F_k=F_{ms}=150\dv{N}$$(3)`],
   [r`Nếu hợp lực tác dụng lên xe hàng bằng 200 N theo phương ngang thì xe thu được gia tốc $1,25\dv{m/s²}$.`, false, r`$$a=\dfrac{F_{hl}}{m}=\dfrac{200}{250}=0,8\dv{m/s²}$$(4)
 Số $1,25$ là do chia ngược $\dfrac{250}{200}$. Đề cho thẳng **hợp lực** nên cũng không trừ ma sát thêm lần nữa.`]
-], ['ma-sat', { che: 'day', m: 250, mn: .06, mt: .06, F: 150, g: 10 }, 'Đặt lực kéo đúng 150 N để xe chạy đều, rồi tăng lên 350 N (hợp lực 200 N) xem gia tốc.']),
+], ['ma-sat', { che: 'day', m: 250, mn: .06, mt: .06, F: 150, g: 10 }, 'Đặt lực kéo bằng số ở ý c) xem xe có chạy đều không, rồi tăng lên để hợp lực bằng 200 N và đọc gia tốc.']),
 ds('do-thi-dt', r`Một tàu lặn khảo sát hải dương học di chuyển theo phương thẳng đứng từ mặt biển xuống đáy biển rồi quay trở lại. Chọn gốc toạ độ tại mặt nước biển, chiều dương hướng thẳng đứng xuống dưới. Đồ thị độ dịch chuyển – thời gian $(d-t)$ của tàu trong một ca khảo sát được cho ở Hình 1, và đồ thị vận tốc – thời gian $(v-t)$ trong một lần kiểm tra phanh thuỷ lực được cho ở Hình 2.`, [
   ['Theo Hình 1, tổng quãng đường tàu lặn đi được trong 50 phút là 420 m.', true, r`Lặn xuống $240\dv{m}$, đứng yên, rồi nổi lên từ $240\dv{m}$ tới $60\dv{m}$: $$s=240+0+(240-60)=240+180=420\dv{m}$$(1)`],
   ['Độ dịch chuyển của tàu lặn sau 50 phút bằng 60 m.', true, r`Độ dịch chuyển chỉ tính điểm đầu và điểm cuối: $$d=60-0=60\dv{m}$$(2)

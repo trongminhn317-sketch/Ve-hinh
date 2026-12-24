@@ -11,7 +11,8 @@ VL.tenCau = c => `${VL.tenDe(c.de)}, ${PHAN[c.loai]} câu ${c.so}`;
 let dem = 0;
 
 /* ---------- khung mô phỏng gắn kèm ---------- */
-VL.oMP = ([id, p = {}, xem], dong) => {
+/* x: { lq: lời "liên quan gì", kin: câu chưa làm xong, dap: những số cần che } */
+VL.oMP = ([id, p = {}, xem], dong, x = {}) => {
   const d = VL.sims[id], cho = h('div');
   let ct = null;
   const xa = () => { ct?.huy(); ct = null; VL.don.delete(xa); };
@@ -19,9 +20,19 @@ VL.oMP = ([id, p = {}, xem], dong) => {
     h('header', h('h3', d.ten), h('div.hang',
       h('a.nut.tran', { href: '#mo-phong-' + id, onclick: () => { VL.mangTheo = { id, p: ct ? { ...ct.S.p } : p }; } }, 'Mở trang riêng'),
       dong ? h('button.nut.tran', { type: 'button', onclick: () => { xa(); dong(); } }, 'Đóng') : null)),
-    xem ? h('p', { html: mdi(xem) }) : null, cho);
+    x.lq ? h('div.lq', h('h4', 'Liên quan gì tới câu này?'), h('p', { html: mdi(x.lq) }), xem ? h('p', { html: `<b>Thử xem.</b> ${mdi(xem)}` }) : null)
+      : xem ? h('p', { html: mdi(xem) }) : null, cho);
   VL.don.add(xa);
-  return { e, xa, gan() { ct = VL.gan(cho, id, p, { gon: true }); return ct; } };
+  return { e, xa, hien: () => ct?.hien(), gan() { ct = VL.gan(cho, id, p, { gon: true, kin: x.kin, dap: x.dap }); return ct; } };
+};
+/* những con số câu này hỏi, kèm đơn vị: [[250, 'N'], …]. Mô phỏng của câu che lại tới khi làm xong; số mà đề đã cho thì không che */
+const VIET_TAT = { giây: 's', mét: 'm' }, DON_VI = 'km/h|m/s²|m/s|N·m|N/m|N|kg/m³|kg|km|cm³|cm|dm³|mm|m|ms|s|°C|°|%|J|g|h|Pa|lần|giây|mét|giờ|phút';
+const TIM_SO = new RegExp(String.raw`(?<![_\d,.]|_\{)[-−]?(?:\d{1,3}(?:[\u00a0\u202f ]\d{3})+|\d+)(?:,\d+)?(?:\s*\\cdot\s*10\^\{?-?\d+\}?)?(?=\s*\$?\s*(?:\\dv\{([^}]*)\}|(${DON_VI})(?![\p{L}/]))?)`, 'gu');
+VL.soHoi = c => {
+  if (c.loai === 'tln') return [[c.dap, c.dv || '-'], ...c.che || []]; /* '-': số không có đơn vị */
+  const nhat_ = s => [...String(s ?? '').replace(/\{,\}/g, ',').replace(/(\d)\\[,;]\s?(?=\d{3})/g, '$1').matchAll(TIM_SO)].map(m => { const u = m[1] || m[2] || ''; return [VL.docSo(m[0].replace(/\\cdot/, '·').replace(/[{}]/g, '')), VIET_TAT[u] || u]; });
+  const s = c.loai === 'tn' ? c.pa[c.dap] : c.loai === 'tl' ? c.giai?.dap : '', chiSo = c.loai === 'tn' && !/\p{L}{2}/u.test(String(s).replace(/\\\w+/g, '')), cho = nhat_(c.q + ' ' + JSON.stringify(c.bang || ''));
+  return nhat_(s).filter(([x, u]) => isFinite(x) && x && (u || chiSo) && !cho.some(([y, w]) => Math.abs(x) === Math.abs(y) && (!u || !w || u === w)));
 };
 
 /* ---------- lời giải ---------- */
@@ -231,11 +242,14 @@ VL.veCau = (c, o = {}) => {
   }[c.loai]();
 
   /* --- các nút dưới câu --- */
+  const dangMo = new Set();
+  const moSim = (s, duoi = '') => dong => { const x = VL.oMP(s, dong, { lq: VL.LQ[c.id + duoi] ?? VL.LQ[c.nhu + duoi], kin: !xem && !K.xong && !(giaiE && !giaiE.hidden), dap: VL.soHoi(c) }); dangMo.add(x); return x; };
+  const hienSo = () => dangMo.forEach(x => x.hien());
   const lamLai = h('button.nut', { type: 'button', hidden: true, onclick: () => { loai.moi(); K.daGhi = K.xong = false; K.chon = null; ph.replaceChildren(); goiE.replaceChildren(); nGoi && (nGoi.i = 0, capGoi()); lamLai.hidden = true; if (giaiE && !giaiE.hidden) moGiai(false); } }, ic('lai'), 'Làm lại');
-  const xongCau = (s, k = 'dat') => { K.xong = true; noi(k, s); lamLai.hidden = false; };
+  const xongCau = (s, k = 'dat') => { K.xong = true; noi(k, s); lamLai.hidden = false; hienSo(); };
   let giaiE = null;
   const nGiai = h('button.nut', { type: 'button', 'aria-expanded': false, onclick: () => moGiai(!giaiE || giaiE.hidden) }, 'Lời giải');
-  const moGiai = b => { if (b && !giaiE) mo.prepend(giaiE = VL.veGiai(c)); if (giaiE) giaiE.hidden = !b; nGiai.setAttribute('aria-expanded', b); nGiai.setAttribute('aria-pressed', b); };
+  const moGiai = b => { if (b && !giaiE) mo.prepend(giaiE = VL.veGiai(c)); if (b) hienSo(); if (giaiE) giaiE.hidden = !b; nGiai.setAttribute('aria-expanded', b); nGiai.setAttribute('aria-pressed', b); };
   /* gợi ý: mỗi lần bấm mở thêm một nấc */
   const gois = c.goi || c.giai?.goi || D?.goi || [];
   const nGoi = gois.length && !xem ? h('button.nut', { type: 'button', onclick: () => { goiE.append(h('div.goi', { html: mdi(`**Gợi ý${gois.length > 1 ? ' ' + (nGoi.i + 1) : ''}.** ${gois[nGoi.i++]}`) })); capGoi(); } }) : null;
@@ -248,8 +262,8 @@ VL.veCau = (c, o = {}) => {
     return n;
   };
   if (!thi) {
-    lam.append(...[nGoi, nGiai, c.sim && VL.sims[c.sim[0]] ? batTat('Mô phỏng câu này', 'thinghiem', d => VL.oMP(c.sim, d)) : null,
-      c.sim2 ? batTat(VL.sims[c.sim2[0]].ten, 'thinghiem', d => VL.oMP(c.sim2, d)) : null,
+    lam.append(...[nGoi, nGiai, c.sim && VL.sims[c.sim[0]] ? batTat('Mô phỏng câu này', 'thinghiem', moSim(c.sim)) : null,
+      c.sim2 ? batTat(VL.sims[c.sim2[0]].ten, 'thinghiem', moSim(c.sim2, '+2')) : null,
       c.id && c.giai?.mau && VL.MAU[c.giai.mau].ngau ? batTat('Đổi số làm lại', 'lai', d => VL.veDoiSo(c.giai.mau, d)) : null, lamLai].filter(Boolean));
     if (c.id) VL.hoiSan.then(s => { if (s) lam.append(batTat('Hỏi Claude', '', () => ({ e: oClaude(c, loai.noi) }))); });
   }

@@ -5,17 +5,17 @@ VL.themDe('d04', 'Đề luyện tập số 04', {
 tn: [
 tn('hop-luc', r`Một drone giao hàng khối lượng tổng cộng 12 kg đang lơ lửng đứng yên trên không. Gió thổi theo phương ngang tác dụng lên drone một lực không đổi 90 N. Lấy $g=10\dv{m/s²}$. Để drone vẫn đứng yên tại chỗ, tổng lực do các cánh quạt tác dụng lên drone phải có độ lớn là`,
   ['210 N.', '150 N.', '30 N.', '120 N.'], 'B', G('drone', { m: 12, Fg: 90 }), null,
-  ['hop-luc', { che: 'drone', m: 12, Fg: 90, g: 10, lai: true }, 'Tự lái: nghiêng lực cánh quạt về phía gió thổi tới cho đến khi drone đứng yên.']),
+  ['hop-luc', { che: 'drone', m: 12, Fg: 90, g: 10, lai: true }, 'Kéo mũi tên lực cánh quạt thử vài hướng, xem drone trôi về đâu.']),
 tn('newton3', r`Một người thợ dùng búa đóng một chiếc đinh sắt vào tấm gỗ. Trong thời gian búa chạm vào đinh, gọi $F_1$ là lực búa tác dụng lên đinh và $F_2$ là lực đinh tác dụng ngược lại lên búa. Nhận xét nào sau đây là đúng?`,
   ['$F_1>F_2$.', '$F_1=F_2$.', '$F_1<F_2$.', '$F_1$ và $F_2$ cùng chiều.'], 'B',
   r`Búa đẩy đinh thì đinh đẩy lại búa: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Đinh ngập vào gỗ vì trên đinh, lực $F_1$ thắng lực cản của gỗ. Búa dừng lại vì trên búa có lực $F_2$ hướng ngược chiều búa đang đi. Hai lực đặt vào **hai vật khác nhau** nên không triệt tiêu nhau.`,
   ['Đinh ngập vào gỗ vì $F_1$ lớn hơn lực cản **của gỗ**, không phải vì lớn hơn $F_2$.', '', 'Búa nảy lên được là do $F_2$, nhưng $F_2$ vẫn chỉ bằng $F_1$.', 'Búa đẩy đinh xuống, đinh đẩy búa lên: ngược chiều.'],
-  ['newton3', { che: 'bua' }, 'Đồ thị hai lực theo thời gian luôn đối xứng nhau qua trục.']),
+  ['newton3', { che: 'bua' }, 'Gõ một cái rồi so hai đường lực theo thời gian.']),
 tn('newton1', r`Hành lí đặt trên sàn xe buýt đang chạy thẳng đều với tốc độ không đổi $45\dv{km/h}$ trên đường nằm ngang và không bị trượt trên sàn. Phát biểu nào sau đây về hợp lực tác dụng lên hành lí là đúng?`,
   ['Hợp lực bằng không.', 'Hợp lực hướng về phía trước cùng chiều xe chạy.', 'Hợp lực hướng về phía sau cản trở hành lí.', 'Hợp lực có độ lớn bằng trọng lượng hành lí.'], 'A',
   r`Hành lí đi cùng xe với vận tốc không đổi cả hướng lẫn độ lớn nên $a=0$: $$F_{hl}=ma=0$$(1)
-Phương thẳng đứng: $N=P$. Phương ngang: không cần lực nào để **duy trì** chuyển động đều. Nghĩ rằng "đang chạy thì phải có lực đẩy tới" là lỗi rất hay gặp.`,
+Phương thẳng đứng: $N=P$. Phương ngang: không cần lực nào để **duy trì** chuyển động đều. Nghĩ rằng “đang chạy thì phải có lực đẩy tới” là lỗi rất hay gặp.`,
   ['', 'Có lực hướng tới thì hành lí phải **nhanh dần**, sẽ chạy nhanh hơn xe.', 'Có lực hướng sau thì hành lí phải chậm dần và trượt về cuối xe.', 'Trọng lượng đã bị phản lực của sàn cân bằng.'],
   ['san-xe', { che: 'xe', v: 12.5, a: 0, mu: .4, m: 15 }, 'Thử cho xe tăng tốc và phanh để biết lúc nào mới có ma sát.']),
 tn('roi', r`Trong thí nghiệm khảo sát sự rơi tự do của một quả cầu kim loại, học sinh thả rơi vật từ trạng thái nghỉ và ghi lại quãng đường $s$ theo thời gian $t$ như bảng dưới. Nếu tiếp tục cho vật rơi tự do thêm $0,1\dv{s}$ nữa (tức là ở thời điểm $t=0,5\dv{s}$) thì quãng đường tổng cộng vật đi được từ lúc thả là`,
@@ -27,7 +27,7 @@ tn('roi', r`Trong thí nghiệm khảo sát sự rơi tự do của một quả 
     goi: ['Vật rơi nhanh dần nên không cộng thêm một đoạn bằng đoạn trước.', r`Tìm $g$ từ một cột của bảng rồi dùng $s=\tfrac12gt^2$ với $t=0,5\dv{s}$.`],
     sai: x => `Nếu rơi ${so(x, 3)} m trong 0,5 s thì g = 2s/t² = ${so(2 * x / .25, 2)} m/s², khác 9,8 m/s² tính từ bảng.`,
     nham: [[.98, r`Suy theo tỉ lệ thuận: $0,784:0,4\cdot0,5$. Quãng đường tỉ lệ với $t^2$, không tỉ lệ với $t$.`], [1.568, 'Gấp đôi 0,784. Thời gian không tăng gấp đôi, và nếu có thì quãng đường phải tăng 4 lần.'], [2.45, r`Thiếu số $\tfrac12$: $gt^2=9,8\cdot0,5^2=2,45$.`]] }, null,
-  K.roiSim('Bảng tự ghi vị trí sau mỗi 0,1 s. Đọc dòng 0,5 s.'), K.bang([.1, .2, .3, .4], [.049, .196, .441, .784])),
+  K.roiSim('Thả rồi đọc dòng 0,5 s trong bảng.'), K.bang([.1, .2, .3, .4], [.049, .196, .441, .784])),
 tn('ma-sat', 'Đế của các đôi dép đi trong nhà tắm thường được thiết kế nhiều rãnh sâu và gai cao su nhỏ. Về mặt vật lí, thiết kế này nhằm mục đích chính nào sau đây?',
   ['Tăng hệ số ma sát giữa đế dép và sàn ướt để chống trơn trượt.', 'Giảm trọng lượng của đôi dép khi ngấm nước.', 'Giảm lực ép của bàn chân xuống mặt sàn.', 'Tăng quán tính cho người sử dụng khi bước đi.'], 'A',
   r`Sàn ướt có màng nước (xà phòng) làm $\mu_n$ rất nhỏ. Rãnh và gai đẩy nước sang bên để cao su chạm thẳng vào gạch, hệ số ma sát tăng trở lại, giới hạn ma sát nghỉ $$F_{max}=\mu_nN$$(1)
@@ -42,7 +42,7 @@ tn('newton1', 'Một cabin thang máy đang đứng yên ở tầng trệt, đư
   r`Cabin đứng yên nên $$\vec T+\vec P=\vec0\Rightarrow T=P=mg$$(1)
 Hai lực cùng đặt vào cabin, cùng phương thẳng đứng, ngược chiều và cùng độ lớn: hai lực cân bằng. Cabin $900\dv{kg}$ thì cáp căng $900\cdot10=9000\dv{N}$.`,
   ['', 'Dây cáp chỉ có thể **kéo** cabin lên, không đẩy xuống được.', 'Cả hai đều tác dụng lên cabin. Phản lực của $\\vec T$ mới đặt vào vật khác: cabin kéo dây cáp xuống.', 'Dây cáp thẳng đứng thì lực căng cũng thẳng đứng, cùng phương với trọng lực.'],
-  ['thang-may', { che: 'hang', chieu: 'len', m: 900, V: 3, t1: 2, t2: 5, t3: 2, g: 10 }, 'Trước khi chạy, lực căng đúng bằng trọng lượng. Bấm chạy xem nó vọt lên.']),
+  ['thang-may', { che: 'hang', chieu: 'len', m: 900, V: 3, t1: 2, t2: 5, t3: 2, g: 10 }, 'Đọc lực căng và trọng lượng trước khi chạy, rồi bấm chạy xem số nào đổi.']),
 tn('newton1', 'Một chiếc xe máy đang chạy nhanh trên đường thẳng thì tài xế bóp phanh gấp làm bánh xe ngừng quay đột ngột, người ngồi sau bị xô mạnh về phía trước tì vào lưng người lái. Hiện tượng này giải thích dựa vào',
   ['lực ma sát nghỉ.', 'quán tính của vật.', 'lực đẩy của động cơ.', 'định luật III Newton.'], 'B',
   r`Xe chậm lại do lực phanh, còn người ngồi sau theo **quán tính** vẫn giữ vận tốc cũ nên lao tới trước so với xe.
@@ -59,15 +59,15 @@ tn('newton3', 'Khi bơi ếch dưới nước, người bơi dùng hai bàn châ
   ['bàn chân người bơi tác dụng lên nước.', 'nước tác dụng ngược lại lên bàn chân người bơi.', 'trọng lực tác dụng lên cơ thể người bơi.', 'lực cản của không khí phía trên mặt nước.'], 'B',
   r`Muốn biết lực nào làm một vật chuyển động, chỉ xét những lực **tác dụng lên vật đó**. Chân đạp nước về sau lực $\vec F$ (đặt vào nước). Theo định luật III, nước đẩy lại chân lực $\vec F'=-\vec F$ hướng về **trước**, đặt vào người. Lực $\vec F'$ này đẩy người tiến lên.`,
   ['Lực này đặt vào **nước**, làm nước chuyển động về sau. Nó không đẩy người.', '', 'Trọng lực hướng thẳng đứng xuống dưới, không đẩy người đi ngang.', 'Lực cản luôn ngược chiều chuyển động nên hướng về sau.'],
-  ['newton3', { che: 'boi' }, 'Đạp mạnh hơn thì hai mũi tên cùng dài ra như nhau.']),
+  ['newton3', { che: 'boi' }, 'Đạp mạnh hơn rồi xem hai lực đổi thế nào.']),
 tn('ma-sat', 'Việc bôi nhựa thông vào dây vĩ (cung kéo) của đàn violin trước khi biểu diễn nhằm mục đích vật lí chính nào sau đây?',
   ['Tăng ma sát giữa dây vĩ và dây đàn giúp dây đàn rung phát ra âm thanh.', 'Giảm ma sát để dây vĩ trượt nhẹ trên dây đàn không gây tiếng động.', 'Làm giảm trọng lượng của cây vĩ cầm.', 'Làm giảm độ căng của các dây đàn.'], 'A',
   r`Nhựa thông làm dây vĩ dính hơn, tức là tăng hệ số ma sát nghỉ $\mu_n$ mà ma sát trượt $\mu_t$ vẫn nhỏ. Khi kéo vĩ, dây đàn **bị giữ và kéo lệch theo** vĩ (ma sát nghỉ), tới khi lực đàn hồi vượt $\mu_nN$ thì dây bật trở lại (ma sát trượt), rồi lại bị giữ tiếp. Quá trình dính – trượt này lặp lại hàng trăm lần mỗi giây làm dây rung và phát ra âm. Nốt La trên đàn ứng với 440 lần mỗi giây.`,
   ['', 'Không có ma sát thì vĩ trượt qua mà dây đàn không rung, đàn không kêu.', 'Nhựa thông bôi lên vĩ, không ảnh hưởng tới trọng lượng cây đàn.', 'Độ căng dây do chốt vặn quyết định.'],
-  ['ma-sat', { che: 'day', m: 20, mn: .6, mt: .3, F: 100, g: 10 }, 'Chênh lệch giữa ma sát nghỉ cực đại và ma sát trượt chính là thứ làm dây đàn dính rồi trượt.']),
+  ['ma-sat', { che: 'day', m: 20, mn: .6, mt: .3, F: 100, g: 10 }, 'Đẩy tăng dần tới khi thùng trượt, xem ma sát tụt từ mức nào xuống mức nào.']),
 tn('roi', r`Đồ thị vận tốc – thời gian $(v-t)$ của một chiếc lông chim rơi tự do trong ống chân không được ghi lại như hình dưới. Gia tốc của chiếc lông chim trong thí nghiệm này bằng`,
   ['9,8 m/s².', '10,0 m/s².', '5,0 m/s².', '2,5 m/s².'], 'B', K.roiDoThi(.5, 5, 'g'), null,
-  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.25, kk: false, g: 10 }, 'Lông chim và viên bi chạm đáy cùng lúc. Bật không khí lên rồi thả lại.'], K.roiHinh(.5, 5, [1.6, 3.2, 4.8, 5], [[.5, 5]]))
+  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.25, kk: false, g: 10 }, 'Thả rồi xem vật nào chạm đáy trước. Bật không khí lên thả lại để so.'], K.roiHinh(.5, 5, [1.6, 3.2, 4.8, 5], [[.5, 5]]))
 ],
 ds: [
 ds('ma-sat', r`Một máy kéo dùng sợi cáp nằm ngang kéo một kiện thiết bị nặng 600 kg trượt trên nền bê tông phẳng nằm ngang. Hệ số ma sát trượt giữa kiện thiết bị và nền bê tông là $\mu=0,35$. Lấy $g=10\dv{m/s²}$.`, [

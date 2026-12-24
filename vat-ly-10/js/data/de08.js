@@ -36,7 +36,7 @@ tn('cong-van-toc', 'Một người đi thang cuốn từ tầng trệt lên tầ
 Viết bằng công thức cộng vận tốc: $$\vec v_{\text{người/đất}}=\vec v_{\text{người/thang}}+\vec v_{\text{thang/đất}}$$(1)
 $v_{\text{người/thang}}=0$ nên $v_{\text{người/đất}}=v_{\text{thang/đất}}$, thường khoảng $0,5\dv{m/s}$.`,
   ['Người đang lên cao dần so với sàn tầng trệt nên không đứng yên so với nó.', '', 'Quầy thu ngân gắn với mặt đất. So với quầy, người đang đi lên cùng thang.', 'Cửa ra vào cũng gắn với mặt đất. Người càng lúc càng xa cửa.'],
-  ['tuong-doi', { che: 'cuon', a: 0, b: .5, nhin: 'dat' }, 'Đổi vật mốc từ mặt đất sang bậc thang: người đứng yên, còn cả siêu thị trôi xuống.']),
+  ['tuong-doi', { che: 'cuon', a: 0, b: .5, nhin: 'dat' }, 'Đổi vật mốc từ mặt đất sang bậc thang rồi đọc lại tốc độ của bạn.']),
 tn('do-thi-vt', 'Quan sát đồ thị $v-t$ của một thang máy đi từ tầng 1 lên tầng 10: giai đoạn giữa đồ thị là một đoạn thẳng nằm ngang song song trục $Ot$. Giai đoạn đó thang máy đang',
   ['đứng yên tại một tầng.', 'chuyển động thẳng đều đi lên.', 'chuyển động nhanh dần đều.', 'rơi tự do.'], 'B',
   r`Trục đứng của đồ thị là **vận tốc**. Đoạn nằm ngang nghĩa là $v$ không đổi: $$a=\dfrac{\Delta v}{\Delta t}=0$$(1)
@@ -44,7 +44,7 @@ tn('do-thi-vt', 'Quan sát đồ thị $v-t$ của một thang máy đi từ t�
 
 Đừng nhầm với đồ thị $d-t$: ở đó đoạn nằm ngang mới là đứng yên. Ví dụ thang chạy $2,5\dv{m/s}$ trong $10\dv{s}$ thì đoạn giữa đi được $2,5\cdot10=25\dv{m}$, bằng diện tích phần dưới đoạn đó.`,
   ['Đứng yên thì $v=0$, đường đồ thị nằm trùng với trục $Ot$. Nằm ngang nghĩa là đứng yên chỉ đúng với đồ thị $d-t$.', '', 'Nhanh dần đều thì $v$ tăng, đồ thị phải là đoạn thẳng đi lên.', 'Rơi tự do có $a=g$, vận tốc đổi $9,8\\dv{m/s}$ mỗi giây, đồ thị rất dốc.'],
-  ['thang-may', { che: 'nguoi', chieu: 'len', m: 60, V: 2.5, t1: 2, t2: 10, t3: 2, g: 10 }, 'Khi đồ thị nằm ngang, cân chỉ đúng trọng lượng thật vì thang chạy đều.']),
+  ['thang-may', { che: 'nguoi', chieu: 'len', m: 60, V: 2.5, t1: 2, t2: 10, t3: 2, g: 10 }, 'Cho thang chạy, đọc vận tốc và số chỉ của cân ở từng đoạn đồ thị.']),
 tn('newton1', 'Khi giũ mạnh một tấm thảm bụi, bụi bẩn tách ra khỏi thảm và bay ra ngoài. Giải thích nào đúng về mặt vật lí?',
   ['Bụi bị lực hút Trái Đất đẩy ra.', 'Khi thảm dừng lại hoặc đổi hướng đột ngột, hạt bụi tiếp tục giữ trạng thái chuyển động cũ do quán tính.', 'Lực ma sát giữa bụi và thảm tăng lên đột ngột.', 'Không khí hút bụi ra khỏi thảm.'], 'B',
   r`Có hai kiểu giũ, cả hai đều nhờ **quán tính** (định luật I Newton):
@@ -53,7 +53,7 @@ tn('newton1', 'Khi giũ mạnh một tấm thảm bụi, bụi bẩn tách ra kh
 
 Lực bám của sợi thảm lên hạt bụi có hạn. Khi gia tốc của thảm lớn tới mức lực cần giữ $F=ma$ vượt lực bám thì bụi rời ra. Giũ nhẹ thì $a$ nhỏ, bụi vẫn bám.`,
   ['Trái Đất **hút** bụi xuống chứ không đẩy ra. Trọng lực vẫn có khi thảm nằm yên mà bụi đâu có rời.', '', 'Ma sát tăng thì bụi càng bám chắc vào thảm.', 'Không khí không hút. Nó cản hạt bụi, sau đó làm bụi bay lơ lửng.'],
-  ['quan-tinh', { che: 'ao' }, 'Áo ướt cũng như tấm thảm bụi: giũ nhẹ thì hạt còn bám, giũ mạnh thì hạt văng ra.']),
+  ['quan-tinh', { che: 'ao' }, 'Giũ nhẹ rồi giũ mạnh, xem lúc nào hạt rời khỏi vải.']),
 nhu('dc-tn-31', { pa: ['giảm trọng lượng của ô tô.', 'tăng lực ma sát nghỉ giữa lốp xe và mặt đường giúp xe tiến lên.', 'giảm diện tích tiếp xúc.', 'triệt tiêu phản lực mặt đường.'],
   vi: ['Kê ván xuống dưới bánh không làm ô tô nhẹ đi.', , 'Lực ma sát không phụ thuộc diện tích tiếp xúc. Kê ván còn làm bánh tì lên chỗ cứng, đỡ lún hơn.', 'Phản lực của mặt đường đỡ cả chiếc xe, không thể triệt tiêu. Mất phản lực thì cũng mất luôn ma sát.'] }),
 tn('luc-can', 'Một quả bóng đá và một hòn đá có cùng kích thước nhưng hòn đá nặng hơn nhiều. Khi thả từ cùng độ cao trong không khí, hòn đá chạm đất trước vì',
@@ -74,7 +74,7 @@ tn('moment', 'Tại sao khi sử dụng kìm cắt dây thép, phần lưỡi c�
 Tay cầm dài ($d_{\text{tay}}$ lớn), lưỡi cắt ngắn ($d_{\text{cắt}}$ nhỏ) thì tỉ số rất lớn. Ví dụ tay cách trục $14\dv{cm}$, dây thép cách trục $1,5\dv{cm}$, bóp $80\dv{N}$: $$F_{\text{cắt}}=80\cdot\dfrac{14}{1,5}\approx747\dv{N}$$(2)
 Lớn gấp hơn 9 lần lực bóp tay. Kéo cắt giấy thì ngược lại: lưỡi dài vì giấy mềm, cần cắt nhanh chứ không cần lực lớn.`,
   ['Tay cầm dài làm kìm nặng hơn chứ không nhẹ đi.', '', 'Ma sát ở trục muốn giảm thì tra dầu. Lực ở trục còn lớn hơn khi lợi lực nhiều.', 'Lợi lực thì thiệt đường đi: lưỡi cắt di chuyển ít và chậm hơn tay.'],
-  ['don-bay', { che: 'keo', dc: 'kim', dv_: 1.5, F: 80 }, 'Kéo dây thép ra xa trục và xem lực cắt tụt xuống.']),
+  ['don-bay', { che: 'keo', dc: 'kim', dv_: 1.5, F: 80 }, 'Kéo dây thép ra xa trục rồi vào sát trục, so lực cắt.']),
 tn('acsimet', 'Khi bơi dưới nước, người mới tập bơi thường đeo phao bơi bằng xốp quanh người nhằm mục đích',
   ['tăng trọng lượng riêng trung bình của cơ thể.', 'tăng thể tích chiếm chỗ trong nước để tăng lực đẩy Archimedes giúp người nổi dễ dàng.', 'giảm lực cản của nước.', 'tăng lực ma sát với nước.'], 'B',
   r`Lực đẩy Archimedes tỉ lệ với thể tích chìm: $$F_A=\rho gV$$(1)
@@ -126,7 +126,7 @@ tln('moment', 'Một người dùng xà beng dài 1,2 m để bẩy một tảng
     thu: r`Hai moment: $200\cdot1,0=200\dv{N·m}$ và $1000\cdot0,2=200\dv{N·m}$, bằng nhau. Cánh tay đòn dài gấp 5 lần thì lực lợi gấp 5 lần.`, dap: r`$F_2=1000\dv{N}$`, goi: ['Trục quay ở điểm tựa. Từ điểm tựa tới tay dài bao nhiêu mét?', 'Hai moment quanh điểm tựa bằng nhau.'], kq: { F: 1000 },
     sai: x => `Lực ${so(x, 1)} N đặt cách điểm tựa 0,2 m có moment ${so(x * .2, 1)} N·m, trong khi tay tạo moment 200·1,0 = 200 N·m.`,
     nham: [[1200, r`Lấy cánh tay đòn của tay là cả chiều dài $1,2\dv{m}$. Phải đo từ điểm tựa: $1,2-0,2=1,0\dv{m}$.`], [40, 'Lật ngược tỉ số hai cánh tay đòn. Vật ở gần điểm tựa hơn thì nhận lực lớn hơn.'], [200, 'Đó là lực của tay. Cánh tay đòn hai bên khác nhau nên hai lực khác nhau.']] },
-  ['don-bay', { che: 'xabeng', F: 200, L: 1.2, d1: .2, P: 900 }, 'Tảng đá nặng 900 N. Xem xà beng có bẩy nổi không, rồi dời điểm tựa ra xa đá thử.'])
+  ['don-bay', { che: 'xabeng', F: 200, L: 1.2, d1: .2, P: 900 }, 'Dời điểm tựa ra xa tảng đá, xem lực nâng đổi thế nào.'])
 ],
 tl: [
 nhu('dc-tl-1', { q: 'Trong bài thực hành đo tốc độ bằng đồng hồ bấm giây, một học sinh đo 4 lần được: 1,20 s; 1,24 s; 1,18 s; 1,55 s. Em hãy nhận xét về số liệu lần đo thứ 4, đề xuất cách xử lí hợp lí và tính giá trị trung bình tin cậy nhất.' }),

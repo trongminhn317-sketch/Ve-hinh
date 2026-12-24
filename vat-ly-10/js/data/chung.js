@@ -18,7 +18,7 @@ VL.K = {
   thang(m, V, t1, t2, t3, doan) {
     const dau = doan === 1, a = dau ? V / t1 : -V / (t3 - t2), g = G('thang-may', { m, a, g: 10, v0: dau ? 0 : V, v: dau ? V : 0, t: dau ? t1 : t3 - t2 });
     return [g.kq.T, 'N', { ...g, biet: [`$m=${tx(m)}\\dv{kg}$`, dau ? `đồ thị: từ $0$ đến $${tx(t1)}\\dv{s}$, $v$ tăng từ $0$ lên $${tx(V)}\\dv{m/s}$` : `đồ thị: từ $${tx(t2)}$ đến $${tx(t3)}\\dv{s}$, $v$ giảm từ $${tx(V)}\\dv{m/s}$ về $0$`, '$g=10\\dv{m/s²}$'] },
-      ['thang-may', { che: 'hang', chieu: 'len', m, V, t1, t2: t2 - t1, t3: t3 - t2, g: 10 }, dau ? 'Xem lực căng lúc tăng tốc, lúc chạy đều và lúc hãm: ba giá trị khác nhau.' : 'Thang vẫn đi lên nhưng đang hãm: xem lực căng tụt xuống dưới trọng lượng.'],
+      ['thang-may', { che: 'hang', chieu: 'len', m, V, t1, t2: t2 - t1, t3: t3 - t2, g: 10 }, dau ? 'Xem lực căng lúc tăng tốc, lúc chạy đều và lúc hãm: ba giá trị khác nhau.' : 'So lực căng lúc hãm với trọng lượng.'],
       { hinh: [VL.K.vt([[0, 0], [t1, V], [t2, V], [t3, 0]], Array.from({ length: 6 }, (_, i) => i * t3 / 5), [1, 2, 3])] }];
   },
   /* III.3: dây thứ ba giữ cân bằng hai dây vuông góc */
@@ -29,10 +29,10 @@ VL.K = {
       ['Tính hợp lực của hai dây vuông góc', `$$T_{12}=\\sqrt{T_1^2+T_2^2}=\\sqrt{${tx(F1)}^2+${tx(F2)}^2}=\\sqrt{${tx(F1 * F1 + F2 * F2)}}=${tx(F)}\\dv{N}$$(2)`],
       ['Suy ra lực căng dây thứ ba', `$$T_3=T_{12}=${tx(F)}\\dv{N}$$(3)\nDây này phải đặt lệch với phương của $\\vec T_1$ (kéo dài về phía sau) một góc $\\beta$ có $\\tan\\beta=\\dfrac{T_2}{T_1}=\\dfrac{${tx(F2)}}{${tx(F1)}}$, tức $\\beta\\approx${tx(Math.atan2(F2, F1) * 180 / Math.PI, 1)}^\\circ$.`]],
       dap: `$T_3=${tx(F)}\\dv{N}$`, goi: ['Đứng cân bằng thì tổng ba lực căng bằng bao nhiêu?', 'Tìm hợp lực của hai dây đầu trước. Hai dây vuông góc với nhau.', 'Dây thứ ba phải triệt tiêu đúng hợp lực đó.'] },
-      ['hop-luc', { che: 'hai', canh: 'tru', F1, F2, goc: 90, can: true }, 'Mũi tên $\\vec F_3$ là dây thứ ba. Đổi góc giữa hai dây xem $\\vec F_3$ đổi thế nào.']];
+      ['hop-luc', { che: 'hai', canh: 'tru', F1, F2, goc: 90, can: true }, 'Đổi góc giữa hai dây xem $\\vec F_3$ đổi thế nào.']];
   },
   /* III.4: xe đang chạy thì hãm */
-  ham: (m, Fh, Fc, xe = 'oto', v = 72) => { const g = G('ham', { m, Fh, Fc, tan: m >= 10000 }); return [+g.kq.a.toFixed(3), 'm/s²', g, ['phanh', { che: 'luc', m, Fh, Fc, v, xe }, 'Hai mũi tên lực cùng hướng về phía sau. Tăng khối lượng xem gia tốc nhỏ đi.']]; },
+  ham: (m, Fh, Fc, xe = 'oto', v = 72) => { const g = G('ham', { m, Fh, Fc, tan: m >= 10000 }); return [+g.kq.a.toFixed(3), 'm/s²', g, ['phanh', { che: 'luc', m, Fh, Fc, v, xe }, 'Xem hai mũi tên lực chỉ về phía nào. Tăng khối lượng xem gia tốc đổi ra sao.']]; },
 
   /* IV.1: thả liên tiếp từ máy bay */
   tha(h, v0, dt, may = 'máy bay', vat = 'kiện hàng') {

@@ -21,7 +21,7 @@ nhu('dc-tn-29'),
 nhu('dc-tn-12'),
 nhu('dc-tn-10'),
 nhu('dc-tn-27'),
-nhu('dc-tn-23', { sim: ['quan-tinh', { che: 'sau', tua: false }, 'Lần này xem cảnh bị đâm từ phía sau: bật tựa đầu và so góc gập của cổ.'] }),
+nhu('dc-tn-23', { sim: ['quan-tinh', { che: 'sau', tua: false }, 'Bật rồi tắt tựa đầu, so góc gập của cổ.'] }),
 nhu('dc-tn-37'),
 nhu('dc-tn-34'),
 tn('acsimet', 'Một chiếc thuyền phao chở người qua sông có khả năng nổi trên mặt nước là nhờ',
@@ -32,7 +32,7 @@ Nếu $\rho_{tb}<\rho_n$ thì $F_A>P$: thuyền bị đẩy lên, nhô khỏi m�
 Ví dụ thuyền phao thể tích $0,8\dv{m³}$, cả thuyền và người nặng $250\dv{kg}$: $$\rho_{tb}=\dfrac{250}{0,8}\approx313\dv{kg/m³}<1000\dv{kg/m³}$$(2)
 Phần chìm chỉ cần $V_c=\dfrac{250}{1000}=0,25\dv{m³}$, chưa tới một phần ba thuyền.`,
   ['', 'Thuyền có khối lượng nên luôn có trọng lượng $P=mg$. Trọng lượng đó được lực đẩy Archimedes cân bằng chứ không biến mất.', 'Lực cản của nước chỉ có khi thuyền chuyển động so với nước và ngược chiều chuyển động. Thuyền đứng yên trên hồ vẫn nổi.', 'Hồ nước lặng thuyền vẫn nổi. Dòng chảy chỉ đẩy thuyền trôi đi.'],
-  ['acsimet', { che: 'tha', vat: 'phao' }, 'Thả người không phao rồi người đeo phao: chỉ khác khối lượng riêng trung bình.'])
+  ['acsimet', { che: 'tha', vat: 'phao' }, 'Thả người không phao rồi người đeo phao, xem ô số nào khác nhau.'])
 ],
 ds: [
 ds('sai-so', r`Một nhóm học sinh thực hành đo tốc độ chuyển động của xe lăn trên máng nghiêng bằng cổng quang điện. Nhóm đo 3 lần trên cùng đoạn đường $s=0,500\dv{m}$ thu được thời gian: 0,80 s; 0,82 s; 0,78 s.`, [
@@ -58,7 +58,7 @@ tln('sai-so', 'Quan sát một thước đo có giới hạn đo 30 cm và độ
     thu: r`Hai lần $0,5\dv{mm}$ bằng đúng một khoảng chia $1\dv{mm}$.`, dap: r`$\Delta A_{dc}=0,5\dv{mm}$`, goi: ['Trong hai con số 30 cm và 1 mm, con số nào liên quan đến việc đọc chính xác tới đâu?'], kq: { D: .5 },
     sai: x => `Nếu sai số là ${so(x, 3)} mm thì hai lần sai số là ${so(2 * x, 3)} mm, trong khi khoảng cách giữa hai vạch liền nhau là 1 mm.`,
     nham: [[1, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [15, 'Đó là một nửa giới hạn đo. Sai số dụng cụ tính theo độ chia nhỏ nhất.'], [150, 'Đó là một nửa giới hạn đo. Sai số dụng cụ tính theo độ chia nhỏ nhất.'], [.05, 'Đó là số đo theo xentimét. Đề hỏi theo milimét.']] },
-  ['thuoc', { che: 'mat', L: 6.43, x: 6.43, lup: true }, 'Đầu bút rơi vào giữa hai vạch. Nhìn kính lúp: đọc về vạch gần nhất thì lệch nhiều nhất nửa vạch.']),
+  ['thuoc', { che: 'mat', L: 6.43, x: 6.43, lup: true }, 'Kéo ô “Chiều dài thật” cho đầu bút chạy giữa hai vạch, xem số đọc lệch nhiều nhất bao nhiêu.'], { che: [[.05, 'cm']] }),
 tln('do-dich-chuyen', 'Một học sinh đi xe đạp từ nhà đến trường hết 15 phút theo con đường cong dài 3 km, biết khoảng cách chim bay từ nhà đến trường là 2,4 km. Tốc độ trung bình của học sinh theo đường đi thực tế là bao nhiêu km/h?', 12, 'km/h',
   { biet: [r`$s=3\dv{km}$ (đường cong)`, r`$d=2,4\dv{km}$ (đường chim bay)`, r`$t=15\dv{phút}$`], tim: r`tốc độ trung bình $\tb v$`, buoc: [
     ['Đổi thời gian ra giờ', r`$$t=15\dv{phút}=\dfrac{15}{60}=0,25\dv{h}$$(1)`],

@@ -39,7 +39,7 @@ tn('do-thi-vt', 'Quan sát hai đồ thị $v-t$ của hai xe máy khởi hành 
 
 Ví dụ $a_A=2,5\dv{m/s²}$, $a_B=1,5\dv{m/s²}$, sau $5\dv{s}$: $$s_A=\tfrac12\cdot2,5\cdot5^2=31,25\dv{m},\qquad s_B=\tfrac12\cdot1,5\cdot5^2=18,75\dv{m}$$(1)`,
   ['', 'Tăng tốc nhanh hay chậm xem ở độ dốc. Đường của B thoải hơn nên B tăng tốc chậm hơn.', 'Cùng gia tốc thì hai đường phải có độ dốc bằng nhau.', 'Chậm dần thì đường phải đi xuống. Đường của A đi lên.'],
-  ['hai-xe', { che: 'bien', u1: 0, a1: 2.5, u2: 0, a2: 1.5, ten1: 'A', ten2: 'B' }, 'Kéo hai đường $v-t$ và nhìn hai xe chạy: đường dốc hơn thì vượt xa hơn.']),
+  ['hai-xe', { che: 'bien', u1: 0, a1: 2.5, u2: 0, a2: 1.5, ten1: 'A', ten2: 'B' }, 'Cho hai xe chạy rồi so tốc độ và quãng đường của chúng sau 5 s.']),
 nhu('dc-tn-17', { pa: ['trái đất hút viên phấn mạnh hơn nên gia tốc rơi tự do của phấn lớn hơn.', 'lực cản không khí tác dụng lên tờ giấy rất lớn so với trọng lượng của nó.', 'tờ giấy không chịu tác dụng của trọng lực.', 'viên phấn có thể tích lớn hơn.'],
   vi: ['Trái Đất hút viên phấn mạnh hơn thật ($P=mg$, khối lượng lớn hơn), nhưng phấn cũng khó tăng tốc hơn đúng bấy nhiêu lần: $a=\\dfrac Pm=g$, như nhau với mọi vật.', , 'Tờ giấy có khối lượng nên vẫn chịu trọng lực. Không có trọng lực thì nó lơ lửng chứ không rơi.', 'Thể tích không quyết định rơi nhanh hay chậm. Quả bóng bay to hơn viên phấn nhiều mà rơi rất chậm.'] }),
 tn('ma-sat', 'Khi đi bộ trên sàn nhà vừa lau ướt, ta rất dễ bị trượt ngã. Biện pháp nào giúp tăng an toàn hiệu quả nhất?',
@@ -70,7 +70,7 @@ ds('do-thi-dt', 'Một học sinh ghi lại bảng số liệu chuyển động 
 Lấy cột nào cũng ra vậy: $\dfrac{1,2}{2}=\dfrac{2,4}{4}=\dfrac{3,6}{6}=0,6$.`],
   [r`Đồ thị biểu diễn $d-t$ từ bảng số liệu trên là một đường cong parabol.`, false, r`$d=0,6t$ là hàm bậc nhất nên đồ thị là **đường thẳng** qua gốc toạ độ, độ dốc $0,6$. Đường parabol $d=\tfrac12at^2$ chỉ có khi xe nhanh dần đều; khi đó các đoạn đi được phải dài dần ra.`],
   ['Nếu giữ nguyên tốc độ này, sau 10 s xe sẽ đi được 6,0 m.', true, r`$$d=vt=0,6\cdot10=6,0\dv{m}$$(2)`]
-], ['do-thi', { che: 'dt', pts: [[0, 0], [2, 1.2], [4, 2.4], [6, 3.6], [8, 4.8]] }, 'Năm điểm của bảng nằm trên một đường thẳng. Kéo một điểm lệch đi để thấy khi nào xe không còn chạy đều.'],
+], ['do-thi', { che: 'dt', pts: [[0, 0], [2, 1.2], [4, 2.4], [6, 3.6], [8, 4.8]] }, 'Cho xe chạy rồi xem độ dốc giữa các điểm có đổi không. Kéo một điểm lệch đi để so.'],
   { bang: [['Thời gian $t$ (s)', '0', '2', '4', '6', '8'], ['Độ dịch chuyển $d$ (m)', '0', '1,2', '2,4', '3,6', '4,8']] }),
 ds('ma-sat', 'Khi phân tích tác dụng của hệ thống phanh ABS (chống bó cứng phanh) trên ô tô hiện đại:', [
   ['Khi bánh xe bị bó cứng và trượt lết trên đường, xe rất dễ bị mất lái khi đánh vô lăng.', true, r`Bánh trượt thì ma sát trượt luôn ngược chiều **vận tốc trượt**, tức ngược hướng xe đang lao tới, dù bánh có quay sang hướng nào. Không còn lực ngang nên xe cứ đi thẳng.`],
@@ -78,7 +78,7 @@ ds('ma-sat', 'Khi phân tích tác dụng của hệ thống phanh ABS (chống 
   ['Trên đường trơn ướt, lực ma sát giữa lốp xe và mặt đường giảm nên quãng đường phanh sẽ ngắn hơn đường khô.', false, r`Vế đầu đúng, vế sau sai. $$s=\dfrac{v_0^2}{2\mu g}$$(1)
 $\mu$ giảm thì $s$ **dài ra**. Xe chạy $20\dv{m/s}$, $g=10\dv{m/s²}$: đường khô $\mu=0,8$ cần $25\dv{m}$, đường ướt $\mu=0,4$ cần $50\dv{m}$.`],
   ['Việc kiểm tra độ mòn gai lốp định kì giúp đảm bảo lực ma sát bám đường an toàn.', true, r`Gai lốp dẫn nước ra ngoài để cao su chạm được mặt đường. Lốp mòn thì trượt trên màng nước, ABS cũng không cứu được vì ABS chỉ tận dụng ma sát sẵn có. Độ sâu gai dưới $1,6\dv{mm}$ là phải thay.`]
-], ['abs', { v: 60, duong: 'uot', lai: 20, D: 25 }, 'Hai xe cùng phanh và cùng đánh lái: xe khoá bánh trượt thẳng, xe có ABS vòng tránh được.'])
+], ['abs', { v: 60, duong: 'uot', lai: 20, D: 25 }, 'Cho hai xe cùng phanh và cùng đánh lái, xem xe nào vòng tránh được.'])
 ],
 tln: [
 tln('sai-so', 'Một nhóm học sinh đo thời gian 3 lần được: 2,50 s; 2,54 s; 2,46 s. Giá trị trung bình của phép đo là bao nhiêu giây?', 2.5, 's',
@@ -95,7 +95,7 @@ tln('do-dich-chuyen', 'Một người đi thang máy từ tầng 1 lên tầng 5
     ['Vẽ hình', 'Đi thẳng đứng từ $A$ lên $B$ rồi đi ngang từ $B$ sang $C$. Hai chặng vuông góc với nhau, độ dịch chuyển là cạnh huyền $AC$.'],
     ['Dùng định lí Pythagore', r`$$d=\sqrt{AB^2+BC^2}=\sqrt{16^2+12^2}=\sqrt{400}=20\dv{m}$$(1)`],
     ['So với quãng đường', r`Quãng đường $s=16+12=28\dv{m}$. Cả chuyến mất $8+12=20\dv{s}$ nên tốc độ trung bình $\dfrac{28}{20}=1,4\dv{m/s}$, còn vận tốc trung bình có độ lớn $\dfrac{20}{20}=1\dv{m/s}$. Đề chỉ hỏi độ dịch chuyển nên không cần dùng thời gian.`]] }))(G('do-dich-chuyen', { a: 16, b: 12 })),
-  ['do-dich-chuyen', { dung: true, a: 16, b: 12, h1: 90, goc: -90, t1: 8, t2: 12 }, 'Toà nhà cắt đôi: đi thang máy lên rồi đi dọc hành lang. Kéo tầng và cuối hành lang để đổi hai chặng.']),
+  ['do-dich-chuyen', { dung: true, a: 16, b: 12, h1: 90, goc: -90, t1: 8, t2: 12 }, 'Kéo tầng và cuối hành lang để đổi hai chặng.']),
 tln('roi', r`Một vật nặng 2 kg được thả rơi tự do từ tầng thượng cao 20 m ($g=10\dv{m/s²}$). Thời gian để vật chạm đất là bao nhiêu giây?`, 2, 's',
   (g => ({ ...g, biet: [r`$h=20\dv{m}$`, r`$g=10\dv{m/s²}$`, r`$m=2\dv{kg}$ (không dùng tới)`], buoc: [...g.buoc, ['Vì sao không cần khối lượng', r`Gia tốc rơi tự do $a=\dfrac Pm=\dfrac{mg}{m}=g$: khối lượng tự triệt tiêu. Vật $2\dv{kg}$ hay $20\dv{kg}$ đều rơi mất chừng ấy thời gian khi bỏ qua lực cản.`]], goi: ['Rơi tự do từ trạng thái nghỉ: quãng đường và thời gian liên hệ thế nào?', 'Khối lượng 2 kg có ảnh hưởng đến thời gian rơi không?'], nham: [[4, 'Quên lấy căn bậc hai: $\\dfrac{2h}{g}=4$ là $t^2$.'], [1.41, 'Thiếu số 2: $h=\\tfrac12gt^2$ nên $t=\\sqrt{\\dfrac{2h}{g}}$.'], [20, 'Đó là tốc độ lúc chạm đất ($v=gt=20\\dv{m/s}$).']] }))(G('roi', { h: 20, g: 10 }, { hoi: 't' })),
   ['roi', { a: 'ta', b: 'bi', kk: false, h: 20, g: 10 }, 'Thả quả tạ 5 kg cùng viên bi, đọc thời gian chạm đất của từng vật.']),

@@ -5,13 +5,13 @@ VL.themDe('d05', 'Đề luyện tập số 05', {
 tn: [
 tn('hop-luc', r`Một flycam chuyên dụng khối lượng 15 kg đang lơ lửng đứng yên trên không. Gió thổi theo phương ngang tác dụng lên flycam một lực không đổi 200 N. Lấy $g=10\dv{m/s²}$. Để flycam giữ nguyên vị trí đứng yên, tổng lực do hệ thống cánh quạt tác dụng lên flycam phải có độ lớn là`,
   ['50 N.', '350 N.', '250 N.', '200 N.'], 'C', G('drone', { m: 15, Fg: 200 }), null,
-  ['hop-luc', { che: 'drone', m: 15, Fg: 200, g: 10, lai: true }, 'Gió mạnh hơn trọng lượng nên flycam phải nghiêng hơn 45°.']),
+  ['hop-luc', { che: 'drone', m: 15, Fg: 200, g: 10, lai: true }, 'Gió ở đây mạnh hơn trọng lượng: xem flycam phải nghiêng bao nhiêu độ mới đứng yên được.']),
 tn('newton3', r`Công nhân dùng búa máy đóng một chiếc cọc bê tông xuống đất. Trong thời gian va chạm giữa đầu búa và đầu cọc, gọi $F_1$ là lực búa tác dụng lên cọc và $F_2$ là lực cọc tác dụng lên búa. Nhận định nào sau đây đúng?`,
   ['$F_1>F_2$.', '$F_1=F_2$.', '$F_1<F_2$.', '$F_1$ và $F_2$ cùng chiều.'], 'B',
   r`Lực giữa búa và cọc là một cặp lực – phản lực: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Cọc lún xuống được vì $F_1$ cùng trọng lực của cọc thắng **lực cản của đất**. Việc cọc lún hay không lún không làm thay đổi đẳng thức (1): ngay cả khi cọc gặp đá đứng im, hai lực vẫn bằng nhau.`,
   ['So $F_1$ với lực cản của đất mới biết cọc có lún không. $F_1$ và $F_2$ thì luôn bằng nhau.', '', 'Đầu búa nảy lên do $F_2$ nhưng $F_2$ không thể lớn hơn $F_1$.', 'Búa đẩy cọc xuống, cọc đẩy búa lên.'],
-  ['newton3', { che: 'bua' }, 'Tăng lực đập lên: cả hai đường đồ thị cùng cao lên như nhau.']),
+  ['newton3', { che: 'bua' }, 'Tăng lực đập lên rồi xem hai đường đồ thị đổi thế nào.']),
 tn('newton1', r`Một thùng hàng đặt trên sàn tàu thuỷ đang chạy thẳng đều trên mặt biển phẳng lặng với tốc độ $36\dv{km/h}$. Phát biểu nào sau đây về hợp lực tác dụng lên thùng hàng là đúng?`,
   ['Hợp lực bằng không.', 'Hợp lực hướng về phía mũi tàu.', 'Hợp lực hướng về phía đuôi tàu.', 'Hợp lực có độ lớn bằng trọng lượng thùng hàng.'], 'A',
   r`Tàu chạy thẳng đều thì thùng hàng trên tàu cũng thẳng đều: $a=0$. $$F_{hl}=ma=0$$(1)
@@ -26,7 +26,7 @@ tn('roi', r`Trong thí nghiệm thả rơi tự do một viên bi thép từ tr�
 
 Vậy $s$ tỉ lệ thuận với $t^2$, đúng với công thức $$s=\tfrac12gt^2\Rightarrow\dfrac{s}{t^2}=\dfrac g2=4,9\Rightarrow g=9,8\dv{m/s²}$$(1)`,
   ['', 'Thời gian gấp đôi (0,2 lên 0,4 s) mà quãng đường gấp 4 (0,196 lên 0,784 m).', r`Chuyển động đều thì mỗi $0,2\dv{s}$ đi được những đoạn bằng nhau. Ở đây các đoạn là $0,196$; $0,588$; $0,980$; $1,372\dv{m}$, dài dần ra.`, r`$\dfrac{2s}{t^2}=9,8\dv{m/s²}$ ở cả bốn cột nên gia tốc không đổi. Thứ tăng dần là **vận tốc**.`],
-  K.roiSim('So các đoạn đường giữa hai lần chụp liên tiếp: tỉ lệ 1 : 3 : 5 : 7.'), K.bang([.2, .4, .6, .8], [.196, .784, 1.764, 3.136])),
+  K.roiSim('So các đoạn đường giữa hai lần chụp liên tiếp xem chúng dài ra thế nào.'), K.bang([.2, .4, .6, .8], [.196, .784, 1.764, 3.136])),
 tn('ma-sat', 'Khi chạy trên đường có nhiều sỏi cát nhỏ hoặc lá khô, người đi xe đạp cần tránh bóp phanh gấp ở bánh trước. Về mặt vật lí, việc bóp phanh gấp trên mặt đường trơn có thể làm xe bị trượt ngã vì',
   ['lực ma sát nghỉ cực đại giữa lốp xe và mặt đường trơn nhỏ, dễ chuyển sang ma sát trượt.', 'trọng lượng của xe đạp tăng lên đột ngột khi phanh.', 'quán tính làm bánh xe quay nhanh hơn về phía trước.', 'phản lực của mặt đường tác dụng lên xe bằng không.'], 'A',
   r`Bánh còn lăn thì chỗ lốp chạm đường là **ma sát nghỉ**, tối đa $F_{max}=\mu_nN$. Đường có sỏi, lá khô thì $\mu_n$ nhỏ. Bóp phanh gấp đòi lực vượt $F_{max}$, bánh bị khoá và chuyển sang **trượt**. Lúc đó:
@@ -35,7 +35,7 @@ tn('ma-sat', 'Khi chạy trên đường có nhiều sỏi cát nhỏ hoặc lá
 
 Người và xe $70\dv{kg}$ trên đường khô ($\mu_n\approx0,8$) chịu được lực hãm $560\dv{N}$, trên lá khô ($\mu_n\approx0,3$) chỉ còn $210\dv{N}$.`,
   ['', 'Trọng lượng $P=mg$ không đổi. Khi phanh, bánh trước chịu lực ép lớn hơn nhưng tổng vẫn bằng $P$.', 'Phanh làm bánh quay chậm lại hoặc khoá cứng.', 'Xe vẫn đè lên đường nên phản lực khác 0.'],
-  ['abs', { v: 35, duong: 'cat', lai: 18, D: 16 }, 'Xe khoá bánh trượt thẳng dù đã đánh lái, xe còn lăn bánh thì tránh được.']),
+  ['abs', { v: 35, duong: 'cat', lai: 18, D: 16 }, 'Cho hai xe phanh rồi xem xe nào còn lái tránh được vật cản.']),
 tn('hop-luc', r`Hai tàu kéo dùng hai dây cáp nằm ngang hợp với nhau góc $120^\circ$ cùng lai dắt một sà lan. Mỗi tàu kéo tác dụng lên dây cáp một lực có độ lớn 35 000 N. Hợp lực của hai lực kéo này có độ lớn là`,
   ['70 000 N.', '17 500 N.', '35 000 N.', '60 622 N.'], 'C', G('hop-luc', { F1: 35000, F2: 35000, goc: 120 }), null,
   ['hop-luc', { che: 'hai', canh: 'tau', F1: 35000, F2: 35000, goc: 120 }, 'Cộng số đo hai lực được 70 000 N. Xem sà lan nhận được bao nhiêu, rồi khép góc lại thử.']),
@@ -48,7 +48,7 @@ tn('trong-luc', 'Một quả cầu đèn trang trí được treo đứng yên v
 
 Dù vật đứng yên, đang rơi hay đang bay, bốn đặc điểm này không đổi.`,
   ['', 'Đó là đặc điểm của **lực căng dây** kéo quả cầu lên.', 'Trọng lực luôn hướng về tâm Trái Đất, tức thẳng đứng xuống.', 'Phản lực của trọng lực là lực quả cầu hút Trái Đất, đặt tại tâm Trái Đất. Hai cặp lực này khác hẳn nhau.'],
-  ['hop-luc', { che: 'den', m: 5, Fg: 0, g: 10 }, 'Đổi khối lượng: hai mũi tên $\\vec P$ và $\\vec T$ dài ra như nhau.']),
+  ['hop-luc', { che: 'den', m: 5, Fg: 0, g: 10 }, 'Đổi khối lượng xem mũi tên nào dài ra, điểm đặt có đổi không.']),
 tn('newton1', 'Xe cứu thương đang chạy thẳng đều trên đường thì tài xế phanh gấp. Hành khách ngồi trên xe bị lao người về phía trước so với ghế ngồi. Nội dung vật lí giải thích hiện tượng này là',
   ['vật có xu hướng bảo toàn vận tốc cũ theo quán tính.', 'lực và phản lực luôn xuất hiện thành từng cặp.', 'lực ma sát luôn cản trở chuyển động của vật.', 'gia tốc của vật tỉ lệ thuận với lực tác dụng.'], 'A',
   r`Lực phanh làm **xe** chậm lại. Người chưa bị lực nào đủ lớn giữ lại nên theo **quán tính** (định luật I Newton) vẫn giữ vận tốc cũ, thành ra lao về phía trước so với ghế.
@@ -67,14 +67,14 @@ tn('newton3', 'Khi vận động viên nhảy cầu thực hiện động tác n
   r`Xét riêng **vận động viên**: lực hướng lên duy nhất là lực của ván lên chân. Chân đạp ván xuống lực $\vec F$, ván bị cong, sinh ra lực đàn hồi $\vec F'=-\vec F$ đẩy chân lên. Khi lực này lớn hơn trọng lượng, người được tăng tốc lên trên: $$a=\dfrac{F'-P}{m}$$(1)
 Người $60\dv{kg}$ được ván đẩy $1500\dv{N}$ có $a=\dfrac{1500-600}{60}=15\dv{m/s²}$.`,
   ['', 'Lực này đặt vào **ván**, làm ván cong xuống, không đẩy người lên.', 'Trọng lực hướng xuống.', 'Lực cản không khí ngược chiều chuyển động nên khi bay lên nó hướng xuống.'],
-  ['newton3', { che: 'truot' }, 'Bấm để hai người đẩy nhau: ai đẩy cũng được, cả hai đều nhận lực như nhau.']),
+  ['newton3', { che: 'truot' }, 'Bấm cho hai người đẩy nhau rồi xem lực lên từng người.']),
 tn('ma-sat', 'Trong các ổ bi của bánh xe ô tô, người ta thường tra mỡ bôi trơn định kì. Tác dụng chính của lớp mỡ bôi trơn xét về mặt vật lí là',
   ['giảm ma sát và hạn chế mài mòn giữa các viên bi và rãnh bi.', 'tăng ma sát giữa các viên bi để bánh xe quay chậm lại.', 'giảm trọng lượng của bánh xe ô tô.', 'tăng áp lực của trục xe lên ổ bi.'], 'A',
   r`Ổ bi có hai cách giảm ma sát cùng lúc: biến ma sát **trượt** thành ma sát **lăn** (nhỏ hơn hàng chục lần), và dùng mỡ tạo màng ngăn kim loại cọ kim loại. $F_{ms}=\mu N$ với $\mu$ nhỏ thì lực cản nhỏ, ít sinh nhiệt, ít mòn.
 
 Cùng tải $N=4000\dv{N}$: trượt khô $\mu\approx0,5$ cản $2000\dv{N}$, ổ bi có mỡ $\mu\approx0,002$ chỉ cản $8\dv{N}$.`,
   ['', 'Muốn xe chậm lại đã có phanh. Ổ bi phải quay càng trơn càng tốt.', 'Mỡ không làm bánh xe nhẹ đi.', 'Áp lực lên ổ bi do trọng lượng xe quyết định.'],
-  ['ma-sat', { che: 'day', cap: 'thep', mn: .74, mt: .57, m: 30, F: 180, g: 10, dau: true }, 'Bật và tắt "Bôi dầu mỡ" khi thùng đang trượt.']),
+  ['ma-sat', { che: 'day', cap: 'thep', mn: .74, mt: .57, m: 30, F: 180, g: 10, dau: true }, 'Bật rồi tắt công tắc, so độ dài mũi tên ma sát.']),
 tn('roi', r`Trong thí nghiệm thả rơi tự do một viên bi chì trong ống chân không, đồ thị vận tốc – thời gian $(v-t)$ của viên bi được ghi lại như hình dưới. Quãng đường viên bi rơi được trong $0,5\dv{s}$ đầu tiên bằng`,
   ['2,450 m.', '1,225 m.', '4,900 m.', '0,980 m.'], 'B', K.roiDoThi(.5, 4.9, 's'), null, K.roiSim('Diện tích dưới đồ thị $v-t$ và cột quãng đường trong bảng phải bằng nhau.'), K.roiHinh(.5, 4.9, [1.6, 3.2, 4.8, 4.9], [[.5, 4.9]]))
 ],
@@ -93,7 +93,7 @@ Xe đang ở cách kho $24\dv{m}$ về phía dây chuyền.`],
   [r`Trong khoảng thời gian từ giây thứ 30 đến giây thứ 50, xe quay ngược chiều dương với tốc độ $1,2\dv{m/s}$.`, true, r`$$v=\dfrac{24-48}{50-30}=\dfrac{-24}{20}=-1,2\dv{m/s}$$(3)`],
   [r`Theo Hình 2, gia tốc của xe trong giai đoạn từ $t=6\dv{s}$ đến $t=10\dv{s}$ là $-1,0\dv{m/s²}$.`, true, r`$$a=\dfrac{0-4}{10-6}=-1,0\dv{m/s²}$$(4)
 Dấu trừ: xe chậm dần đều.`]
-], ['do-thi', { che: 'dt', pts: [[0, 0], [20, 48], [30, 48], [50, 24]], truc: ['t (s)', 'd (m)'], kia: { pts: [[0, 4], [6, 4], [10, 0]], truc: ['t (s)', 'v (m/s)'] } }, 'Xem quãng đường và độ dịch chuyển tách nhau ra từ giây thứ 30.'],
+], ['do-thi', { che: 'dt', pts: [[0, 0], [20, 48], [30, 48], [50, 24]], truc: ['t (s)', 'd (m)'], kia: { pts: [[0, 4], [6, 4], [10, 0]], truc: ['t (s)', 'v (m/s)'] } }, 'Cho xe chạy và xem quãng đường với độ dịch chuyển bắt đầu tách nhau ra từ lúc nào.'],
 { hinh: [K.dt([[0, 0], [20, 48], [30, 48], [50, 24]], [0, 10, 20, 30, 40, 50], [12, 24, 36, 48], 'Hình 1. Đồ thị $(d-t)$'), K.vt([[0, 4], [6, 4], [10, 0]], [0, 2, 4, 6, 8, 10], [1, 2, 3, 4], 'Hình 2. Đồ thị $(v-t)$', { m: 'q-f' })] })
 ],
 tln: [

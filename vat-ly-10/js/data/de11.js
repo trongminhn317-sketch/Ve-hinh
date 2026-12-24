@@ -21,7 +21,7 @@ Sai số của từng phép đo trực tiếp đều truyền sang kết quả c
     ['Viết kết quả', r`$\tb v=\dfrac{0,500}{0,80}=0,625\dv{m/s}$, $\Delta v=0,625\cdot2,7\%\approx0,017\dv{m/s}$, vậy $v=0,625\pm0,017\dv{m/s}$. Phần lớn sai số đến từ phép đo thời gian, nên muốn tốt hơn thì phải cải thiện đồng hồ trước.`]],
     dap: 'Sai số gián tiếp là tổng hợp sai số của các phép đo trực tiếp', goi: ['$v=\\dfrac st$. Nếu $t$ đo sai thì $v$ có sai theo không?'] },
   ['', 'Phép đo gián tiếp vẫn cần thước và đồng hồ để đo $s$ và $t$.', 'Ngược lại: đo $t$ sai $2,5\\%$ thì $v$ cũng sai ít nhất $2,5\\%$.', 'Ta muốn sai số tỉ đối nhỏ, vì nó càng nhỏ phép đo càng chính xác.'],
-  ['sai-so', { dung: 'tay', A: [.8, .82, .78], s: .5 }, 'Đổi từ bấm tay sang cổng quang: sai số của $t$ giảm kéo sai số của $v$ giảm theo.']),
+  ['sai-so', { dung: 'tay', A: [.8, .82, .78], s: .5 }, 'Đổi từ bấm tay sang cổng quang rồi xem sai số của $t$ và của $v$ đổi thế nào.']),
 tn('luc-can', 'Tại sao các vận động viên đua xe đạp đường trường thường cúi thấp người sát khung xe và đội mũ bảo hiểm có phần đuôi thuôn dài?',
   ['Để tăng trọng lượng đè lên bánh xe.', 'Để giảm diện tích cản gió, giảm lực cản không khí giúp đạt tốc độ cao hơn.', 'Để dễ quan sát mặt đường phía sau.', 'Để tăng lực ma sát với không khí.'], 'B',
   r`Khi đạp trên $40\dv{km/h}$, khoảng $90\%$ sức của vận động viên dùng để thắng lực cản không khí: $$F_c=\tfrac12C\rho Sv^2$$(1)
@@ -53,7 +53,7 @@ tn('ma-sat', 'Khi phanh xe đạp gấp trên đường cát mịn, bánh xe sau
 
 Trên cát $\mu_t\approx0,3$, nhỏ hơn $\mu_n\approx0,4$. Vì vậy khoá bánh lại dừng **xa hơn** so với phanh vừa đủ. Xe chạy $5\dv{m/s}$, $g=10\dv{m/s²}$: trượt cần $\dfrac{5^2}{2\cdot3}\approx4,2\dv{m}$, còn lăn với ma sát nghỉ tối đa cần $\dfrac{5^2}{2\cdot4}\approx3,1\dv{m}$.`,
   ['Ma sát nghỉ chỉ có khi bề mặt không trượt lên nhau. Vệt dài chứng tỏ lốp đã trượt.', '', 'Lực đẩy Archimedes của không khí rất nhỏ và hướng thẳng đứng lên.', 'Dây phanh có căng thật, nhưng lực đó ở trong xe. Lực làm cả xe chậm lại phải do mặt đường gây ra.'],
-  ['abs', { v: 20, duong: 'cat', lai: 0, D: 10 }, 'Xe khoá bánh để lại vệt trên cát và dừng xa hơn xe còn lăn bánh.']),
+  ['abs', { v: 20, duong: 'cat', lai: 0, D: 10 }, 'So vệt bánh trên cát và quãng đường dừng của hai xe.']),
 tn('luc-can', 'Một quả bóng rổ và một quả bóng bàn được thả rơi từ cùng độ cao 1,5 m trong phòng kín. Kết quả thực tế cho thấy quả bóng rổ chạm đất trước một chút, nguyên nhân là do',
   ['bóng bàn nhẹ nên ảnh hưởng của lực cản không khí đáng kể hơn so với bóng rổ.', 'gia tốc trọng trường của bóng rổ lớn hơn.', 'bóng bàn không chịu trọng lực.', 'bóng rổ có thể tích nhỏ hơn.'], 'A',
   { biet: [r`bóng rổ $m_1=0,6\dv{kg}$, bán kính $12\dv{cm}$`, r`bóng bàn $m_2=2,7\dv{g}$, bán kính $2\dv{cm}$`, r`$h=1,5\dv{m}$`], tim: 'vì sao bóng rổ chạm đất trước', buoc: [
@@ -81,7 +81,7 @@ tn('moment', 'Khi sử dụng kẹp gắp thức ăn hoặc nhíp gắp linh ki�
 nhu('dc-tn-36', { q: 'Một chiếc tàu chở hàng đi từ vùng nước ngọt (khối lượng riêng nhỏ hơn) ra vùng nước biển mặn (khối lượng riêng lớn hơn). Mớn nước (phần thân tàu chìm trong nước) của tàu sẽ thay đổi thế nào?',
   pa: ['Chìm sâu hơn.', 'Nổi lên cao hơn một chút (phần chìm giảm đi).', 'Chìm hoàn toàn xuống đáy.', 'Không thể di chuyển được.'],
   vi: ['Mỗi mét khối nước biển đẩy mạnh hơn mỗi mét khối nước ngọt, nên cần ít nước hơn, phần chìm giảm chứ không tăng.', , 'Lực đẩy tối đa trong nước biển còn lớn hơn trong nước ngọt. Tàu đang nổi thì càng dễ nổi.', 'Nước biển chỉ nặng hơn khoảng $2,5\\%$, chân vịt vẫn đẩy tàu đi bình thường.'],
-  sim: ['tau-noi', { che: 'tau', rho: 1025 }, 'Tàu đang ở biển. Kéo khối lượng riêng về 1000 (nước ngọt) và xem mớn nước sâu thêm.'] })
+  sim: ['tau-noi', { che: 'tau', rho: 1025 }, 'Tàu đang ở biển. Kéo khối lượng riêng về 1000 (nước ngọt) và xem mớn nước đổi thế nào.'] })
 ],
 ds: [
 ds('do-thi-vt', 'Một nhóm học sinh khảo sát chuyển động của một xe buýt giữa hai trạm dừng qua đồ thị $v-t$ như hình dưới.', [
@@ -91,7 +91,7 @@ ds('do-thi-vt', 'Một nhóm học sinh khảo sát chuyển động của một
 Gia tốc không đổi và ngược chiều vận tốc nên xe chậm dần đều tới khi dừng.`],
   ['Khoảng cách giữa hai trạm dừng là 360 m.', false, r`Quãng đường là diện tích hình thang dưới đồ thị: $$s=\tfrac12\cdot5\cdot12+20\cdot12+\tfrac12\cdot5\cdot12=30+240+30=300\dv{m}$$(3)
 Con số $360=12\cdot30$ chỉ đúng nếu xe chạy đều $12\dv{m/s}$ suốt $30\dv{s}$.`]
-], ['do-thi', { che: 'vt', pts: [[0, 0], [5, 12], [25, 12], [30, 0]] }, 'Đồ thị của đề đã vẽ sẵn. Cho xe chạy và xem diện tích tô dần thành quãng đường.'],
+], ['do-thi', { che: 'vt', pts: [[0, 0], [5, 12], [25, 12], [30, 0]] }, 'Cho xe chạy và xem diện tích tô dần thành quãng đường.'],
   { hinh: [K.vt([[0, 0], [5, 12], [25, 12], [30, 0]], [5, 25, 30], [12])] }),
 ds('thang-may', 'Khi tìm hiểu về an toàn lao động khi nâng hạ vật nặng bằng cần cẩu và ròng rọc:', [
   ['Khi nâng vật nặng lên cao theo phương thẳng đứng nhanh dần đều, lực căng dây cáp phải lớn hơn trọng lượng của vật.', true, r`Nhanh dần đi lên thì $a>0$ (hướng lên): $$T-P=ma\Rightarrow T=m(g+a)>P$$(1)
@@ -99,7 +99,7 @@ Kiện hàng $500\dv{kg}$, $a=1\dv{m/s²}$, $g=10\dv{m/s²}$: $T=5500\dv{N}$, c�
   ['Không bao giờ được đứng phía dưới khu vực cần cẩu đang di chuyển vật nặng để phòng ngừa rủi ro đứt cáp rơi tự do.', true, r`Cáp đứt thì vật rơi tự do. Từ độ cao $20\dv{m}$ chỉ mất $\sqrt{\dfrac{2\cdot20}{10}}=2\dv{s}$ và chạm đất ở $20\dv{m/s}$: không kịp chạy.`],
   ['Nếu nâng vật nặng từ từ đều đặn, lực căng dây cáp bằng trọng lượng của vật.', true, r`Nâng đều thì $a=0$ nên $T=P=mg$. Đây là cách nâng an toàn nhất cho dây cáp.`],
   ['Tốc độ nâng vật càng lớn thì dây cáp càng khó bị đứt hơn.', false, r`Muốn đạt tốc độ lớn thì lúc khởi động phải có gia tốc lớn, mà theo (1) $T=m(g+a)$ lớn theo. Với $500\dv{kg}$: $a=1$ thì $T=5500\dv{N}$, giật mạnh $a=6$ thì $T=8000\dv{N}$. Đang hạ nhanh mà hãm gấp cũng vậy. Nâng nhanh, giật cục làm cáp **dễ đứt hơn**.`]
-], ['thang-may', { che: 'hang', chieu: 'len', m: 500, V: 3, t1: 3, t2: 5, t3: 3, g: 10 }, 'Rút ngắn thời gian tăng tốc xuống 0,5 s và xem lực căng vọt lên.'])
+], ['thang-may', { che: 'hang', chieu: 'len', m: 500, V: 3, t1: 3, t2: 5, t3: 3, g: 10 }, 'Rút ngắn thời gian tăng tốc xuống 0,5 s và xem lực căng đổi thế nào.'])
 ],
 tln: [
 tln('sai-so', 'Một nhóm học sinh đo khối lượng một quả cân 3 lần bằng cân điện tử được: 100,2 g; 100,0 g; 99,8 g. Giá trị trung bình của quả cân là bao nhiêu gam?', 100, 'g',
@@ -110,7 +110,7 @@ Kết quả (chưa kể sai số dụng cụ): $m=100,0\pm0,1\dv{g}$, sai số t
     thu: r`Lần 1 thừa $0,2$, lần 3 thiếu $0,2$: hai độ lệch bù nhau, trung bình đúng bằng lần 2.`, dap: r`$\tb m=100,0\dv{g}$`, goi: ['Cộng ba lần cân rồi chia cho 3.'], kq: { m: 100 },
     sai: x => `Nếu trung bình là ${so(x, 2)} g thì tổng ba lần cân phải là ${so(3 * x, 2)} g, trong khi 100,2 + 100,0 + 99,8 = 300,0 g.`,
     nham: [[300, 'Mới cộng, chưa chia cho 3.'], [150, 'Chia nhầm cho 2. Có ba lần cân.']] },
-  ['sai-so', { dl: 'can', A: [100.2, 100, 99.8] }, 'Ba lần cân của đề đã nạp sẵn. Cân thêm vài lần xem trung bình còn xê dịch bao nhiêu.'], { sai: .05 }),
+  ['sai-so', { dl: 'can', A: [100.2, 100, 99.8] }, 'Cân thêm vài lần xem trung bình còn xê dịch bao nhiêu.'], { sai: .05 }),
 tln('dung-xe', 'Một người lái xe chạy đều với tốc độ 72 km/h (20 m/s). Nếu thời gian phản ứng là 0,4 s thì trong lúc phản ứng xe đã đi được bao nhiêu mét?', 8, 'm',
   { biet: [r`$v=72\dv{km/h}=20\dv{m/s}$`, r`$t=0,4\dv{s}$`], tim: 'quãng đường trong lúc phản ứng', buoc: [
     ['Xác định loại chuyển động', 'Chân chưa đạp phanh nên xe vẫn chạy thẳng đều với tốc độ cũ.'],
@@ -118,7 +118,7 @@ tln('dung-xe', 'Một người lái xe chạy đều với tốc độ 72 km/h (
     thu: r`$8\dv{m}$ trong $0,4\dv{s}$ là $20\dv{m/s}=72\dv{km/h}$.`, dap: r`$s=8\dv{m}$`, goi: ['Chưa đạp phanh thì xe chuyển động thế nào?'], kq: { s: 8 },
     sai: x => `Đi ${so(x, 2)} m trong 0,4 s là chạy ${so(x / .4, 2)} m/s, khác 20 m/s.`,
     nham: [[28.8, 'Nhân thẳng 72 với 0,4. Phải dùng tốc độ theo m/s.'], [50, 'Lấy 20 chia 0,4. Quãng đường là tốc độ **nhân** thời gian.']] },
-  ['phanh', { v: 72, t: .4, a: 5, D: 60 }, 'Thanh màu cam dưới mặt đường là quãng xe chạy trong lúc phản ứng.']),
+  ['phanh', { v: 72, t: .4, a: 5, D: 60 }, 'Tăng thời gian phản ứng rồi xem đoạn đầu của thanh dài thêm bao nhiêu.']),
 tln('ma-sat', r`Một vật khối lượng 10 kg được kéo trượt đều trên sàn nằm ngang bằng lực kéo ngang 30 N ($g=10\dv{m/s²}$). Hệ số ma sát trượt giữa vật và sàn là bao nhiêu?`, .3, '',
   { biet: [r`$m=10\dv{kg}$`, r`$F=30\dv{N}$, kéo ngang`, 'trượt đều', r`$g=10\dv{m/s²}$`], tim: r`$\mu$`, buoc: [
     ['Tính lực ma sát trượt', r`Trượt đều nên $a=0$, hai lực ngang cân bằng: $$F_{ms}=F=30\dv{N}$$(1)`],
@@ -128,7 +128,7 @@ Hệ số ma sát là tỉ số hai lực nên không có đơn vị.`]],
     thu: r`$\mu N=0,3\cdot100=30\dv{N}$, đúng bằng lực kéo nên vật trượt đều.`, dap: r`$\mu=0,3$`, goi: ['Trượt đều thì lực kéo và lực ma sát liên hệ thế nào?', r`$\mu=\dfrac{F_{ms}}{N}$. Trên sàn ngang $N$ bằng bao nhiêu?`], kq: { mu: .3 },
     sai: x => `Với μ = ${so(x, 3)} thì lực ma sát là ${so(100 * x, 1)} N, khác lực kéo 30 N nên vật không thể trượt đều.`,
     nham: [[3, 'Chia 30 cho khối lượng 10. Phải chia cho phản lực $N=mg=100\\dv{N}$.'], [3.33, 'Lật ngược tỉ số: phải là lực ma sát chia cho phản lực.']] },
-  ['ma-sat', { che: 'day', m: 10, mn: .35, mt: .3, F: 30, g: 10 }, 'Đẩy trên 35 N cho vật trượt, rồi hạ xuống đúng 30 N: vật trượt đều.']),
+  ['ma-sat', { che: 'day', m: 10, mn: .25, mt: .2, F: 30, g: 10 }, 'Kéo hệ số ma sát trượt lên dần, nhìn gia tốc trên hình tới khi thùng trượt đều.']),
 tln('moment', 'Một người dùng xà beng đặt điểm tựa cách tảng đá 0,3 m. Để nâng tảng đá bằng lực 600 N khi tay ấn ở đầu kia với lực 150 N, khoảng cách từ điểm tựa đến tay người phải bằng bao nhiêu mét?', 1.2, 'm',
   { biet: [r`$F_2=600\dv{N}$, $d_2=0,3\dv{m}$ (phía tảng đá)`, r`$F_1=150\dv{N}$ (phía tay)`], tim: r`cánh tay đòn $d_1$ của lực tay`, buoc: [
     ['Viết quy tắc moment với trục quay ở điểm tựa', r`$$F_1d_1=F_2d_2$$(1)`],
@@ -137,7 +137,7 @@ tln('moment', 'Một người dùng xà beng đặt điểm tựa cách tảng �
     thu: r`$150\cdot1,2=180\dv{N·m}$ và $600\cdot0,3=180\dv{N·m}$: bằng nhau.`, dap: r`$d_1=1,2\dv{m}$`, goi: ['Điểm tựa là trục quay. Hai moment phải bằng nhau.', 'Lực tay nhỏ hơn lực nâng 4 lần. Vậy khoảng cách phải thế nào?'], kq: { d: 1.2 },
     sai: x => `Tay cách điểm tựa ${so(x, 3)} m tạo moment ${so(150 * x, 1)} N·m, trong khi cần 600·0,3 = 180 N·m.`,
     nham: [[.075, 'Lật ngược tỉ số. Lực nhỏ hơn thì cánh tay đòn phải dài hơn.'], [1.5, 'Đó là chiều dài cả xà beng. Đề hỏi từ điểm tựa đến tay.'], [180, 'Đó là moment (N·m), còn phải chia cho lực tay.']] },
-  ['don-bay', { che: 'xabeng', F: 150, L: 1.5, d1: .3, P: 590 }, 'Thu ngắn xà beng lại và xem lúc nào tảng đá không nhấc lên được nữa.'])
+  ['don-bay', { che: 'xabeng', F: 150, L: 2, d1: .3, P: 590 }, 'Thu ngắn xà beng lại và xem lúc nào tảng đá không nhấc lên được nữa.'])
 ],
 tl: [
 tl('newton2', r`Khi làm thí nghiệm kiểm chứng định luật II Newton ($a=F/m$), một học sinh kéo xe lăn trên mặt bàn nhưng quên không bù ma sát (mặt bàn có ma sát đáng kể), dẫn đến đồ thị $a$ theo $F$ không đi qua gốc tọa độ $O$. Hãy giải thích nguyên nhân và đề xuất cách khắc phục đơn giản trong phòng thí nghiệm.`,
@@ -156,7 +156,7 @@ Cách chỉnh: chưa treo quả nặng, đẩy nhẹ xe rồi thả tay. Kê cao
     thu: r`Kê nghiêng xong đo lại: $F=1,0\dv{N}$ cho $a=2,0\dv{m/s²}$, $F=0$ cho $a=0$. Đường thẳng qua $O$.`,
     dap: 'Do ma sát nên hợp lực là $F-F_{ms}$; khắc phục bằng cách kê nghiêng máng để bù ma sát hoặc dùng đệm không khí', goi: ['Định luật II Newton dùng lực nào: riêng lực kéo hay hợp lực?', 'Có lực nào có thể đem ra triệt tiêu lực ma sát không?'] },
   [[.25, r`Nêu xe còn chịu lực ma sát, hợp lực là $F-F_{ms}$`], [.25, r`Viết $a=\dfrac{F-F_{ms}}{m}$, chỉ ra đồ thị cắt trục $F$ tại $F_{ms}$ nên không qua $O$`], [.25, r`Đề xuất kê nghiêng mặt bàn sao cho $P\sin\alpha$ cân bằng ma sát, hoặc dùng đệm không khí, giảm ma sát`], [.25, 'Nêu cách kiểm tra: không kéo mà xe chạy đều sau khi đẩy nhẹ thì đã bù đủ']],
-  ['newton2', { che: 'bu', F: 1, m: .5, mu: .06, be: 0 }, 'Đo vài điểm khi máng nằm ngang, rồi kê nghiêng 3,5° và đo lại: đường đồ thị dời về gốc.']),
+  ['newton2', { che: 'bu', F: 1, m: .5, mu: .06, be: 0 }, 'Đo tự động 6 lực, rồi đổi từng thanh kéo xem thứ nào đưa đường đỏ về gốc $O$.']),
 tl('cong-van-toc', r`Khi trời mưa bão, gió thổi ngang rất mạnh với tốc độ 10 m/s làm các hạt mưa rơi xiên góc thay vì rơi thẳng đứng. Nếu hạt mưa rơi thẳng đứng với tốc độ 10 m/s (khi không có gió), hãy tính độ lớn vận tốc của hạt mưa khi có gió và góc hợp bởi hướng rơi của hạt mưa với phương thẳng đứng. Từ đó giải thích vì sao khi đi xe máy trong mưa gió người ta phải che chắn kĩ hơn.`,
   { biet: [r`$v_{12}=10\dv{m/s}$: mưa so với không khí, thẳng đứng xuống`, r`$v_{23}=10\dv{m/s}$: gió so với đất, nằm ngang`], tim: 'vận tốc hạt mưa so với đất, góc với phương thẳng đứng, giải thích', buoc: [
     ['Viết công thức cộng vận tốc', r`$$\vec v_{13}=\vec v_{12}+\vec v_{23}$$(1)
@@ -183,7 +183,7 @@ tl('moment', r`Một người thợ muốn nâng một thùng phi nặng 120 kg 
     thu: r`Công của tay $300\cdot1,6=480\dv{J}$, công nâng thùng $1200\cdot0,4=480\dv{J}$: bằng nhau.`, dap: r`$F_{min}=300\dv{N}$; máy cơ đơn giản giúp lợi về lực, đỡ sức và an toàn hơn, không lợi về công`,
     goi: ['Trọng lượng thùng phi bằng bao nhiêu niutơn?', 'Cánh tay đòn phía tay dài gấp 4 thì lực tay bằng mấy phần trọng lượng?'] },
   [[.25, r`Tính đúng $P=1200\dv{N}$`], [.25, r`Viết đúng quy tắc moment $F_1d_1=Pd_2$`], [.25, r`Tính đúng $F_1=300\dv{N}$`], [.25, 'Nêu ý nghĩa: lợi về lực, đỡ sức, an toàn (không lợi về công)']],
-  ['don-bay', { che: 'xabeng', vat_: 'phi', F: 300, L: 1.5, d1: .3, P: 1200 }, 'Lực 300 N vừa đủ. Bớt 10 N là thùng không nhấc lên nữa.'])
+  ['don-bay', { che: 'xabeng', vat_: 'phi', F: 200, L: 1.5, d1: .3, P: 1200 }, 'Tăng dần lực tay tới khi thùng vừa nhấc lên, rồi so với số bạn tính.'])
 ]
 });
 })();

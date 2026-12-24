@@ -130,7 +130,7 @@ VL.sim('nem', {
     const s = S.sau(), trung = S.loi?.[1] === 'dat', dn = { do_: noi === 'dong' ? 'hs' : 'ph', nu: true };
     k.nguoi(X0 - Math.max(27, 1.2 * k.s), Y0, 1.7 * k.s, S.xong && trung ? { ...dn, goc: [-4, [-150 + 14 * Math.sin(k.tg * 9), -170], [150 - 14 * Math.sin(k.tg * 9), 172], [-14, -8], [14, 8]], mat: 'vui' } : S.chay && S.t < .5 ? { ...dn, dang: 'om', mat: 'nham' } : { ...dn, dang: 'dung', mat: S.xong ? 'vui' : undefined });
     S.vet.forEach((v, i) => { const cu = S.xong && i === S.vet.length - 1; if (!cu) k.n(v.d, { c: 'nhat', w: 1.5, mo: .55 }); if (p.che !== 'dich') { k.coNho(k.X(v.L), D0, 24, cu ? 'q-f' : 'v-kl', { moc: cu ? s * 5 : 1 }); if (!cu || s > .3) k.chu(so(v.a, 0) + '°', k.X(v.L) + 5, D0 - 32, { co: 13 }); } });
-    if (p.che === 'dich') { const X = k.X(S.dich); k.bia(X, D0 + 2, { r: Math.max(20, .75 * k.s), nhip: !S.chay && !S.xong }); k.chu(`${S.dich} m`, X, D0 - 58, { dam: 700 }); }
+    if (p.che === 'dich') { const X = k.X(S.dich); k.bia(X, D0 + 2, { r: Math.max(20, .75 * k.s), nhip: !S.chay && !S.xong }); k.chu(k.mini ? `${S.dich} m` : `đích ${S.dich} m`, kep(X, 44, k.w - 44), D0 + 37, { dam: 700 }); } /* ghi dưới bia, khỏi đè số ở đầu súng */
     const giat = S.t > 0 && S.t < .45 ? Math.exp(-S.t * 9) * Math.cos(S.t * 9) : 0, chi = S.t === 0 || S.xong, r = Math.max(7, VAT[p.vat][2] / 2 * k.s);
     if (S.quat) {
       for (const o of S.quat) k.n(o.d, { c: o.c, w: 2.4 }); k.phao(X0, Y0, 45, { giat }); k.neo('nong', X0 + 30, Y0 - 30);

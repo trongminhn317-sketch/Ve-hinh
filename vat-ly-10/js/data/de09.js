@@ -12,7 +12,7 @@ Sai lệch **cùng một chiều, cùng một lượng**, lặp lại ở mọi 
 
 Cách khử: bấm nút trừ bì (TARE) cho cân về $0,00\dv{g}$, hoặc lấy số đọc trừ $0,50\dv{g}$. Ví dụ cân hiện $25,30\dv{g}$ thì khối lượng thật là $24,80\dv{g}$.`,
   ['Sai số ngẫu nhiên lúc thừa lúc thiếu, không theo quy luật. Ở đây lần nào cũng thừa đúng $0,50\\dv{g}$.', '', 'Gió làm số chỉ nhảy lên xuống. Con số $0,50\\dv{g}$ có sẵn từ trước khi cân.', 'Xác định được ngay: đúng bằng $0,50\\dv{g}$ cân đang hiện khi chưa đặt vật.'],
-  ['thuoc', { che: 'can', m: 150, lech: 20 }, 'Cân 5 lần khi kim đang lệch 20 g: năm số đọc cùng thừa. Rồi chỉnh kim về 0.']),
+  ['thuoc', { che: 'can', m: 150, lech: 20 }, 'Cân 5 lần khi kim đang lệch 20 g, xem các số đọc lệch về phía nào. Rồi chỉnh kim về 0 và cân lại.']),
 tn('newton1', 'Khi thiết kế đường sắt cao tốc hoặc đường cao tốc, các khúc cua thường được làm với bán kính lớn và mặt đường hơi nghiêng vào phía tâm cua nhằm',
   ['giúp hành khách nhìn cảnh đẹp hơn.', 'giảm tác hại của quán tính làm xe bị văng ra ngoài khi vào cua ở tốc độ cao.', 'tăng lực cản không khí.', 'giảm chiều dài quãng đường.'], 'B',
   r`Theo **quán tính**, xe luôn có xu hướng đi thẳng. Muốn xe vòng theo khúc cua thì phải có lực kéo nó **về phía tâm cua**. Thiếu lực này xe sẽ trượt ra ngoài.
@@ -28,7 +28,7 @@ tn('newton1', 'Khi một vận động viên chạy nước rút 100 m chạm v�
 Lực hãm là ma sát của giày với đường chạy. Người $70\dv{kg}$ chạy $10\dv{m/s}$, hãm vừa sức với $|a|=2,5\dv{m/s²}$ (lực hãm $F=m|a|=175\dv{N}$) cần $$s=\dfrac{10^2}{2\cdot2,5}=20\dv{m}$$(2)
 Muốn dừng ngay trong $0,5\dv{m}$ thì $|a|=100\dv{m/s²}$, lực $7000\dv{N}$, gấp 10 lần trọng lượng: chân không chịu nổi và giày cũng trượt.`,
   ['Đường chạy sau vạch đích vẫn như trước đó, ma sát vẫn có. Chính nhờ ma sát người mới chậm lại được.', '', 'Trọng lực thẳng đứng hướng xuống, không kéo người về phía trước.', 'Người chạy nhanh hơn không khí nên không khí **cản** lại từ phía trước.'],
-  ['quan-tinh', { che: 'chay', vc: 10 }, 'Tăng tốc độ chạy và đo đoạn đường cần để dừng: tốc độ gấp đôi thì dài gấp 4.']),
+  ['quan-tinh', { che: 'chay', vc: 10 }, 'Tăng tốc độ chạy lên gấp đôi rồi so đoạn đường cần để dừng.']),
 nhu('dc-tn-11', { q: 'Ngồi trên tàu hỏa đang đỗ ở sân ga, nhìn qua cửa sổ thấy đoàn tàu bên cạnh bắt đầu chuyển bánh, ta đôi khi có cảm giác tàu mình đang chạy ngược lại. Hiện tượng này liên quan đến tính chất nào?',
   pa: ['Tính tương đối của chuyển động và việc chọn vật làm mốc.', 'Sự thay đổi của gia tốc trọng trường.', 'Quán tính của tàu hỏa.', 'Lực ma sát giữa đường ray và bánh tàu.'], dap: 0,
   vi: ['', 'Gia tốc trọng trường ở sân ga không đổi, và không liên quan đến việc nhìn thấy vật nào chuyển động.', 'Tàu mình vẫn đỗ, vận tốc không đổi nên không có biểu hiện gì của quán tính. Nếu tàu mình chạy thật thì người phải bị ngả ra sau.', 'Ma sát giúp bánh tàu lăn, không tạo ra cảm giác nhầm của mắt.'] }),
@@ -72,7 +72,7 @@ Vận động viên $60\dv{kg}$ rơi từ xà cao $1,8\dv{m}$: $v=\sqrt{2gh}=\sq
 - Xi măng, $\Delta t\approx0,01\dv{s}$: $F=\dfrac{60\cdot6}{0,01}=36\,000\dv{N}$.
 - Đệm mút, $\Delta t\approx0,2\dv{s}$: $F=\dfrac{60\cdot6}{0,2}=1800\dv{N}$, nhỏ hơn 20 lần.`,
   ['Lúc bắt đầu rơi người chưa chạm đệm, đệm không tác dụng gì được.', '', 'Khối lượng là lượng chất của cơ thể, nằm lên đệm không nhẹ đi.', 'Trọng lực luôn có. Đệm chỉ kéo dài lúc dừng lại.'],
-  ['tiep-dat', { che: 'dem', h: 1.8, m: 60, d1: 3, d2: 50 }, 'Kéo độ lún của đệm và xem đỉnh lực thấp xuống.']),
+  ['tiep-dat', { che: 'dem', h: 1.8, m: 60, d1: 3, d2: 50 }, 'Kéo độ lún của đệm và xem đỉnh lực đổi thế nào.']),
 tn('luc-can', 'Khi thiết kế dù nhảy cho phi công hoặc người nhảy dù, tại sao người ta làm tán dù rất rộng?',
   ['Để tăng khối lượng người nhảy.', 'Để tăng lực cản không khí, giúp tốc độ rơi chậm lại đến mức an toàn khi tiếp đất.', 'Để giảm lực đẩy Archimedes.', 'Để tăng gia tốc rơi tự do.'], 'B',
   { biet: [r`người và dù $m=80\dv{kg}$, $g=10\dv{m/s²}$`, r`dù rộng $S=30\dv{m²}$, $C=1,4$, không khí $\rho=1,2\dv{kg/m³}$ (số liệu ví dụ)`], tim: 'vai trò của diện tích dù', buoc: [
@@ -107,7 +107,7 @@ ds('acsimet', 'Một tàu ngầm đang lặn dưới biển nhờ hệ thống k
   ['Khi tàu chìm hoàn toàn ở các độ sâu khác nhau (coi khối lượng riêng nước biển không đổi), lực đẩy Archimedes tác dụng lên tàu không đổi.', true, r`$$F_A=\rho gV$$(1)
 Công thức không có độ sâu. Cái tăng theo độ sâu là **áp suất**; lực đẩy là phần chênh lệch áp lực giữa đáy và nóc tàu nên không đổi.`],
   ['Tàu ngầm lặn xuống được là do lực đẩy Archimedes biến mất hoàn toàn dưới nước sâu.', false, r`Lực đẩy vẫn còn nguyên theo (1). Tàu $2000\dv{m³}$ ở độ sâu nào cũng được đẩy lên $1025\cdot10\cdot2000=20\,500\,000\dv{N}$. Tàu lặn được vì bơm nước cho $P$ lớn hơn con số đó.`]
-], ['tau-ngam', {}, 'Bơm nước cho tàu lặn sâu dần: mũi tên lực đẩy vẫn dài như cũ, chỉ trọng lượng thay đổi.'])
+], ['tau-ngam', {}, 'Bơm nước cho tàu lặn sâu dần và so độ dài hai mũi tên lực ở từng độ sâu.'])
 ],
 tln: [
 tln('sai-so', r`Một nhiệt kế thủy ngân có độ chia nhỏ nhất là $1^\circ\text{C}$. Nếu lấy sai số dụng cụ bằng một nửa độ chia nhỏ nhất thì sai số dụng cụ của nhiệt kế là bao nhiêu °C?`, .5, '°C',
@@ -117,7 +117,7 @@ tln('sai-so', r`Một nhiệt kế thủy ngân có độ chia nhỏ nhất là 
     thu: r`Hai lần $0,5^\circ\text{C}$ bằng đúng một khoảng chia.`, dap: r`$\Delta t_{dc}=0,5^\circ\text{C}$`, goi: ['Khoảng cách giữa hai vạch liền nhau ứng với bao nhiêu độ? Lấy một nửa.'], kq: { D: .5 },
     sai: x => `Sai số ${so(x, 3)} °C thì hai lần sai số là ${so(2 * x, 3)} °C, không bằng khoảng cách hai vạch 1 °C.`,
     nham: [[1, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [2, 'Nhân đôi thay vì chia đôi.']] },
-  ['thuoc', { che: 'nhiet', nd: 36.7, lm: 0 }, 'Mực thuỷ ngân nằm giữa hai vạch thì đọc vạch gần nhất. Đun nước rồi đọc lại, thử đặt mắt lệch lên, lệch xuống.']),
+  ['thuoc', { che: 'nhiet', nd: 36.7, lm: 0 }, 'Đun nước rồi đọc lại, thử đặt mắt lệch lên, lệch xuống.']),
 tln('bien-doi-deu', 'Một xe tải đang chạy với tốc độ 12 m/s trên đường thẳng thì tăng tốc đều với gia tốc 1,5 m/s². Sau 4 s, tốc độ của xe là bao nhiêu m/s?', 18, 'm/s',
   { biet: [r`$v_0=12\dv{m/s}$`, r`$a=1,5\dv{m/s²}$`, r`$t=4\dv{s}$`], tim: r`$v$ sau $4\dv{s}$`, buoc: [
     ['Viết công thức vận tốc', r`Chuyển động nhanh dần đều: $$v=v_0+at$$(1)
@@ -126,7 +126,7 @@ $a=1,5\dv{m/s²}$ nghĩa là mỗi giây tốc độ tăng thêm $1,5\dv{m/s}$.`
     thu: r`Đếm từng giây: $12\to13,5\to15\to16,5\to18\dv{m/s}$. Đổi ra: từ $43,2$ lên $64,8\dv{km/h}$, hợp lí với xe tải.`, dap: r`$v=18\dv{m/s}$`, goi: ['Mỗi giây tốc độ tăng thêm bao nhiêu?', 'Xe không bắt đầu từ 0. Nhớ cộng tốc độ ban đầu.'], kq: { v: 18 },
     sai: x => `Từ 12 lên ${so(x, 2)} m/s trong 4 s thì gia tốc là ${so((x - 12) / 4, 2)} m/s², khác 1,5 m/s².`,
     nham: [[6, 'Đó mới là phần tốc độ tăng thêm. Còn phải cộng tốc độ ban đầu 12 m/s.'], [60, 'Đó là quãng đường đi được trong 4 s ($s=v_0t+\\tfrac12at^2=60\\dv{m}$).'], [54, 'Cộng 12 với 1,5 trước rồi mới nhân 4. Phải nhân trước: $1,5\\cdot4=6$.']] },
-  ['do-thi', { che: 'vt', pts: [[0, 12], [4, 18]] }, 'Đường thẳng bắt đầu từ 12 m/s, dốc lên 1,5 m/s mỗi giây. Kéo điểm cuối để đổi gia tốc.']),
+  ['do-thi', { che: 'vt', pts: [[0, 12], [4, 18]] }, 'Kéo điểm cuối của đường để đổi gia tốc, xem tốc độ cuối đổi thế nào.']),
 tln('roi', r`Một hòn đá rơi tự do từ miệng một giếng sâu mất 2 s thì nghe tiếng chạm đáy (bỏ qua thời gian truyền âm, $g=10\dv{m/s²}$). Độ sâu của giếng là bao nhiêu mét?`, 20, 'm',
   { biet: [r`$v_0=0$`, r`$t=2\dv{s}$`, r`$g=10\dv{m/s²}$`], tim: r`độ sâu $h$`, buoc: [
     ['Viết công thức quãng đường rơi tự do', r`$$h=\tfrac12gt^2$$(1)`],

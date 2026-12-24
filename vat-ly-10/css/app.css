@@ -254,7 +254,15 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .mp-khung{border:1.5px solid var(--ke2);border-radius:14px;padding:14px;background:var(--nen);display:grid;gap:12px}
 .mp-khung>header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}
 .mp-khung>header h3{font-size:17px}
+@media (max-width:560px){.mp-khung{border-width:1.5px 0 0;border-radius:0;padding:14px 0 0}.mp-khung>header .hang{margin-inline-start:-11.5px}} /* điện thoại: hình rộng bằng cột chữ */
 .mp-khung>p{font-size:15px;color:var(--nhat);max-width:78ch}
+.mp-khung .lq{display:grid;gap:6px;background:var(--giay);border:1px solid var(--ke);border-radius:10px;padding:11px 14px}
+.mp-khung .lq h4{font-size:15px;color:var(--tim);margin:0}
+.mp-khung .lq p{font-size:15.5px;line-height:1.55;max-width:78ch;margin:0}
+.mp-cung{display:flex;gap:8px;align-items:flex-start;justify-content:flex-end}
+.mp-cung .hang{flex:1;min-width:0}
+.mp-che{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14.5px;color:var(--nhat);margin:0}
+.mp-phai>.nut{justify-self:start}
 
 /* ---------- câu hỏi ---------- */
 .cau{padding-block:26px;border-top:1px solid var(--vien);scroll-margin-top:72px}

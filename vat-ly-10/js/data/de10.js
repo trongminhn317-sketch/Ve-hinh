@@ -25,7 +25,7 @@ nhu('dc-tn-8', { q: 'Trong báo cáo thực hành, khi vẽ đồ thị biểu d
 nhu('dc-tn-28', { q: 'Khi chở hàng hóa cồng kềnh trên xe ba gác hoặc xe tải, tại sao tài xế luôn phải chằng buộc dây thật chắc chắn?',
   pa: ['Để giảm trọng lượng của hàng hóa.', 'Để tránh hàng hóa bị xô lệch, rơi văng ra đường do quán tính khi xe tăng tốc, phanh hoặc vào cua.', 'Để tăng lực cản của không khí.', 'Để làm giảm ma sát giữa bánh xe và mặt đường.'],
   vi: ['Buộc dây không làm hàng nhẹ đi, trọng lượng $P=mg$ vẫn thế.', , 'Dây buộc gần như không đổi lực cản không khí, và tăng lực cản chỉ tốn thêm xăng.', 'Dây buộc hàng với thùng xe, không liên quan chỗ bánh xe chạm đường. Mà ma sát với đường cần lớn chứ không cần nhỏ.'],
-  sim: ['san-xe', { che: 'xe', v: 15, a: -5, mu: .3, m: 50, day: false }, 'Phanh 5 m/s² khi chưa buộc dây: hàng trượt tới trước. Bật “Buộc dây chằng” rồi thử lại.'] }),
+  sim: ['san-xe', { che: 'xe', v: 15, a: -5, mu: .3, m: 50, day: false }, 'Cho xe phanh khi chưa buộc dây, xem hàng đi đâu. Bật “Buộc dây chằng” rồi thử lại.'] }),
 nhu('dc-tn-26', { pa: ['định luật I Newton.', 'định luật III Newton (tương tác giữa chân và thành bể).', 'lực đẩy Archimedes của không khí.', 'quy tắc moment lực.'],
   vi: [, , 'Lực đẩy của không khí lên người chỉ khoảng $0,7\\dv{N}$ và hướng thẳng đứng lên, không đẩy người lao tới được.'] }),
 tn('do-dich-chuyen', 'Một người đi bộ từ cổng trường vào lớp học theo đường gấp khúc dài 120 m, nhưng khoảng cách thẳng từ cổng trường đến lớp học chỉ là 90 m. Đại lượng 90 m biểu thị cho',
@@ -37,7 +37,7 @@ dấu bằng chỉ xảy ra khi đi thẳng một mạch, không đổi chiều.
 
 Giả sử người đó đi mất $100\dv{s}$: tốc độ trung bình $\dfrac{120}{100}=1,2\dv{m/s}$, còn vận tốc trung bình có độ lớn $\dfrac{90}{100}=0,9\dv{m/s}$.`,
   ['Quãng đường là cả đường gấp khúc, dài $120\\dv{m}$.', '', 'Tốc độ có đơn vị m/s. $90\\dv{m}$ là một độ dài.', 'Tốc độ tức thời cũng tính bằng m/s, và phải nói rõ tại thời điểm nào.'],
-  ['do-dich-chuyen', { che: 'cong', s0: 120, d0: 90, dv: 'm', tv: 's', tg: 100 }, 'Đường đi 120 m và đoạn nối thẳng 90 m đã vẽ sẵn. Kéo đường cho ngoằn ngoèo hơn: quãng đường tăng, độ dịch chuyển giữ nguyên.']),
+  ['do-dich-chuyen', { che: 'cong', s0: 120, d0: 90, dv: 'm', tv: 's', tg: 100 }, 'Đường đi 120 m và đoạn nối thẳng 90 m đã vẽ sẵn. Kéo đường cho ngoằn ngoèo hơn rồi xem số nào tăng, số nào giữ nguyên.']),
 nhu('dc-tn-13', { pa: ['Xe 1 chuyển động nhanh dần, xe 2 chuyển động chậm dần.', 'Cả hai xe đều đang chuyển động ngược chiều nhau.', 'Xe 1 đang đứng yên, xe 2 đang chạy lùi.', 'Cả hai xe đều có gia tốc bằng 0.'],
   vi: ['', 'Cả hai có $v>0$ nên cùng chạy theo chiều dương. Đường đi lên hay đi xuống cho biết nhanh dần hay chậm dần, không cho biết chiều chạy.', 'Đứng yên thì $v=0$, đường nằm trùng trục $Ot$. Chạy lùi thì $v<0$, đường nằm dưới trục.', 'Gia tốc bằng 0 thì đường nằm ngang. Ở đây một đường lên, một đường xuống.'] }),
 nhu('dc-tn-32', { pa: ['Để làm đẹp cảnh quan núi non.', 'Để giúp xe mất phanh tiêu hao động năng nhờ lực ma sát lớn của sỏi đá và trọng lực, dừng lại an toàn.', 'Để xe tăng tốc nhanh hơn khi xuống dốc.', 'Để giảm lực cản không khí.'],
@@ -51,7 +51,7 @@ tn('acsimet', 'Khi dùng búa đóng một chiếc đinh vào gỗ, nếu ta đ�
     ['So với sức chịu của gỗ', r`Gỗ chịu được khoảng $50\dv{N/mm²}$. $p_1$ vượt xa mức đó nên đinh nhọn xuyên vào; $p_2$ chưa tới nên đinh tù chỉ làm lõm mặt gỗ.`]],
     thu: r`$\dfrac{p_1}{p_2}=\dfrac{S_2}{S_1}=\dfrac{12}{0,2}=60$: diện tích nhỏ đi 60 lần thì áp suất lớn lên 60 lần.`, dap: 'Diện tích nhỏ nên áp suất rất lớn', goi: ['Lực đóng như nhau. Cái gì khác nhau giữa đầu nhọn và đầu tù?'] },
   ['Đinh vẫn là chiếc đinh đó, trọng lượng không đổi dù quay đầu nào xuống.', '', 'Ma sát **cản** đinh đi vào. Nó giữ đinh chặt sau khi đóng xong chứ không giúp đinh lún.', 'Quán tính phụ thuộc khối lượng cả chiếc đinh, không phụ thuộc đầu nhọn hay tù.'],
-  ['dinh', { che: 'dinh', F: 200, S1: .2, S2: 12 }, 'Tăng diện tích đầu nhọn dần lên và xem đinh lún nông đi.']),
+  ['dinh', { che: 'dinh', F: 200, S1: .2, S2: 12 }, 'Tăng diện tích đầu nhọn dần lên và xem đinh lún thế nào.']),
 tn('acsimet', 'Một quả bóng bàn bị bẹp nhẹ (chưa thủng) khi thả vào nước nóng thì phồng trở lại, còn khi thả vào nước lạnh vẫn nổi trên mặt nước. Việc quả bóng bàn nổi trên nước là do',
   ['lực đẩy Archimedes cân bằng với trọng lượng của bóng khi chỉ chìm một phần rất nhỏ.', 'nước lạnh có khối lượng riêng nhỏ hơn không khí.', 'quả bóng không chịu tác dụng của trọng lực.', 'lực cản của nước đẩy bóng lên.'], 'A',
   { biet: [r`bóng bàn $m=2,7\dv{g}$, đường kính $40\dv{mm}$`, r`$\rho=1000\dv{kg/m³}$`], tim: 'phần bóng chìm trong nước', buoc: [
@@ -80,7 +80,7 @@ kéo người đổ thêm. Cây sào giúp theo hai cách:
 - **Chỉnh trọng tâm**: người nghiêng sang trái thì đẩy sào sang phải, trọng tâm chung trở lại ngay trên dây. Sào nặng $12\dv{kg}$ đẩy lệch $0,2\dv{m}$ tạo moment $12\cdot10\cdot0,2=24\dv{N·m}$, bằng người $60\dv{kg}$ lệch $4\dv{cm}$.
 - **Khó bị quay**: khối lượng sào nằm xa trục nên cả hệ rất “lười” quay. Bị lệch cũng đổ chậm, người có thời gian chỉnh lại.`,
   ['Cầm thêm sào thì tổng khối lượng tăng lên.', '', 'Gió là thứ làm mất thăng bằng, không ai muốn tăng nó.', 'Đi trên dây cần chậm và chắc. Cầm sào nặng còn đi chậm hơn.'],
-  ['di-day', { che: 'so', goc: 3, sao: true, m: 12, L: 8 }, 'So hai người cùng lệch 3°: người có sào đổ chậm hơn hẳn. Chuyển sang “Tự giữ thăng bằng” để tự điều khiển.'])
+  ['di-day', { che: 'so', goc: 3, sao: true, m: 12, L: 8 }, 'Cho hai người cùng lệch 3° rồi xem ai đổ chậm hơn. Chuyển sang “Tự giữ thăng bằng” để tự điều khiển.'])
 ],
 ds: [
 ds('sai-so', r`Một nhóm học sinh đo thời gian rơi tự do của một quả cầu thép từ độ cao $h=1,25\dv{m}$ bằng đồng hồ đo thời gian hiện số, thu được các giá trị sau 4 lần đo: 0,50 s; 0,51 s; 0,49 s; 0,50 s.`, [
@@ -89,7 +89,7 @@ ds('sai-so', r`Một nhóm học sinh đo thời gian rơi tự do của một q
   ['Từ giá trị trung bình trên, gia tốc rơi tự do đo được là 9,8 m/s².', false, r`$$\tb g=\dfrac{2h}{\tb t^2}=\dfrac{2\cdot1,25}{0,50^2}=\dfrac{2,5}{0,25}=10\dv{m/s²}$$(2)
 Số liệu này cho $10\dv{m/s²}$. Phải ghi đúng kết quả mình đo được rồi so với $9,8$, không được ghi sẵn số trong sách.`],
   ['Nếu thay quả cầu thép bằng quả cầu đồng có cùng kích thước, thời gian rơi trong cùng điều kiện vẫn xấp xỉ 0,50 s.', true, r`$t=\sqrt{\dfrac{2h}{g}}$ không chứa khối lượng. Quả cầu đồng nặng hơn thép một chút, lực cản không khí với cả hai đều không đáng kể, nên thời gian rơi như nhau.`]
-], ['sai-so', { dung: 'cong', A: [.5, .51, .49, .5], h: 1.25 }, 'Bốn số liệu đã nạp sẵn. Xem trung bình, sai số và $g$ tính ra.']),
+], ['sai-so', { dung: 'cong', A: [.5, .51, .49, .5], h: 1.25 }, 'Đo thêm vài lần, xem trung bình và sai số còn xê dịch bao nhiêu.']),
 ds('dung-xe', 'Khi phân tích tình huống một chiếc ô tô đang chạy trên đường thẳng nằm ngang với tốc độ 54 km/h (15 m/s) gặp đèn đỏ cách 30 m:', [
   ['Nếu tài xế mất 0,6 s phản ứng trước khi đạp phanh thì xe đã chạy thêm 9 m.', true, r`$$s_1=v_0t=15\cdot0,6=9\dv{m}$$(1)`],
   ['Quãng đường còn lại tối đa để xe phanh dừng lại trước vạch đèn đỏ là 21 m.', true, r`$$30-9=21\dv{m}$$(2)`],
@@ -106,7 +106,7 @@ tln('sai-so', 'Một thước đo có độ chia nhỏ nhất là 0,5 cm. Nếu 
     thu: r`Hai lần $0,25\dv{cm}$ bằng đúng một khoảng chia $0,5\dv{cm}$.`, dap: r`$\Delta A_{dc}=0,25\dv{cm}$`, goi: ['Độ chia nhỏ nhất ở đây là 0,5 cm chứ không phải 1 mm. Lấy một nửa.'], kq: { D: .25 },
     sai: x => `Sai số ${so(x, 3)} cm thì hai lần sai số là ${so(2 * x, 3)} cm, không bằng khoảng cách hai vạch 0,5 cm.`,
     nham: [[.5, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [2.5, 'Đó là số đo theo milimét. Đề hỏi theo xentimét.'], [.05, 'Đó là sai số của thước chia tới 1 mm. Thước này chia tới 0,5 cm.']] },
-  ['thuoc', { che: 'mat', cn: 5, L: 6.4, x: 6.4 }, 'Đầu bút nằm đâu trong khoảng tô xanh cũng đọc về vạch ở giữa. Đổi sang thước chia tới 1 mm để so.']),
+  ['thuoc', { che: 'mat', cn: 5, L: 6.4, x: 6.4 }, 'Đầu bút nằm đâu trong khoảng tô màu cũng đọc về vạch ở giữa. Đổi sang thước chia tới 1 mm để so.']),
 nhu('dc-tln-2'),
 tln('acsimet', 'Một vật có trọng lượng 12 N khi treo ngoài không khí. Khi nhúng chìm hoàn toàn vào nước thì lực kế chỉ 8 N. Lực đẩy Archimedes tác dụng lên vật có độ lớn bằng bao nhiêu Newton?', 4, 'N',
   { biet: [r`$P=12\dv{N}$`, r`số chỉ khi nhúng $F=8\dv{N}$`], tim: r`lực đẩy Archimedes $F_A$`, buoc: [
@@ -139,7 +139,7 @@ $d$ là khoảng cách từ bản lề tới giá của lực. Muốn cửa quay
     ['So với khi đẩy gần bản lề', r`Đẩy ở chỗ cách bản lề $0,3\dv{m}$ phải dùng $\dfrac{18}{0,3}=60\dv{N}$, nặng gấp 3 lần. Đẩy ngay tại bản lề ($d=0$) thì lực lớn mấy cửa cũng không quay.`]],
     thu: r`$20\cdot0,9=18\dv{N·m}$, đúng moment cần thiết.`, dap: r`Mép ngoài cho cánh tay đòn lớn nhất nên lực nhỏ nhất; $F_{min}=20\dv{N}$`, goi: ['Cửa quay quanh đâu? Tác dụng làm quay phụ thuộc hai yếu tố nào?', 'Từ $M=Fd$, tìm $F$ khi biết $M$ và $d$.'] },
   [[.25, r`Nêu cửa quay quanh bản lề, tác dụng làm quay là moment $M=Fd$`], [.25, 'Giải thích: đặt tay xa bản lề thì cánh tay đòn lớn, lực cần nhỏ'], [.25, r`Viết đúng $F_{min}=\dfrac{M_{min}}{d}$`], [.25, r`Tính đúng $F_{min}=20\dv{N}$`]],
-  ['don-bay', { che: 'cua', F: 20, d: .9, Mc: 18 }, 'Đẩy ở mép ngoài rồi kéo tay vào gần bản lề: cùng lực đó cửa không mở nữa.'])
+  ['don-bay', { che: 'cua', F: 30, d: .9, Mc: 18 }, 'Kéo tay từ mép ngoài vào gần bản lề, xem tới đâu thì cửa thôi mở. Rồi về mép ngoài và giảm lực đẩy tới mức nhỏ nhất còn mở được.'])
 ]
 });
 })();

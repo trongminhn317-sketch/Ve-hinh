@@ -49,10 +49,10 @@ VL.sim('roi', {
     const p = S.p, g = +p.g, e = k.em(S, [-1, 1, 0, p.h * 1.12]), tren = k.nho ? 46 : 34;
     k.khung(-1, 1, 0, e[3], { deu: false, le: [tren, 10, k.mini ? 34 : 48, 10] });
     const D0 = k.Y(0), Yh = k.Y(p.h), M = k.w / 2, trong = p.h <= 3.600, noi = VL.canhTheoG(g, trong ? 'tn' : 'dong'), by = VL.dep(44 / k.sy), hai = Math.min(66, k.w * .15), cot = p.che === 'chup' ? [0] : [-hai, hai], co = Math.min(150, k.w * .36), dat = noi === 'tn' || noi === 'dong';
-    k.canh(noi, { y: D0, ds: k.w > 620 ? ['so', '', '', 'ke'] : ['so', '', 'ke'], dongho: false, xmt: .8, dieu: false }); k.luoi({ deu: false, by, bx: 2 / 12, soX: false, day: D0 });
-    k.dat(0);
+    k.canh(noi, { y: D0, ds: k.w > 620 ? ['so', '', '', 'ke'] : ['so', '', 'ke'], dongho: false, xmt: .8, dieu: false }); 
+    const Xt = Math.max(k.nho ? 62 : 74, M - co - (trong ? 20 : 34)), cao = D0 - Yh, Hn = 1.650 * k.sy, dung = Hn > 120 && Hn < k.h * .86 && Xt - Math.min(52, Hn * .2) - Hn * .16 < 48; /* người đứng che cột số thì bỏ các số sau lưng */
+    k.luoi({ deu: false, by, bx: 2 / 12, soX: false, day: D0, boY: v => dung && v < 1.8 }); k.dat(0);
     /* giá thả: trong phòng là cột có tay đòn, ngoài trời là tháp; người đứng cạnh cao đúng tỉ lệ */
-    const Xt = Math.max(k.nho ? 62 : 74, M - co - (trong ? 20 : 34)), cao = D0 - Yh, Hn = 1.650 * k.sy;
     if (trong) { k.ph(Xt - 26, D0 - 6, 52, 7, { to: k.sm('#6b6684', '#8a9a96'), bo: 3 }); k.ph(Xt - 4, Yh - 14, 8, cao + 9, { to: k.sm('#a49dbb', '#73857f'), bo: 2 }); for (let i = 1; i * by * k.sy < cao; i++) k.pd(Xt - 4, D0 - i * by * k.sy, Xt + 4, D0 - i * by * k.sy, { w: 1.300 }); k.ph(Xt - 8, Yh - 20, M + cot.at(-1) + 18 - Xt + 8, 8, { to: k.sm('#a49dbb', '#73857f'), bo: 3 }); }
     else { k.thap(Xt - 14, D0, cao + 6, { w: kep(cao * .24, 34, Math.min(96, Xt * .9)) }); k.ph(Xt - 20, Yh - 20, M + cot.at(-1) + 18 - Xt + 20, 6, { to: k.sm('#8a6a4c', '#a98a63'), bo: 2 }); }
     if (Hn > 12 && Hn < k.h * .86 && !(k.nho && p.che === 'chup')) k.nguoi(Hn > 120 ? Xt - Math.min(52, Hn * .2) : Xt + 26, D0 + (Hn > 120 ? 12 : 3), Hn, { do_: dat ? noi === 'tn' ? 'bs' : 'hs' : 'ph', nu: true, goc: S.t && !S.xong ? [2, [70, 120], [20, 40], [-7, -5], [7, 5]] : [0, S.xong ? [-14, -8] : [96, 132], [12, 8], [-7, -5], [7, 5]], mat: S.loi?.[1] === 'dat' ? 'vui' : S.chay ? 'ngac' : undefined, dau: S.chay ? 0 : -6 });

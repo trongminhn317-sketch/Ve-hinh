@@ -11,13 +11,13 @@ tn('newton3', r`Trong một vụ va chạm giữa một xe tải hạng nặng v
   r`Hai lực này là một cặp lực và phản lực nên theo **định luật III Newton** luôn bằng nhau: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Hậu quả khác nhau vì khối lượng khác nhau. Lực va chạm $30\,000\dv{N}$: xe máy và người nặng $200\dv{kg}$ nhận gia tốc $\dfrac{30\,000}{200}=150\dv{m/s²}$ (khoảng $15g$), còn xe tải $15\,000\dv{kg}$ chỉ nhận $\dfrac{30\,000}{15\,000}=2\dv{m/s²}$, tài xế gần như không thấy gì.`,
   ['Xe tải gây hậu quả lớn hơn vì xe máy có khối lượng nhỏ nên gia tốc rất lớn. Lực vẫn bằng nhau.', '', 'Xe máy bị hất văng là do gia tốc lớn, không phải do lực lên xe tải lớn hơn.', 'Xe tải vẫn bị móp đầu xe, chứng tỏ xe máy có tác dụng lực lên nó.'],
-  ['newton3', { che: 'xe' }, 'Hai lực kế chỉ số bằng nhau, còn hai gia tốc chênh nhau hàng chục lần.']),
+  ['newton3', { che: 'xe' }, 'Đọc hai đồng hồ lực lúc va chạm, rồi so hai gia tốc.']),
 tn('newton1', r`Một cuốn sách đặt trên mặt bàn của toa tàu hoả đang chạy thẳng đều với tốc độ $60\dv{km/h}$ trên đường ray nằm ngang. Hợp lực tác dụng lên cuốn sách có độ lớn bằng`,
   ['trọng lượng của cuốn sách.', 'lực ma sát nghỉ giữa sách và mặt bàn.', 'không.', 'lực kéo của đầu máy tàu hoả.'], 'C',
   r`Sách chạy **thẳng đều** cùng tàu nên $a=0$, suy ra $$F_{hl}=ma=0$$(1)
 Tốc độ $60\dv{km/h}$ lớn hay nhỏ không quan trọng, chỉ cần nó không đổi. Đây là ý chính của định luật I Newton: đứng yên và chuyển động thẳng đều đều có hợp lực bằng 0. Bạn ngồi trên tàu chạy êm có thể đặt cốc nước lên bàn y như ở nhà.`,
   ['Trọng lượng đã được phản lực $N$ của mặt bàn cân bằng: $N=P$.', 'Tàu chạy đều thì sách không có xu hướng trượt, ma sát nghỉ bằng 0.', '', 'Đầu máy kéo toa tàu, không trực tiếp kéo cuốn sách.'],
-  ['san-xe', { che: 'xe', v: 16.5, a: 0, mu: .3, m: 1 }, 'Chạy đều thì không cần ma sát. Cho xe phanh lại, ma sát mới xuất hiện để giữ đồ vật.']),
+  ['san-xe', { che: 'xe', v: 16.5, a: 0, mu: .3, m: 1 }, 'Để gia tốc bằng 0 rồi xem các mũi tên trên kiện hàng. Cho xe phanh lại xem có thêm mũi tên nào.']),
 tn('roi', r`Trong thí nghiệm thả rơi tự do một viên bi chì từ trạng thái đứng yên, cảm biến ghi lại vận tốc $v$ theo thời gian $t$ như bảng dưới. Quãng đường viên bi rơi được sau $0,4\dv{s}$ kể từ lúc thả bằng`,
   ['0,784 m.', '1,568 m.', '3,920 m.', '0,392 m.'], 'A',
   { biet: [r`tại $t=0,4\dv{s}$ có $v=3,92\dv{m/s}$`, '$v_0=0$'], tim: r`quãng đường rơi trong $0,4\dv{s}$`, buoc: [
@@ -43,14 +43,14 @@ tn('newton1', 'Một thùng hàng được đặt đứng yên trên mặt sàn 
   r`Phản lực $\vec N$ do **sàn đẩy thùng**, vuông góc với mặt sàn và hướng ra khỏi mặt sàn, tức là thẳng đứng lên trên. Thùng đứng yên nên theo phương thẳng đứng: $$N-P=0\Rightarrow N=P=mg$$(1)
 Thùng $50\dv{kg}$ thì $N=50\cdot10=500\dv{N}$.`,
   ['', 'Lực hướng xuống đặt vào sàn là **áp lực** của thùng lên sàn, chính là phản lực của $\\vec N$ theo định luật III.', 'Lực nằm ngang ngược chiều kéo là ma sát. Ở đây không ai kéo nên cũng không có lực đó.', 'Nếu $N<P$ thì hợp lực hướng xuống, thùng phải lún (rơi) nhanh dần.'],
-  ['ma-sat', { che: 'day', m: 50, mn: .3, mt: .25, F: 0, g: 10 }, 'Chưa đẩy thì chỉ có hai mũi tên $\\vec P$ và $\\vec N$ dài bằng nhau. Đổi khối lượng xem $N$ đổi theo.']),
+  ['ma-sat', { che: 'day', m: 50, mn: .3, mt: .25, F: 0, g: 10 }, 'Đổi khối lượng xem hai mũi tên $P$ và $N$ đổi thế nào.']),
 tn('newton1', 'Khi xe buýt đang chạy thẳng đều mà bất ngờ rẽ ngoặt gấp sang bên trái, hành khách đứng trên xe bị nghiêng người hẳn sang bên phải. Hiện tượng này là do',
   ['quán tính của hành khách có xu hướng giữ nguyên hướng chuyển động thẳng ban đầu.', 'lực ma sát của sàn xe đẩy hành khách sang phải.', 'lực li tâm xuất hiện đẩy hành khách sang trái.', 'trọng lực của hành khách bị lệch sang bên phải.'], 'A',
   r`Trước khi rẽ, người đang chuyển động thẳng cùng xe. Xe rẽ trái, sàn xe kéo **bàn chân** sang trái nhờ ma sát, còn phần thân trên theo **quán tính** vẫn muốn đi thẳng. Nhìn từ trong xe, người ngả sang phải.
 
 Quán tính giữ nguyên cả **độ lớn** lẫn **hướng** của vận tốc: phanh thì chúi tới, tăng tốc thì ngả sau, rẽ trái thì nghiêng phải.`,
   ['', 'Ma sát của sàn kéo chân sang **trái**, cùng phía xe rẽ.', 'Ngay trong câu này đã trái với hiện tượng: người nghiêng sang phải chứ không sang trái.', 'Trọng lực luôn thẳng đứng hướng xuống, không lệch khi xe rẽ.'],
-  ['quan-tinh', { che: 're', v: 30 }, 'Nhìn từ trên xuống: xe rẽ, còn người vẫn đi thẳng một đoạn.']),
+  ['quan-tinh', { che: 're', v: 30 }, 'Cho xe rẽ rồi nhìn từ trên cao xem người đi theo đường nào.']),
 tn('trong-luc', 'Một tàu vũ trụ mang mẫu đá khối lượng 5,0 kg từ Trái Đất lên Sao Hoả (nơi gia tốc rơi tự do nhỏ hơn trên Trái Đất khoảng 2,6 lần). Khi ở trên bề mặt Sao Hoả, khối lượng của mẫu đá là',
   ['1,92 kg.', '5,0 kg.', '13,0 kg.', '0 kg.'], 'B',
   r`Khối lượng là lượng chất của mẫu đá, không đổi khi chuyển từ nơi này sang nơi khác: vẫn $5,0\dv{kg}$.
@@ -63,7 +63,7 @@ tn('newton3', 'Vòi tưới cây phun xoay tự động hoạt động nhờ nư
   r`Đầu vòi cong đẩy nước ra theo một hướng thì nước đẩy lại đầu vòi theo hướng ngược lại, cùng độ lớn: $$\vec F_{\text{nước→vòi}}=-\vec F_{\text{vòi→nước}}$$(1)
 Các đầu vòi cong đều về cùng một phía nên các phản lực cùng làm thân vòi quay quanh trục. Tên lửa, mực phun nước để bơi và bóng bay xì hơi đều chuyển động nhờ phản lực như vậy.`,
   ['Định luật I nói về vật có hợp lực bằng 0, không cho biết vì sao vòi bị đẩy.', 'Định luật II cho biết vòi quay nhanh dần ra sao khi đã có lực. Lực đó do đâu mà có thì phải dùng định luật III.', '', 'Ma sát ở trục quay cản trở vòi quay.'],
-  ['newton3', { che: 'voi' }, 'Tăng lực phun nước và xem vòi quay nhanh lên theo chiều ngược với tia nước.']),
+  ['newton3', { che: 'voi' }, 'Tăng lực phun nước rồi so chiều quay của vòi với chiều tia nước.']),
 tn('ma-sat', 'Tại sao khi chế tạo các ổ trục máy móc cơ khí, người ta thường làm nhẵn bóng bề mặt tiếp xúc giữa trục và bạc lót đồng thời bơm thêm dầu mỡ?',
   ['Để giảm tối đa lực ma sát trượt và tránh làm nóng, hỏng chi tiết máy.', 'Để tăng lực ma sát nghỉ giúp trục quay ổn định.', 'Để làm tăng khối lượng của trục quay.', 'Để tăng áp lực giữa trục và ổ đỡ.'], 'A',
   r`$F_{ms}=\mu_tN$ phụ thuộc hệ số $\mu_t$. Mặt nhẵn bóng bớt các gờ móc vào nhau, dầu mỡ tạo màng ngăn hai mặt kim loại, cả hai cùng làm $\mu_t$ nhỏ đi. Lực ma sát nhỏ thì nhiệt sinh ra ít, trục không bị giãn nở, kẹt hay mòn.
@@ -72,7 +72,7 @@ tn('ma-sat', 'Tại sao khi chế tạo các ổ trục máy móc cơ khí, ngư
   ['', 'Trục phải quay trơn tru, không cần ma sát nghỉ giữ lại.', 'Khối lượng không phải mục đích, và đánh bóng còn làm trục nhẹ đi chút ít.', 'Áp lực lớn chỉ làm ma sát tăng: $F_{ms}=\\mu_tN$.'],
   ['ma-sat', { che: 'day', cap: 'dau', mn: .1, mt: .07, m: 20, F: 30, g: 10 }, 'So thép khô với thép có dầu ở cùng một lực ép.']),
 tn('roi', r`Đồ thị vận tốc – thời gian $(v-t)$ của một vật rơi tự do trong ống chân không được ghi lại như hình dưới. Tốc độ của vật tại thời điểm $t=0,35\dv{s}$ bằng`,
-  [r`3,0 m/s.`, '3,5 m/s.', '4,0 m/s.', '2,5 m/s.'], 'B', K.roiDoThi(.4, 4, 'v', .35), null, K.roiSim('Rê trên đồ thị $v-t$ tới 0,35 s để đọc tốc độ.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
+  [r`3,0 m/s.`, '3,5 m/s.', '4,0 m/s.', '2,5 m/s.'], 'B', K.roiDoThi(.4, 4, 'v', .35), null, K.roiSim('Thả, rồi rê trên đồ thị $v-t$ tới 0,35 s để đọc tốc độ và so với cách bạn tính.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
 ],
 ds: [
 ds('ma-sat', r`Trong một xưởng gỗ, công nhân dùng dây cáp nằm ngang kéo một khúc gỗ nặng 300 kg trượt trên nền nhà xưởng phẳng nằm ngang. Hệ số ma sát trượt giữa khúc gỗ và mặt sàn là $\mu=0,25$. Lấy $g=10\dv{m/s²}$.`, [
@@ -80,7 +80,7 @@ ds('ma-sat', r`Trong một xưởng gỗ, công nhân dùng dây cáp nằm ngan
   ['Lực ma sát trượt tác dụng lên khúc gỗ khi trượt có độ lớn 750 N.', true, r`$$F_{ms}=\mu N=\mu P=0,25\cdot3000=750\dv{N}$$(2)`],
   ['Nếu lực kéo nằm ngang của công nhân bằng 750 N thì khúc gỗ chuyển động thẳng đều.', true, r`Khi đang trượt, hợp lực $F_k-F_{ms}=750-750=0$ nên $a=0$: khúc gỗ trượt thẳng đều.`],
   [r`Nếu lực kéo nằm ngang tăng lên thành 1 050 N thì khúc gỗ thu được gia tốc $1,0\dv{m/s²}$.`, true, r`$$a=\dfrac{F_k-F_{ms}}{m}=\dfrac{1050-750}{300}=1,0\dv{m/s²}$$(3)`]
-], ['ma-sat', { che: 'day', m: 300, mn: .28, mt: .25, F: 1050, g: 10 }, 'Hạ lực kéo từ 1 050 N về 750 N khi gỗ đang trượt để thấy nó chuyển sang chạy đều.']),
+], ['ma-sat', { che: 'day', m: 300, mn: .28, mt: .25, F: 1050, g: 10 }, 'Khi gỗ đang trượt, hạ lực kéo từ 1 050 N về 750 N và xem tốc độ của nó còn tăng không.']),
 ds('do-thi-dt', r`Một robot vận chuyển vật tư y tế di chuyển dọc theo hành lang thẳng của bệnh viện. Chọn gốc toạ độ tại kho dược, chiều dương hướng từ kho dược đến khu điều trị. Đồ thị $(d-t)$ của robot trong một lượt giao hàng được cho ở Hình 1 và đồ thị $(v-t)$ trong một lần chạy thử nghiệm được cho ở Hình 2.`, [
   ['Theo Hình 1, tổng quãng đường robot đi được trong 50 s đầu bằng 105 m.', true, r`Đi tới $60\dv{m}$, đứng yên, rồi lùi từ $60\dv{m}$ về $15\dv{m}$: $$s=60+0+(60-15)=60+45=105\dv{m}$$(1)`],
   [r`Vận tốc trung bình của robot trong 50 s đầu bằng $2,1\dv{m/s}$.`, false, r`Vận tốc trung bình dùng **độ dịch chuyển** $d=15-0=15\dv{m}$: $$v_{tb}=\dfrac{d}{t}=\dfrac{15}{50}=0,3\dv{m/s}$$(2)
