@@ -84,7 +84,7 @@ nhu('dc-tn-36', { q: 'Một chiếc tàu chở hàng đi từ vùng nước ng�
   sim: ['tau-noi', { che: 'tau', rho: 1025 }, 'Tàu đang ở biển. Kéo khối lượng riêng về 1000 (nước ngọt) và xem mớn nước sâu thêm.'] })
 ],
 ds: [
-ds('do-thi-vt', 'Một nhóm học sinh khảo sát chuyển động của một xe buýt giữa hai trạm dừng qua đồ thị $v-t$ như hình bên.', [
+ds('do-thi-vt', 'Một nhóm học sinh khảo sát chuyển động của một xe buýt giữa hai trạm dừng qua đồ thị $v-t$ như hình dưới.', [
   ['Trong 5 s đầu tiên, xe buýt tăng tốc đều với gia tốc 2,4 m/s².', true, r`Đường đồ thị là đoạn thẳng đi lên từ $(0;\,0)$ đến $(5;\,12)$: $$a_1=\dfrac{12-0}{5-0}=2,4\dv{m/s²}$$(1)`],
   ['Từ $t=5$ s đến $t=25$ s, xe buýt chạy đều với tốc độ 12 m/s.', true, r`Đoạn này nằm ngang ở mức $12\dv{m/s}$ nên vận tốc không đổi, $a=0$.`],
   ['Trong 5 s cuối, xe buýt hãm phanh chậm dần đều để dừng ở trạm tiếp theo.', true, r`Đoạn thẳng đi xuống từ $(25;\,12)$ đến $(30;\,0)$: $$a_3=\dfrac{0-12}{30-25}=-2,4\dv{m/s²}$$(2)

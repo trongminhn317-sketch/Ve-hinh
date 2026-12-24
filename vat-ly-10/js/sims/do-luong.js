@@ -187,7 +187,7 @@ VL.sim('an-toan', {
     k.pd(0, day, k.w, day, { w: 2 }); k.ph(X - 170, day - 70, 340, 10, { to: 'v-go' }); k.pd(X - 150, day - 60, X - 150, day, { w: 5, c: 'v-go' }); k.pd(X + 150, day - 60, X + 150, day, { w: 5, c: 'v-go' });
     const B = day - 70; k.nguoi(X - 215, day, 130, { dang: S.vua && KQ[S.vua][1] === 'hong' ? 'om' : S.vua ? 'day' : 'dung' });
     if (che === 'chay') {
-      k.ph(X + 210 > k.w - 50 ? k.w - 60 : X + 200, day - 200, 48, 66, { to: 'v-da', bo: 4 }); const Xc = (X + 210 > k.w - 50 ? k.w - 60 : X + 200) + 24; k.pd(Xc, day - 167, Xc + (S.dien ? 0 : 14), day - 167 + (S.dien ? -20 : 18), { w: 7, c: S.dien ? 'q-ms' : 'q-fa' }); k.chu(S.dien ? 'có điện' : 'đã ngắt', Xc, day - 118, { co: 13, dam: 600 });
+      k.ph(X + 210 > k.w - 50 ? k.w - 60 : X + 200, day - 200, 48, 66, { to: 'v-da', bo: 4 }); const Xc = (X + 210 > k.w - 50 ? k.w - 60 : X + 200) + 24; k.pd(Xc, day - 167, Xc + (S.dien ? 0 : 14), day - 167 + (S.dien ? -20 : 18), { w: 7, c: S.dien ? 'q-ms' : 'q-fa' }); k.chu(S.dien ? 'có điện' : 'đã ngắt', Xc, day - 212, { co: 13, dam: 600 });
       k.pn([[Xc, day - 134], [Xc, B - 6], [X + 40, B - 6]], { w: 2 }); k.ph(X - 30, B - 26, 64, 26, { to: 'v-da', bo: 5 }); k.pt(X - 12, B - 13, 5, { to: 'muc', w: 0 }); k.pt(X + 14, B - 13, 5, { to: 'muc', w: 0 });
       const f = S.lua_ * (S.dien ? 1 : .75); if (f > .1) for (const [dx, z, m] of [[0, 1.5, 'q-ms'], [-16, 1, 'q-f'], [15, 1.1, 'q-f'], [0, .8, 'v-xe']]) k.ps('M0-40C12-24 20-16 18-4C16 6-16 6-18-4C-19-16-8-20 0-40Z', X + dx, B - 20, z * f * (1 + .09 * Math.sin(t * 11 + dx)), { to: m, w: 0, mo: .92 });
       if (S.dien && Math.sin(t * 17) > .5) k.ps('M-20-10L-8-4L-14 2L0 8', X + 24, B - 20, 1, { c: 'q-a', w: 2.5 });
