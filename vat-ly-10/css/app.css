@@ -99,8 +99,8 @@ main:focus{outline:none}
 .phan button,.phan a{flex:none;display:flex;align-items:center;border:0;background:none;min-height:44px;padding:0 13px;font-weight:500;font-size:14px;border-inline-start:1px solid var(--vien);white-space:nowrap;color:var(--muc);text-decoration:none}
 .phan button:first-child,.phan a:first-child{border-inline-start:0}
 .phan button:hover,.phan a:hover{background:var(--giay)}
-/* màn hình rộng: hàng thẻ dài thì xuống dòng, khỏi phải cuộn ngang bằng chuột */
-@media (min-width:760px){.phan.cuon{flex-wrap:wrap;overflow:hidden}.phan.cuon>*{margin:-1px 0 0 -1px;border-block-start:1px solid var(--vien)}.phan.cuon>:first-child{margin-inline-start:0}}
+/* màn hình rộng hoặc dùng chuột: hàng thẻ dài thì xuống dòng, khỏi phải cuộn ngang */
+@media (min-width:760px),(hover:hover) and (pointer:fine){.phan.cuon{flex-wrap:wrap;overflow:hidden}.phan.cuon>*{margin:-1px 0 0 -1px;border-block-start:1px solid var(--vien)}.phan.cuon>:first-child{margin-inline-start:0}}
 .phan button[aria-pressed=true],.phan a[aria-current=page]{background:var(--tim);color:var(--tren)}
 .nut.to{min-height:52px;font-size:17px;padding-inline:24px}
 .hang.giua{justify-content:center}
