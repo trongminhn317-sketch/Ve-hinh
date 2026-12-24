@@ -92,6 +92,25 @@ const nenAnh = async f => { /* thu nhỏ ảnh chụp bài làm trước khi g�
   return new Promise((r, j) => cv.toBlob(x => x ? r(x) : j(new Error('ảnh')), 'image/jpeg', .85));
 };
 
+/* ---------- giấy màu tung lên từ một chỗ trên trang: vẽ trên tấm canvas trong suốt phủ màn hình, rơi xong thì gỡ ---------- */
+const MAU_GIAY = ['#5a2bb3', '#f3b52f', '#e0641c', '#1f9d68', '#1f6fd6', '#d1488a'];
+VL.tungGiay = (tu, n = 34) => {
+  if (VL.itDong || !tu?.isConnected) return; const r = tu.getBoundingClientRect(), W = innerWidth, H = innerHeight; if (r.bottom < 0 || r.top > H) return;
+  const cv = h('canvas', { 'aria-hidden': 'true', class: 'giay-mau' }), c = cv.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2), rong = Math.min(r.width, 360) / 2, ra = Math.random; cv.width = W * d; cv.height = H * d; c.scale(d, d); document.body.append(cv);
+  const P = Array.from({ length: n }, (_, i) => { const g = (-90 + (ra() - .5) * 100) * Math.PI / 180, v = 260 + ra() * 380; return { x: r.left + rong + (ra() - .5) * rong * 1.700, y: r.top + r.height * .4, vx: Math.cos(g) * v, vy: Math.sin(g) * v, q: ra() * 6.300, vq: (ra() - .5) * 14, r: 4 + ra() * 3.500, m: MAU_GIAY[i % 6] }; });
+  let t = 0, truoc = performance.now(); const go = () => { cv.remove(); VL.don.delete(go); }; VL.don.add(go); /* sang trang khác thì dọn luôn */
+  const ve = now => {
+    if (!cv.isConnected) return;
+    const dt = Math.min(.04, Math.max(0, (now - truoc) / 1000)), m = Math.exp(-1.700 * dt); truoc = now; t += dt; if (t > 1.900) { go(); return; }
+    c.clearRect(0, 0, W, H); c.globalAlpha = Math.min(1, (1.900 - t) / .5);
+    for (const p of P) { p.vx *= m; p.vy = p.vy * m + 720 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.q += p.vq * dt; c.save(); c.translate(p.x, p.y); c.rotate(p.q); c.scale(1, Math.cos(p.q * 1.700)); c.fillStyle = p.m; c.fillRect(-p.r, -p.r * .6, p.r * 2, p.r * 1.200); c.restore(); }
+    requestAnimationFrame(ve);
+  };
+  requestAnimationFrame(ve);
+};
+/* chấm xong một câu: kêu một tiếng, ô vừa chọn nảy lên hoặc lắc đầu */
+const baoCham = (o, dung) => { VL.am?.keu(dung ? 'dung' : 'sai'); if (dung) VL.tungGiay(o); for (const e of [o].flat()) { e.classList.remove('moi'); void e.offsetWidth; e.classList.add('moi'); } };
+
 /* ---------- câu hỏi ---------- */
 const boPa = p => p.replace(/\\(dv|text|tb)\b/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[${}\\]/g, '');
 VL.veCau = (c, o = {}) => {
@@ -105,12 +124,12 @@ VL.veCau = (c, o = {}) => {
   /* --- phần trả lời: mỗi loại trả về { e, nho() dựng lại câu đã làm đúng, moi() làm lại từ đầu, noi() câu trả lời dạng chữ } --- */
   const loai = {
     tn() {
-      const nut = c.pa.map((p, i) => h('button', { type: 'button', onclick: () => bam(i) }, h('span.chu', CHU[i]), h('span', { html: mdi(p) })));
+      const nut = c.pa.map((p, i) => h('button', { type: 'button', 'data-im': thi ? null : '', onclick: () => bam(i) }, h('span.chu', CHU[i]), h('span', { html: mdi(p) })));
       const khoa = i => { nut.forEach(b => { b.disabled = true; }); nut[c.dap].classList.add('dung'); if (VL.dungTN(c, i)) nut[i].classList.add('dung'); };
       const bam = i => {
         if (thi) { thi.tra[c.id] = thi.tra[c.id] === i ? undefined : i; nut.forEach((b, j) => b.setAttribute('aria-pressed', thi.tra[c.id] === j)); thi.doi(c); return; }
         K.chon = i; const d = VL.dungTN(c, i); ghi(i, d ? 1 : 0);
-        if (d) { nut.forEach(b => { b.disabled = true; }); nut[i].classList.add('dung'); xongCau(`**Đúng.**${c.dap2 ? ' ' + c.giai.dap : ''}`); } else { nut[i].disabled = true; nut[i].classList.add('sai'); noi('hong', `**${CHU[i]} chưa đúng.** ${c.vi[i]}`); }
+        if (d) { nut.forEach(b => { b.disabled = true; }); nut[i].classList.add('dung'); xongCau(`**Đúng.**${c.dap2 ? ' ' + c.giai.dap : ''}`); } else { nut[i].disabled = true; nut[i].classList.add('sai'); noi('hong', `**${CHU[i]} chưa đúng.** ${c.vi[i]}`); } baoCham(nut[i], d);
       };
       return {
         e: h('div.pa' + (c.pa.every(p => boPa(p).length < 20) ? '.ngan' : ''), nut),
@@ -137,11 +156,12 @@ VL.veCau = (c, o = {}) => {
         });
         return n;
       };
-      const nut = h('button.nut.chinh', { type: 'button', onclick: () => {
+      const nut = h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: () => {
         const thieu = chon.flatMap((x, i) => x == null ? [Y[i] + ')'] : []);
-        if (thieu.length) return noi('goi', `Còn ý ${thieu.join(', ')} chưa chọn.`);
+        if (thieu.length) { VL.am?.keu('bam', { to: .6 }); return noi('goi', `Còn ý ${thieu.join(', ')} chưa chọn.`); }
         const n = cham(), k = VL.diemDS(n); ghi([...chon], k); nut.hidden = true;
         xongCau(`**Đúng ${n}/4 ý**, được ${so(k)} điểm.${n < 4 ? ' Phần II chấm: 1 ý 0,1; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm.' : ''}`, n === 4 ? 'dat' : 'hong');
+        VL.am?.keu(n === 4 ? 'dung' : 'sai'); if (n === 4) VL.tungGiay(hang[0].e); hang.forEach(r => r.n.forEach(b => b.classList.toggle('moi', b.matches('.dung,.sai'))));
       } }, 'Chấm câu này');
       return {
         e: h('div', h('div.ds-y', hang.map(r => r.e)), thi || xem ? null : h('div.lam', nut)),
@@ -155,10 +175,10 @@ VL.veCau = (c, o = {}) => {
     tln() {
       const id = 'dap' + ++dem;
       const i = h('input.nhap', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', oninput: () => { i.classList.remove('sai'); if (thi) { thi.tra[c.id] = i.value.trim() || undefined; thi.doi(c); } }, onkeydown: e => { if (e.key === 'Enter' && !thi) nut.click(); } });
-      const nut = h('button.nut.chinh', { type: 'button', onclick: () => {
+      const nut = h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: () => {
         const x = VL.docSo(i.value);
-        if (!isFinite(x)) { noi('goi', i.value.trim() ? 'Gõ một con số, ví dụ 7,5 hoặc 1,2·10^3 hoặc 4/3.' : 'Gõ kết quả của bạn vào ô trước đã.'); i.focus(); return; }
-        const d = VL.dungSo(c, x); K.chon = x; ghi(x, d ? 1 : 0); i.classList.toggle('dung', d); i.classList.toggle('sai', !d);
+        if (!isFinite(x)) { VL.am?.keu('bam', { to: .6 }); noi('goi', i.value.trim() ? 'Gõ một con số, ví dụ 7,5 hoặc 1,2·10^3 hoặc 4/3.' : 'Gõ kết quả của bạn vào ô trước đã.'); i.focus(); return; }
+        const d = VL.dungSo(c, x); K.chon = x; ghi(x, d ? 1 : 0); i.classList.toggle('dung', d); i.classList.toggle('sai', !d); baoCham(i, d);
         if (d) { i.disabled = nut.disabled = true; xongCau(`**Đúng.** ${typeof c.giai === 'object' ? c.giai.dap : ''}`); return; }
         const n = (c.giai.nham || []).find(([v]) => VL.gan_(x, v, .006));
         noi('hong', `**Chưa đúng.** ${n ? n[1] : c.giai.sai?.(x) || 'Xem lại cách đặt phép tính và đơn vị.'}`);
@@ -196,7 +216,7 @@ VL.veCau = (c, o = {}) => {
           if (!im) { noi('goi', 'Không đọc được ảnh. Chọn ảnh JPG hoặc PNG khác.'); return; }
           const s = await VL.guiClaude(`${LUAT}\n\nChấm bài tự luận của học sinh theo thang điểm. Dòng đầu tiên viết đúng dạng "Điểm: x/1" với x là bội của 0,25. Sau đó nhận xét từng ý của thang điểm (đạt hay chưa, sai ở dòng nào, vì sao), rồi nói một việc nên sửa trước tiên. Không chép lại toàn bộ lời giải. Bài làm có thể dùng cách khác, đúng vật lí thì vẫn cho điểm.\n\n${boDeBai(c)}\n<thang_diem>\n${c.thang.map(([d, s]) => `${so(d)} điểm: ${s}`).join('\n')}\n</thang_diem>\n<bai_lam_cua_hoc_sinh>\n${o_.value.trim() || '(xem ảnh)'}\n</bai_lam_cua_hoc_sinh>`, ra, cham, im.length ? { images: im } : {});
           const m = s?.match(/Điểm\s*:?\**\s*:?\s*([\d.,]+)/i), k = m ? VL.kep(Math.round(VL.docSo(m[1]) * 4) / 4, 0, 1) : NaN;
-          if (isFinite(k)) { if (xem) xem.cham(c, k); else { K.daGhi = false; ghi('claude', k); } }
+          if (isFinite(k)) { if (k >= .999) { VL.am?.keu('dat'); VL.tungGiay(ra); } else VL.am?.keu('bip'); if (xem) xem.cham(c, k); else { K.daGhi = false; ghi('claude', k); } }
         };
         thang.before(h('div.claude', h('b', 'Claude chấm bài'), h('div.hang', cham, anhDuoc ? h('label.nut', { for: id + 'anh' }, ic('anh'), 'Ảnh bài làm') : null, anhDuoc ? f : null, tenAnh), ra));
       });

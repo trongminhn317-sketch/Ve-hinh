@@ -9,12 +9,14 @@ T.theNho = (m, ch) => {
   const bo = VL.THE.filter(t => !ch || VL.DANG[t.dang].chuong === +ch), nay = Date.now();
   let hang = bo.filter(t => !kho.d.f[t.id] || kho.d.f[t.id].den <= nay), i = 0, lat = false, dung = 0;
   hang.sort((a, b) => (kho.d.f[a.id]?.h ?? 1) - (kho.d.f[b.id]?.h ?? 1));
-  const the = h('button.the', { type: 'button', onclick: () => { lat = !lat; ve(); } }), nut = h('div.hang.giua'), con = h('p.nhat', { style: 'text-align:center', 'aria-live': 'polite' });
+  const the = h('button.the', { type: 'button', 'data-im': '', onclick: () => lat_(!lat) }), nut = h('div.hang.giua'), con = h('p.nhat', { style: 'text-align:center', 'aria-live': 'polite' });
+  /* lật thẻ và đổi thẻ có chuyển động riêng */
+  const dien = lop => { the.classList.remove('lat', 'den'); void the.offsetWidth; the.classList.add(lop); }, lat_ = v => { lat = v; VL.am?.keu('lat'); ve(); dien('lat'); };
   const cham = nho => {
     const t = hang[i], c = kho.d.f[t.id], hop = nho ? Math.min(5, (c?.h || 0) + 1) : 0;
     kho.d.f[t.id] = { h: hop, den: nho ? Date.now() + CACH[hop] * 864e5 : Date.now(), t: Date.now() }; kho.luu();
     if (nho) dung++; else hang.push(t); /* chưa nhớ thì quay lại cuối lượt này */
-    i++; lat = false; ve(); the.focus({ preventScroll: true });
+    i++; lat = false; ve(); VL.am?.keu(hang[i] ? nho ? 'dung' : 'giay' : 'hoan', { to: hang[i] && nho ? .6 : 1 }); if (hang[i]) dien('den'); else VL.tungGiay(con, 60); the.focus({ preventScroll: true });
   };
   const ve = () => {
     const t = hang[i];
@@ -26,7 +28,7 @@ T.theNho = (m, ch) => {
     the.replaceChildren(h('span.mat', lat ? 'Mặt sau' : VL.DANG[t.dang].ten), h('span.noi-dung', { html: md(lat ? t.d : t.h) }));
     the.setAttribute('aria-label', lat ? 'Mặt sau, bấm để lật lại' : 'Mặt trước, bấm để xem đáp án');
     con.textContent = `Còn ${hang.length - i} thẻ`;
-    nut.replaceChildren(...(lat ? [h('button.nut', { type: 'button', onclick: () => cham(false) }, 'Chưa nhớ'), h('button.nut.chinh', { type: 'button', onclick: () => cham(true) }, 'Nhớ rồi')] : [h('button.nut.chinh', { type: 'button', onclick: () => { lat = true; ve(); } }, 'Lật thẻ')]));
+    nut.replaceChildren(...(lat ? [h('button.nut', { type: 'button', 'data-im': '', onclick: () => cham(false) }, 'Chưa nhớ'), h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: () => cham(true) }, 'Nhớ rồi')] : [h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: () => lat_(true) }, 'Lật thẻ')]));
   };
   const phim = e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !hang[i]) return; if (lat && (e.key === 'ArrowRight' || e.key === '2')) cham(true); else if (lat && (e.key === 'ArrowLeft' || e.key === '1')) cham(false); };
   addEventListener('keydown', phim); VL.don.add(() => removeEventListener('keydown', phim));

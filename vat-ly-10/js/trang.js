@@ -43,54 +43,76 @@ const moiMP = VL.moiMP = s => {
 /* ---------- sân ném ở trang chủ: kéo mũi tên, thả tay là ném ---------- */
 const sanNem = () => {
   const V = 20, G = 9.8, cv = h('canvas', { tabindex: 0, role: 'img', 'aria-label': 'Sân ném: kéo đầu mũi tên để chọn góc ném, thả tay để ném. Dùng phím mũi tên lên, xuống để đổi góc, phím cách để ném.' });
-  const ra = h('output'), k = new VL.Ve(cv), loi = h('p.loi-nem', { 'aria-live': 'polite' });
-  let goc = 30, vet = [], bay = null, keo = false, raf = 0, moi = true, het = false;
-  const gocO = h('input', { type: 'range', min: 5, max: 85, step: 1, value: goc, id: 'goc-nem', oninput: () => { goc = +gocO.value; moi = false; bay = null; ve(); } });
-  const nem = () => { const d = VL.bay(V, goc, 0, G); bay = { ...d, goc, t0: performance.now(), t: 0 }; if (VL.itDong) xong(); else chay(); };
+  const ra = h('output'), k = new VL.Ve(cv), loi = h('p.loi-nem', { 'aria-live': 'polite' }), P = {}, [tiengCham, nay] = VL.chamCua('da'); VL.taoHat(P); k.tg = 6;
+  /* bay: quả bóng đang bay; lan: đã chạm đất, còn nảy và lăn; giat: số giây từ lúc phóng; mung: số giây từ lúc ăn mừng; im: lần ném tự động lúc mở trang thì không kêu */
+  let goc = 30, vet = [], bay = null, lan = null, keo = false, raf = 0, moi = true, het = false, truoc = 0, thay = true, giat = 9, mung = 99, im = false;
+  const keu = (t, o) => { if (!im) VL.am?.keu(t, o); }, nhat = () => vet.reduce((a, b) => b.L > a.L ? b : a, vet[0]);
+  const xoay = g => { g = kep(Math.round(g), 5, 85); moi = false; if (g === goc) return; goc = g; bay = null; VL.am?.tik((g - 5) / 80); ve(); chay(); };
+  const gocO = h('input', { type: 'range', min: 5, max: 85, step: 1, value: goc, id: 'goc-nem', oninput: () => xoay(+gocO.value) });
+  const nem = tuDong => {
+    im = tuDong === true; bay = { ...VL.bay(V, goc, 0, G), goc, t: 0 }; lan = null; giat = 0; mung = 99; if (VL.itDong) { xong(); return; } keu('phong', { to: .85 });
+    const g = VL.rad(goc), l = 44 * (k.w < 520 ? .8 : 1), x = k.X(0) + Math.cos(g) * l, y = k.Y(0) - Math.sin(g) * l; P.ban('khoi', x, y, { px: true, huong: goc, toa: 24, n: 9, v: 2.200 }); P.ban('tia', x, y, { px: true, huong: goc, toa: 16, n: 7 }); chay();
+  };
   const xong = () => {
-    const v = { goc: bay.goc, L: bay.L, d: bay.d }; bay = null; vet = vet.filter(x => x.goc !== v.goc); vet.push(v); if (vet.length > 9) vet.splice(vet.indexOf(vet.find(x => x !== nhat())), 1);
-    const n = nhat(), s = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35 && Math.abs(x.goc + v.goc - 90) < 2);
+    const v = { goc: bay.goc, L: bay.L, d: bay.d, moc: 0 }, g = VL.rad(bay.goc), cu = vet.length ? nhat().L : 0; bay = null; lan = { x: v.L, vx: V * Math.cos(g), vy: -V * Math.sin(g), t: VL.itDong ? 9 : 0, n: 0 }; vet = vet.filter(x => x.goc !== v.goc); vet.push(v); if (vet.length > 9) vet.splice(vet.indexOf(vet.find(x => x !== nhat())), 1);
+    keu(tiengCham); P.ban('co', v.L, 0, { n: 8 }); P.ban('dat', v.L, 0, { n: 5 });
+    const n = nhat(), s = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35 && Math.abs(x.goc + v.goc - 90) < 2), dinh = Math.abs(v.goc - 45) <= 1 && vet.length > 1;
+    if (dinh || v === n && vet.length > 1 && v.L > cu + .05) { mung = 0; keu(dinh ? 'dat' : 'dung', { tre: .12 }); if (dinh) for (const [x, q] of [[v.L - 3, 105], [v.L + 1, 75]]) P.ban('giay', x, 1, { n: 26, huong: q, toa: 24 }); }
     loi.innerHTML = mdi(vet.length < 2 ? 'Thử một góc khác rồi so hai vệt.' : s ? `Góc ${s.goc}° và ${v.goc}° rơi cùng một chỗ, vì hai góc cộng lại bằng 90°.`
       : Math.abs(n.goc - 45) <= 1 ? `Góc ${n.goc}° đang xa nhất: ${so(n.L, 1)} m. ` : v === n ? `Kỉ lục mới: góc ${v.goc}°, xa ${so(v.L, 1)} m. Còn góc nào xa hơn không?` : `Gần hơn kỉ lục (góc ${n.goc}°) ${so(n.L - v.L, 1)} m.`);
     if (!s && vet.length > 1 && Math.abs(n.goc - 45) <= 1) loi.append(' ', h('a', { href: '#bai-nem-xien' }, 'Vì sao lại là 45°?'));
     ve();
   };
-  const nhat = () => vet.reduce((a, b) => b.L > a.L ? b : a, vet[0]);
   const ve = () => {
     if (het || !cv.isConnected) return;
-    k.bat(); k.khung(-3.4, 43.5, 0, 21.5, { le: [10, 10, 34, 6], nx: 0, ny: 0 });
-    k.luoi({ day: k.Y(0), xmin: 0 }); k.dat(0);
-    const n = nhat(), X0 = k.X(0), Y0 = k.Y(0), daGhi = [];
-    for (const v of vet) if (v !== n) k.n(v.d, { c: 'nhat', w: 1.3, mo: .55 });
-    if (n) k.n(n.d, { c: 'q-f', w: 2.2 });
+    k.bat(); const nho = k.w < 520, z = nho ? .8 : 1, c = k.c; k.khung(-3.4, 43.5, 0, 21.5, { le: [10, 12, nho ? 38 : 56, nho ? 24 : 18], nx: 0, ny: 0 });
+    const n = nhat(), X0 = k.X(0), Y0 = Math.round(k.Y(0)), daGhi = [], sau = vet[vet.length - 1], bong_ = nho ? 6 : 9;
+    k.canh('truong', { y: Y0, hat: 5, xc: .94, xt: .56 }); k.luoi({ day: Y0, xmin: 0 }); k.dat(0);
+    for (const v of vet) if (v !== n) k.n(v.d, { c: 'nhat', w: 1.700, mo: .7 });
+    if (n) k.n(n.d, { c: 'q-f', w: 2.600 });
+    for (const v of vet) { v.moc = VL.itDong ? 1 : Math.min(1, v.moc + .08); k.coNho(k.X(v.L), Y0, v === n ? 30 : 21, v === n ? 'q-f' : 'v-kl', { moc: v.moc }); }
     for (const v of [n, ...[...vet].reverse()]) {
-      if (!v || daGhi.some(x => Math.abs(x - k.X(v.L)) < 34)) continue;
-      const doi = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35), chu = doi ? `${Math.min(v.goc, doi.goc)}° và ${Math.max(v.goc, doi.goc)}°` : v.goc + '°';
-      daGhi.push(k.X(v.L)); k.chu(chu, k.X(v.L), Y0 - 12, { co: 14, dam: v === n ? 700 : 500, c: v === n ? 'muc' : 'nhat' });
+      if (!v) continue;
+      const doi = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35), chu = doi ? `${Math.min(v.goc, doi.goc)}°${nho ? ',' : ' và'} ${Math.max(v.goc, doi.goc)}°` : v.goc + '°', rong = k.rongChu(chu, 14, 700) / 2 + 3, xg = k.X(v.L); if (daGhi.some(([a, b]) => Math.abs(a - xg) < b + rong)) continue;
+      daGhi.push([xg, rong]); k.chu(chu, k.X(v.L) + 4, Y0 - (v === n ? 41 : 32), { co: 14, dam: v === n ? 700 : 600 });
     }
-    k.nguoi(X0 - Math.max(16, 1.3 * k.s), Y0, Math.max(26, 1.7 * k.s), { dang: 'dung', c: 'nhat' });
-    const g = VL.rad(goc), R = 9.5 * k.s, c = k.c, tx = X0 + Math.cos(g) * R, ty = Y0 - Math.sin(g) * R;
-    c.save(); c.translate(X0, Y0); c.rotate(-g); k.ph(-10, -7, 34, 14, { to: 'v-kl', bo: 5 }); c.restore(); k.pt(X0, Y0, 8, { to: 'v-kl', a0: Math.PI, a1: 2 * Math.PI, kin: true });
-    if (bay) { const x = V * Math.cos(VL.rad(bay.goc)) * bay.t, y = V * Math.sin(VL.rad(bay.goc)) * bay.t - G * bay.t * bay.t / 2; k.n([...bay.d.filter(p => p[0] < x), [x, y]], { c: 'q-v', w: 2.6 }); k.pt(k.X(x), k.Y(Math.max(0, y)), 7, { to: 'q-v', c: 'nen', w: 1.5 }); }
-    k.pd(X0, Y0, X0 + R * .72, Y0, { c: 'nhat', w: 1.2, dut: [4, 4] }); k.goc(X0, Y0, 46, 0, goc, goc + '°');
-    k.ten(X0, Y0, tx, ty, { c: 'tim', w: 3.4 }); k.moi = moi; k.dangKeo = keo ? 'dau' : null; k.tay('dau', tx, ty, () => {});
-    ra.replaceChildren(`Góc ${goc}°`, h('br'), bay ? `${so(V * Math.cos(VL.rad(bay.goc)) * bay.t, 1)} m` : vet.length && vet[vet.length - 1].goc === goc ? `Xa ${so(vet[vet.length - 1].L, 1)} m` : `${V} m/s`);
+    /* bạn học sinh đứng cạnh bệ phóng: bịt tai lúc phóng, giơ tay mừng khi lập kỉ lục */
+    const vay = 14 * Math.sin(k.tg * 9); k.nguoi(X0 - (nho ? 29 : 42), Y0, nho ? 46 : 64, { nu: true, ...(mung < 3 ? { goc: [-4, [-150 + vay, -170], [150 - vay, 172], [-12, -7], [12, 7]], mat: 'vui' } : giat < .5 ? { dang: 'om', mat: 'nham' } : bay ? { goc: [-3, [-12, -6], [kep(goc + 62, 90, 150), kep(goc + 66, 94, 155)], [-7, -5], [7, 5]], mat: 'ngac' } : { dang: 'dung' }) });
+    const g = VL.rad(goc), R = 9.500 * k.s, tx = X0 + Math.cos(g) * R, ty = Y0 - Math.sin(g) * R;
+    if (!bay) { k.pd(X0, Y0, X0 + R * .72, Y0, { c: 'muc', w: 1.200, dut: [4, 4], mo: .6 }); k.goc(X0, Y0, nho ? 40 : 52, 0, goc, goc + '°'); }
+    k.ten(X0, Y0, tx, ty, { c: 'tim', w: 3.600, mo: bay ? .35 : 1 }); k.phao(X0, Y0, goc, { s: z, giat: giat < .45 ? Math.exp(-giat * 9) * Math.cos(giat * 9) : 0, thuoc: !bay && !nho });
+    if (bay) {
+      const q = VL.rad(bay.goc), o = t => [V * Math.cos(q) * t, Math.max(0, V * Math.sin(q) * t - G * t * t / 2)], [x, y] = o(bay.t), X = k.X(x), Y = k.Y(y) - bong_ * .8; k.n([...bay.d.filter(p => p[0] < x), [x, y]], { c: 'q-v', w: 2.800 }); k.bong(X, Y0 + 2, bong_, Y0 - Y);
+      for (let i = 1; i <= 5; i++) { const t = bay.t - i * .045; if (t > 0) { const [a, b] = o(t); k.pt(k.X(a), k.Y(b) - bong_ * .8, bong_ * (1 - i * .13), { to: 'q-v', w: 0, mo: .2 * (1 - i / 6) }); } } k.vat('da', X, Y, bong_, bay.t * 9);
+    } else if (lan) {
+      const [dx, dy, m] = VL.nayTiep(lan.t, lan.vx, lan.vy, nay, G); if (m > lan.n) { lan.n = m; if (m < 5) keu(tiengCham, { to: .55 / m }); } const X = k.X(lan.x + dx), Y = Y0 - dy * k.s - bong_ * .8; k.bong(X, Y0 + 2, bong_, dy * k.s); k.vat('da', X, Y, bong_, dx * k.s / bong_);
+    }
+    if (sau && !bay && !nho && k.X(sau.L) - X0 > 120) { const y = Y0 + 36; for (const x of [X0, k.X(sau.L)]) k.pd(x, y - 6, x, y + 6, { w: 1.600 }); k.ten(X0, y, k.X(sau.L), y, { c: 'muc', w: 1.800 }); k.tam(`L = ${so(sau.L, 1)} m`, (X0 + k.X(sau.L)) / 2, y, { co: 15 }); }
+    k.moi = moi; k.dangKeo = keo ? 'dau' : null; k.tay('dau', tx, ty, () => {}); k.hat(P);
+    ra.replaceChildren(`Góc ${goc}°`, h('br'), bay ? `${so(V * Math.cos(VL.rad(bay.goc)) * bay.t, 1)} m` : sau && sau.goc === goc ? `Xa ${so(sau.L, 1)} m` : `${V} m/s`);
     gocO.value = goc; gocO.style.setProperty('--pt', (goc - 5) / 80 * 100 + '%');
   };
-  const khung = now => { raf = 0; if (het) return; if (bay) { bay.t = (now - bay.t0) / 1000 * 1.5; if (bay.t >= bay.T) xong(); } ve(); if (bay || (moi && !VL.itDong)) chay(); };
-  const chay = () => { if (!raf && !het) raf = requestAnimationFrame(khung); };
+  /* đang bay thì vẽ đủ hình; lúc nghỉ chỉ cho mây, cờ, cỏ động đậy khoảng 30 hình một giây */
+  const khung = now => {
+    raf = 0; if (het) return; const dong = bay || lan && lan.t < 4 || keo || P.hat_.length || mung < 3; if (!dong && now - truoc < 30) { chay(); return; }
+    const dt = Math.min(.05, Math.max(0, (now - truoc) / 1000)); truoc = now; if (!VL.itDong) k.tg += dt; giat += dt; mung += dt; if (lan) lan.t += dt; P.chuyenHat(dt, k);
+    if (bay) { bay.t += dt * 1.500; const v = Math.hypot(V * Math.cos(VL.rad(bay.goc)), V * Math.sin(VL.rad(bay.goc)) - G * bay.t); if (!im) VL.am?.nen('nemchu', 'gio', kep(v / 40, .12, .7), .72 + v / 48); if (bay.t >= bay.T) xong(); }
+    ve(); if (dong || !VL.itDong) chay();
+  };
+  const chay = () => { if (!raf && !het && thay) raf = requestAnimationFrame(khung); };
   const cho = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const gan = ([x, y]) => { const t = k.tays[0]; return t && Math.hypot(x - t.x, y - t.y) < 46; };
-  const ngam = ([x, y]) => { goc = Math.round(kep(VL.do_(Math.atan2(k.Y(0) - y, x - k.X(0))), 5, 85)); ve(); };
+  const ngam = ([x, y]) => xoay(VL.do_(Math.atan2(k.Y(0) - y, x - k.X(0))));
   cv.addEventListener('touchstart', e => { if (gan(cho(e.touches[0]))) e.preventDefault(); }, { passive: false });
-  cv.addEventListener('pointerdown', e => { if (!gan(cho(e))) return; keo = true; moi = false; bay = null; try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } ngam(cho(e)); });
+  cv.addEventListener('pointerdown', e => { if (!gan(cho(e))) return; keo = true; moi = false; bay = null; im = false; try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } ngam(cho(e)); ve(); chay(); });
   cv.addEventListener('pointermove', e => { if (keo) ngam(cho(e)); cv.style.cursor = keo ? 'grabbing' : gan(cho(e)) ? 'grab' : ''; });
   const tha = () => { if (keo) { keo = false; nem(); } }; cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', () => { keo = false; ve(); });
-  cv.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1, ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); goc = kep(goc + d, 5, 85); moi = false; bay = null; ve(); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nem(); } });
+  cv.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowDown: -1, ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); xoay(goc + d); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); moi = false; nem(); } });
   const ro = new ResizeObserver(ve); ro.observe(cv); VL.nghe.add(ve);
-  VL.don.add(() => { het = true; cancelAnimationFrame(raf); ro.disconnect(); VL.nghe.delete(ve); });
-  setTimeout(() => { if (!het && !keo && !bay && !vet.length) nem(); }, 700);
-  return h('div.cot-nem', h('div.san-nem', cv, ra), h('div.dieu-khien', h('label', { for: 'goc-nem' }, 'Góc ném'), gocO, h('button.nut.chinh', { type: 'button', onclick: () => { moi = false; nem(); } }, ic('chay'), 'Ném'), h('button.nut', { type: 'button', onclick: () => { vet = []; bay = null; loi.textContent = ''; ve(); } }, 'Xoá vệt')), loi);
+  const io = new IntersectionObserver(e => { thay = e[e.length - 1].isIntersecting; if (thay) { truoc = performance.now(); if (!VL.itDong || bay) chay(); } }); io.observe(cv);
+  VL.don.add(() => { het = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); VL.nghe.delete(ve); });
+  setTimeout(() => { if (!het && !keo && !bay && !vet.length) nem(true); }, 700);
+  return h('div.cot-nem', h('div.san-nem', cv, ra), h('div.dieu-khien', h('label', { for: 'goc-nem' }, 'Góc ném'), gocO, h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: () => { moi = false; nem(); } }, ic('chay'), 'Ném'), h('button.nut', { type: 'button', onclick: () => { vet = []; bay = lan = null; mung = 99; loi.textContent = ''; ve(); } }, 'Xoá vệt')), loi);
 };
 
 /* ---------- tìm ---------- */
@@ -167,7 +189,7 @@ T.lyThuyet = (m, n) => {
   const muc = h('nav.ly-muc', { 'aria-label': 'Các bài trong chương' }, c.bai.map(b => h('a', { href: '#bai-' + b.id }, b.ten)));
   VL.them(m, lui('#ly-thuyet', 'Lý thuyết'), dauTrang(`Chương ${c.so}. ${c.ten}`, c.gon + '.'),
     h('div.ly-khung', muc, h('div.ly', c.bai.map(b => h('section.bai', { id: 'b-' + b.id, tabindex: -1 }, h('h2', b.ten), b.than.map(khoi),
-      h('div.hang', h('label.bat', h('input', { type: 'checkbox', checked: daHoc(b.id), onchange: e => kho.dat('hoc-' + b.id, e.target.checked ? 1 : 0) }), h('span', 'Đã học bài này')), b.dang.map(d => h('a.nut', { href: '#dang-' + d }, `Luyện: ${VL.DANG[d].ten}`))))))),
+      h('div.hang', h('label.bat', h('input', { type: 'checkbox', checked: daHoc(b.id), onchange: e => { kho.dat('hoc-' + b.id, e.target.checked ? 1 : 0); if (e.target.checked) { VL.am?.keu('dung', { to: .7 }); VL.tungGiay(e.target, 18); } else VL.am?.keu('bam'); } }), h('span', 'Đã học bài này')), b.dang.map(d => h('a.nut', { href: '#dang-' + d }, `Luyện: ${VL.DANG[d].ten}`))))))),
     h('nav.truoc-sau', { 'aria-label': 'Chương trước, chương sau' }, c.so > 1 ? h('a.nut', { href: '#ly-thuyet-' + (c.so - 1) }, ic('lui'), `Chương ${c.so - 1}`) : h('span'), c.so < 3 ? h('a.nut', { href: '#ly-thuyet-' + (c.so + 1) }, `Chương ${c.so + 1}`, ic('toi')) : null));
   /* mục đang đọc sáng lên ở cột trái */
   const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const id = e.target.id.slice(2); VL.$$('a', muc).forEach(a => { const b = a.hash === '#bai-' + id; if (b) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); if (b && muc.scrollWidth > muc.clientWidth) muc.scrollTo({ left: a.offsetLeft - 16 }); }); } }, { rootMargin: '-90px 0px -70% 0px' });

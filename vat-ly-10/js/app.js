@@ -35,6 +35,7 @@ const di = VL.di = () => {
   else if (y) { let n = 0; const cuon = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 4 && n++ < 40) setTimeout(cuon, 40); }; cuon(); } /* danh sách dài dựng dần nên chờ tới khi đủ chiều cao */
   else if (!dau || tenCu) scrollTo(0, 0);
   if (!dau && !VL.toiCho) m.focus({ preventScroll: true });
+  if (!dau && !coSan && !VL.itDong && y == null) m.animate?.([{ opacity: .15, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 240, easing: 'ease-out' });
   dau = false; tenCu = s;
 };
 addEventListener('hashchange', di);

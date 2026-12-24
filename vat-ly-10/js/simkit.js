@@ -14,6 +14,7 @@
 const { h, md, mdi, so, kep } = VL;
 VL.sims = {};
 VL.dsMP = [];
+const NGOAI_TROI = /^(dong|truong|lo|tren|songtren|cang|bien)$/;
 VL.sim = (id, d) => { d.id = id; VL.sims[id] = d; VL.dsMP.push(id); };
 
 /* bước chia đẹp: 1, 2, 5 × 10^n */
@@ -516,12 +517,14 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
       if (n >= 5000) S.no = 0;
       if (!S.chay) nutChay();
     }
-    if (S.chay && trongManHinh) d.am?.(S, nenAm);
+    if (S.chay && trongManHinh) { d.am?.(S, nenAm); if (!d.song) tiengCanh(thuc); }
     if (ranh) { if (cv.isConnected) veHinh(); } else ve();
     if (S.chay || k.dangKeo || S.hat_.length || rung > .3 || (!VL.itDong && trongManHinh && (k.coCanh || k.moi && k.tays.length))) { if (!raf) raf = requestAnimationFrame(khungHinh); }
   };
   /* tiếng kéo dài (gió, động cơ, nước chảy): khai báo lại ở mỗi khung hình, ngừng khai báo là tự tắt */
   const nenAm = (ten, to = 1, cao = 1) => VL.am?.nen(uid + ten, ten, to, cao * S.toc ** .3);
+  /* cảnh ngoài trời: thỉnh thoảng chim kêu ban ngày, dế kêu ban đêm */
+  let choKeu = 1 + Math.random() * 3; const tiengCanh = dt => { if (!NGOAI_TROI.test(k.tenCanh) || (choKeu -= dt) > 0) return; choKeu = (k.toi ? 2 : 4) + Math.random() * 4; VL.am?.keu(k.toi ? 'de' : 'chim', { to: .55 }); };
   let canVe = false;
   const yeuCau = () => { canVe = true; if (!raf && !het) { raf = requestAnimationFrame(khungHinh); } };
   S.yeuCau = yeuCau;

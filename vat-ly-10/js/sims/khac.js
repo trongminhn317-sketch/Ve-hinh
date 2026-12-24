@@ -157,7 +157,7 @@ VL.sim('thang-dua', {
   },
   doc(S) { const q = S.d.gt(S.p, S.s); return [['Ma sát cần có', so(q.can, 0), 'N'], ['Ma sát nghỉ tối đa', so(q.max, 0), 'N'], ['Người ở độ cao', so(4 * S.s * Math.sin(rad(S.g)), 1), 'm'], ['Lên đỉnh cần $\\mu$ ít nhất', so(S.d.gt(S.p, 1).can / q.N, 2), '']]; },
   toan(S) { const p = S.p, q = S.d.gt(p, S.s); return [['Moment quanh chân thang: tường đẩy lại, trọng lực kéo ngã', R`F_t\cdot L\sin\alpha=\Bigl(\dfrac{P_{\text{thang}}}{2}+P_{\text{người}}\,s\Bigr)L\cos\alpha`], ['Theo phương ngang hai lực cân bằng', R`F_{ms}=F_t=\dfrac{49+${tx(p.m * 9.8)}\cdot${tx(S.s, 2)}}{\tan${tx(p.goc)}^\circ}${eq(q.can, 0)}\dv{N}`], ['Không trượt khi', R`F_{ms}\le\mu N=${tx(p.mu)}\cdot${tx(q.N)}${eq(q.max, 0)}\dv{N}`]]; },
-  thu: [['Sàn gạch trơn', { goc: 60, mu: .3, m: 60 }, 'Leo gần nửa thang là trượt.', true], ['Lót miếng cao su', { goc: 60, mu: .8, m: 60 }, 'Ma sát nghỉ lớn hơn nên đứng vững tới đỉnh.', true], ['Dựng thang quá thoải', { goc: 45, mu: .5, m: 60 }, 'Góc nhỏ thì cần ma sát lớn hơn nhiều.', true]]
+  thu: [['Sàn gạch trơn', { goc: 60, mu: .3, m: 60 }, 'Leo tới khoảng nửa thang là trượt.', true], ['Lót miếng cao su', { goc: 60, mu: .8, m: 60 }, 'Ma sát nghỉ lớn hơn nên đứng vững tới đỉnh.', true], ['Dựng thang quá thoải', { goc: 45, mu: .5, m: 60 }, 'Góc nhỏ thì cần ma sát lớn hơn nhiều.', true]]
 });
 
 /* ---------------- đi trên dây ---------------- */
@@ -256,6 +256,6 @@ VL.sim('lanh-nan', {
   doc(S) { const p = S.p, q = S.q; return [['Trọng lực hãm $g\\sin\\alpha$', so(9.8 * Math.sin(rad(p.doc)), 2), 'm/s²'], ['Sỏi hãm $\\mu g\\cos\\alpha$', so(9.8 * p.mu * Math.cos(rad(p.doc)), 2), 'm/s²'], ['Quãng đường dừng', so(q.s, 1), 'm']]; },
   toan(S) { const p = S.p, q = S.q; return [['Gia tốc hãm', R`a=g(\sin\alpha+\mu\cos\alpha)=9,8(\sin${tx(p.doc)}^\circ+${tx(p.mu)}\cos${tx(p.doc)}^\circ)${eq(q.a)}\dv{m/s²}`], ['Quãng đường dừng', R`s=\dfrac{v^2}{2a}=\dfrac{${tx(q.v, 1)}^2}{2\cdot${tx(q.a, 2)}}${eq(q.s, 1)}\dv{m}`]]; },
   dothi: S => S.log.v ? [{ ten: 'Tốc độ theo quãng đường trên dốc', x: 's (m)', y: 'v (km/h)', s: [{ ten: '', c: 'q-ms', d: S.log.v }] }] : [],
-  thu: [['Có sỏi và dốc ngược', { v: 90, doc: 10, mu: .3 }, 'Hai thứ cùng hãm, dừng trong khoảng 68 m.', true], ['Mặt nhựa, không sỏi', { v: 90, doc: 10, mu: .02 }, 'Chỉ còn dốc hãm, phải đi xa gấp gần ba.', true], ['Sỏi nhưng đường bằng', { v: 90, doc: 0, mu: .3 }, 'Chỉ ma sát hãm.', true]]
+  thu: [['Có sỏi và dốc ngược', { v: 90, doc: 10, mu: .3 }, 'Hai thứ cùng hãm, dừng trong khoảng 68 m.', true], ['Mặt nhựa, không sỏi', { v: 90, doc: 10, mu: .02 }, 'Chỉ còn dốc hãm: cần 165 m mới dừng, mà đường chỉ dài 120 m.', true], ['Sỏi nhưng đường bằng', { v: 90, doc: 0, mu: .3 }, 'Chỉ ma sát hãm.', true]]
 });
 })();

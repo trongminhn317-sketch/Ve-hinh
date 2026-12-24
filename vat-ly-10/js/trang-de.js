@@ -76,7 +76,7 @@ const trangThi = (m, id, cau, goc) => {
     let phut = 45; const nut = [45, 60, 0].map(p => h('button', { type: 'button', 'aria-pressed': p === 45, onclick: () => { phut = p; nut.forEach((b, i) => b.setAttribute('aria-pressed', [45, 60, 0][i] === p)); } }, p ? p + ' phút' : 'Không giới hạn'));
     vung.append(h('div.bat-dau', h('ul.cach', h('li', `${cau.length} câu, bài làm được lưu liên tục. Lỡ tắt trang thì mở lại làm tiếp, đồng hồ vẫn chạy.`), h('li', 'Trong lúc thi không có gợi ý, không báo đúng sai. Nộp bài xong mới xem lời giải.'), h('li', 'Phần tự luận: làm ra giấy hoặc gõ vào ô, nộp xong tự chấm theo thang điểm.')),
       h('div.hang', h('span', 'Thời gian'), h('div.phan', { role: 'group', 'aria-label': 'Thời gian làm bài' }, nut)),
-      h('button.nut.chinh.to', { type: 'button', onclick: () => { kho.dat(K, { bd: Date.now(), phut, tra: {}, ids: cau.map(c => c.id) }); vung.replaceChildren(); lam(vung, kho.lay(K)); scrollTo(0, 0); } }, ic('dongho'), 'Bắt đầu làm bài')));
+      h('button.nut.chinh.to', { type: 'button', 'data-im': '', onclick: () => { kho.dat(K, { bd: Date.now(), phut, tra: {}, ids: cau.map(c => c.id) }); for (const t of [0, .36, .72]) VL.am?.keu('trong', { tre: t, dan: 0 }); vung.replaceChildren(); lam(vung, kho.lay(K)); scrollTo(0, 0); } }, ic('dongho'), 'Bắt đầu làm bài')));
   } else lam(vung, st);
 
   function lam(cho, st) {
@@ -97,13 +97,14 @@ const trangThi = (m, id, cau, goc) => {
       }
       const e = { id, t: Date.now(), giay: Math.round((Date.now() - st.bd) / 1000), k, tra, ...(id === 'tron' ? { ids: st.ids } : {}) };
       kho.d.e.push(e); for (const c of kho.d.e.slice(0, -14)) delete c.tra; /* bài cũ chỉ giữ điểm cho nhẹ */
-      kho.dat(K, null); location.replace(goc + '-kq');
+      kho.dat(K, null); VL.vuaNop = e.t; VL.am?.keu('trong'); location.replace(goc + '-kq');
     };
-    const nutNop = h('button.nut.chinh', { type: 'button', onclick: () => { const c = ds.length - lamRoi(); xn.hidden = false; xn.replaceChildren(h('p', c ? `Còn ${c} câu chưa trả lời. Nộp bài luôn?` : 'Đã trả lời đủ. Nộp bài?'), h('div.hang', h('button.nut.chinh', { type: 'button', onclick: nop }, 'Nộp bài'), h('button.nut', { type: 'button', onclick: () => { xn.hidden = true; nutNop.focus(); } }, 'Làm tiếp'))); xn.querySelector('button').focus(); } }, 'Nộp bài');
+    const nutNop = h('button.nut.chinh', { type: 'button', onclick: () => { const c = ds.length - lamRoi(); xn.hidden = false; xn.replaceChildren(h('p', c ? `Còn ${c} câu chưa trả lời. Nộp bài luôn?` : 'Đã trả lời đủ. Nộp bài?'), h('div.hang', h('button.nut.chinh', { type: 'button', 'data-im': '', onclick: nop }, 'Nộp bài'), h('button.nut', { type: 'button', onclick: () => { xn.hidden = true; nutNop.focus(); } }, 'Làm tiếp'))); xn.querySelector('button').focus(); } }, 'Nộp bài');
     const nutMo = h('button.nut.tran.chi-nho', { type: 'button', 'aria-expanded': false, onclick: () => nutMo.setAttribute('aria-expanded', ben.classList.toggle('mo')) }, 'Phiếu');
     const ben = h('aside.ben', { 'aria-label': 'Đồng hồ và phiếu trả lời' }, h('div.thanh-thi', dh, con, nutMo, nutNop), xn, ph.e);
     cho.append(h('div.lam-de', ben, trai)); dem();
-    const chay = () => { const da = (Date.now() - st.bd) / 1000; if (!st.phut) { dh.textContent = gioPhut(da); return; } const cl = st.phut * 60 - da; dh.textContent = gioPhut(cl); dh.classList.toggle('gap', cl < 300); if (cl <= 0) { clearInterval(hen); nop(); } };
+    let cu = Infinity; /* trống báo lúc còn 5 phút và 1 phút, mười giây cuối thì gõ từng nhịp */
+    const chay = () => { const da = (Date.now() - st.bd) / 1000; if (!st.phut) { dh.textContent = gioPhut(da); return; } const cl = st.phut * 60 - da; dh.textContent = gioPhut(cl); dh.classList.toggle('gap', cl < 300); for (const m of [300, 60]) if (cu > m && cl <= m && cu < Infinity) { VL.am?.keu('trong'); VL.am?.keu('trong', { tre: .34 }); } if (cl < 10.500 && Math.ceil(cl) < Math.ceil(cu)) VL.am?.keu('tik', { to: 1.300 }); cu = cl; if (cl <= 0) { clearInterval(hen); nop(); } };
     const hen = setInterval(chay, 500); VL.don.add(() => clearInterval(hen)); chay();
   }
 };
@@ -133,6 +134,14 @@ const ketQua = (m, e, luot, goc) => {
   VL.them(m, h('div.o-diem', h('div', h('h3', 'Điểm'), oD), h('div', h('h3', 'Lời phê'), oP)), ghi, ct,
     h('div.hang', h('a.nut', { href: goc + '-thi' }, ic('lai'), 'Thi lại đề này'), luot.length > 1 ? h('label.loc', { for: 'lan' }, h('span', 'Xem lần'), h('select', { id: 'lan', onchange: ev => { location.hash = `${goc}-kq-${ev.target.value}`; } }, [...luot].reverse().map(x => h('option', { value: x.t, selected: x === e }, `${ngay(x.t)}: ${so(VL.tongDiem(x).tong, 2)} điểm`)))) : null),
     h('section.muc', yeu), h('section.muc', h('h2', 'Chữa từng câu')));
+  /* vừa nộp xong: điểm chạy từ 0 lên, rồi mừng theo mức điểm */
+  const mung = () => {
+    const d = VL.tongDiem(e), q = d.toiDa ? d.tong / d.toiDa : 0, xong = () => { oD.textContent = so(d.tong, 2); VL.am?.keu(q >= .8 ? 'hoan' : q >= .5 ? 'dat' : 'bip'); if (q >= .5) { VL.tungGiay(oD, q >= .8 ? 70 : 34); if (q >= .8) VL.am?.keu('reo', { to: .6, tre: .3 }); } };
+    if (VL.itDong) { xong(); return; } const t0 = performance.now(); let het = false, ghi = null; VL.don.add(() => { het = true; });
+    /* người học tự chấm phần tự luận trong lúc điểm đang chạy thì thôi, để số mới */
+    const chay = now => { if (het || ghi != null && oD.textContent !== ghi) return; const u = Math.min(1, (now - t0 - 250) / 1100); if (u >= 1) { xong(); return; } if (u > 0) VL.am?.tik(u); oD.textContent = ghi = so(d.tong * (1 - (1 - Math.max(0, u)) ** 2), 2); requestAnimationFrame(chay); }; requestAnimationFrame(chay);
+  };
+  if (VL.vuaNop === e.t) { VL.vuaNop = 0; setTimeout(mung, 0); }
   if (!e.tra) { VL.them(m, h('p.trong-rong', 'Bài làm lần này đã cũ nên chỉ còn điểm. Lời giải các câu vẫn xem được ở phần luyện tập.')); cap(); return; }
   VL.them(m, h('div.lam-de', ben, trai));
   ds.forEach((c, i) => { if (!i || ds[i - 1].loai !== c.loai) trai.append(dauPhan(c.loai)); trai.append(VL.veCau(c, { xem, ten: ds.dem ? `Câu ${i + 1}` : null })); });

@@ -26,7 +26,7 @@ P.to_ = function (khoa, W, le, ve, H = this.h) {
   return a;
 };
 P.canh = function (ten, o = {}) {
-  const d = CANH[ten]; if (!d) return; const c = this.c; this.coCanh = d.nhin || 'ngang'; if (d.toiLuon && !this.toi) { this.M = VL.mau(true); this.toi = true; }
+  const d = CANH[ten]; if (!d) return; const c = this.c; this.coCanh = d.nhin || 'ngang'; this.tenCanh = ten; if (d.toiLuon && !this.toi) { this.M = VL.mau(true); this.toi = true; }
   const oo = { hat: 1, ...o, y: Math.round(o.y ?? this.h * .8) }; this.u = kep(this.h / 330, .72, 1.35);
   const khoa = ten + JSON.stringify({ ...oo, troi: 0, dong: 0 }), phu = b => { if (oo.nhat) { b.c.globalAlpha = oo.nhat; cn(b, -LE, -LE, b.w + 2 * LE, b.h + 2 * LE, b.m('nen')); b.c.globalAlpha = 1; } };
   if (this.mini) { c.save(); this.vong = false; for (const [, f] of d.lop) f(this, oo); phu(this); c.restore(); }

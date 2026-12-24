@@ -102,12 +102,14 @@ Object.assign(am.TIENG, {
   coi: [s => { for (const f of [415, 523]) s.s(f, f, .34, .15, { k: 'sawtooth', loc: 2200, len: .015 }); }, .2],
   coitau: [s => { for (const f of [146, 185, 220]) s.s(f * .97, f, .95, .16, { k: 'sawtooth', loc: 900, len: .1, truot: .16 }); }, .5],
   coithuyen: [s => { for (const f of [87, 131]) s.s(f, f * .98, 1.3, .24, { k: 'sawtooth', loc: 520, len: .14 }); }, .55],
+  trong: [s => { s.s(118, 60, .55, .85, { len: .002 }); s.s(196, 118, .2, .3, { len: .002 }); s.o('lowpass', 1100, 170, .15, .6, { len: .001 }); }, .35],
   chuong: [s => { s.c(880, [[1, 1, .6], [2.01, .3, .3]], .2); s.c(698, [[1, 1, .95], [2.01, .3, .4]], .2, { t: .3 }); }, .35],
   ray: [s => { for (const t of [0, .11]) { s.s(150, 78, .07, .5, { t, len: .001 }); s.c(940, [[1, .5, .05], [2.7, .3, .03]], .14, { t, len: .001 }); } }, .15],
   reo: [s => { s.o('bandpass', 700, 1150, 1.3, .5, { q: .8, len: .22, m: 'hong' }); s.o('bandpass', 1700, 2200, 1.1, .3, { q: 1.1, len: .28, m: 'hong' }); for (let i = 0; i < 4; i++) s.s(1500 + 900 * Math.random(), 2300 + 600 * Math.random(), .22, .035, { t: .15 + Math.random() * .7, len: .04 }); }, .5],
   oa: [s => { s.s(520, 330, .26, .15, { k: 'triangle', loc: 1500, len: .03 }); s.s(660, 420, .24, .06, { k: 'triangle', loc: 1800, len: .03 }); }, .1],
   coitt: [s => { s.s(2350, 2350, .28, .14, { k: 'square', loc: 5200, rung: [34, 190], len: .012 }); s.o('highpass', 4200, 4200, .28, .1, { len: .012 }); }, .3],
   /* trời đêm, trời ngày */
+  la: [s => { for (let i = 0; i < 6; i++) s.o('bandpass', 3000 + 2400 * Math.random(), 2300, .09, .42, { t: i * .055 + .03 * Math.random(), q: .9, len: .02 }); }],
   chim: [s => { const f = 2600 + 900 * Math.random(), n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) s.s(f * (1 + .1 * nua()), f * (1.25 + .3 * nua()), .07, .055, { t: i * .13, len: .012, rung: [26, 130] }); }, .3],
   de: [s => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s.s(4300, 4300, .022, .022, { t: i * .24 + j * .038, len: .006 }); }, .15]
 });
@@ -175,5 +177,5 @@ am.nut = (lop = '') => {
   am.nghe.add(cap); cap(); return b;
 };
 /* tiếng lách tách khi bấm các nút khác trong trang */
-document.addEventListener('click', e => { const b = e.target.closest?.('button,summary,a.nut,.the-lat'); if (b && !b.matches('.nut-am,[data-im]')) am.keu(b.matches('.the-lat') ? 'lat' : 'bam', { to: .6 }); }, true);
+document.addEventListener('click', e => { const b = e.target.closest?.('button,summary,a.nut'); if (b && !b.matches('.nut-am,[data-im]')) am.keu('bam', { to: .6 }); }, true);
 })();
