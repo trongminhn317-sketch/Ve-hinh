@@ -5,7 +5,8 @@ const { so, sx, tx, kep, R, buocBay } = VL;
 /* vật thả: hệ số b trong a_cản = b·v² */
 const VATROI = {
   bi: ['Viên bi thép', .0028, 'q-v'], phan: ['Viên phấn', .096, 'nen'], giay: ['Tờ giấy phẳng', 9, 'nen'], vo: ['Giấy vo tròn', .28, 'giay2'],
-  long: ['Lông chim', 12, 'q-n'], bong: ['Quả bóng bàn', .131, 'q-f'], ta: ['Quả tạ 5 kg', .0006, 'muc']
+  long: ['Lông chim', 12, 'q-n'], bong: ['Quả bóng bàn', .131, 'q-f'], ro: ['Quả bóng rổ', .021, 'q-f'],
+  bd: ['Quả bóng đá', .025, 'nen'], hd: ['Hòn đá cỡ quả bóng đá', .0008, 'v-da'], ta: ['Quả tạ 5 kg', .0006, 'muc']
 };
 const veVat = (k, loai, X, Y, t, roi) => {
   const c = VATROI[loai][2];
@@ -13,7 +14,12 @@ const veVat = (k, loai, X, Y, t, roi) => {
   else if (loai === 'long') { const q = roi ? Math.sin(t * 3) * .7 : .2; k.ps('M-16 6Q-6-8 14-8Q8 4-10 6M-20 9L10-6', X + (roi ? Math.sin(t * 3 + 1.5) * 10 : 0), Y - 2, 1, { to: 'v-nuoc', c: 'q-n', q }); }
   else if (loai === 'phan') k.ps('M-4-10H4V10H-4Z', X, Y, 1, { to: 'nen', q: .25 });
   else if (loai === 'vo') { k.ps('M-8-3L-3-9L4-8L9-2L7 6L0 9L-7 6Z', X, Y, 1, { to: 'giay2' }); k.ps('M-3-9L0-1L9-2M0-1L-7 6', X, Y, 1, { w: 1 }); }
-  else k.pt(X, Y, loai === 'ta' ? 13 : loai === 'bong' ? 9 : 8, { to: c, w: 1.6 });
+  else if (loai === 'hd') { k.ps('M-15 2L-11-9L-2-15L9-12L15-3L13 8L4 15L-8 13Z', X, Y, 1, { to: c }); k.ps('M-11-9L-3-4L9-12M-3-4L0 6L13 8M0 6L-8 13', X, Y, 1, { w: 1 }); }
+  else {
+    k.pt(X, Y, { ta: 13, bong: 9, ro: 16, bd: 15 }[loai] || 8, { to: c, w: 1.6 });
+    if (loai === 'ro') k.ps('M-16 0H16M0-16V16M-11-11Q-3 0-11 11M11-11Q3 0 11 11', X, Y, 1, { w: 1.1 });
+    if (loai === 'bd') { k.ps('M0-5L5-1L3 5H-3L-5-1Z', X, Y, 1, { to: 'muc', w: 1 }); k.ps('M0-5V-15M5-1L14-5M3 5L9 12M-3 5L-9 12M-5-1L-14-5', X, Y, 1, { w: 1.1 }); }
+  }
 };
 
 VL.sim('roi', {

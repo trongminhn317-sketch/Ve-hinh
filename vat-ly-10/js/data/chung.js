@@ -1,10 +1,13 @@
-/* Khuôn lời giải cho những câu cùng kiểu lặp lại ở nhiều đề. Mỗi khuôn trả về đúng các tham số còn lại của tn / tln / tl. */
+/* Khuôn lời giải cho những câu cùng kiểu lặp lại ở nhiều đề. Mỗi khuôn trả về đúng các tham số còn lại của tn / tln / tl.
+   Nạp sau decuong.js, trước de01.js. */
 (() => {
 const { tx, so, eq, te, giai: G } = VL, r = VL.R;
 const ab = (g, dau) => ({ ...g, buoc: g.buoc.map(([t, m], i) => [(dau[i] ? dau[i] + ') ' : '') + t, m]) });
 const V = 'v (m/s)', S = 't (s)', bay = [0, .1, .2, .3, .4, .5];
 VL.K = {
   ab,
+  /* câu lặp lại của đề cương: dùng lại lời giải và mô phỏng của câu gốc, o chỉ ghi phần khác. Ô bỏ trống trong o.vi thì giữ lí do gốc */
+  nhu(id, o = {}) { const { id: _, de, so: n, ...c } = VL.CAU[id]; return { ...c, nhu: id, ...o, ...(o.vi ? { vi: c.vi.map((x, i) => o.vi[i] ?? x) } : {}) }; },
   /* đồ thị kèm đề: p là các điểm gãy, xt yt là số ghi trên trục */
   vt: (p, xt, yt, ten = '', o = {}) => ({ x: S, y: V, xt, yt, dg: [{ p, m: o.m || 'q-v' }], ten, ...o }),
   dt: (p, xt, yt, ten, x = 't (s)', y = 'd (m)') => ({ x, y, xt, yt, dg: [{ p, m: 'q-v' }], ten }),
