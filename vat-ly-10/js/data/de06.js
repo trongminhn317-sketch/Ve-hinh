@@ -47,7 +47,7 @@ ds('dung-xe', r`Một người lái ô tô đang chạy với tốc độ 72 km/
   ['Quãng đường xe trượt thêm từ lúc đạp phanh đến khi dừng hẳn là 50 m.', true, r`Từ $v^2-v_0^2=2as$ với $v=0$, $a=-4\dv{m/s²}$: $$s_2=\dfrac{0-20^2}{2\cdot(-4)}=\dfrac{400}{8}=50\dv{m}$$(2)`],
   ['Xe sẽ không kịp dừng lại và đâm vào hiện trường tai nạn phía trước.', false, r`$$s=s_1+s_2=10+50=60\dv{m}<65\dv{m}$$(3)
 Xe dừng cách hiện trường $5\dv{m}$. Ngưỡng nguy hiểm: $20t+50=65$ khi $t=0,75\dv{s}$. Phản ứng chậm hơn $0,75\dv{s}$ là đâm.`]
-], ['phanh', { v: 72, t: .5, a: 4, D: 65 }, 'Kéo thời gian phản ứng lên dần. Quá 0,75 s thì xe không dừng kịp nữa.'])
+], ['phanh', { v: 72, t: .5, a: 4, D: 65 }, 'Kéo thời gian phản ứng lên dần để tìm lúc xe bắt đầu không dừng kịp.'])
 ],
 tln: [
 tln('sai-so', 'Quan sát một thước đo có giới hạn đo 30 cm và độ chia nhỏ nhất 1 mm. Nếu lấy sai số dụng cụ bằng một nửa độ chia nhỏ nhất thì sai số dụng cụ là bao nhiêu milimét?', .5, 'mm',
@@ -58,7 +58,7 @@ tln('sai-so', 'Quan sát một thước đo có giới hạn đo 30 cm và độ
     thu: r`Hai lần $0,5\dv{mm}$ bằng đúng một khoảng chia $1\dv{mm}$.`, dap: r`$\Delta A_{dc}=0,5\dv{mm}$`, goi: ['Trong hai con số 30 cm và 1 mm, con số nào liên quan đến việc đọc chính xác tới đâu?'], kq: { D: .5 },
     sai: x => `Nếu sai số là ${so(x, 3)} mm thì hai lần sai số là ${so(2 * x, 3)} mm, trong khi khoảng cách giữa hai vạch liền nhau là 1 mm.`,
     nham: [[1, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [15, 'Đó là một nửa giới hạn đo. Sai số dụng cụ tính theo độ chia nhỏ nhất.'], [150, 'Đó là một nửa giới hạn đo. Sai số dụng cụ tính theo độ chia nhỏ nhất.'], [.05, 'Đó là số đo theo xentimét. Đề hỏi theo milimét.']] },
-  ['thuoc', { che: 'mat', L: 6.4, x: 6.4 }, 'Đặt mắt vuông góc rồi đọc: đầu vật rơi giữa hai vạch thì lệch nhiều nhất nửa vạch.']),
+  ['thuoc', { che: 'mat', L: 6.43, x: 6.43, lup: true }, 'Đầu bút rơi vào giữa hai vạch. Nhìn kính lúp: đọc về vạch gần nhất thì lệch nhiều nhất nửa vạch.']),
 tln('do-dich-chuyen', 'Một học sinh đi xe đạp từ nhà đến trường hết 15 phút theo con đường cong dài 3 km, biết khoảng cách chim bay từ nhà đến trường là 2,4 km. Tốc độ trung bình của học sinh theo đường đi thực tế là bao nhiêu km/h?', 12, 'km/h',
   { biet: [r`$s=3\dv{km}$ (đường cong)`, r`$d=2,4\dv{km}$ (đường chim bay)`, r`$t=15\dv{phút}$`], tim: r`tốc độ trung bình $\tb v$`, buoc: [
     ['Đổi thời gian ra giờ', r`$$t=15\dv{phút}=\dfrac{15}{60}=0,25\dv{h}$$(1)`],
@@ -80,7 +80,7 @@ Theo phương ngang bóng chuyển động đều. Theo phương thẳng đứng
     goi: ['Ném thấp quá thì bóng rơi sớm, ném dựng quá thì bóng đi ngang chậm. Viết công thức tầm xa theo góc.', r`$L=\dfrac{v_0^2\sin2\alpha}{g}$. Hàm $\sin$ lớn nhất tại góc nào?`], kq: { a: 45 },
     sai: x => `Góc ${so(x, 1)}° cho sin(2·${so(x, 1)}°) = ${so(Math.sin(2 * VL.rad(x)), 3)}, tức tầm xa chỉ bằng ${so(Math.sin(2 * VL.rad(x)) * 100, 1)}% giá trị lớn nhất có thể.`,
     nham: [[90, r`$90^\circ$ là giá trị của $2\alpha$. Ném $90^\circ$ là ném thẳng đứng, bóng rơi lại đúng chỗ cũ.`], [30, r`$\sin60^\circ\approx0,87$, tầm xa mới bằng $87\%$ giá trị lớn nhất.`], [60, r`$\sin120^\circ\approx0,87$, bằng đúng tầm xa của góc $30^\circ$, vẫn chưa lớn nhất.`]] },
-  ['nem', { che: 'quat', v0: 10, g: '10' }, 'Ném cùng lúc nhiều góc: quỹ đạo 45° chạm đất xa nhất. Hai góc phụ nhau rơi cùng một chỗ.'], { sai: .5 }),
+  ['nem', { che: 'quat', v0: 10, g: '10' }, 'Ném cùng lúc nhiều góc rồi xem quả nào rơi xa nhất, hai góc nào rơi cùng một chỗ.'], { sai: .5 }),
 nhu('dc-tln-8')
 ],
 tl: [
@@ -110,7 +110,7 @@ Người lái phải nhấn nút khi còn cách mục tiêu $300\dv{m}$ theo ph�
 Vì vậy phi công phải bay thấp hơn hoặc tính trước độ lệch do gió.`]],
     dap: r`$L=300\dv{m}$; gió đổi vận tốc ngang của gói hàng nên điểm rơi bị lệch` }))(G('nem-ngang', { h: 180, v0: 50, g: 10 })),
   [[.25, r`Tính đúng $t=6\dv{s}$`], [.25, r`Viết đúng $L=v_0t$`], [.25, r`Tính đúng $L=300\dv{m}$`], [.25, 'Giải thích: gió gây lực ngang làm đổi vận tốc ngang, thời gian rơi dài nên lệch nhiều']],
-  ['tha-hang', { che: 'may', v0: 50, h: 180, xa: 200, g: 10 }, 'Kéo chỗ thả tới 300 m rồi bay thử. Hạ độ cao xuống xem phải thả gần hơn bao nhiêu.']),
+  ['tha-hang', { che: 'may', v0: 50, h: 180, xa: 200, g: 10 }, 'Kéo chỗ thả tới khoảng cách bạn tính được rồi bay thử. Hạ độ cao xuống xem phải thả gần hơn bao nhiêu.']),
 nhu('dc-tl-8', { q: r`Để đưa một thùng hàng nặng 80 kg lên sàn xe tải cao 1,2 m, người công nhân dùng một tấm ván dài 3 m làm mặt phẳng nghiêng thay vì nhấc thẳng đứng lên. Hãy giải thích tác dụng của tấm ván về mặt lực học và tính lực tối thiểu cần đẩy dọc theo tấm ván (bỏ qua ma sát, lấy $g=10\dv{m/s²}$).` })
 ]
 });

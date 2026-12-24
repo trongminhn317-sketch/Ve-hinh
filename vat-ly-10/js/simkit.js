@@ -93,7 +93,7 @@ class Ve {
     }
     if (o.soY !== false) {
       const x = o.xso ?? 6;
-      for (let i = Math.max(1, Math.ceil(this.iY(day - 6) / by)); i * by <= this.iY(14); i++)
+      for (let i = Math.max(1, Math.ceil(this.iY(day - 6) / by)); i * by <= this.iY(14); i++) if (!o.boY?.(i * by)) /* boY: bỏ số ghi ở chỗ đã có vật khác */
         this.chu(soVach(i * by, by) + ' ' + (o.dvy ?? dv), x, this.Y(i * by) - 8, { co: 13, c: mo ? 'muc' : 'nhat', can: 'left', dam: mo ? 500 : 400 });
     }
   }
@@ -393,7 +393,11 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     if (typeof c[2] === 'object') {
       if (key === d.che) {
         const nut = Object.entries(c[2]).map(([v, t]) => h('button', { type: 'button', onclick: () => doi(key, v), 'data-v': v }, t));
-        return { e: h('div.phan.cuon.rong', { role: 'group', 'aria-label': c[0] }, nut), cap: v => nut.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)) };
+        const hang = h('div.phan.cuon.rong', { role: 'group', 'aria-label': c[0] }, nut); let cu = null;
+        /* màn hình hẹp thì hàng thẻ dài hơn khung: tự cuộn ngang cho thấy thẻ đang chọn */
+        const toi = () => { const b = nut.find(b => b.dataset.v === cu); if (b && hang.scrollWidth > hang.clientWidth + 2) { const dich = b.offsetLeft - hang.offsetLeft - (hang.clientWidth - b.offsetWidth) / 2; hang.scrollTo({ left: Math.max(0, dich), behavior: VL.itDong ? 'auto' : 'smooth' }); } };
+        const xem = new ResizeObserver(() => toi()); xem.observe(hang); xem.observe(nut.at(-1)); /* đổi bề rộng, hay phông chữ vừa tải xong */
+        return { e: hang, cap: v => { nut.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (v !== cu) { cu = v; toi(); } } };
       }
       const s = h('select', { id: id_, onchange: () => doi(key, s.value) }, Object.entries(c[2]).map(([v, t]) => h('option', { value: v }, t)));
       return { e: h('div.o', h('label', { for: id_, html: mdi(c[0]) }), s), cap: v => { s.value = v; } };
@@ -555,10 +559,11 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   /* --- gợi ý thử --- */
   if (!o.gon && d.thu?.length) {
     const loi = h('p', { hidden: true });
-    thu.append(h('b', 'Thử xem'), h('div.hang', d.thu.map(([ten, p, vi, chay]) => h('button.nut', { type: 'button', onclick: () => { nap(p); loi.innerHTML = mdi(vi || ''); loi.hidden = !vi; if (chay) { S.chay = true; d.batDau?.(S); nutChay(); yeuCau(); } } }, h('span', { html: mdi(ten) })))), loi);
+    const dau = Object.keys(dat).length ? [['Về số ban đầu', dat, '']] : []; /* mở từ một câu hỏi thì có nút quay lại số của câu ấy */
+    thu.append(h('b', 'Thử xem'), h('div.hang', [...d.thu, ...dau].map(([ten, p, vi, chay]) => h('button.nut', { type: 'button', onclick: () => { nap(p); loi.innerHTML = mdi(vi || ''); loi.hidden = !vi; if (chay) { S.chay = true; d.batDau?.(S); nutChay(); yeuCau(); } } }, h('span', { html: mdi(ten) })))), loi);
   }
-  /* đổi sang tình huống khác thì không mang theo số của tình huống cũ */
-  const nap = p => { const khac = d.rieng && p[d.che] != null && p[d.che] !== (dat[d.che] ?? d.p[d.che][1]); S.p = macDinh(d, khac ? p : { ...dat, ...p }); veLai(S); datCao(); S.chay = !!d.song; dongBo(); nutChay(); ve(); yeuCau(); };
+  /* mỗi tình huống thử là một bộ số trọn vẹn, không mang theo số của câu hỏi đang mở */
+  const nap = p => { S.p = macDinh(d, p); veLai(S); datCao(); S.chay = !!d.song; dongBo(); nutChay(); ve(); yeuCau(); };
 
   const than = h('div.mp-than', che,
     h('div.mp-trai', san, oLua, d.tinh && !thanh.childNodes.length ? null : thanh, doc, oBang, vung),
@@ -569,7 +574,7 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   function datCao() { const W = san.clientWidth || 600; cv.style.height = Math.round(kep(W * (typeof d.cao === 'function' ? d.cao(S, W) : d.cao || .58), 250, d.caoMax || 470)) + 'px'; }
   const ro = new ResizeObserver(() => { datCao(); ve(); }); ro.observe(san);
   VL.nghe.add(ve);
-  datCao(); S.p = macDinh(d, dat); veLai(S); S.chay = !!d.song; dongBo(); nutChay();
+  S.p = macDinh(d, dat); datCao(); veLai(S); S.chay = !!d.song; dongBo(); nutChay();
   ve(); truoc = performance.now(); yeuCau();
   return { S, nap, ve, huy() { het = true; cancelAnimationFrame(raf); clearTimeout(toanHen); ro.disconnect(); io.disconnect(); VL.nghe.delete(ve); d.huy?.(S); } };
 };

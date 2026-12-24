@@ -15,7 +15,7 @@ r`Các bước của phương pháp thực nghiệm:
 - Làm thí nghiệm kiểm tra dự đoán.
 - Kết luận. Nếu dự đoán sai thì quay lại sửa dự đoán.`,
 { vd: ['Bạn dự đoán lực ma sát trượt không phụ thuộc diện tích tiếp xúc. Kiểm tra bằng phương pháp nào, làm thế nào?', r`Dùng phương pháp **thực nghiệm**: kéo đều cùng một khối gỗ khi đặt mặt lớn rồi mặt nhỏ xuống bàn, đọc lực kế. Hai số bằng nhau (trong phạm vi sai số) thì dự đoán đúng.`] },
-{ sim: ['ma-sat', { che: 'luc-ke' }, 'Tự làm thí nghiệm vừa nêu: kéo đều, đọc lực kế, lật khối gỗ rồi kéo lại.'] }
+{ sim: ['ma-sat', { che: 'luc-ke', m: .5, mt: .3, mn: .36 }, 'Tự làm thí nghiệm vừa nêu: kéo đều, đọc lực kế, lật khối gỗ rồi kéo lại.'] }
 ] },
 { id: 'an-toan', ten: 'An toàn trong phòng thực hành', dang: ['an-toan'], than: [
 r`Nhận loại biển bằng **hình dạng và màu**, chưa cần đọc chữ:`,

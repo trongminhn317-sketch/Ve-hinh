@@ -58,10 +58,10 @@ VL.sim('roi', {
     if (Hn > 12 && Hn < k.h * .86 && !(k.nho && p.che === 'chup')) k.nguoi(Hn > 120 ? Xt - Math.min(52, Hn * .2) : Xt + 26, D0 + (Hn > 120 ? 12 : 3), Hn, { do_: dat ? noi === 'tn' ? 'bs' : 'hs' : 'ph', nu: true, goc: S.t && !S.xong ? [2, [70, 120], [20, 40], [-7, -5], [7, 5]] : [0, S.xong ? [-14, -8] : [96, 132], [12, 8], [-7, -5], [7, 5]], mat: S.loi?.[1] === 'dat' ? 'vui' : S.chay ? 'ngac' : undefined, dau: S.chay ? 0 : -6 });
     if (!p.kk && noi !== 'trang') { /* ống thuỷ tinh đã hút hết không khí và máy bơm */
       const a = M - Math.min(96, k.w * .27) - 16, b = k.w - 2 * a, c = k.c, G = c.createLinearGradient(a, 0, a + b, 0); for (const [t, m] of [[0, .5], [.1, .1], [.5, .02], [.86, .12], [1, .42]]) G.addColorStop(t, `rgba(${k.toi ? '170,215,235' : '120,165,215'},${m})`); k.ph(a, 6, b, D0 - 4, { to: 'rgba(0,0,0,0)', c: k.sm('#6b8fc0', '#9cc3d8'), w: 2.400, bo: 30 }); c.fillStyle = G; c.beginPath(); c.roundRect(a, 6, b, D0 - 4, 30); c.fill(); k.ps(`M${a + 13} 48V${D0 - 40}M${a + 21} 44V${90}`, 0, 0, 1, { c: 'rgba(255,255,255,.75)', w: 3.400 }); k.ph(a - 6, D0 - 8, b + 12, 11, { to: k.sm('#8d99b3', '#5d707a'), bo: 3 });
-      const X = a + b + 32; if (X < k.w - 20) { k.pn([[a + b, D0 - 16], [X - 12, D0 - 16]], { w: 5, c: k.sm('#6b6684', '#8a9a96') }); k.ph(X - 17, D0 - 32, 36, 32, { to: 'q-p', bo: 5 }); k.pt(X + 1, D0 - 18, 9, { to: 'nen', w: 1.300 }); k.pd(X + 1, D0 - 18, X - 5, D0 - 13, { c: 'do', w: 2 }); }
+      const f = k.nho && p.che === 'chup' ? -1 : 1, X = f < 0 ? a - 32 : a + b + 32; if (X < k.w - 20) { k.pn([[f < 0 ? a : a + b, D0 - 16], [X - 12 * f, D0 - 16]], { w: 5, c: k.sm('#6b6684', '#8a9a96') }); k.ph(X - 17, D0 - 32, 36, 32, { to: 'q-p', bo: 5 }); k.pt(X + 1, D0 - 18, 9, { to: 'nen', w: 1.300 }); k.pd(X + 1, D0 - 18, X - 5, D0 - 13, { c: 'do', w: 2 }); }
       k.chu('Ống hút hết không khí', M, D0 + 38, { co: 13, dam: 600 });
     } else if (!p.kk) k.chu('Mặt Trăng không có không khí', M, D0 + 38, { co: 13, dam: 600 });
-    const X2 = M + co; k.pd(M - co, Yh, X2, Yh, { w: 1.500, dut: [6, 5], c: 'muc' }); k.chu(`h = ${so(p.h, 2)} m`, k.nho ? k.w - 8 : X2 + (p.che === 'chup' ? 20 : 8), Yh + (k.nho ? 17 : 0), { can: k.nho ? 'right' : 'left', dam: 700 });
+    const X2 = M + co; k.pd(M - co, Yh, X2, Yh, { w: 1.500, dut: [6, 5], c: 'muc' }); k.chu(`h = ${so(p.h, 2)} m`, ...(!k.nho ? [X2 + (p.che === 'chup' ? 20 : 8), Yh] : p.che === 'chup' ? [M + 27, Yh - 12] : [k.w - 8, Yh + 17]), { can: k.nho && p.che !== 'chup' ? 'right' : 'left', dam: 700 });
     const kv = Math.min(90, k.h * .2) / Math.sqrt(2 * g * p.h), mo = kep(S.t * 9, 0, 1);
     if (p.che === 'chup') { const n = S.anh_.length, t0 = (n - 1) * p.dt; k.mayAnh(k.w - (k.nho ? 40 : 66), D0 + 10, k.nho ? .8 : 1.050, S.t > 0 && S.v[0].t == null && n > 1 ? kep(1 - (S.t - t0) / Math.min(.09, p.dt * .8), 0, 1) : 0); }
     S.v.forEach((o, i) => {
@@ -69,10 +69,10 @@ VL.sim('roi', {
       k.neo('cham' + i, X, D0 - 2); k.kepTha(X, Yh - 8 - ct, S.t || S.xong ? mo : 0);
       let Y = k.Y(p.h - o.s); if (o.t != null) { const [, dy, n] = VL.nayTiep(S.t - o.t + S.sau(), 0, o.v, nay * (p.kk || o.l !== 'long' ? 1 : 0), g); Y = D0 - ct - dy * k.sy; if (n > ((S.nay_ ||= {})[i] || 0)) { S.nay_[i] = n; if (n < 6 && ten) S.keu(ten, { to: .55 / n }); } } else Y = Math.min(Y, D0 - ct);
       k.bong(X, D0 + 2, r * .95, Math.min(300, D0 - Y));
-      if (p.che === 'chup') S.anh_.forEach(([t, s, v], j) => { const y = k.Y(p.h - s); k.pt(X, y, 6.500, { c: 'q-v', to: j ? k.sm('rgba(31,111,214,.2)', 'rgba(120,180,250,.24)') : undefined, w: 1.700 }); if (j && (S.anh_.length < 12 || j % 2 === 0)) { k.chu(`t = ${so(t, 2)} s`, X - 22, y, { can: 'right', co: 13, dam: 600 }); k.chu(`s = ${so(s, 3)} m`, X + 22, y, { can: 'left', co: 13, dam: 600 }); } });
+      let yc = Yh - 4; if (p.che === 'chup') S.anh_.forEach(([t, s, v], j) => { const y = k.Y(p.h - s); k.pt(X, y, 6.500, { c: 'q-v', to: j ? k.sm('rgba(31,111,214,.2)', 'rgba(120,180,250,.24)') : undefined, w: 1.700 }); if (j && y - yc >= 14) { yc = y; k.chu(`t = ${so(t, 2)} s`, X - 22, y, { can: 'right', co: 13, dam: 600 }); k.chu(`s = ${so(s, 3)} m`, X + 22, y, { can: 'left', co: 13, dam: 600 }); } });
       if (S.t > 0 && o.t == null && o.v > 1.500) for (const d of [-.6, 0, .6]) k.pd(X + d * r, Y - r - 5, X + d * r, Y - r - 5 - Math.min(46, o.v * kv * (d ? .5 : .8)), { c: k.sm('#ffffff', '#cfe3e6'), w: 2, mo: .75 });
       veVat(k, o.l, X, Y, S.t, S.chay && p.kk && o.t == null);
-      if (S.t > 0 && o.t == null) { const f = i ? 1 : -1, d = o.v * kv; k.ten(X + f * 28, Y, X + f * 28, Y + d, { c: 'q-v' }); if (p.che !== 'chup' && d > 10) k.chu(`${so(o.v, 1)} m/s`, X + f * 38, Math.min(D0 - 12, Y + d * .55), { can: i ? 'left' : 'right', dam: 700 }); }
+      if (S.t > 0 && o.t == null) { const f = i ? 1 : -1, d = o.v * kv; k.ten(X + f * 28, Y, X + f * 28, Y + d, { c: 'q-v' }); if (p.che !== 'chup' && d > 10) k.chu(`${so(o.v, 1)} m/s`, X + f * 38, Math.max(k.nho && i ? Yh + 34 : 0, Math.min(D0 - 12, Y + d * .55)), { can: i ? 'left' : 'right', dam: 700 }); }
       if (o.t != null && p.che !== 'chup') k.tam(`${so(o.t, 2)} s`, X, D0 - 62, { co: 16 });
       if (p.che !== 'chup') k.chu(VATROI[o.l][0], X, D0 + 18, { co: 13, dam: 600 });
     });
@@ -207,7 +207,7 @@ VL.sim('tha-hang', {
       k.tay('c', D, D0 - 4, x => S.dat('cach', x), { r: 6 }); k.tay('h', X - H * .3 - 24, Y, (_, y) => S.dat('h', y));
       return;
     }
-    k.canh('dong', { y: D0, dieu: false, hat: p.che === 'lien' ? 4 : 2, xmt: .84 }); k.luoi({ day: D0, dv: 'm' }); k.dat(0);
+    k.canh('dong', { y: D0, dieu: false, hat: p.che === 'lien' ? 4 : 2, xmt: .84 }); k.luoi({ day: D0, dv: 'm', boY: v => p.che !== 'voi' && Math.abs(v - p.h) * k.s < 40 }); k.dat(0);
     const nem = p.v0 > 30, Xm = nem && S.xong ? k.X(S.x) + u * p.v0 * k.s : k.X(S.x), bay = nem ? Math.sin(k.tg * 1.900) * 1.500 : Math.sin(k.tg * 3) * 1.500;
     if (p.che === 'may') {
       const X = k.X(0); k.bia(X, D0 + 2, { r: 26, nhip: !S.xong }); k.chu('Mục tiêu', X, D0 + 34, { dam: 700 }); const trung = S.loi?.[1] === 'dat'; [[-46, 1], [44, 0], [62, 1]].forEach(([d, nu], i) => { const v = Math.sin(k.tg * 7 + i * 2) * 16; if (X + d < k.w - 8) k.nguoi(X + d, D0 + 5, 34, { do_: i === 1 ? 'nd' : 'hs', nu: !!nu, f: d > 0, goc: S.xong && !trung ? [0, [-12, -6], [12, 8], [-7, -5], [7, 5]] : [0, [-150 + v, -170 + v], trung ? [150 - v, 172] : [12, 8], [-9, -5], [9, 5]], mat: trung ? 'vui' : S.xong ? 'ngac' : undefined }); });

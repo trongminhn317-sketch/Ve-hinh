@@ -28,19 +28,21 @@ const buocBay = VL.buocBay = (q, dt, g, b, w = 0) => {
 };
 
 /* bay thử từ độ cao h tới khi chạm đất: trả về đường bay, L, T, H */
-const bay = (v0, goc, h, g, b = 0, dt = .01) => {
-  const vx = v0 * Math.cos(rad(goc)), vy = v0 * Math.sin(rad(goc));
+const bay = (v0, goc, h, g, b = 0) => {
+  const vx = v0 * Math.cos(rad(goc)), vy = v0 * Math.sin(rad(goc)), Tk = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g; /* thời gian bay nếu không có không khí */
   if (!b) {
-    const T = (vy + Math.sqrt(vy * vy + 2 * g * h)) / g, n = 60, d = [];
-    for (let i = 0; i <= n; i++) { const t = T * i / n; d.push([vx * t, h + vy * t - g * t * t / 2]); }
-    return { T, L: vx * T, H: h + (vy > 0 ? vy * vy / 2 / g : 0), d, vt: Math.hypot(vx, vy - g * T) };
+    const n = 60, d = []; for (let i = 0; i <= n; i++) { const t = Tk * i / n; d.push([vx * t, h + vy * t - g * t * t / 2]); }
+    return { T: Tk, L: vx * Tk, H: h + (vy > 0 ? vy * vy / 2 / g : 0), d, vt: Math.hypot(vx, vy - g * Tk) };
   }
-  dt = Math.max(dt, (vy + Math.sqrt(vy * vy + 2 * g * h)) / g / 900); /* ném từ rất cao thì bước dài hơn cho kịp */
-  let q = [0, h, vx, vy], t = 0, H = h; const d = [[0, h]];
+  /* bước thời gian tự co lại khi lực cản lớn, nên ném mạnh tới đâu phép tính cũng không loạn */
+  const vg = Math.sqrt(g * b), lon = Math.max(1e-4, Tk / 160); let q = [0, h, vx, vy], t = 0, H = h; const d = [[0, h]];
   for (let i = 0; i < 20000; i++) {
-    const m = buocBay(q, dt, g, b);
-    if (m[1] <= 0 && (m[3] < 0)) { const f = q[1] / (q[1] - m[1]); return { T: t + f * dt, L: q[0] + f * (m[0] - q[0]), H, d: [...d, [q[0] + f * (m[0] - q[0]), 0]], vt: Math.hypot(m[2], m[3]) }; }
-    q = m; t += dt; H = Math.max(H, q[1]); if (i % 4 === 0) d.push([q[0], q[1]]);
+    const dt = Math.min(lon, .12 / (b * Math.hypot(q[2], q[3]) + vg)), m = buocBay(q, dt, g, b);
+    if (m[1] <= 0 && m[3] < 0) { /* dò đúng lúc chạm đất */
+      let s = dt * q[1] / (q[1] - m[1] || 1), e = q; for (let j = 0; j < 4; j++) { e = buocBay(q, s, g, b); if (e[3] < 0) s = Math.min(dt, Math.max(0, s - e[1] / e[3])); }
+      return { T: t + s, L: e[0], H, d: [...d, [e[0], 0]], vt: Math.hypot(e[2], e[3]) };
+    }
+    q = m; t += dt; H = Math.max(H, q[1]); d.push([q[0], q[1]]);
   }
   return { T: t, L: q[0], H, d, vt: 0 };
 };
@@ -52,10 +54,10 @@ const theoGoc = p => {
   const b = p.can ? hsCan(p.vat) : 0, k = [p.v0, p.h, p.g, b].join();
   if (nho.k === k) return nho;
   const d = []; let m = [45, 0];
-  for (let a = 0; a <= 90; a += 1.5) { const L = bay(p.v0, a, p.h, +p.g, b, .02).L; d.push([a, L]); if (L > m[1]) m = [a, L]; }
+  for (let a = 0; a <= 90; a += 1.5) { const L = bay(p.v0, a, p.h, +p.g, b).L; d.push([a, L]); if (L > m[1]) m = [a, L]; }
   let [a0] = m;
   if (!b) a0 = do_(Math.asin(p.v0 / Math.sqrt(2 * p.v0 ** 2 + 2 * p.g * p.h)));
-  else for (let s = 1; s > .04; s /= 2) for (const a of [a0 - s, a0 + s]) { const L = bay(p.v0, a, p.h, +p.g, b, .01).L; if (L > m[1]) { m = [a, L]; a0 = a; } }
+  else for (let s = 1; s > .04; s /= 2) for (const a of [a0 - s, a0 + s]) { const L = bay(p.v0, a, p.h, +p.g, b).L; if (L > m[1]) { m = [a, L]; a0 = a; } }
   return Object.assign(nho, { k, d, a: a0, L: bay(p.v0, a0, p.h, +p.g, b).L });
 };
 const QUAT = [15, 30, 45, 60, 75], MAUQ = ['q-g', 'q-n', 'q-f', 'q-v', 'q-a'];
@@ -121,8 +123,8 @@ VL.sim('nem', {
     const e = k.em(S, [-xa * .1, xa, 0, Math.max(Hm * 1.12, xa * .3)], k.dangKeo && p.h > 0);
     k.khung(e[0], e[1], e[2], e[3], { le: [16, 14, k.mini ? 40 : p.vt && p.che !== 'quat' ? Math.max(48, k.h * .24) : 48, 14], nx: 0, ny: 0 });
     const noi = VL.canhTheoG(S.gg, 'dong'), D0 = k.Y(0), X0 = k.X(0), Y0 = k.Y(p.h), kv = Math.min(k.h, k.w * .7) / 62;
-    k.canh(noi, { y: D0, xmt: .86 }); k.luoi({ day: D0, xmin: 0 });
-    if (p.h > 0) { k.vach(X0 + 5, Y0, D0, { noi }); const hp = p.h * k.s; k.pd(X0 + 12, D0, X0 + 12, Y0, { c: 'muc', w: 1.4, dut: [5, 4] }); k.chu(`h = ${so(p.h, 1)} m`, X0 + 19, k.Y(p.h * (hp > 66 ? .62 : hp > 30 ? .2 : .42)), { can: 'left', dam: 600 }); }
+    k.canh(noi, { y: D0, xmt: .86 }); k.luoi({ day: D0, xmin: 0, boY: v => p.h > 0 && Math.abs(v - p.h) * k.s < 30 });
+    let hH = null; if (p.h > 0) { k.vach(X0 + 5, Y0, D0, { noi }); const hp = p.h * k.s; k.pd(X0 + 12, D0, X0 + 12, Y0, { c: 'muc', w: 1.4, dut: [5, 4] }); const s = `h = ${so(p.h, 1)} m`, y = k.Y(p.h * (hp > 66 ? S.a < 0 ? .26 : .62 : hp > 30 ? .2 : .42)); hH = [X0 + 19, X0 + 19 + k.rongChu(s, 14, 600), y]; k.chu(s, X0 + 19, y, { can: 'left', dam: 600 }); }
     k.dat(0);
     /* người đứng cạnh bệ phóng, cao đúng tỉ lệ 1,7 m */
     const s = S.sau(), trung = S.loi?.[1] === 'dat', dn = { do_: noi === 'dong' ? 'hs' : 'ph', nu: true };
@@ -154,9 +156,13 @@ VL.sim('nem', {
     }
     if (S.kq && p.che !== 'dich') { const Yk = D0 + 36, X1 = k.X(S.kq.L); k.ten(X0, Yk, X1, Yk, { c: 'muc', w: 1.8 }); for (const x of [X0, X1]) k.pd(x, D0 + 24, x, Yk + 7, { w: 1.4 }); k.tam(`L = ${so(S.kq.L, 1)} m`, (X0 + X1) / 2, Yk, { co: 15 }); }
     if (chi) {
-      const ax = X0 + Math.cos(rad(S.a)) * p.v0 * kv, ay = Y0 - Math.sin(rad(S.a)) * p.v0 * kv; if (!S.xong) k.vat(p.vat, X0 + Math.cos(rad(S.a)) * 40, Y0 - Math.sin(rad(S.a)) * 40, Math.min(r, 8), 0, { huong: rad(S.a) });
-      if (p.che !== 'ngang') { k.pd(X0 + 22, Y0, X0 + 74, Y0, { c: 'muc', w: 1.2, dut: [4, 4] }); k.goc(X0, Y0, 50, 0, S.a, `${so(S.a, 0)}°`, { c: 'q-f', cach: 20 }); }
-      k.ten(X0 + Math.cos(rad(S.a)) * 44, Y0 - Math.sin(rad(S.a)) * 44, ax, ay, { c: 'q-f', w: 3.6 }); k.chu(`${so(p.v0, 1)} m/s`, ax + 16, ay - 10, { can: 'left', dam: 700 });
+      const ax = X0 + Math.cos(rad(S.a)) * p.v0 * kv, ay = Y0 - Math.sin(rad(S.a)) * p.v0 * kv, sv = `${so(p.v0, 1)} m/s`, rv = k.rongChu(sv, 14, 700), g2 = rad(S.a / 2);
+      /* số đo góc, tốc độ và độ cao tìm chỗ sao cho không chạm nhau và không chạm nút kéo */
+      const cham = (a, b) => a && b && a[0] < b[1] + 4 && b[0] < a[1] + 4 && Math.abs(a[2] - b[2]) < 17, gan = a => Math.hypot(Math.max(a[0] - ax, 0, ax - a[1]), Math.max(Math.abs(a[2] - ay) - 7, 0)) < 17, cho = [[ax + 16, ay - 10, 'left'], [ax, ay - 28, 'center'], [ax + 16, ay + 14, 'left'], [ax, ay + 30, 'center']], hop = ([x, y, c]) => c === 'left' ? [x, x + rv, y] : [x - rv / 2, x + rv / 2, y];
+      let cachG = 20, vV = cho[0]; tim: for (const e of p.che === 'ngang' ? [0] : [20, 28, 36, 46, 60, 76, 96, Math.max(20, p.v0 * kv - 14)]) { const R = 50 + e, x = X0 + R * Math.cos(g2), y = Y0 - R * Math.sin(g2), G = e ? [x - 14, x + 14, y] : null; if (G && (gan(G) || cham(G, hH) || R < p.v0 * kv + 12 && R * Math.abs(Math.sin(g2)) < 11)) continue; for (const v of cho) { const V = hop(v); if (!cham(V, G) && !cham(V, hH) && V[0] > 2) { cachG = e; vV = v; break tim; } } }
+      if (!S.xong) k.vat(p.vat, X0 + Math.cos(rad(S.a)) * 40, Y0 - Math.sin(rad(S.a)) * 40, Math.min(r, 8), 0, { huong: rad(S.a) });
+      if (p.che !== 'ngang') { k.pd(X0 + 22, Y0, X0 + 74, Y0, { c: 'muc', w: 1.2, dut: [4, 4] }); k.goc(X0, Y0, 50, 0, S.a, `${so(S.a, 0)}°`, { c: 'q-f', cach: cachG }); }
+      k.ten(X0 + Math.cos(rad(S.a)) * 44, Y0 - Math.sin(rad(S.a)) * 44, ax, ay, { c: 'q-f', w: 3.6 }); k.chu(sv, vV[0], vV[1], { can: vV[2], dam: 700 });
       k.tay('v', ax, ay, (_, __, px, py) => {
         const L = Math.hypot(px - X0, Y0 - py), a = Math.round(kep(do_(Math.atan2(Y0 - py, px - X0)), p.h > 0 ? -30 : 0, 90));
         if (p.che !== 'ngang' && p.goc !== a) { S.p.goc = a; VL.am?.tik(a / 90); } S.dat('v0', Math.max(1, L / kv)); if (S.p.goc !== S.a && p.che !== 'ngang') { S.t = 0; S.xong = false; S.loi = null; S.log = {}; S.d.khoi(S); }

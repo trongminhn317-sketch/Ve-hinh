@@ -38,7 +38,7 @@ Người và xe $70\dv{kg}$ trên đường khô ($\mu_n\approx0,8$) chịu đư
   ['abs', { v: 35, duong: 'cat', lai: 18, D: 16 }, 'Xe khoá bánh trượt thẳng dù đã đánh lái, xe còn lăn bánh thì tránh được.']),
 tn('hop-luc', r`Hai tàu kéo dùng hai dây cáp nằm ngang hợp với nhau góc $120^\circ$ cùng lai dắt một sà lan. Mỗi tàu kéo tác dụng lên dây cáp một lực có độ lớn 35 000 N. Hợp lực của hai lực kéo này có độ lớn là`,
   ['70 000 N.', '17 500 N.', '35 000 N.', '60 622 N.'], 'C', G('hop-luc', { F1: 35000, F2: 35000, goc: 120 }), null,
-  ['hop-luc', { che: 'hai', canh: 'tau', F1: 35000, F2: 35000, goc: 120 }, 'Hai tàu kéo 70 000 N tổng cộng mà sà lan chỉ nhận được một nửa. Khép góc lại thử.']),
+  ['hop-luc', { che: 'hai', canh: 'tau', F1: 35000, F2: 35000, goc: 120 }, 'Cộng số đo hai lực được 70 000 N. Xem sà lan nhận được bao nhiêu, rồi khép góc lại thử.']),
 tn('trong-luc', 'Một quả cầu đèn trang trí được treo đứng yên vào trần nhà bằng sợi dây thẳng đứng. Trọng lực tác dụng lên quả cầu có đặc điểm:',
   ['phương thẳng đứng, chiều hướng xuống, đặt tại trọng tâm quả cầu.', 'phương thẳng đứng, chiều hướng lên, đặt tại điểm treo dây.', 'phương nằm ngang, chiều hướng về tường.', 'là phản lực của lực căng dây tác dụng lên trần nhà.'], 'A',
   r`Trọng lực là lực hút của Trái Đất lên vật. Nó có:

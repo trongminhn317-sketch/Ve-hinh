@@ -77,7 +77,7 @@ VL.K = {
     };
   },
   roiHinh: (t, v, yt = [1, 2, 3], net = []) => ({ hinh: [VL.K.vt([[0, 0], [t, v]], bay.filter(x => x <= t + .001), yt, '', { net })] }),
-  roiSim: xem => ['roi', { che: 'chup', kk: false, a: 'bi', h: 1.3, dt: .1 }, xem || 'Thả bi, đọc bảng vị trí và đồ thị rồi tự tính $g$.'],
+  roiSim: (xem, g) => ['roi', { che: 'chup', kk: false, a: 'bi', h: 1.3, dt: .1, ...(g ? { g } : {}) }, xem || 'Thả bi, đọc bảng vị trí và đồ thị rồi tự tính $g$.'],
   /* bảng số liệu rơi tự do */
   bang: (t, s, ten = 'Quãng đường $s$ (m)', c = 3) => ({ bang: [['Thời gian $t$ (s)', ...t.map(x => so(x))], [ten, ...s.map(x => VL.sx(x, c))]] })
 };

@@ -117,7 +117,7 @@ tln('sai-so', r`Một nhiệt kế thủy ngân có độ chia nhỏ nhất là 
     thu: r`Hai lần $0,5^\circ\text{C}$ bằng đúng một khoảng chia.`, dap: r`$\Delta t_{dc}=0,5^\circ\text{C}$`, goi: ['Khoảng cách giữa hai vạch liền nhau ứng với bao nhiêu độ? Lấy một nửa.'], kq: { D: .5 },
     sai: x => `Sai số ${so(x, 3)} °C thì hai lần sai số là ${so(2 * x, 3)} °C, không bằng khoảng cách hai vạch 1 °C.`,
     nham: [[1, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [2, 'Nhân đôi thay vì chia đôi.']] },
-  ['thuoc', { che: 'mat', L: 6.4, x: 6.4 }, 'Đọc nhiệt kế cũng như đọc thước: mắt ngang vạch, đọc vạch gần nhất, lệch nhiều nhất nửa khoảng chia.']),
+  ['thuoc', { che: 'nhiet', nd: 36.7, lm: 0 }, 'Mực thuỷ ngân nằm giữa hai vạch thì đọc vạch gần nhất. Đun nước rồi đọc lại, thử đặt mắt lệch lên, lệch xuống.']),
 tln('bien-doi-deu', 'Một xe tải đang chạy với tốc độ 12 m/s trên đường thẳng thì tăng tốc đều với gia tốc 1,5 m/s². Sau 4 s, tốc độ của xe là bao nhiêu m/s?', 18, 'm/s',
   { biet: [r`$v_0=12\dv{m/s}$`, r`$a=1,5\dv{m/s²}$`, r`$t=4\dv{s}$`], tim: r`$v$ sau $4\dv{s}$`, buoc: [
     ['Viết công thức vận tốc', r`Chuyển động nhanh dần đều: $$v=v_0+at$$(1)
@@ -135,8 +135,8 @@ tln('roi', r`Một hòn đá rơi tự do từ miệng một giếng sâu mất 
     thu: r`Tốc độ lúc chạm đáy $v=gt=20\dv{m/s}$, tốc độ trung bình $10\dv{m/s}$, đi trong $2\dv{s}$ được $20\dv{m}$.`, dap: r`$h=20\dv{m}$`, goi: ['Đá rơi tự do từ trạng thái nghỉ. Công thức nào nối quãng đường với thời gian?', 'Nhớ bình phương thời gian.'], kq: { h: 20 },
     sai: x => `Giếng sâu ${so(x, 1)} m thì đá rơi mất ${so(Math.sqrt(Math.abs(x) / 5), 2)} s, không phải 2 s.`,
     nham: [[40, 'Quên hệ số $\\tfrac12$: $gt^2=40$.'], [10, 'Quên bình phương thời gian: $\\tfrac12\\cdot10\\cdot2=10$.']] },
-  ['roi', { a: 'bi', b: 'ta', kk: false, h: 20, g: 10 }, 'Đổi độ cao cho tới khi thời gian rơi đúng 2 s.']),
-tln('moment', 'Một người dùng cờ-lê có cánh tay đòn 0,25 m để vặn bu-lông với lực vuông góc 40 N. Moment lực tác dụng lên bu-lông bằng bao nhiêu N · m?', 10, 'N·m', G('moment', { F: 40, d: .25 }), ['don-bay', { che: 'cole', F: 40, d: .25, Mc: 8 }, 'Đổi góc giữa lực và cán: chỉ khi vuông góc thì moment mới đạt 10 N·m.'])
+  ['roi', { a: 'bi', b: 'ta', kk: false, h: 12, g: 10 }, 'Đổi độ cao cho tới khi thời gian rơi đúng 2 s.']),
+tln('moment', 'Một người dùng cờ-lê có cánh tay đòn 0,25 m để vặn bu-lông với lực vuông góc 40 N. Moment lực tác dụng lên bu-lông bằng bao nhiêu N · m?', 10, 'N·m', G('moment', { F: 40, d: .25 }), ['don-bay', { che: 'cole', F: 40, d: .25, Mc: 8 }, 'Đổi góc giữa lực và cán, xem khi nào moment lớn nhất.'])
 ],
 tl: [
 tl('phep-do', 'Em hãy nêu cách dùng một lực kế, một khối gỗ hình hộp chữ nhật và một tấm ván phẳng để kiểm chứng xem lực ma sát trượt có phụ thuộc vào diện tích mặt tiếp xúc hay không. Nêu dự đoán kết quả thí nghiệm.',

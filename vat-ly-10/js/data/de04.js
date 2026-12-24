@@ -67,7 +67,7 @@ tn('ma-sat', 'Việc bôi nhựa thông vào dây vĩ (cung kéo) của đàn vi
   ['ma-sat', { che: 'day', m: 20, mn: .6, mt: .3, F: 100, g: 10 }, 'Chênh lệch giữa ma sát nghỉ cực đại và ma sát trượt chính là thứ làm dây đàn dính rồi trượt.']),
 tn('roi', r`Đồ thị vận tốc – thời gian $(v-t)$ của một chiếc lông chim rơi tự do trong ống chân không được ghi lại như hình dưới. Gia tốc của chiếc lông chim trong thí nghiệm này bằng`,
   ['9,8 m/s².', '10,0 m/s².', '5,0 m/s².', '2,5 m/s².'], 'B', K.roiDoThi(.5, 5, 'g'), null,
-  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.25, kk: false }, 'Lông chim và viên bi chạm đáy cùng lúc. Bật không khí lên rồi thả lại.'], K.roiHinh(.5, 5, [1.6, 3.2, 4.8, 5], [[.5, 5]]))
+  ['roi', { che: 'dua', a: 'long', b: 'bi', h: 1.25, kk: false, g: 10 }, 'Lông chim và viên bi chạm đáy cùng lúc. Bật không khí lên rồi thả lại.'], K.roiHinh(.5, 5, [1.6, 3.2, 4.8, 5], [[.5, 5]]))
 ],
 ds: [
 ds('ma-sat', r`Một máy kéo dùng sợi cáp nằm ngang kéo một kiện thiết bị nặng 600 kg trượt trên nền bê tông phẳng nằm ngang. Hệ số ma sát trượt giữa kiện thiết bị và nền bê tông là $\mu=0,35$. Lấy $g=10\dv{m/s²}$.`, [
@@ -83,7 +83,7 @@ ds('do-thi-dt', r`Một tàu cá xuất phát từ cảng $P$ đi thẳng ra ng�
 Dấu trừ: đi ngược chiều dương, tức quay về cảng. Tốc độ là $9,0\dv{km/h}$.`],
   ['Vận tốc trung bình của tàu cá trong cả 10 giờ hoạt động bằng 0.', true, r`Tàu về đúng cảng xuất phát nên $d=0$, do đó $v_{tb}=\dfrac{0}{10}=0$. Tốc độ trung bình thì khác 0: $\dfrac{36+36}{10}=7,2\dv{km/h}$.`],
   ['Theo Hình 2, độ dịch chuyển của tàu cá trong 15 s thử nghiệm bằng 96 m.', true, r`Diện tích dưới đồ thị $v-t$: $$d=8\cdot9+\tfrac12\cdot(15-9)\cdot8=72+24=96\dv{m}$$(3)`]
-], ['do-thi', { che: 'dt', pts: [[0, 0], [3, 36], [6, 36], [10, 0]], truc: ['t (h)', 'd (km)'], vat: 'tau', kia: { pts: [[0, 8], [9, 8], [15, 0]], truc: ['t (s)', 'v (m/s)'] } }, 'Độ dốc đoạn đi lớn hơn đoạn về: tàu đi nhanh hơn lúc về.'],
+], ['do-thi', { che: 'dt', pts: [[0, 0], [3, 36], [6, 36], [10, 0]], truc: ['t (h)', 'd (km)'], vat: 'tau', kia: { pts: [[0, 8], [9, 8], [15, 0]], truc: ['t (s)', 'v (m/s)'] } }, 'So độ dốc đoạn đi với đoạn về, rồi so tốc độ của tàu ở hai lúc.'],
 { hinh: [K.dt([[0, 0], [3, 36], [6, 36], [10, 0]], [0, 2, 4, 6, 8, 10], [9, 18, 27, 36], 'Hình 1. Đồ thị $(d-t)$', 't (h)', 'd (km)'), K.vt([[0, 8], [9, 8], [15, 0]], [0, 3, 6, 9, 12, 15], [2, 4, 6, 8], 'Hình 2. Đồ thị $(v-t)$', { m: 'q-f' })] })
 ],
 tln: [

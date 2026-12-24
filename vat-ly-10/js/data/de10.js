@@ -96,7 +96,7 @@ ds('dung-xe', 'Khi phân tích tình huống một chiếc ô tô đang chạy t
   ['Nếu lực hãm phanh tạo gia tốc có độ lớn 5 m/s² thì quãng đường phanh là 22,5 m.', true, r`Từ $v^2-v_0^2=2as$ với $v=0$, $a=-5\dv{m/s²}$: $$s_2=\dfrac{0-15^2}{2\cdot(-5)}=\dfrac{225}{10}=22,5\dv{m}$$(3)`],
   ['Với các thông số ở ý a) và c), xe sẽ dừng lại hoàn toàn trước vạch đèn đỏ.', false, r`$$s=s_1+s_2=9+22,5=31,5\dv{m}>30\dv{m}$$(4)
 Xe vượt qua vạch $1,5\dv{m}$. Muốn kịp phải phản ứng nhanh hơn $\dfrac{30-22,5}{15}=0,5\dv{s}$, hoặc phanh mạnh hơn $\dfrac{15^2}{2\cdot21}\approx5,4\dv{m/s²}$.`]
-], ['phanh', { v: 54, t: .6, a: 5, D: 30 }, 'Xe vượt vạch 1,5 m. Giảm thời gian phản ứng xuống 0,5 s hoặc giảm tốc độ để dừng kịp.'])
+], ['phanh', { v: 54, t: .6, a: 5, D: 30 }, 'Xem xe dừng trước hay sau vạch, rồi giảm thời gian phản ứng hoặc tốc độ tới khi vừa kịp.'])
 ],
 tln: [
 tln('sai-so', 'Một thước đo có độ chia nhỏ nhất là 0,5 cm. Nếu lấy sai số dụng cụ bằng một nửa độ chia nhỏ nhất thì sai số dụng cụ bằng bao nhiêu xăng-ti-mét?', .25, 'cm',
@@ -106,7 +106,7 @@ tln('sai-so', 'Một thước đo có độ chia nhỏ nhất là 0,5 cm. Nếu 
     thu: r`Hai lần $0,25\dv{cm}$ bằng đúng một khoảng chia $0,5\dv{cm}$.`, dap: r`$\Delta A_{dc}=0,25\dv{cm}$`, goi: ['Độ chia nhỏ nhất ở đây là 0,5 cm chứ không phải 1 mm. Lấy một nửa.'], kq: { D: .25 },
     sai: x => `Sai số ${so(x, 3)} cm thì hai lần sai số là ${so(2 * x, 3)} cm, không bằng khoảng cách hai vạch 0,5 cm.`,
     nham: [[.5, 'Đó là cả độ chia nhỏ nhất. Đề yêu cầu lấy một nửa.'], [2.5, 'Đó là số đo theo milimét. Đề hỏi theo xentimét.'], [.05, 'Đó là sai số của thước chia tới 1 mm. Thước này chia tới 0,5 cm.']] },
-  ['thuoc', { che: 'mat', L: 6.5, x: 6.5 }, 'So với thước chia tới 1 mm: khoảng chia càng nhỏ thì đọc càng sát.']),
+  ['thuoc', { che: 'mat', cn: 5, L: 6.4, x: 6.4 }, 'Đầu bút nằm đâu trong khoảng tô xanh cũng đọc về vạch ở giữa. Đổi sang thước chia tới 1 mm để so.']),
 nhu('dc-tln-2'),
 tln('acsimet', 'Một vật có trọng lượng 12 N khi treo ngoài không khí. Khi nhúng chìm hoàn toàn vào nước thì lực kế chỉ 8 N. Lực đẩy Archimedes tác dụng lên vật có độ lớn bằng bao nhiêu Newton?', 4, 'N',
   { biet: [r`$P=12\dv{N}$`, r`số chỉ khi nhúng $F=8\dv{N}$`], tim: r`lực đẩy Archimedes $F_A$`, buoc: [
@@ -126,7 +126,7 @@ tln('thang-may', r`Một cần trục nâng đều một kiện hàng khối lư
     thu: r`Nếu kéo nhanh dần với $a=0,5\dv{m/s²}$ thì $T=200\cdot(10+0,5)=2100\dv{N}$, lớn hơn. Nâng đều thì đúng bằng trọng lượng.`, dap: r`$T=2000\dv{N}$`, goi: ['Nâng đều thì gia tốc bằng bao nhiêu?', 'Có hai lực: lực căng hướng lên, trọng lực hướng xuống.'], kq: { T: 2000 },
     sai: x => `Lực căng ${so(x, 1)} N thì hợp lực là ${so(x - 2000, 1)} N, kiện hàng có gia tốc ${so((x - 2000) / 200, 2)} m/s², không phải nâng đều.`,
     nham: [[200, 'Đó là khối lượng tính bằng kilôgam. Lực căng tính bằng niutơn, phải nhân với $g$.'], [20, 'Chia cho $g$. Trọng lượng là $m$ nhân $g$.']] },
-  ['thang-may', { che: 'hang', chieu: 'len', m: 200, V: 1, t1: 1, t2: 8, t3: 1, g: 10 }, 'Xem đoạn chạy đều: lực căng đứng yên ở 2000 N. Lúc khởi động và lúc hãm thì khác.'])
+  ['thang-may', { che: 'hang', chieu: 'len', m: 200, V: 1, t1: 1, t2: 8, t3: 1, g: 10 }, 'Xem đoạn chạy đều: lực căng đứng yên ở một số. Lúc khởi động và lúc hãm thì khác.'])
 ],
 tl: [
 nhu('dc-tl-3', { q: VL.CAU['dc-tl-3'].q.replace(/^\*\*[^*]*\*\*\s*/, '') }),

@@ -50,7 +50,7 @@ tn('newton1', 'Khi xe buýt đang chạy thẳng đều mà bất ngờ rẽ ngo
 
 Quán tính giữ nguyên cả **độ lớn** lẫn **hướng** của vận tốc: phanh thì chúi tới, tăng tốc thì ngả sau, rẽ trái thì nghiêng phải.`,
   ['', 'Ma sát của sàn kéo chân sang **trái**, cùng phía xe rẽ.', 'Ngay trong câu này đã trái với hiện tượng: người nghiêng sang phải chứ không sang trái.', 'Trọng lực luôn thẳng đứng hướng xuống, không lệch khi xe rẽ.'],
-  ['quan-tinh', { che: 're', v: 40 }, 'Nhìn từ trên xuống: xe rẽ, còn người vẫn đi thẳng một đoạn.']),
+  ['quan-tinh', { che: 're', v: 30 }, 'Nhìn từ trên xuống: xe rẽ, còn người vẫn đi thẳng một đoạn.']),
 tn('trong-luc', 'Một tàu vũ trụ mang mẫu đá khối lượng 5,0 kg từ Trái Đất lên Sao Hoả (nơi gia tốc rơi tự do nhỏ hơn trên Trái Đất khoảng 2,6 lần). Khi ở trên bề mặt Sao Hoả, khối lượng của mẫu đá là',
   ['1,92 kg.', '5,0 kg.', '13,0 kg.', '0 kg.'], 'B',
   r`Khối lượng là lượng chất của mẫu đá, không đổi khi chuyển từ nơi này sang nơi khác: vẫn $5,0\dv{kg}$.
@@ -72,7 +72,7 @@ tn('ma-sat', 'Tại sao khi chế tạo các ổ trục máy móc cơ khí, ngư
   ['', 'Trục phải quay trơn tru, không cần ma sát nghỉ giữ lại.', 'Khối lượng không phải mục đích, và đánh bóng còn làm trục nhẹ đi chút ít.', 'Áp lực lớn chỉ làm ma sát tăng: $F_{ms}=\\mu_tN$.'],
   ['ma-sat', { che: 'day', cap: 'dau', mn: .1, mt: .07, m: 20, F: 30, g: 10 }, 'So thép khô với thép có dầu ở cùng một lực ép.']),
 tn('roi', r`Đồ thị vận tốc – thời gian $(v-t)$ của một vật rơi tự do trong ống chân không được ghi lại như hình dưới. Tốc độ của vật tại thời điểm $t=0,35\dv{s}$ bằng`,
-  [r`3,0 m/s.`, '3,5 m/s.', '4,0 m/s.', '2,5 m/s.'], 'B', K.roiDoThi(.4, 4, 'v', .35), null, K.roiSim('Rê trên đồ thị $v-t$ tới 0,35 s để đọc tốc độ.'), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
+  [r`3,0 m/s.`, '3,5 m/s.', '4,0 m/s.', '2,5 m/s.'], 'B', K.roiDoThi(.4, 4, 'v', .35), null, K.roiSim('Rê trên đồ thị $v-t$ tới 0,35 s để đọc tốc độ.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
 ],
 ds: [
 ds('ma-sat', r`Trong một xưởng gỗ, công nhân dùng dây cáp nằm ngang kéo một khúc gỗ nặng 300 kg trượt trên nền nhà xưởng phẳng nằm ngang. Hệ số ma sát trượt giữa khúc gỗ và mặt sàn là $\mu=0,25$. Lấy $g=10\dv{m/s²}$.`, [

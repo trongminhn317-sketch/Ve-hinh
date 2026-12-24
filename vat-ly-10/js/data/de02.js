@@ -15,7 +15,7 @@ Hiểu vậy thì ra **D**.`],
     thu: r`Đáp số $100\dv{N}$ ứng với trường hợp lực nâng gấp đôi trọng lượng: $F_A-P=120-60=60\dv{N}$, $T=\sqrt{60^2+80^2}=100\dv{N}$.`, dap: r`**B.** $T=100\dv{N}$ (theo bộ số của đề); hiểu sát chữ thì $T=80\dv{N}$ (**D**)`, kq: { T: 100 },
     goi: ['Kể đủ các lực tác dụng lên khí cầu: trọng lực, lực nâng, gió, lực căng dây.', 'Gió nằm ngang, trọng lực thẳng đứng: hai lực vuông góc.'],
     sai: x => `Lực ${so(x)} N không khớp với tam giác lực vuông có một cạnh là gió 80 N.`, nham: [[140, 'Cộng thẳng 60 và 80. Hai lực này vuông góc nên phải dùng Pythagore.'], [20, 'Lấy hiệu 80 và 60. Hai lực này vuông góc nên phải dùng Pythagore.']] }, null,
-  ['hop-luc', { che: 'bong', m: 6, Fg: 80, FA: 120, g: 10 }, 'Lực nâng 120 N: dây căng 100 N. Kéo lực nâng về 60 N (vừa bằng trọng lượng): dây nằm ngang và căng 80 N.'], { dap2: [3] }),
+  ['hop-luc', { che: 'bong', m: 6, Fg: 80, FA: 120, g: 10 }, 'Đọc lực căng dây khi lực nâng là 120 N. Rồi kéo lực nâng về đúng bằng trọng lượng, xem dây nằm thế nào.'], { dap2: [3] }),
 tn('newton3', r`Trong một buổi tập luyện, một vận động viên đấm mạnh tay vào bao cát treo đứng yên. So sánh độ lớn lực tay tác dụng lên bao cát $(F_1)$ và độ lớn lực bao cát tác dụng ngược lại bàn tay $(F_2)$:`,
   ['$F_1>F_2$.', '$F_1<F_2$.', '$F_1=F_2$.', '$F_2=0$.'], 'C',
   r`Tay đẩy bao cát thì bao cát đẩy lại tay. Theo **định luật III Newton**: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
@@ -36,7 +36,7 @@ Cột khác cho cùng kết quả: $\dfrac{2\cdot3,20}{0,8^2}=10\dv{m/s²}$.`],
     ['Tính thời gian rơi', r`$$t=\sqrt{\dfrac{2h}{g}}=\sqrt{\dfrac{2\cdot5,00}{10}}=1,0\dv{s}$$(2)`]],
     thu: r`Từ $0,8\dv{s}$ đến $1,0\dv{s}$ thời gian tăng $1,25$ lần thì quãng đường tăng $1,25^2=1,5625$ lần: $3,20\cdot1,5625=5,00\dv{m}$.`, dap: r`$t=1,0\dv{s}$`, kq: { t: 1, g: 10 },
     goi: ['Dùng một cột bất kì của bảng để tìm $g$.', r`Có $g$ rồi thì rút $t$ từ $h=\tfrac12gt^2$.`], sai: x => `Trong ${so(x, 2)} s vật rơi được ${so(5 * x * x, 2)} m, không phải 5,00 m.`, nham: [[1.2, r`Suy theo tỉ lệ thuận từ cột cuối ($5:3,2\cdot0,8=1,25$). Quãng đường tỉ lệ với $t^2$, không tỉ lệ với $t$. Trong $1,2\dv{s}$ bi rơi tới $7,2\dv{m}$.`], [2.5, r`Suy theo tỉ lệ thuận từ cột thứ hai ($5:0,8\cdot0,4=2,5$). Quãng đường tỉ lệ với $t^2$. Trong $2,5\dv{s}$ bi rơi tới $31,25\dv{m}$.`]] }, null,
-  ['roi', { che: 'dua', a: 'bi', b: 'ta', h: 5, kk: false }, 'Thả từ 5 m và đọc đồng hồ.'], K.bang([.2, .4, .6, .8], [.2, .8, 1.8, 3.2], undefined, 2)),
+  ['roi', { che: 'dua', a: 'bi', b: 'ta', h: 5, kk: false, g: 10 }, 'Thả từ 5 m và đọc đồng hồ.'], K.bang([.2, .4, .6, .8], [.2, .8, 1.8, 3.2], undefined, 2)),
 tn('ma-sat', 'Mặt trên của bàn đạp phanh (chân phanh) trong xe ô tô thường được bọc một tấm cao su có nhiều rãnh khía sâu. Mục đích vật lí chính của thiết kế này là',
   ['tăng ma sát giữa đế giày và bàn đạp để tránh trượt chân khi phanh.', 'làm giảm lực đạp chân của người lái xe.', 'giảm khối lượng của hệ thống phanh xe.', 'làm tăng quán tính của bàn đạp phanh.'], 'A',
   r`Khi phanh gấp, chân đạp chếch và rất mạnh. Đế giày không trượt nếu lực tiếp tuyến còn nhỏ hơn ma sát nghỉ cực đại $$F_{max}=\mu_nN$$(1)
@@ -80,7 +80,7 @@ Ví dụ tủ $60\dv{kg}$ có $N=600\dv{N}$, $\mu_n=0,5$ và $\mu_t=0,4$: cần 
   ['', '$P=mg$ không phụ thuộc vật đứng yên hay chuyển động.', 'Ma sát trượt luôn **ngược** chiều chuyển động. Nếu cùng chiều thì buông tay ra tủ sẽ tự chạy nhanh dần.', 'Sàn vẫn đỡ tủ: $N=P$. Phản lực bằng 0 thì tủ đã rơi xuyên sàn.'],
   ['ma-sat', { che: 'day', m: 60, mn: .5, mt: .4, F: 200, g: 10 }, 'Tăng lực đẩy từ từ: đồ thị ma sát leo tới đỉnh rồi tụt xuống ngay khi tủ trượt.']),
 tn('roi', r`Đồ thị vận tốc – thời gian của một viên bi rơi tự do trong ống chân không được ghi lại như hình dưới. Quãng đường viên bi rơi được trong 0,3 s đầu tiên bằng`,
-  ['0,90 m.', '0,45 m.', '3,00 m.', '0,30 m.'], 'B', K.roiDoThi(.4, 4, 's', .3), null, K.roiSim('Bật đồ thị $v-t$: quãng đường rơi bằng diện tích tam giác dưới đường.'), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
+  ['0,90 m.', '0,45 m.', '3,00 m.', '0,30 m.'], 'B', K.roiDoThi(.4, 4, 's', .3), null, K.roiSim('Bật đồ thị $v-t$: quãng đường rơi bằng diện tích tam giác dưới đường.', 10), K.roiHinh(.4, 4, [1, 2, 3], [[.3, 3]]))
 ],
 ds: [
 ds('ma-sat', r`Một máy kéo dùng dây cáp nằm ngang kéo một khối bê tông nặng 400 kg trượt trên nền đường đất phẳng nằm ngang. Hệ số ma sát trượt giữa khối bê tông và mặt đường là $\mu=0,3$. Lấy $g=10\dv{m/s²}$.`, [

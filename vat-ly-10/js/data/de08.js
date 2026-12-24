@@ -105,7 +105,7 @@ ds('moment', 'Một học sinh thực hành xác định độ cứng và cân b
   ['Để thước cân bằng trở lại, nếu dùng quả nặng 3 N thì phải treo tại vạch 70 cm.', true, r`$$P_1d_1=P_2d_2\Rightarrow d_2=\dfrac{2\cdot30}{3}=20\dv{cm}$$(2)
 Treo ở phía bên kia điểm tựa: vạch $50+20=70\dv{cm}$.`],
   ['Nếu dịch chuyển điểm tựa về gần đầu có vật nặng hơn thì cánh tay đòn của vật đó tăng lên.', false, r`Điểm tựa lại gần vật thì khoảng cách từ vật tới điểm tựa **giảm**, cánh tay đòn của vật đó giảm. Vì vậy khi gánh lệch, vai phải dịch về phía thúng nặng.`]
-], ['don-bay', { che: 'thuoc', P1: 2, x1: 20, P2: 3, x2: 85, tua: 50 }, 'Kéo quả 3 N về vạch 70. Sau đó kéo điểm tựa và xem các cánh tay đòn đổi thế nào.']),
+], ['don-bay', { che: 'thuoc', P1: 2, x1: 20, P2: 3, x2: 85, tua: 50 }, 'Kéo quả 3 N tới khi thước nằm ngang. Sau đó kéo điểm tựa và xem các cánh tay đòn đổi thế nào.']),
 ds('do-thi-dt', 'Khi phân tích chuyển động của hai xe trên cùng một tuyến đường qua đồ thị $d-t$ như hình vẽ:', [
   ['Lúc $t=0$, xe B xuất phát ở phía trước xe A một khoảng 20 km.', true, r`Tại $t=0$ đọc trên trục $d$: $d_A=0$, $d_B=20\dv{km}$. Xe B ở phía trước xe A $20\dv{km}$.`],
   ['Tốc độ của xe A lớn hơn tốc độ của xe B.', true, r`Tốc độ là độ dốc: $$v_A=\dfrac{40-0}{1-0}=40\dv{km/h},\qquad v_B=\dfrac{40-20}{1-0}=20\dv{km/h}$$(1)`],
@@ -126,7 +126,7 @@ tln('moment', 'Một người dùng xà beng dài 1,2 m để bẩy một tảng
     thu: r`Hai moment: $200\cdot1,0=200\dv{N·m}$ và $1000\cdot0,2=200\dv{N·m}$, bằng nhau. Cánh tay đòn dài gấp 5 lần thì lực lợi gấp 5 lần.`, dap: r`$F_2=1000\dv{N}$`, goi: ['Trục quay ở điểm tựa. Từ điểm tựa tới tay dài bao nhiêu mét?', 'Hai moment quanh điểm tựa bằng nhau.'], kq: { F: 1000 },
     sai: x => `Lực ${so(x, 1)} N đặt cách điểm tựa 0,2 m có moment ${so(x * .2, 1)} N·m, trong khi tay tạo moment 200·1,0 = 200 N·m.`,
     nham: [[1200, r`Lấy cánh tay đòn của tay là cả chiều dài $1,2\dv{m}$. Phải đo từ điểm tựa: $1,2-0,2=1,0\dv{m}$.`], [40, 'Lật ngược tỉ số hai cánh tay đòn. Vật ở gần điểm tựa hơn thì nhận lực lớn hơn.'], [200, 'Đó là lực của tay. Cánh tay đòn hai bên khác nhau nên hai lực khác nhau.']] },
-  ['don-bay', { che: 'xabeng', F: 200, L: 1.2, d1: .2, P: 900 }, 'Tảng đá 900 N được nâng vì lực nâng 1000 N lớn hơn. Dời điểm tựa ra xa đá thử.'])
+  ['don-bay', { che: 'xabeng', F: 200, L: 1.2, d1: .2, P: 900 }, 'Tảng đá nặng 900 N. Xem xà beng có bẩy nổi không, rồi dời điểm tựa ra xa đá thử.'])
 ],
 tl: [
 nhu('dc-tl-1', { q: 'Trong bài thực hành đo tốc độ bằng đồng hồ bấm giây, một học sinh đo 4 lần được: 1,20 s; 1,24 s; 1,18 s; 1,55 s. Em hãy nhận xét về số liệu lần đo thứ 4, đề xuất cách xử lí hợp lí và tính giá trị trung bình tin cậy nhất.' }),

@@ -95,10 +95,10 @@ tln('do-dich-chuyen', 'Một người đi thang máy từ tầng 1 lên tầng 5
     ['Vẽ hình', 'Đi thẳng đứng từ $A$ lên $B$ rồi đi ngang từ $B$ sang $C$. Hai chặng vuông góc với nhau, độ dịch chuyển là cạnh huyền $AC$.'],
     ['Dùng định lí Pythagore', r`$$d=\sqrt{AB^2+BC^2}=\sqrt{16^2+12^2}=\sqrt{400}=20\dv{m}$$(1)`],
     ['So với quãng đường', r`Quãng đường $s=16+12=28\dv{m}$. Cả chuyến mất $8+12=20\dv{s}$ nên tốc độ trung bình $\dfrac{28}{20}=1,4\dv{m/s}$, còn vận tốc trung bình có độ lớn $\dfrac{20}{20}=1\dv{m/s}$. Đề chỉ hỏi độ dịch chuyển nên không cần dùng thời gian.`]] }))(G('do-dich-chuyen', { a: 16, b: 12 })),
-  ['do-dich-chuyen', { a: 16, b: 12, h1: 90, goc: -90, t1: 8, t2: 12 }, 'Chặng đầu đi thẳng lên, chặng sau rẽ ngang. So quãng đường với độ dịch chuyển.']),
+  ['do-dich-chuyen', { dung: true, a: 16, b: 12, h1: 90, goc: -90, t1: 8, t2: 12 }, 'Toà nhà cắt đôi: đi thang máy lên rồi đi dọc hành lang. Kéo tầng và cuối hành lang để đổi hai chặng.']),
 tln('roi', r`Một vật nặng 2 kg được thả rơi tự do từ tầng thượng cao 20 m ($g=10\dv{m/s²}$). Thời gian để vật chạm đất là bao nhiêu giây?`, 2, 's',
   (g => ({ ...g, biet: [r`$h=20\dv{m}$`, r`$g=10\dv{m/s²}$`, r`$m=2\dv{kg}$ (không dùng tới)`], buoc: [...g.buoc, ['Vì sao không cần khối lượng', r`Gia tốc rơi tự do $a=\dfrac Pm=\dfrac{mg}{m}=g$: khối lượng tự triệt tiêu. Vật $2\dv{kg}$ hay $20\dv{kg}$ đều rơi mất chừng ấy thời gian khi bỏ qua lực cản.`]], goi: ['Rơi tự do từ trạng thái nghỉ: quãng đường và thời gian liên hệ thế nào?', 'Khối lượng 2 kg có ảnh hưởng đến thời gian rơi không?'], nham: [[4, 'Quên lấy căn bậc hai: $\\dfrac{2h}{g}=4$ là $t^2$.'], [1.41, 'Thiếu số 2: $h=\\tfrac12gt^2$ nên $t=\\sqrt{\\dfrac{2h}{g}}$.'], [20, 'Đó là tốc độ lúc chạm đất ($v=gt=20\\dv{m/s}$).']] }))(G('roi', { h: 20, g: 10 }, { hoi: 't' })),
-  ['roi', { a: 'ta', b: 'bi', kk: false, h: 20, g: 10 }, 'Thả quả tạ 5 kg cùng viên bi: hai vật chạm đất cùng lúc sau 2 s.']),
+  ['roi', { a: 'ta', b: 'bi', kk: false, h: 20, g: 10 }, 'Thả quả tạ 5 kg cùng viên bi, đọc thời gian chạm đất của từng vật.']),
 tln('moment', 'Một tay nắm cửa cách bản lề 0,75 m. Nếu người đẩy vuông góc vào tay nắm cửa với lực 12 N thì moment lực tạo ra bằng bao nhiêu N · m?', 9, 'N·m', G('moment', { F: 12, d: .75 }), ['don-bay', { che: 'cua', F: 12, d: .75 }, 'Kéo chỗ đẩy lại gần bản lề: cùng 12 N mà moment nhỏ dần.'])
 ],
 tl: [

@@ -91,7 +91,7 @@ ds('do-thi-vt', 'Một nhóm học sinh khảo sát chuyển động của một
 Gia tốc không đổi và ngược chiều vận tốc nên xe chậm dần đều tới khi dừng.`],
   ['Khoảng cách giữa hai trạm dừng là 360 m.', false, r`Quãng đường là diện tích hình thang dưới đồ thị: $$s=\tfrac12\cdot5\cdot12+20\cdot12+\tfrac12\cdot5\cdot12=30+240+30=300\dv{m}$$(3)
 Con số $360=12\cdot30$ chỉ đúng nếu xe chạy đều $12\dv{m/s}$ suốt $30\dv{s}$.`]
-], ['do-thi', { che: 'vt', pts: [[0, 0], [5, 12], [25, 12], [30, 0]] }, 'Đồ thị của đề đã vẽ sẵn. Cho xe chạy và xem diện tích tô dần tới 300 m.'],
+], ['do-thi', { che: 'vt', pts: [[0, 0], [5, 12], [25, 12], [30, 0]] }, 'Đồ thị của đề đã vẽ sẵn. Cho xe chạy và xem diện tích tô dần thành quãng đường.'],
   { hinh: [K.vt([[0, 0], [5, 12], [25, 12], [30, 0]], [5, 25, 30], [12])] }),
 ds('thang-may', 'Khi tìm hiểu về an toàn lao động khi nâng hạ vật nặng bằng cần cẩu và ròng rọc:', [
   ['Khi nâng vật nặng lên cao theo phương thẳng đứng nhanh dần đều, lực căng dây cáp phải lớn hơn trọng lượng của vật.', true, r`Nhanh dần đi lên thì $a>0$ (hướng lên): $$T-P=ma\Rightarrow T=m(g+a)>P$$(1)
@@ -110,7 +110,7 @@ Kết quả (chưa kể sai số dụng cụ): $m=100,0\pm0,1\dv{g}$, sai số t
     thu: r`Lần 1 thừa $0,2$, lần 3 thiếu $0,2$: hai độ lệch bù nhau, trung bình đúng bằng lần 2.`, dap: r`$\tb m=100,0\dv{g}$`, goi: ['Cộng ba lần cân rồi chia cho 3.'], kq: { m: 100 },
     sai: x => `Nếu trung bình là ${so(x, 2)} g thì tổng ba lần cân phải là ${so(3 * x, 2)} g, trong khi 100,2 + 100,0 + 99,8 = 300,0 g.`,
     nham: [[300, 'Mới cộng, chưa chia cho 3.'], [150, 'Chia nhầm cho 2. Có ba lần cân.']] },
-  ['sai-so', { dung: 'cong', A: [100.2, 100, 99.8] }, 'Ba số cân đã nạp sẵn vào bảng tính sai số.'], { sai: .05 }),
+  ['sai-so', { dl: 'can', A: [100.2, 100, 99.8] }, 'Ba lần cân của đề đã nạp sẵn. Cân thêm vài lần xem trung bình còn xê dịch bao nhiêu.'], { sai: .05 }),
 tln('dung-xe', 'Một người lái xe chạy đều với tốc độ 72 km/h (20 m/s). Nếu thời gian phản ứng là 0,4 s thì trong lúc phản ứng xe đã đi được bao nhiêu mét?', 8, 'm',
   { biet: [r`$v=72\dv{km/h}=20\dv{m/s}$`, r`$t=0,4\dv{s}$`], tim: 'quãng đường trong lúc phản ứng', buoc: [
     ['Xác định loại chuyển động', 'Chân chưa đạp phanh nên xe vẫn chạy thẳng đều với tốc độ cũ.'],
@@ -118,7 +118,7 @@ tln('dung-xe', 'Một người lái xe chạy đều với tốc độ 72 km/h (
     thu: r`$8\dv{m}$ trong $0,4\dv{s}$ là $20\dv{m/s}=72\dv{km/h}$.`, dap: r`$s=8\dv{m}$`, goi: ['Chưa đạp phanh thì xe chuyển động thế nào?'], kq: { s: 8 },
     sai: x => `Đi ${so(x, 2)} m trong 0,4 s là chạy ${so(x / .4, 2)} m/s, khác 20 m/s.`,
     nham: [[28.8, 'Nhân thẳng 72 với 0,4. Phải dùng tốc độ theo m/s.'], [50, 'Lấy 20 chia 0,4. Quãng đường là tốc độ **nhân** thời gian.']] },
-  ['phanh', { v: 72, t: .4, a: 5, D: 60 }, 'Đoạn đầu tiên của vệt xe là 8 m chạy trong lúc phản ứng.']),
+  ['phanh', { v: 72, t: .4, a: 5, D: 60 }, 'Thanh màu cam dưới mặt đường là quãng xe chạy trong lúc phản ứng.']),
 tln('ma-sat', r`Một vật khối lượng 10 kg được kéo trượt đều trên sàn nằm ngang bằng lực kéo ngang 30 N ($g=10\dv{m/s²}$). Hệ số ma sát trượt giữa vật và sàn là bao nhiêu?`, .3, '',
   { biet: [r`$m=10\dv{kg}$`, r`$F=30\dv{N}$, kéo ngang`, 'trượt đều', r`$g=10\dv{m/s²}$`], tim: r`$\mu$`, buoc: [
     ['Tính lực ma sát trượt', r`Trượt đều nên $a=0$, hai lực ngang cân bằng: $$F_{ms}=F=30\dv{N}$$(1)`],
