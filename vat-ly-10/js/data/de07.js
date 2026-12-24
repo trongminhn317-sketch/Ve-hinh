@@ -84,7 +84,7 @@ tln: [
 tln('sai-so', 'Một nhóm học sinh đo thời gian 3 lần được: 2,50 s; 2,54 s; 2,46 s. Giá trị trung bình của phép đo là bao nhiêu giây?', 2.5, 's',
   { biet: [r`$t_1=2,50\dv{s}$; $t_2=2,54\dv{s}$; $t_3=2,46\dv{s}$`], tim: r`$\tb t$`, buoc: [
     ['Cộng các lần đo rồi chia cho số lần', r`$$\tb t=\dfrac{t_1+t_2+t_3}{3}=\dfrac{2,50+2,54+2,46}{3}=\dfrac{7,50}{3}=2,50\dv{s}$$(1)`],
-    ['Tính thêm sai số để biết tin được tới đâu', r`$$\tb{\Delta t}=\dfrac{|2,50-2,50|+|2,50-2,54|+|2,50-2,46|}{3}=\dfrac{0,08}{3}\approx0,03\dv{s}$$(2)
+    ['Tính thêm sai số để biết tin được tới đâu', r`$$|2,50-2,50|=0\qquad|2,50-2,54|=0,04\qquad|2,50-2,46|=0,04$$$$\tb{\Delta t}=\dfrac{0+0,04+0,04}{3}\approx0,03\dv{s}$$(2)
 Viết kết quả (chưa kể sai số dụng cụ): $t=2,50\pm0,03\dv{s}$.`]],
     thu: r`Lần 2 lớn hơn trung bình $0,04$, lần 3 nhỏ hơn đúng $0,04$: hai độ lệch bù nhau.`, dap: r`$\tb t=2,50\dv{s}$`, goi: ['Cộng ba lần đo rồi chia cho 3.'], kq: { t: 2.5 },
     sai: x => `Nếu trung bình là ${so(x, 3)} s thì tổng ba lần đo phải là ${so(3 * x, 3)} s, trong khi 2,50 + 2,54 + 2,46 = 7,50 s.`,

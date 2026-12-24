@@ -189,7 +189,7 @@ VL.veCau = (c, o = {}) => {
         const anhDuoc = (await sample.limits?.().catch(() => null))?.images; let anh = [];
         if (!e.isConnected) return;
         const ra = h('div.tl', { hidden: true, 'aria-live': 'polite' }), tenAnh = h('span.nhat'), f = h('input.vh', { type: 'file', accept: anhDuoc?.mediaTypes?.join(',') || 'image/*', multiple: true, id: id + 'anh', onchange: () => { anh = [...f.files].slice(0, Math.min(3, anhDuoc?.maxCount || 3)); tenAnh.textContent = anh.length ? `Đã chọn ${anh.length} ảnh` : ''; } });
-        const cham = h('button.nut.chinh', { type: 'button' }, 'Nhờ Claude chấm');
+        const cham = h('button.nut', { type: 'button' }, 'Nhờ Claude chấm');
         cham.onclick = async () => {
           if (!o_.value.trim() && !anh.length) { noi('goi', anhDuoc ? 'Viết bài làm vào ô trên, hoặc chụp ảnh bài làm trên giấy rồi chọn ảnh.' : 'Viết bài làm vào ô trên trước đã.'); return; }
           const im = anh.length ? await Promise.all(anh.map(nenAnh)).catch(() => null) : [];

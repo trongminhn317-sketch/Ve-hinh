@@ -84,18 +84,21 @@ VL.tex = (s, rieng = false) => {
   return o;
 };
 const thoat = VL.thoat = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const trongDong = s => thoat(s)
+/* 25 000 N, 65 m: số không bị gãy khỏi hàng nghìn hay khỏi đơn vị ở cuối dòng */
+const LIEN_SO = /(\d) (?=(?:\d{3}(?!\d)|(?:kN|N|kg|g|km|m|cm|mm|dm|s|h|J|W|Pa|lít|tấn|độ|lần|giây|phút)(?![\p{L}\d])))/gu;
+const trongDong = s => thoat(s).replace(LIEN_SO, '$1\u00a0')
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
   .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>');
 /* ước lượng độ dài công thức khi hiện ra: ngắn thì không cho gãy dòng giữa chừng */
-const dai = a => a.replace(/\\d?t?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, x, y) => x.length > y.length ? x : y).replace(/\\(text|dv|sqrt|tb|vec|overline)\b/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\^_\s]/g, '').length;
+const dai = a => (a.match(/[=+<>-]|\\(cdot|approx|to|Rightarrow|le|ge)\b/g) || []).length + a.replace(/\\d?t?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, x, y) => x.length > y.length ? x : y).replace(/\\(text|dv|sqrt|tb|vec|overline)\b/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\^_\s]/g, '').length;
 const nhoMd = new Map();
 const dung = (s, khoi) => {
   const kho = [];
   const giu = x => `\u0001${kho.push(x) - 1}\u0001`;
   s = s.replace(/\$\$([\s\S]+?)\$\$(?:\((\w+)\))?/g, (_, a, n) =>
     '\n\n' + giu(`<div class="pt"><div class="cuon">${VL.tex(a.trim(), true)}</div>${n ? `<span class="so">(${n})</span>` : ''}</div>`) + '\n\n');
-  s = s.replace(/\$([^$]+?)\$/g, (_, a) => giu(dai(a) < 24 ? `<span class="lien">${VL.tex(a)}</span>` : VL.tex(a)));
+  /* dấu câu đi liền công thức để không bị rớt một mình xuống dòng dưới */
+  s = s.replace(/\$([^$]+?)\$([.,;:!?)]*)/g, (_, a, c) => giu(dai(a) < 17 ? `<span class="lien">${VL.tex(a)}${c}</span>` : VL.tex(c ? `${a}\\text{${c}}` : a)));
   const tra = t => t.replace(/\u0001(\d+)\u0001/g, (_, i) => kho[i]);
   if (!khoi) return tra(trongDong(s.trim()));
   return s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {

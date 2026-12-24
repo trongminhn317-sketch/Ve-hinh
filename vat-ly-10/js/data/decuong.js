@@ -278,7 +278,7 @@ tl('sai-so', '**(Phẩm chất trung thực & Xử lí số liệu)** Trong bài
     ['Nhận xét lần đo thứ 4', 'Ba lần đầu chỉ lệch nhau tối đa $1,24-1,18=0,06\\dv{s}$. Lần 4 lớn hơn các lần kia khoảng $0,3\\dv{s}$, gấp 5 lần độ lệch đó. Đây là số liệu ngoại lai (sai số thô), nhiều khả năng do bấm chậm hoặc bấm nhầm.'],
     ['Cách xử lí', 'Không tự sửa số liệu. Ghi lại giá trị $1,55\\dv{s}$ kèm ghi chú nguyên nhân, không đưa vào phép tính, và đo bổ sung thêm một lần trong cùng điều kiện.'],
     ['Tính giá trị trung bình tin cậy', '$$\\tb t=\\dfrac{t_1+t_2+t_3}{3}=\\dfrac{1,20+1,24+1,18}{3}=\\dfrac{3,62}{3}\\approx1,21\\dv{s}$$(1)'],
-    ['Tính sai số ngẫu nhiên', '$$\\tb{\\Delta t}=\\dfrac{|1,21-1,20|+|1,21-1,24|+|1,21-1,18|}{3}=\\dfrac{0,07}{3}\\approx0,02\\dv{s}$$(2)']],
+    ['Tính sai số ngẫu nhiên', '$$|1,21-1,20|=0,01\\qquad|1,21-1,24|=0,03\\qquad|1,21-1,18|=0,03$$$$\\tb{\\Delta t}=\\dfrac{0,01+0,03+0,03}{3}=\\dfrac{0,07}{3}\\approx0,02\\dv{s}$$(2)']],
     thu: 'Nếu giữ cả lần 4, trung bình là $\\dfrac{5,17}{4}\\approx1,29\\dv{s}$, lớn hơn cả ba lần đo tốt: rõ ràng không đại diện cho phép đo.', dap: 'Lần 4 là số liệu ngoại lai, loại ra và đo bù; $\\overline t\\approx1,21\\dv{s}$', goi: ['So độ lệch giữa lần 4 với ba lần kia và độ lệch giữa ba lần kia với nhau.', 'Tính trung bình của những lần đo đáng tin.'] },
   [[.25, 'Nhận xét: lần 4 lệch hẳn, là số liệu ngoại lai do sai sót khi đo'], [.25, 'Xử lí: ghi chú lí do, không sửa số liệu, loại khỏi phép tính, đo bổ sung'], [.25, 'Viết đúng công thức trung bình của ba lần đo'], [.25, 'Tính đúng $\\overline t\\approx1,21\\dv{s}$']],
   ['sai-so', { dung: 'tay', A: [1.2, 1.24, 1.18, 1.55] }, 'Bật và tắt "Bỏ số liệu ngoại lai".']),

@@ -27,7 +27,7 @@ VL.sim('do-dich-chuyen', {
   dt: S => S.d.T(S) / 1500, tl: S => S.d.T(S) / 6,
   di(S, t) { const P = S.d.P(S), p = S.p; if (p.che === 'cong') return dai(P) * Math.min(1, t / S.d.T(S)); const a = p.a, b = p.che === 've' ? p.ve : p.b; return t <= p.t1 ? a * t / p.t1 : a + b * Math.min(1, (t - p.t1) / p.t2); },
   buoc(S, dt) { const t = S.t + dt; if (t >= S.d.T(S)) { S.het(); S.t = S.d.T(S) - dt; } },
-  lua: S => S.p.che === 'cong' ? [['Xoá đường, vẽ lại từ đầu', () => { S.duong = [[0, 0]]; S.t = 0; S.xong = S.chay = false; S.noi('Kéo chấm tím để vẽ đường đi'); }], ['Đường lượn mẫu', () => { S.dg = null; S.lai(); }]] : null || [],
+  lua: S => S.p.che === 'cong' ? [['Xoá đường, vẽ lại từ đầu', () => { S.duong = [[0, 0]]; S.t = 0; S.xong = S.chay = false; S.noi('Kéo vòng tròn để vẽ đường đi'); }], ['Đường lượn mẫu', () => { S.dg = null; S.lai(); }]] : null || [],
   ve(S, k) {
     const p = S.p, P = S.d.P(S), xs = P.map(q => q[0]), ys = P.map(q => q[1]), co = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), dai(P) * .12, 1e-6) * .16;
     const [x0, x1, y0, y1] = k.em(S, [Math.min(...xs) - co, Math.max(...xs) + co, Math.min(...ys) - co, Math.max(...ys) + co]), dv = p.dv || 'm';

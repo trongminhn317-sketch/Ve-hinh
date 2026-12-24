@@ -38,7 +38,7 @@ ds: [
 ds('sai-so', r`Một nhóm học sinh thực hành đo tốc độ chuyển động của xe lăn trên máng nghiêng bằng cổng quang điện. Nhóm đo 3 lần trên cùng đoạn đường $s=0,500\dv{m}$ thu được thời gian: 0,80 s; 0,82 s; 0,78 s.`, [
   ['Việc sử dụng cổng quang điện giúp giảm đáng kể sai số do phản xạ tay người bấm đồng hồ.', true, r`Xe chắn tia sáng là đồng hồ tự chạy, tự dừng. Phản xạ tay lệch cỡ $0,1$ đến $0,2\dv{s}$, bằng $12$ đến $25\%$ của $0,8\dv{s}$, còn cổng quang chỉ lệch cỡ $0,001\dv{s}$.`],
   ['Thời gian trung bình xe đi hết đoạn đường là 0,80 s.', true, r`$$\tb t=\dfrac{0,80+0,82+0,78}{3}=\dfrac{2,40}{3}=0,80\dv{s}$$(1)`],
-  ['Để tính tốc độ trung bình chính xác, chỉ cần lấy kết quả của lần đo đầu tiên.', false, r`Lần đầu tình cờ đúng bằng trung bình, nhưng nếu chỉ đo một lần thì không cách nào biết nó lệch bao nhiêu. Phải đo nhiều lần mới tính được trung bình và sai số: $$\tb{\Delta t}=\dfrac{|0,80-0,80|+|0,80-0,82|+|0,80-0,78|}{3}=\dfrac{0,04}{3}\approx0,013\dv{s}$$(2)`],
+  ['Để tính tốc độ trung bình chính xác, chỉ cần lấy kết quả của lần đo đầu tiên.', false, r`Lần đầu tình cờ đúng bằng trung bình, nhưng nếu chỉ đo một lần thì không cách nào biết nó lệch bao nhiêu. Phải đo nhiều lần mới tính được trung bình và sai số: $$|0,80-0,80|=0\qquad|0,80-0,82|=0,02\qquad|0,80-0,78|=0,02$$$$\tb{\Delta t}=\dfrac{0+0,02+0,02}{3}\approx0,013\dv{s}$$(2)`],
   ['Tốc độ trung bình của xe lăn trên đoạn đường đó là 0,625 m/s.', true, r`$$\tb v=\dfrac{s}{\tb t}=\dfrac{0,500}{0,80}=0,625\dv{m/s}$$(3)`]
 ], ['sai-so', { dung: 'cong', A: [.8, .82, .78], s: .5 }, 'Ba số liệu của đề đã nạp sẵn. Đổi sang bấm tay để thấy các chấm tản ra.']),
 ds('dung-xe', r`Một người lái ô tô đang chạy với tốc độ 72 km/h (20 m/s) trên đường cao tốc thì thấy phía trước có tai nạn cách 65 m. Thời gian phản ứng của người lái là 0,5 s, sau đó xe phanh gấp với gia tốc có độ lớn tối đa 4 m/s².`, [
@@ -92,7 +92,7 @@ Chỉ cần đo $h$ bằng thước và $t$ bằng đồng hồ.`],
 - **Bước 2.** Giữ bi đứng yên rồi buông tay, không đẩy. Cùng lúc đó bấm đồng hồ, nghe tiếng bi chạm đất thì bấm dừng.
 - **Bước 3.** Lặp lại ít nhất 5 lần ở cùng độ cao, ghi hết vào bảng, kể cả lần bấm nhầm (kèm ghi chú).
 - **Bước 4.** Tính $\tb t$ rồi thay vào (1).`],
-    ['Tính thử với số liệu ví dụ', r`Giả sử $h=3,20\dv{m}$ và đo được $0,79$; $0,82$; $0,80$; $0,83$; $0,81\dv{s}$: $$\tb t=\dfrac{0,79+0,82+0,80+0,83+0,81}{5}=0,81\dv{s}$$(2)$$\tb g=\dfrac{2\cdot3,20}{0,81^2}\approx9,75\dv{m/s²}$$(3)`],
+    ['Tính thử với số liệu ví dụ', r`Giả sử $h=3,20\dv{m}$ và đo được $0,79$; $0,82$; $0,80$; $0,83$; $0,81\dv{s}$: $$\tb t=\dfrac{0,79+0,82+0,80+0,83+0,81}{5}=\dfrac{4,05}{5}=0,81\dv{s}$$(2)$$\tb g=\dfrac{2\cdot3,20}{0,81^2}\approx9,75\dv{m/s²}$$(3)`],
     ['Một biện pháp giảm sai số', r`Sai số lớn nhất nằm ở phản xạ tay, khoảng $0,1$ đến $0,2\dv{s}$. **Tăng độ cao thả** (hợp lí) để $t$ dài ra thì phần sai số đó chiếm tỉ lệ nhỏ đi. Cũng có thể đo nhiều lần rồi lấy trung bình, để cùng một người vừa thả vừa bấm, hoặc quay video chậm và đếm khung hình.`]],
     thu: r`Vì $\delta g=\delta h+2\,\delta t$, đo thời gian lệch $5\%$ đã làm $g$ lệch $10\%$. Giảm sai số của $t$ có lợi hơn giảm sai số của $h$.`, dap: r`Đo $h$ và $t$, tính $g=\dfrac{2h}{t^2}$; giảm sai số bằng cách tăng $h$ và đo nhiều lần`,
     goi: ['Công thức nào nối $g$ với hai đại lượng mà thước và đồng hồ đo được?', 'Nguồn sai số lớn nhất là phản xạ tay. Làm sao để nó chiếm phần nhỏ?'] },

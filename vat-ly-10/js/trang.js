@@ -107,16 +107,18 @@ const timKhac = s => {
   return [...Object.values(VL.BAI).filter(b => hop(b.ten)).map(b => ['#bai-' + b.id, 'Lý thuyết', b.ten]), ...Object.entries(VL.DANG).filter(([, d]) => hop(d.ten)).map(([i, d]) => ['#dang-' + i, 'Dạng bài', d.ten]), ...VL.dsMP.filter(i => hop(VL.sims[i].ten + ' ' + VL.sims[i].mo)).map(i => ['#mo-phong-' + i, 'Mô phỏng', VL.sims[i].ten])];
 };
 /* ô tìm: gõ tới đâu hiện tới đó */
+const GO_THU = ['thang máy', 'ném ngang', 'phanh gấp', 'hai dây cáp', 'đồ thị', 'sai số', 'xà beng', 'tàu ngầm'];
 const oTim = (gioiHan, dau = '') => {
   const kq = h('div', { 'aria-live': 'polite' });
+  const thu = () => gioiHan === Infinity ? [h('p.nhat', 'Gõ thử'), h('div.hang', GO_THU.map(t => h('button.nut', { type: 'button', onclick: () => { i.value = t; tim(); i.focus(); } }, t)))] : [];
   const i = h('input.nhap', { type: 'search', id: 'o-tim', placeholder: 'Ví dụ: xe tải phanh gấp', autocomplete: 'off', value: dau, oninput: () => { clearTimeout(hen); hen = setTimeout(tim, 120); } });
   let hen = 0;
   const tim = () => {
-    const s = i.value.trim(); if (gioiHan === Infinity) VL.nhoTim = s; if (tron(s).length < 2) { kq.replaceChildren(); return; }
+    const s = i.value.trim(); if (gioiHan === Infinity) VL.nhoTim = s; if (tron(s).length < 2) { kq.replaceChildren(...thu()); return; }
     const a = timCau(s), b = timKhac(s).slice(0, 5);
     kq.replaceChildren(...[b.length ? h('ul.ds', b.map(([u, l, t]) => h('li', h('a', { href: u, style: 'grid-template-columns:1fr' }, h('span', h('small', l), t))))) : null, a.length ? h('p.nhat', `${a.length} câu có những chữ này`) : null, a.length ? dsLink(a, gioiHan === Infinity ? 20 : gioiHan) : null, !a.length && !b.length ? h('p', 'Không thấy câu nào. Thử ít chữ hơn, hoặc gõ một con số trong đề.') : null].filter(Boolean));
   };
-  if (dau) setTimeout(tim, 0);
+  if (dau || gioiHan === Infinity) setTimeout(tim, 0);
   return h('form.tim', { role: 'search', onsubmit: e => { e.preventDefault(); tim(); } }, h('label', { for: 'o-tim' }, 'Tìm câu trong đề: gõ vài chữ, không cần dấu'), i, kq);
 };
 T.tim = m => { VL.them(m, dauTrang('Tìm câu hỏi', 'Tìm trong 295 câu của đề cương và 11 đề, cả bài lý thuyết và mô phỏng.'), oTim(Infinity, VL.nhoTim || '')); return 'Tìm câu hỏi'; };
@@ -143,7 +145,7 @@ T.chu = m => {
     h('div.khung',
       h('section.muc', oTim(5)),
       h('section.muc', h('header', h('h2', 'Đề cương và 11 đề'), h('a', { href: '#de' }, 'Thi thử 45 phút, đề trộn')), h('div.luoi-de', ['dc', ...MA_DE].map(oDe))),
-      h('section.muc', h('header', h('h2', 'Ôn theo dạng bài'), h('span.nhat', 'Vạch tím là phần đã làm đúng')), cotDang()),
+      h('section.muc', h('header', h('h2', 'Ôn theo dạng bài'), h('span.nhat', 'Vạch màu là phần đã làm đúng')), cotDang()),
       h('section.muc', h('header', h('h2', 'Mô phỏng'), h('a', { href: '#mo-phong' }, `Xem cả ${VL.dsMP.length} mô phỏng`)), h('div.luoi-mp', ['nem', 'song', 'phanh', 'ma-sat', 'thang-may', 'don-bay', 'tau-ngam', 'newton3'].map(oMP))),
       h('section.muc', h('header', h('h2', 'Đồ dùng khác')), h('ul.ds.hai-cot', [['#the-nho', 'Thẻ nhớ công thức', `${VL.THE.length} thẻ, thẻ nào quên sẽ gặp lại sớm hơn`], ['#cong-thuc', 'Bảng công thức', 'Tất cả công thức của ba chương trên một trang'], ['#cong-cu', 'Máy giải theo số của bạn', 'Nhập số, nhận lời giải từng bước'], ['#on-lai', 'Câu cần làm lại', 'Câu sai, câu đánh dấu, dạng còn yếu'], ['#on-lai-ke-hoach', 'Lịch ôn tới ngày thi', 'Chọn ngày thi, chia bài cho từng ngày'], ['#de-tron', 'Đề trộn', 'Lấy câu bất kì từ mọi đề thành đề mới']].map(([u, a, b]) => h('li', h('a', { href: u, style: 'grid-template-columns:1fr' }, h('span', a, h('small', b)))))))));
   return 'Trang chủ';
@@ -224,7 +226,7 @@ VL.mayGiai = (dsMau, chonDau) => {
 /* ---------- mô phỏng ---------- */
 T.moPhong = (m, id) => {
   if (!id) {
-    VL.them(m, dauTrang('Mô phỏng', 'Chỗ nào có vòng tròn tím là kéo được. Các số liệu, lực và công thức tính theo đúng định luật, đổi thông số nào thì công thức thay số theo.'), ...VL.LY.map(c => h('section.muc', h('header', h('h2', `Chương ${c.so}. ${c.ten}`)), h('div.luoi-mp', VL.dsMP.filter(i => VL.sims[i].chuong === c.so).map(oMP)))));
+    VL.them(m, dauTrang('Mô phỏng', 'Thấy vòng tròn có chấm ở giữa là kéo được. Số liệu, lực và công thức đều tính theo đúng định luật, đổi thông số nào thì công thức thay số theo.'), ...VL.LY.map(c => h('section.muc', h('header', h('h2', `Chương ${c.so}. ${c.ten}`)), h('div.luoi-mp', VL.dsMP.filter(i => VL.sims[i].chuong === c.so).map(oMP)))));
     return 'Mô phỏng';
   }
   const d = VL.sims[id]; if (!d) return null;

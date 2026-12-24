@@ -262,11 +262,11 @@ mau('nem-xien', {
 mau('hop-luc', {
   ten: 'Hợp của hai lực', dang: 'hop-luc', hoi: 'F', dv: 'N', nhap: [['F1', 'Lực $F_1$', 'N', 90], ['F2', 'Lực $F_2$', 'N', 120], ['goc', 'Góc giữa hai lực $\\alpha$', '°', 90]],
   giai(p) {
-    const { F1, F2, goc } = p, F = Math.sqrt(Math.max(0, F1 * F1 + F2 * F2 + 2 * F1 * F2 * Math.cos(VL.rad(goc)))), bang = F1 === F2 && goc === 120;
+    const { F1, F2, goc } = p, F = Math.sqrt(Math.max(0, F1 * F1 + F2 * F2 + 2 * F1 * F2 * Math.cos(VL.rad(goc)))), bang = F1 === F2 && goc === 120, lon = Math.max(F1, F2) >= 1e4, a = tx(lon ? F1 / 1e3 : F1), b = tx(lon ? F2 / 1e3 : F2), F2_ = F * F / (lon ? 1e6 : 1);
     return {
       biet: [B('F_1', F1, 'N'), B('F_2', F2, 'N'), `$\\alpha=${tx(goc)}^\\circ$`], tim: 'độ lớn hợp lực $F$',
       buoc: goc === 90 ? [['Chọn công thức', 'Hai lực vuông góc nên hình bình hành là hình chữ nhật, hợp lực là đường chéo: $$F=\\sqrt{F_1^2+F_2^2}$$(1)'], ['Thay số', `$$F=\\sqrt{${tx(F1)}^2+${tx(F2)}^2}=\\sqrt{${tx(F1 * F1 + F2 * F2, 0)}}${eq(F, 1)}\\dv{N}$$(2)`]]
-        : [['Chọn công thức', 'Theo quy tắc hình bình hành: $$F=\\sqrt{F_1^2+F_2^2+2F_1F_2\\cos\\alpha}$$(1)'], ['Thay số', `$$F=\\sqrt{${tx(F1)}^2+${tx(F2)}^2+2\\cdot${tx(F1)}\\cdot${tx(F2)}\\cdot\\cos${tx(goc)}^\\circ}${eq(F, 1)}\\dv{N}$$(2)` + (bang ? '\nHai lực bằng nhau hợp góc $120^\\circ$: hình bình hành là hình thoi ghép từ hai tam giác đều, nên hợp lực bằng đúng mỗi lực.' : '')]],
+        : [['Chọn công thức', 'Theo quy tắc hình bình hành: $$F=\\sqrt{F_1^2+F_2^2+2F_1F_2\\cos\\alpha}$$(1)'], ['Thay số', (lon ? `Đổi ra kN cho gọn: $F_1=${a}\\dv{kN}$, $F_2=${b}\\dv{kN}$. ` : '') + `$$F^2=${a}^2+${b}^2+2\\cdot${a}\\cdot${b}\\cdot\\cos${tx(goc)}^\\circ${eq(F2_, 1)}$$(2)$$F=\\sqrt{${tx(F2_, 1)}}${lon ? eq(F / 1e3, 2) + '\\dv{kN}' + eq(F, 0) : eq(F, 1)}\\dv{N}$$(3)` + (bang ? '\nHai lực bằng nhau hợp góc $120^\\circ$: hình bình hành là hình thoi ghép từ hai tam giác đều, nên hợp lực bằng đúng mỗi lực.' : '')]],
       thu: `Hợp lực phải nằm giữa $|F_1-F_2|=${tx(Math.abs(F1 - F2))}\\dv{N}$ và $F_1+F_2=${tx(F1 + F2)}\\dv{N}$: thoả mãn.`, kl: `$F${eq(F, 1)}\\dv{N}$`, kq: { F },
       goi: ['Vẽ hai lực chung gốc rồi dựng hình bình hành.', goc === 90 ? 'Hai lực vuông góc thì đường chéo tính bằng Pythagore.' : 'Dùng công thức có $\\cos\\alpha$. Chú ý $\\cos120^\\circ=-0{,}5$.'],
       sai: x => goc === 90 ? `Nếu hợp lực là ${so(x)} N thì $F^2=${tx(x * x, 0)}$, còn $F_1^2+F_2^2=${tx(F1 * F1 + F2 * F2, 0)}$.` : `Nếu hợp lực là ${so(x)} N thì $\\cos\\alpha=\\dfrac{F^2-F_1^2-F_2^2}{2F_1F_2}=${tx((x * x - F1 * F1 - F2 * F2) / 2 / F1 / F2, 2)}$, còn $\\cos${tx(goc)}^\\circ=${tx(Math.cos(VL.rad(goc)), 2)}$.`,

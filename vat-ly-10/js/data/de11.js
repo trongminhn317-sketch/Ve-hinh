@@ -105,7 +105,7 @@ tln: [
 tln('sai-so', 'Một nhóm học sinh đo khối lượng một quả cân 3 lần bằng cân điện tử được: 100,2 g; 100,0 g; 99,8 g. Giá trị trung bình của quả cân là bao nhiêu gam?', 100, 'g',
   { biet: [r`$m_1=100,2\dv{g}$; $m_2=100,0\dv{g}$; $m_3=99,8\dv{g}$`], tim: r`$\tb m$`, buoc: [
     ['Tính trung bình', r`$$\tb m=\dfrac{m_1+m_2+m_3}{3}=\dfrac{100,2+100,0+99,8}{3}=\dfrac{300,0}{3}=100,0\dv{g}$$(1)`],
-    ['Tính thêm sai số ngẫu nhiên', r`$$\tb{\Delta m}=\dfrac{|100,0-100,2|+|100,0-100,0|+|100,0-99,8|}{3}=\dfrac{0,4}{3}\approx0,1\dv{g}$$(2)
+    ['Tính thêm sai số ngẫu nhiên', r`$$|100,0-100,2|=0,2\qquad|100,0-100,0|=0\qquad|100,0-99,8|=0,2$$$$\tb{\Delta m}=\dfrac{0,2+0+0,2}{3}\approx0,1\dv{g}$$(2)
 Kết quả (chưa kể sai số dụng cụ): $m=100,0\pm0,1\dv{g}$, sai số tỉ đối chỉ $0,1\%$.`]],
     thu: r`Lần 1 thừa $0,2$, lần 3 thiếu $0,2$: hai độ lệch bù nhau, trung bình đúng bằng lần 2.`, dap: r`$\tb m=100,0\dv{g}$`, goi: ['Cộng ba lần cân rồi chia cho 3.'], kq: { m: 100 },
     sai: x => `Nếu trung bình là ${so(x, 2)} g thì tổng ba lần cân phải là ${so(3 * x, 2)} g, trong khi 100,2 + 100,0 + 99,8 = 300,0 g.`,
