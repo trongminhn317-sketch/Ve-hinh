@@ -46,7 +46,7 @@ VL.K = {
     const g = G('ion', { m, F, T }), { a, v, s, t } = g.kq;
     return [{ ...ab(g, ['a', 'b', 'b', 'b']), dap: `a) $a=${te(a)}\\dv{m/s²}$; b) $v${eq(v, 2)}\\dv{m/s}$, $s${eq(s, 0)}\\dv{m}${eq(s / 1000, 1)}\\dv{km}$` },
       [[.25, `Viết $a=\\dfrac Fm$ và tính đúng $a=${te(a)}\\dv{m/s²}$`], [.25, `Đổi đúng $${tx(T)}\\dv{giờ}=${tx(t)}\\dv{s}$`], [.25, `Tính đúng $v${eq(v, 2)}\\dv{m/s}$`], [.25, `Tính đúng $s${eq(s, 0)}\\dv{m}$`]],
-      ['ion', { m, F, T }, 'Lực chỉ bằng vài hạt gạo mà tốc độ cứ tăng mãi. So với động cơ hoá học cháy hết trong vài phút.']];
+      ['ion', { m, F, T }, 'Lực chỉ bằng sức nặng vài tờ giấy mà đẩy liên tục nhiều giờ nên tốc độ cứ tăng mãi.']];
   },
   /* IV.3: đồ thị v–t hình thang; ca = hỏi cả gia tốc lúc tăng tốc */
   hinhThang(Vm, t1, t2, t3, xt, vat = 'xe', ca = false) {

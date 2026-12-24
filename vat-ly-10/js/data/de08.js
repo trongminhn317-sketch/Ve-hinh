@@ -26,7 +26,7 @@ tn('newton1', 'Khi vẩy mạnh tay để làm khô nước bám trên tay sau k
 Muốn giọt nước dừng lại cùng tay thì phải có lực giữ $$F=m|a|$$(1)
 Vẩy càng mạnh, $|a|$ càng lớn thì lực cần càng lớn. Lực bám của nước với da nhỏ, không đủ, nên giọt nước rời tay bay đi. Tay từ $4\dv{m/s}$ dừng trong $0,02\dv{s}$ có $|a|=200\dv{m/s²}$, gấp 20 lần $g$: lực bám phải lớn gấp 20 lần trọng lượng giọt nước mới giữ được.`,
   ['Giọt nước ở trong không khí, lực đẩy Archimedes của không khí nhỏ hơn trọng lượng của nó cỡ 800 lần.', '', 'Ma sát và lực bám với da giữ giọt nước **lại**, chống lại việc bắn ra.', 'Moment ngẫu lực làm vật quay, như vặn vòi nước. Ở đây không có vật nào cần quay.'],
-  ['quan-tinh', { che: 'ao' }, 'Kéo áo thật nhanh rồi dừng đột ngột, đếm số giọt văng ra.']),
+  ['quan-tinh', { che: 'ao' }, 'Tăng dần tốc độ giũ áo rồi đếm số giọt văng ra.']),
 tn('cong-van-toc', 'Một người đi thang cuốn từ tầng trệt lên tầng 2 trong siêu thị. Nếu người đó đứng yên trên bậc thang thì người đó đang đứng yên so với vật làm mốc nào?',
   ['Sàn nhà tầng trệt.', 'Bậc thang cuốn mà người đó đang đứng.', 'Quầy thu ngân cố định.', 'Cửa ra vào siêu thị.'], 'B',
   r`Đứng yên hay chuyển động phải nói rõ **so với vật nào**: vị trí so với vật mốc không đổi thì đứng yên.
@@ -53,7 +53,7 @@ tn('newton1', 'Khi giũ mạnh một tấm thảm bụi, bụi bẩn tách ra kh
 
 Lực bám của sợi thảm lên hạt bụi có hạn. Khi gia tốc của thảm lớn tới mức lực cần giữ $F=ma$ vượt lực bám thì bụi rời ra. Giũ nhẹ thì $a$ nhỏ, bụi vẫn bám.`,
   ['Trái Đất **hút** bụi xuống chứ không đẩy ra. Trọng lực vẫn có khi thảm nằm yên mà bụi đâu có rời.', '', 'Ma sát tăng thì bụi càng bám chắc vào thảm.', 'Không khí không hút. Nó cản hạt bụi, sau đó làm bụi bay lơ lửng.'],
-  ['quan-tinh', { che: 'ao' }, 'Tấm vải ướt cũng như tấm thảm bụi: kéo nhanh rồi dừng gấp để hạt văng ra.']),
+  ['quan-tinh', { che: 'ao' }, 'Áo ướt cũng như tấm thảm bụi: giũ nhẹ thì hạt còn bám, giũ mạnh thì hạt văng ra.']),
 nhu('dc-tn-31', { pa: ['giảm trọng lượng của ô tô.', 'tăng lực ma sát nghỉ giữa lốp xe và mặt đường giúp xe tiến lên.', 'giảm diện tích tiếp xúc.', 'triệt tiêu phản lực mặt đường.'],
   vi: ['Kê ván xuống dưới bánh không làm ô tô nhẹ đi.', , 'Lực ma sát không phụ thuộc diện tích tiếp xúc. Kê ván còn làm bánh tì lên chỗ cứng, đỡ lún hơn.', 'Phản lực của mặt đường đỡ cả chiếc xe, không thể triệt tiêu. Mất phản lực thì cũng mất luôn ma sát.'] }),
 tn('luc-can', 'Một quả bóng đá và một hòn đá có cùng kích thước nhưng hòn đá nặng hơn nhiều. Khi thả từ cùng độ cao trong không khí, hòn đá chạm đất trước vì',

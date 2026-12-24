@@ -105,6 +105,12 @@ P.tu = function (t0) { return t0 == null || this.mini || VL.itDong ? 99 : this.t
 P.kepTha = function (x, y, mo = 0, s = 1) { const g = .18 + .75 * mo; this.ph(x - 9 * s, y - 13 * s, 18 * s, 10 * s, { to: this.sm('#8d6fd0', '#8a78c4'), w: 1.500 }); this.pt(x, y - 8 * s, 2.200 * s, { to: mo > .4 ? '#3ddc6b' : '#ff5a4a', w: 0 }); for (const f of [-1, 1]) { const a = x + f * 6 * s, b = y - 4 * s, u = a + f * Math.sin(g) * 13 * s, v = b + Math.cos(g) * 11 * s; this.pn([[a, b], [u, v], [u - f * 5 * s * (1 - mo * .4), v + 6 * s]], { w: 2.600, c: this.sm('#6b6684', '#b9c6c2') }); } };
 /* vệt gió bay ngang: v > 0 sang phải */
 P.vetGio = function (v, y0, y1, o = {}) { const n = o.n || 9, r = ngau(o.hat || 12), W = this.w + 160, c = this.c, a = kep(Math.abs(v) / 14, .15, 1); c.save(); c.lineCap = 'round'; c.strokeStyle = o.m || this.sm('#ffffff', '#cfe3e6'); for (let i = 0; i < n; i++) { const s = r(.7, 1.300), x = ((r(0, W) + this.tg * v * 26 * s) % W + W) % W - 80, y = y0 + (y1 - y0) * (i + r()) / n, L = (22 + 46 * a) * s * Math.sign(v); c.globalAlpha = (o.mo || .8) * (.35 + .65 * a); c.lineWidth = 1.500 + a; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + L * .5, y - 5, x + L, y); if (i % 3 === 0) c.arc(x + L, y - 5, 5, Math.PI / 2, v > 0 ? -Math.PI : Math.PI * 2, v > 0); c.stroke(); } c.restore(); };
+/* bàn tay nắm, đầu ngón ở (x,y), cánh tay kéo dài về bên phải (f: về bên trái) một đoạn L */
+P.banTay = function (x, y, o = {}) {
+  const c = this.c, L = o.L || 120, da = this.sm('#f3c69d', '#dba77e'), Q = [[20, 1], [60, o.doc ?? 5], [L, (o.doc ?? 5) * L / 60]]; c.save(); c.translate(x, y); c.scale((o.f ? -1 : 1) * (o.s || 1), o.s || 1); if (o.q) c.rotate(o.q); if (o.mo != null) c.globalAlpha *= o.mo;
+  this.pn(Q, { w: 25 }); this.pn(Q, { w: 21.500, c: da }); if (L > 70) { const S = [[58, (o.doc ?? 5) * 58 / 60], Q[2]]; this.pn(S, { w: 33 }); this.pn(S, { w: 29.500, c: o.ao ? this.m(o.ao) : this.sm('#ffffff', '#dde6ec') }); }
+  this.ps('M-10-9Q-14-12-7-14L10-13Q18-12 19-4V7Q17 13 8 13H-6Q-13 11-9 7Q-14 5-10 1Q-14-2-10-5Q-13-7-10-9Z', 11, 0, 1, { to: da, w: 1.500 }); this.pd(2, -4, 11, -4, { w: 1.100 }); this.pd(1, 2, 11, 2, { w: 1.100 }); this.pd(3, 7.500, 11, 7.500, { w: 1.100 }); c.restore();
+};
 /* cứ T giây trả về true một lần, chỉ khi mô phỏng đang chạy: để nhả khói, bước chân, tiếng ray */
 P.nhip = function (S, ten, T) { if (this.mini || !S.chay) return false; const n = S.nhip_ ||= {}; if (this.tg < (n[ten] ?? -1)) return false; n[ten] = this.tg + T; return true; };
 /* phần thời gian thật vừa trôi giữa hai khung hình */

@@ -63,7 +63,7 @@ tn('newton3', 'Vòi tưới cây phun xoay tự động hoạt động nhờ nư
   r`Đầu vòi cong đẩy nước ra theo một hướng thì nước đẩy lại đầu vòi theo hướng ngược lại, cùng độ lớn: $$\vec F_{\text{nước→vòi}}=-\vec F_{\text{vòi→nước}}$$(1)
 Các đầu vòi cong đều về cùng một phía nên các phản lực cùng làm thân vòi quay quanh trục. Tên lửa, mực phun nước để bơi và bóng bay xì hơi đều chuyển động nhờ phản lực như vậy.`,
   ['Định luật I nói về vật có hợp lực bằng 0, không cho biết vì sao vòi bị đẩy.', 'Định luật II cho biết vòi quay nhanh dần ra sao khi đã có lực. Lực đó do đâu mà có thì phải dùng định luật III.', '', 'Ma sát ở trục quay cản trở vòi quay.'],
-  ['newton3', { che: 'voi' }, 'Tăng tốc độ nước phun và xem vòi quay nhanh lên theo chiều ngược lại.']),
+  ['newton3', { che: 'voi' }, 'Tăng lực phun nước và xem vòi quay nhanh lên theo chiều ngược với tia nước.']),
 tn('ma-sat', 'Tại sao khi chế tạo các ổ trục máy móc cơ khí, người ta thường làm nhẵn bóng bề mặt tiếp xúc giữa trục và bạc lót đồng thời bơm thêm dầu mỡ?',
   ['Để giảm tối đa lực ma sát trượt và tránh làm nóng, hỏng chi tiết máy.', 'Để tăng lực ma sát nghỉ giúp trục quay ổn định.', 'Để làm tăng khối lượng của trục quay.', 'Để tăng áp lực giữa trục và ổ đỡ.'], 'A',
   r`$F_{ms}=\mu_tN$ phụ thuộc hệ số $\mu_t$. Mặt nhẵn bóng bớt các gờ móc vào nhau, dầu mỡ tạo màng ngăn hai mặt kim loại, cả hai cùng làm $\mu_t$ nhỏ đi. Lực ma sát nhỏ thì nhiệt sinh ra ít, trục không bị giãn nở, kẹt hay mòn.

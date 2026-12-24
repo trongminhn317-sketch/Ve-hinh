@@ -165,7 +165,7 @@ r`Các bước giải một bài động lực học:
 { vd: [r`Xe $1500\dv{kg}$ đang chạy thì phanh, lực hãm $6000\dv{N}$, lực cản không khí $1500\dv{N}$. Tính gia tốc.`, r`Hai lực đều ngược chiều chuyển động: $$a=\dfrac{-(6000+1500)}{1500}=-5\dv{m/s²}$$Dấu trừ: xe chậm dần.`] },
 r`**Lực nhỏ tác dụng lâu vẫn mạnh.** Động cơ ion chỉ đẩy $0,1\dv{N}$ lên tàu $500\dv{kg}$: $a=2\cdot10^{-4}\dv{m/s²}$. Chạy liên tục $24\dv{giờ}=86\,400\dv{s}$ thì tốc độ tăng thêm $17,3\dv{m/s}$; chạy một năm thì hơn $6\dv{km/s}$.`,
 { sim: ['newton2', { che: 'xe', F: 1, m: .5 }, 'Đổi lực kéo và khối lượng, xem các điểm đo nằm trên một đường thẳng.'] },
-{ sim: ['ion', { m: 500, F: .1, T: 24 }, 'So động cơ ion với động cơ hoá học.'] }
+{ sim: ['ion', { m: 500, F: .1, T: 24 }, 'Kéo dài thời gian bật động cơ, xem tốc độ tăng đều còn quãng đường tăng nhanh dần.'] }
 ] },
 { id: 'newton3', ten: 'Định luật III Newton', dang: ['newton3'], than: [
 r`Khi vật A tác dụng lên vật B một lực thì B cũng tác dụng lên A một lực: $$\vec F_{AB}=-\vec F_{BA}$$Hai lực cùng độ lớn, cùng giá, **ngược chiều**, xuất hiện và mất đi cùng lúc, cùng loại, và đặt vào **hai vật khác nhau**.`,

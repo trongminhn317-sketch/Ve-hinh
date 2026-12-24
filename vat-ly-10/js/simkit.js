@@ -256,13 +256,15 @@ class Ve {
     k.khung(xa, xb, ya, yb, { deu: false, le });
     const W = k.X(xb) - k.X(xa), H = k.Y(ya) - k.Y(yb), day = k.Y(ya);
     const bx = o.bx || dep((xb - xa) / kep(W / 62, 2.5, 9)), by = o.by || dep((yb - ya) / kep(H / 40, 2, 6)), nx = o.nx || 5, ny = o.ny || 5;
+    /* số thứ tự các vạch nằm trong khoảng a..b, sai số tính theo bước vạch để khoảng rất nhỏ cũng không lặp mãi */
+    const vach = (a, b, d) => { const i0 = Math.ceil(a / d - 1e-9), i1 = Math.floor(b / d + 1e-9); return i1 - i0 < 400 ? Array.from({ length: Math.max(0, i1 - i0 + 1) }, (_, j) => i0 + j) : []; };
     c.lineWidth = 1; c.strokeStyle = k.m('ke'); c.beginPath();
-    for (let i = Math.ceil(xa / bx * nx - 1e-9); i * bx / nx <= xb + 1e-9; i++) { const p = Math.round(k.X(i * bx / nx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); }
-    for (let i = Math.ceil(ya / by * ny - 1e-9); i * by / ny <= yb + 1e-9; i++) { const p = Math.round(k.Y(i * by / ny)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); }
+    for (const i of vach(xa, xb, bx / nx)) { const p = Math.round(k.X(i * bx / nx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); }
+    for (const i of vach(ya, yb, by / ny)) { const p = Math.round(k.Y(i * by / ny)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); }
     c.stroke(); c.strokeStyle = k.m('ke2'); c.beginPath();
     const nhan = [], cx = o.x ? String(o.x).length * 7.4 + 14 : 30;
-    for (let i = Math.ceil(xa / bx - 1e-9); i * bx <= xb + 1e-9; i++) { const p = Math.round(k.X(i * bx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); if (p < k.X(xb) + le[1] - cx) nhan.push([soVach(i * bx, bx), p, day + 15, 'center']); }
-    for (let i = Math.ceil(ya / by - 1e-9); i * by <= yb + 1e-9; i++) { const p = Math.round(k.Y(i * by)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); nhan.push([soVach(i * by, by), k.X(xa) - 7, p, 'right']); }
+    for (const i of vach(xa, xb, bx)) { const p = Math.round(k.X(i * bx)) + .5; c.moveTo(p, day); c.lineTo(p, k.Y(yb)); if (p < k.X(xb) + le[1] - cx) nhan.push([soVach(i * bx, bx), p, day + 15, 'center']); }
+    for (const i of vach(ya, yb, by)) { const p = Math.round(k.Y(i * by)) + .5; c.moveTo(k.X(xa), p); c.lineTo(k.X(xb), p); nhan.push([soVach(i * by, by), k.X(xa) - 7, p, 'right']); }
     c.stroke();
     for (const [t, x, y, can] of nhan) k.chu(t, x, y, { co: 13, c: 'nhat', can, dam: 400 });
     const y0 = ya <= 0 && yb >= 0 ? 0 : ya;
@@ -289,8 +291,8 @@ const doThi = (k, g, chi) => {
     if (!g.yr && isFinite(y)) { yb = Math.max(yb, y); ya = Math.min(ya, y); }
   }
   if (!g.yr) for (const n of g.ngang || []) { yb = Math.max(yb, n.y); ya = Math.min(ya, n.y); }
-  if (!(xb > xa)) xb = xa + 1;
-  if (!(yb > ya)) yb = ya + 1;
+  if (!(xb - xa > 1e-9)) xb = xa + 1;
+  if (!(yb - ya > 1e-9)) { ya = Math.min(ya, 0); yb = ya + 1; }
   if (!g.yr) { yb += (yb - ya) * .08; if (ya < 0) ya -= (yb - ya) * .06; }
   const y0 = k.truc(xa, xb, ya, yb, { x: g.x, y: g.y, bx: g.bx, nx: g.nx });
   c.save(); c.beginPath(); c.rect(k.X(xa) - 2, k.Y(yb) - 8, k.X(xb) - k.X(xa) + 10, k.Y(ya) - k.Y(yb) + 12); c.clip();
@@ -376,7 +378,7 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     dongBo(); nutChay(); ve();
   };
   S.dat = (key, v) => { const c = d.p[key]; if (typeof v === 'number' && c.length > 3) { v = kep(v, o_[key]?.min ?? c[2], o_[key]?.max ?? c[3]); const b = S.bd[key] || c[4]; v = kep(Math.round(v / b) * b, Math.min(v, o_[key]?.min ?? c[2]), Math.max(v, o_[key]?.max ?? c[3])); v = +v.toFixed(6); } if (S.p[key] !== v) { if (typeof v === 'number') VL.am?.tik((v - (o_[key]?.min ?? c[2])) / ((o_[key]?.max ?? c[3]) - (o_[key]?.min ?? c[2]) || 1)); doi(key, v); } };
-  S.mien = (key, mn, mx, b) => { const r = o_[key]; if (!r?.sl) return; r.min = mn; r.max = mx; r.sl.min = mn; r.sl.max = mx; if (b) { r.sl.step = b; S.bd[key] = b; } };
+  S.mien = (key, mn, mx, b) => { const r = o_[key]; if (!r?.sl) return; r.goc = [mn, mx]; r.min = mn; r.max = mx; r.sl.min = mn; r.sl.max = mx; if (b) { r.sl.step = b; S.bd[key] = b; } };
   S.bd = {};
   const themO = key => {
     const c = d.p[key], id_ = `${uid}-${key}`;
@@ -395,8 +397,8 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     const [nhan, , mn, mx, b, dv] = c;
     /* số gõ tay được vượt thanh trượt tới 10 lần; góc, phần trăm và số lần đếm thì giữ trong khoảng cho phép */
     const dem = dv === 'lần' || dv === 'vòng', chat = dem || dv === '°' || dv === '%';
-    const goTay = v => kep(dem ? Math.round(v) : v, chat ? mn : mn < 0 ? mn * 10 : mn / 10, chat ? mx : mx * 10);
-    const r = { min: mn, max: mx };
+    const r = { min: mn, max: mx, goc: [mn, mx] };
+    const goTay = v => { const [a, z] = r.goc; return kep(dem ? Math.round(v) : v, chat ? a : a < 0 ? a * 10 : a / 10, chat ? z : z * 10); };
     const sl = h('input', { type: 'range', min: mn, max: mx, step: b, id: id_, oninput: () => { VL.am?.tik((sl.value - r.min) / (r.max - r.min || 1)); doi(key, +sl.value); } });
     const tk = v => { sl.style.setProperty('--pt', (v - r.min) / (r.max - r.min) * 100 + '%'); };
     const n = h('input', { type: 'text', inputmode: 'decimal', id: id_ + '-so', 'aria-label': nhan.replace(/\$|\\/g, ''), onchange: () => { let v = VL.docSo(n.value); if (isFinite(v)) { v = goTay(v); r.min = Math.min(r.min, v); r.max = Math.max(r.max, v); sl.min = r.min; sl.max = r.max; doi(key, v); } n.value = so(S.p[key], 4); } });
@@ -505,10 +507,9 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     if (!VL.itDong) k.tg += thuc * (S.chay ? Math.min(1, S.toc * 1.4) : 1);
     rung *= Math.exp(-thuc * 9); S.chuyenHat(thuc * (S.chay ? Math.min(1.5, S.toc) : S.xong || d.tinh || k.dangKeo || !S.t ? 1 : 0), k);
     if (S.chay && d.buoc) {
-      const dt = typeof d.dt === 'function' ? d.dt(S) : d.dt || 1 / 240;
-      S.no = (S.no || 0) + thuc * S.toc * (typeof d.tl === 'function' ? d.tl(S) : d.tl || 1);
-      let n = 0;
-      while (S.no >= dt && n++ < 5000) { d.buoc(S, dt); S.t += dt; S.no -= dt; if (!S.chay) { S.no = 0; break; } }
+      /* S.no: thời gian thật chưa dùng tới; tl: một giây thật ứng với mấy giây trong mô phỏng */
+      S.no = (S.no || 0) + thuc * S.toc; let n = 0;
+      for (; n < 5000; n++) { const dt = typeof d.dt === 'function' ? d.dt(S) : d.dt || 1 / 240, gia = dt / (typeof d.tl === 'function' ? d.tl(S) : d.tl || 1); if (S.no < gia) break; d.buoc(S, dt); S.t += dt; S.no -= gia; if (!S.chay) { S.no = 0; break; } }
       if (n >= 5000) S.no = 0;
       if (!S.chay) nutChay();
     }

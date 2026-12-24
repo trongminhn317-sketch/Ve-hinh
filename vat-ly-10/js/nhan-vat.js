@@ -104,7 +104,15 @@ P.nguoi = function (x, y, H, o = {}) {
   };
   veTay(1); veChan(1); veChan(0); veThan(); if (o.truocMat) o.truocMat(); veDau(); if (!o.tayRieng) veTay(0);
   c.restore();
-  return { dau, vai, hong, tay: canh.map(v => v[2]), veTay: () => { c.save(); c.lineJoin = c.lineCap = 'round'; veTay(0); c.restore(); } };
+  return { dau, vai, hong, tay: canh.map(v => v[2]), chan: chan.map(v => T(v[1])), veTay: () => { c.save(); c.lineJoin = c.lineCap = 'round'; veTay(0); c.restore(); } };
+};
+/* hai khúc dài l1, l2 nối nhau với tới điểm lệch (dx, dy): trả về hai góc (độ, tính từ phương thẳng đứng hướng xuống, dương là ra trước).
+   dau = 1: khớp giữa gập ra trước (đầu gối); dau = -1: gập ra sau (khuỷu tay) */
+VL.khop = (dx, dy, l1, l2 = l1, dau = 1) => { const d = kep(Math.hypot(dx, dy), Math.abs(l1 - l2) + .01, (l1 + l2) * .999), b = Math.atan2(dx, dy), A = Math.acos(kep((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)), B = Math.acos(kep((l2 * l2 + d * d - l1 * l1) / (2 * l2 * d), -1, 1)); return [(b + dau * A) / RAD, (b - dau * B) / RAD]; };
+/* góc tay để bàn tay chạm điểm dich, với người vẽ bằng nguoi(x, y, H, { goc: [ng, …, …, p, q] }) */
+VL.tayToi = (x, y, H, [ng, p, q], dich, f = false, dau = -1, hong = false) => {
+  const s = f ? -1 : 1, l = H * .235, cao = v => (Math.cos(v[0] * RAD) + Math.cos(v[1] * RAD)) * l, hy = hong ? y : y - Math.max(cao(p), cao(q)), t = H * .276, cx = x + s * Math.sin(ng * RAD) * t, cy = hy - Math.cos(ng * RAD) * t;
+  return VL.khop(s * (dich[0] - cx), dich[1] - cy, H * .16, H * .16, dau);
 };
 /* người đi bộ hoặc chạy: pha tính bằng radian, mỗi 2π là một bước đôi */
 P.dibo = function (x, y, H, pha, o = {}) {

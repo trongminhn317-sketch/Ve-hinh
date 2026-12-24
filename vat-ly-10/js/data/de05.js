@@ -55,7 +55,7 @@ tn('newton1', 'Xe cứu thương đang chạy thẳng đều trên đường th�
 
 Cũng vì vậy băng ca trên xe cứu thương phải có chốt và đai giữ bệnh nhân.`,
   ['', 'Đó là định luật III, đúng nhưng không nói về việc người giữ nguyên vận tốc.', 'Ma sát của ghế kéo người về phía sau, trái chiều với hiện tượng.', 'Đó là định luật II, dùng để tính người cần lực bao nhiêu mới dừng lại cùng xe.'],
-  ['quan-tinh', { che: 'phanh', day: true, v: 60 }, 'Thắt dây đai: xem lực của dây đai tăng theo tốc độ xe.']),
+  ['quan-tinh', { che: 'phanh', day: true, v: 60 }, 'Thắt dây đai: dây kéo người giảm tốc cùng xe. Bỏ dây ra rồi chạy lại để so.']),
 tn('trong-luc', 'Một tàu vũ trụ mang mẫu đất đá khối lượng 10 kg từ Mặt Trăng trở về Trái Đất. Khi đưa về tới Trái Đất, đại lượng nào của mẫu đất đá thay đổi so với khi ở trên Mặt Trăng?',
   ['Khối lượng tăng.', 'Trọng lượng tăng.', 'Khối lượng giảm.', 'Trọng lượng giảm.'], 'B',
   r`Khối lượng vẫn là $10\dv{kg}$. Trọng lượng tăng vì $g$ trên Trái Đất lớn hơn: $$P_1=10\cdot1,63=16,3\dv{N}\quad\to\quad P_2=10\cdot9,8=98\dv{N}$$(1)

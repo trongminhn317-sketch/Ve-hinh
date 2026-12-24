@@ -11,7 +11,7 @@ tn('newton3', r`Trong một pha sút phạt bóng đá, cầu thủ sút mạnh 
   r`Theo **định luật III Newton**, khi hai vật tương tác thì lực và phản lực luôn cùng giá, ngược chiều, **cùng độ lớn** và đặt vào hai vật khác nhau: $$\vec F_1=-\vec F_2\Rightarrow F_1=F_2$$(1)
 Bóng bay vọt đi còn chân thì không, vì khối lượng khác nhau nên gia tốc khác nhau: $a=\dfrac Fm$. Lấy lực $900\dv{N}$ làm ví dụ: bóng $0,45\dv{kg}$ có $a=\dfrac{900}{0,45}=2000\dv{m/s²}$, cẳng chân cỡ $5\dv{kg}$ chỉ có $a=\dfrac{900}{5}=180\dv{m/s²}$.`,
   ['Bóng văng xa là do khối lượng nhỏ nên gia tốc lớn. Độ lớn hai lực vẫn bằng nhau.', '', 'Chân thấy đau vì bóng đẩy lại chân, nhưng lực đó cũng chỉ bằng lực của chân.', 'Chân đẩy bóng về phía trước, bóng đẩy chân về phía sau: hai lực luôn ngược chiều.'],
-  ['newton3', { che: 'bong' }, 'Hai đồng hồ lực luôn chỉ cùng một số, trong khi bóng và chân chuyển động rất khác nhau.']),
+  ['newton3', { che: 'bong' }, 'Hai lực kế ở góc hình luôn chỉ cùng một số, trong khi bóng và chân chuyển động rất khác nhau.']),
 tn('newton1', r`Một kiện hàng nằm yên trên băng chuyền ở sân bay đang chuyển động thẳng đều theo phương ngang với tốc độ $1,5\dv{m/s}$. Phát biểu nào sau đây về các lực tác dụng lên kiện hàng là chính xác?`,
   ['Hợp lực tác dụng lên kiện hàng bằng không.', 'Lực ma sát nghỉ đẩy kiện hàng về phía trước.', 'Hợp lực hướng về phía sau ngược chiều băng chuyền.', 'Hợp lực có độ lớn bằng trọng lượng của kiện hàng.'], 'A',
   r`Kiện hàng chuyển động **thẳng đều** cùng băng chuyền nên gia tốc $a=0$. Theo định luật II Newton: $$F_{hl}=ma=m\cdot0=0$$(1)
