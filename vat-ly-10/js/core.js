@@ -122,18 +122,21 @@ VL.mdi = s => { if (s == null) return ''; const k = 'i' + s; let o = nhoMd.get(k
 const TEN_MAU = ['nen', 'giay', 'giay2', 'ke', 'ke2', 'vien', 'muc', 'nhat', 'tim', 'tren', 'do', 'la', 'q-v', 'q-f', 'q-n', 'q-a', 'q-g', 'q-fa', 'q-p', 'q-ms',
   'v-go', 'v-nuoc', 'v-da', 'v-kl', 'v-dat', 'v-xe', 'v-co', 'v-troi'];
 let bang = null;
-VL.mau = () => {
-  if (bang) return bang;
+let bangToi = null;
+/* bảng màu theo nền đang dùng; toi = true thì lấy bảng màu nền tối, cho các cảnh lúc nào cũng tối như vũ trụ */
+VL.mau = toi => {
+  if (toi ? bangToi : bang) return toi ? bangToi : bang;
   const d = document.createElement('i');
-  d.style.display = 'none';
+  d.style.display = 'none'; if (toi) d.style.colorScheme = 'dark';
   document.body.append(d);
-  bang = {};
-  for (const t of TEN_MAU) { d.style.color = `var(--${t})`; bang[t] = getComputedStyle(d).color; }
+  const b = {};
+  for (const t of TEN_MAU) { d.style.color = `var(--${t})`; b[t] = getComputedStyle(d).color; }
   d.remove();
-  return bang;
+  const q = b.nen.match(/[\d.]+/g).slice(0, 3).map(Number); b.toi_ = q[0] * .3 + q[1] * .59 + q[2] * .11 < (Math.max(...q) > 1 ? 128 : .5); /* đang ở nền tối */
+  return toi ? bangToi = b : bang = b;
 };
 VL.nghe = new Set();
-const doiMau = () => { bang = null; for (const f of VL.nghe) f(); };
+const doiMau = () => { bang = bangToi = null; for (const f of VL.nghe) f(); };
 new MutationObserver(doiMau).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', doiMau);
 
@@ -145,6 +148,8 @@ const HINH = {
   de: '<path d="M6 3.500h9l4 4v13H6zM15 3.500v4h4M9 12h7M9 16h5"/>',
   on: '<path d="M4 12a8 8 0 0 1 13.700-5.600L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.600L4 15.500M4 20v-4.500h4.500"/>',
   sao: '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
+  loa: '<path d="M4 9.500v5h3.500L12.500 19V5L7.500 9.500zM16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>',
+  loatat: '<path d="M4 9.500v5h3.500L12.500 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/>',
   chay: '<path d="M7.500 4.500v15l12-7.500z" fill="currentColor"/>',
   dung: '<path d="M7 5v14M17 5v14" stroke-width="4"/>',
   lai: '<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400L4.500 9M4.500 4.500V9H9"/>',

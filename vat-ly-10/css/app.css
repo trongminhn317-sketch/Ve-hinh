@@ -107,6 +107,9 @@ main:focus{outline:none}
 .truoc-sau{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:28px}
 .nut-tim{display:grid;place-items:center;width:44px;height:44px;color:var(--muc);border-radius:8px}
 .nut-tim:hover{background:var(--giay)}
+.nut-am-dau{border-color:transparent;background:none}
+@media(max-width:819px){.nut-am-dau{margin-inline-start:auto}}
+.nut-am-dau+.nut-tim{margin-inline-start:0}
 
 /* ---------- tìm câu, dòng dẫn tới câu ---------- */
 .tim{display:grid;gap:8px}
@@ -189,6 +192,11 @@ section.muc>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-cont
 .mp-bao:is(.tin,.dat,.hong){font-weight:600;color:var(--muc)}
 .mp-bao.dat{color:var(--la)}
 .mp-bao.hong{color:var(--do)}
+@media (prefers-reduced-motion:no-preference){.mp-bao:is(.tin,.dat,.hong){animation:bao-moi .55s ease-out}
+@keyframes bao-moi{0%{background:color-mix(in srgb,currentColor 16%,transparent);translate:0 3px}100%{background:transparent;translate:0 0}}}
+.nut-am{min-width:44px;padding-inline:11px}
+.mp-thanh .nut-am{margin-inline-start:auto}
+.nut-am[aria-pressed=false]{color:var(--nhat)}
 @container (min-width:560px){.mp-bao{min-height:42px}}
 .mp-thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mp-thanh .phan button{padding-inline:10px;min-height:44px;font-variant-numeric:tabular-nums}

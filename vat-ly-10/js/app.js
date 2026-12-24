@@ -38,6 +38,7 @@ const di = VL.di = () => {
   dau = false; tenCu = s;
 };
 addEventListener('hashchange', di);
+$('#cho-am')?.replaceWith(VL.am.nut('.nut-am-dau'));
 /* bấm lại đúng trang đang mở thì lên đầu trang */
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#trang-chu') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scrollTo({ top: 0, behavior: VL.itDong ? 'auto' : 'smooth' }); } });
 /* tiến độ từ máy khác về tới: vẽ lại các trang tổng hợp; trang khác thì chỉ vẽ lại khi người học chưa chạm vào gì */

@@ -35,6 +35,7 @@ const bay = (v0, goc, h, g, b = 0, dt = .01) => {
     for (let i = 0; i <= n; i++) { const t = T * i / n; d.push([vx * t, h + vy * t - g * t * t / 2]); }
     return { T, L: vx * T, H: h + (vy > 0 ? vy * vy / 2 / g : 0), d, vt: Math.hypot(vx, vy - g * T) };
   }
+  dt = Math.max(dt, (vy + Math.sqrt(vy * vy + 2 * g * h)) / g / 900); /* ném từ rất cao thì bước dài hơn cho kịp */
   let q = [0, h, vx, vy], t = 0, H = h; const d = [[0, h]];
   for (let i = 0; i < 20000; i++) {
     const m = buocBay(q, dt, g, b);
@@ -84,17 +85,18 @@ VL.sim('nem', {
   buoc(S, dt) {
     if (S.quat) {
       let con = 0;
-      for (const o of S.quat) if (o.L == null) { const m = buocBay(o.q, dt, S.gg, S.b); if (m[1] <= 0 && m[3] < 0) { const f = o.q[1] / (o.q[1] - m[1]); o.L = o.q[0] + f * (m[0] - o.q[0]); o.q = [o.L, 0, 0, 0]; o.d.push([o.L, 0]); o.T = S.t; } else { o.q = m; o.d.push([m[0], m[1]]); con++; } }
+      for (const o of S.quat) if (o.L == null) { const m = buocBay(o.q, dt, S.gg, S.b); if (m[1] <= 0 && m[3] < 0) { const f = o.q[1] / (o.q[1] - m[1]); o.L = o.q[0] + f * (m[0] - o.q[0]); o.q = [o.L, 0, 0, 0]; o.d.push([o.L, 0]); o.T = S.t; S.keu('co', { to: .8, cao: .9 + o.a / 200 }); S.ban('co', o.L, 0, { n: 5 }); } else { o.q = m; o.d.push([m[0], m[1]]); con++; } }
       if (!con) { const m = S.quat.reduce((x, y) => y.L > x.L ? y : x); S.het(`Xa nhất là góc ${m.a}°: ${so(m.L, 1)} m`, 'dat'); }
       return;
     }
     const m = buocBay(S.q, dt, S.gg, S.b), N = 1 / 240;
     if (m[1] <= 0 && m[3] < 0) {
       const f = S.q[1] / (S.q[1] - m[1]), L = S.q[0] + f * (m[0] - S.q[0]), T = S.t + f * dt; S.t = T - dt;
-      S.q = [L, 0, m[2], m[3]]; S.duong.push([L, 0]); S.luu('vx', T, m[2]); S.luu('vy', T, m[3]);
+      S.q = [L, 0, m[2], m[3]]; S.nay_ = 0; S.duong.push([L, 0]);
+      const [tc] = VL.chamCua(S.p.vat), nang = S.p.vat === 'ta', la = S.gg > 5 && S.gg < 20; if (tc) S.keu(tc); if (S.p.vat !== 'cau' && S.p.vat !== 'giay') { S.ban(la ? 'co' : 'bui', L, 0, { n: nang ? 12 : 6 }); S.ban('dat', L, 0, { n: nang ? 14 : 4 }); } if (nang) { S.rung(7); S.ban('bui', L, 0); } S.luu('vx', T, m[2]); S.luu('vy', T, m[3]);
       const truoc = S.vet[S.vet.length - 1]; S.kq = { L, T, H: S.H };
       let loi = `Rơi cách ${so(L, 1)} m sau ${so(T, 2)} s`, kieu = '';
-      if (S.p.che === 'dich') { const e = L - S.dich; if (Math.abs(e) <= .75) { loi = `Trúng đích! Lệch ${so(Math.abs(e) * 100, 0)} cm`; kieu = 'dat'; } else { loi += e > 0 ? `, quá đích ${so(e, 1)} m` : `, còn thiếu ${so(-e, 1)} m`; kieu = 'hong'; } }
+      if (S.p.che === 'dich') { const e = L - S.dich; if (Math.abs(e) <= .75) { loi = `Trúng đích! Lệch ${so(Math.abs(e) * 100, 0)} cm`; kieu = 'dat'; S.keu('reo', { to: .7, tre: .25 }); } else { loi += e > 0 ? `, quá đích ${so(e, 1)} m` : `, còn thiếu ${so(-e, 1)} m`; kieu = 'hong'; } }
       else if (truoc && Math.abs(truoc.L - L) > .05) loi += L > truoc.L ? `. Xa hơn lần trước ${so(L - truoc.L, 1)} m` : `. Gần hơn lần trước ${so(truoc.L - L, 1)} m`;
       S.vet.push({ d: S.duong.filter((_, i) => i % 6 === 0).concat([[L, 0]]), a: S.a, L, k: [S.p.v0, S.p.h, S.p.g, S.b].join() });
       if (S.vet.length > 8) S.vet.shift();
@@ -109,44 +111,58 @@ VL.sim('nem', {
     ['Đích mới', S => { S.p.che = 'dich'; S.dich = Math.round(6 + Math.random() * Math.max(6, theoGoc(S.p).L * .92 - 6)); S.vet = []; S.dat('v0', S.p.v0); S.d.khoi(S); S.noi(`Đích cách ${S.dich} m. Chỉnh góc và tốc độ để ném trúng`); }],
     ['Xoá vết', S => { S.vet = []; }]
   ],
+  /* lúc bấm Ném: bệ phóng giật lùi, khói phụt ra ở miệng nòng */
+  batDau(S) { if (S.t) return; S.keu('phong'); S.rung(3); S.ban('khoi', 'nong', { huong: S.quat ? 45 : S.a, toa: 24, n: 9, v: 2.200 }); S.ban('tia', 'nong', { huong: S.quat ? 45 : S.a, toa: 16, n: 7 }); },
+  am(S, nen) { if (S.gg < 2.500) return; const v = S.quat ? 12 : Math.hypot(S.q[2], S.q[3]); nen('gio', kep(v / 34, .12, 1), .72 + v / 48); },
   ve(S, k) {
     const p = S.p, g = theoGoc(p), c = k.c;
     const Hm = p.che === 'ngang' ? p.h : p.h + (p.v0 * Math.sin(rad(p.che === 'quat' ? 75 : Math.max(S.a, 45)))) ** 2 / 2 / S.gg;
     const xa = Math.max(g.L * 1.1, S.dich && p.che === 'dich' ? S.dich * 1.15 : 0, 4);
     const e = k.em(S, [-xa * .1, xa, 0, Math.max(Hm * 1.12, xa * .3)], k.dangKeo && p.h > 0);
-    k.khung(e[0], e[1], e[2], e[3], { le: [16, 14, p.vt && p.che !== 'quat' && !k.mini ? Math.max(34, k.h * .24) : 34, 14], nx: 0, ny: 0 });
-    k.luoi({ day: k.Y(0), xmin: 0 });
-    if (p.h > 0) { k.ph(-4, k.Y(p.h), k.X(0) + 4, k.Y(0) - k.Y(p.h) + 1, { to: 'v-da', bo: 0 }); k.pd(k.X(0) + 9, k.Y(0), k.X(0) + 9, k.Y(p.h), { c: 'nhat', w: 1.3, dut: [5, 4] }); const hp = p.h * k.s; k.chu(`h = ${so(p.h, 1)} m`, k.X(0) + 15, k.Y(p.h * (hp > 66 ? .62 : hp > 30 ? .2 : .42)), { can: 'left' }); }
+    k.khung(e[0], e[1], e[2], e[3], { le: [16, 14, k.mini ? 40 : p.vt && p.che !== 'quat' ? Math.max(48, k.h * .24) : 48, 14], nx: 0, ny: 0 });
+    const noi = VL.canhTheoG(S.gg, 'dong'), D0 = k.Y(0), X0 = k.X(0), Y0 = k.Y(p.h), kv = Math.min(k.h, k.w * .7) / 62;
+    k.canh(noi, { y: D0, xmt: .86 }); k.luoi({ day: D0, xmin: 0 });
+    if (p.h > 0) { k.vach(X0 + 5, Y0, D0, { noi }); const hp = p.h * k.s; k.pd(X0 + 12, D0, X0 + 12, Y0, { c: 'muc', w: 1.4, dut: [5, 4] }); k.chu(`h = ${so(p.h, 1)} m`, X0 + 19, k.Y(p.h * (hp > 66 ? .62 : hp > 30 ? .2 : .42)), { can: 'left', dam: 600 }); }
     k.dat(0);
-    const X0 = k.X(0), Y0 = k.Y(p.h), kv = Math.min(k.h, k.w * .7) / 62;
-    k.nguoi(X0 - Math.max(15, 1.2 * k.s), Y0, 1.7 * k.s, { dang: 'dung', c: 'nhat' });
-    for (const v of S.vet) { k.n(v.d, { c: 'nhat', w: 1.4, mo: .5 }); if (p.che !== 'dich') k.chu(so(v.a, 0) + '°', k.X(v.L), k.Y(0) - 11, { co: 13, c: 'nhat' }); }
-    if (p.che === 'dich') { const X = k.X(S.dich), Y = k.Y(0); for (const [r, m] of [[22, 'q-ms'], [14, 'nen'], [7, 'q-ms']]) k.pe(X, Y, r, r * .28, { to: m, w: 0 }); k.pd(X, Y, X, Y - 46, { w: 2 }); k.pn([[X, Y - 46], [X + 22, Y - 39], [X, Y - 31]], { to: 'q-ms', w: 0, kin: true }); k.chu(`${S.dich} m`, X, Y - 58, { dam: 600 }); }
-    if (S.quat) for (const o of S.quat) { k.n(o.d, { c: o.c, w: 2.2 }); k.pt(k.X(o.q[0]), k.Y(o.q[1]), 6.5, { to: o.c, c: 'nen', w: 1.5 }); if (o.L != null) k.chu(o.a + '°', k.X(o.L), k.Y(0) - (o.a > 45 ? 34 : 15), { dam: 600 }); else if (!S.chay) k.ten(X0, Y0, X0 + Math.cos(rad(o.a)) * 60, Y0 - Math.sin(rad(o.a)) * 60, { c: o.c, w: 2, nhan: o.a + '°' }); else { const X = k.X(o.q[0]), Y = k.Y(o.q[1]), cs = Math.cos(rad(o.a)), sn = Math.sin(rad(o.a)), gan = Math.hypot(X - X0, Y - Y0) < 62; k.chu(o.a + '°', gan ? X0 + cs * 73 : X + 14, gan ? Y0 - sn * 73 : Y - 10, { co: 13, dam: 600, can: gan && cs > .35 ? 'left' : 'center' }); } }
-    else {
-      if (p.truoc && p.che !== 'dich') k.n(S.du.d, { c: 'q-v', w: 1.6, dut: [3, 6], mo: .8 });
-      k.n(S.duong, { c: 'q-v', w: 2.6 });
-      for (const q of S.cham) k.pt(k.X(q[0]), k.Y(q[1]), 3, { to: 'q-v', w: 0 });
-      /* ống phóng xoay theo góc ném */
-      c.save(); c.translate(X0, Y0); c.rotate(-rad(S.a)); k.ph(-12, -8, 40, 16, { to: 'v-kl', bo: 5 }); c.restore(); k.pt(X0, Y0, 8, { to: 'v-kl', a0: Math.PI, a1: 2 * Math.PI, kin: true });
-      const [x, y, vx, vy] = S.q, X = k.X(x), Y = k.Y(y), r = Math.max(6, VAT[p.vat][2] / 2 * k.s);
-      if (S.t > 0) {
-        if (p.vt) { const xuong = vy <= 0; k.ten(X, Y, X + vx * kv, Y, { c: 'q-n', w: 2.4, nhan: 'v_x', ben: xuong ? -1 : 1 }); k.ten(X, Y, X, Y - vy * kv, { c: 'q-g', w: 2.4 }); if (Math.abs(vy * kv) > 14) k.chu('v_y', X - 9, Y - vy * kv * (xuong ? .72 : .5), { can: 'right', dam: 600 }); }
-        k.ten(X, Y, X + vx * kv, Y - vy * kv, { c: 'q-v', nhan: p.vt ? 'v' : `v = ${so(Math.hypot(vx, vy), 1)}` });
-        k.pt(X, Y, r, { to: VAT[p.vat][4], w: 1.6 });
-      } else k.pt(X0, Y0, r, { to: VAT[p.vat][4], w: 1.6 });
-      if (S.kq && p.che !== 'dich') { const Yk = k.Y(0) - 26; k.ten(X0 + 4, Yk, k.X(S.kq.L), Yk, { c: 'muc', w: 1.3 }); k.chu(`L = ${so(S.kq.L, 1)} m`, (X0 + k.X(S.kq.L)) / 2, Yk, { dam: 700, co: 15 }); }
-      if (S.t === 0 || S.xong) {
-        k.goc(X0, Y0, 44, 0, S.a, p.che === 'ngang' ? '' : `${so(S.a, 0)}°`); if (p.che !== 'ngang') k.pd(X0, Y0, X0 + 62, Y0, { c: 'nhat', w: 1.2, dut: [4, 4] });
-        const ax = X0 + Math.cos(rad(S.a)) * p.v0 * kv, ay = Y0 - Math.sin(rad(S.a)) * p.v0 * kv;
-        k.ten(X0, Y0, ax, ay, { c: 'q-f', w: 3.4 }); k.chu(`${so(p.v0, 1)} m/s`, ax + 16, ay - 8, { can: 'left', dam: 600 });
-        k.tay('v', ax, ay, (_, __, px, py) => {
-          const L = Math.hypot(px - X0, Y0 - py), a = Math.round(kep(do_(Math.atan2(Y0 - py, px - X0)), p.h > 0 ? -30 : 0, 90));
-          if (p.che !== 'ngang' && p.goc !== a) { S.p.goc = a; } S.vetXoa = 0; S.dat('v0', Math.max(1, L / kv)); if (S.p.goc !== S.a && p.che !== 'ngang') { S.t = 0; S.xong = false; S.loi = null; S.log = {}; S.d.khoi(S); }
-        });
-      }
+    /* người đứng cạnh bệ phóng, cao đúng tỉ lệ 1,7 m */
+    const s = S.sau(), trung = S.loi?.[1] === 'dat', dn = { do_: noi === 'dong' ? 'hs' : 'ph', nu: true };
+    k.nguoi(X0 - Math.max(27, 1.2 * k.s), Y0, 1.7 * k.s, S.xong && trung ? { ...dn, goc: [-4, [-150 + 14 * Math.sin(k.tg * 9), -170], [150 - 14 * Math.sin(k.tg * 9), 172], [-14, -8], [14, 8]], mat: 'vui' } : S.chay && S.t < .5 ? { ...dn, dang: 'om', mat: 'nham' } : { ...dn, dang: 'dung', mat: S.xong ? 'vui' : undefined });
+    S.vet.forEach((v, i) => { const cu = S.xong && i === S.vet.length - 1; if (!cu) k.n(v.d, { c: 'nhat', w: 1.5, mo: .55 }); if (p.che !== 'dich') { k.coNho(k.X(v.L), D0, 24, cu ? 'q-f' : 'v-kl', { moc: cu ? s * 5 : 1 }); if (!cu || s > .3) k.chu(so(v.a, 0) + '°', k.X(v.L) + 5, D0 - 32, { co: 13 }); } });
+    if (p.che === 'dich') { const X = k.X(S.dich); k.bia(X, D0 + 2, { r: Math.max(20, .75 * k.s), nhip: !S.chay && !S.xong }); k.chu(`${S.dich} m`, X, D0 - 58, { dam: 700 }); }
+    const giat = S.t > 0 && S.t < .45 ? Math.exp(-S.t * 9) * Math.cos(S.t * 9) : 0, chi = S.t === 0 || S.xong, r = Math.max(7, VAT[p.vat][2] / 2 * k.s);
+    if (S.quat) {
+      for (const o of S.quat) k.n(o.d, { c: o.c, w: 2.4 }); k.phao(X0, Y0, 45, { giat }); k.neo('nong', X0 + 30, Y0 - 30);
+      for (const o of S.quat) { const X = k.X(o.q[0]), Y = k.Y(o.q[1]); if (S.t > 0 || S.xong) { if (o.L == null) k.bong(X, D0 + 3, 7, D0 - Y); k.pt(X, Y, 7, { to: o.c, w: 1.5 }); k.pt(X - 2, Y - 2.500, 2, { to: '#ffffff', w: 0, mo: .8 }); }
+        if (o.L != null) k.chu(o.a + '°', X, D0 - (o.a > 45 ? 34 : 16), { dam: 700 }); else if (!S.chay && !S.t) k.ten(X0 + Math.cos(rad(o.a)) * 18, Y0 - Math.sin(rad(o.a)) * 18, X0 + Math.cos(rad(o.a)) * 74, Y0 - Math.sin(rad(o.a)) * 74, { c: o.c, w: 2.6, nhan: o.a + '°' }); else { const cs = Math.cos(rad(o.a)), sn = Math.sin(rad(o.a)), gan = Math.hypot(X - X0, Y - Y0) < 74; k.chu(o.a + '°', gan ? X0 + cs * 87 : X + 14, gan ? Y0 - sn * 87 : Y - 12, { co: 13, dam: 700, can: gan && cs > .35 ? 'left' : 'center' }); } }
+      return;
     }
-    if (!S.chay && (p.h > 0 || p.che === 'ngang')) k.tay('h', X0 - 26, Y0, (_, y) => S.dat('h', y));
+    if (p.truoc && p.che !== 'dich') k.n(S.du.d, { c: 'q-v', w: 1.8, dut: [3, 6], mo: .9 });
+    k.n(S.duong, { c: 'q-v', w: 2.8 });
+    for (const q of S.cham) k.pt(k.X(q[0]), k.Y(q[1]), 3.4, { to: 'q-v', c: 'nen', w: 1 });
+    k.phao(X0, Y0, S.a, { giat, thuoc: chi && p.che !== 'ngang' && S.a >= 0 }); k.neo('nong', X0 + Math.cos(rad(S.a)) * 42, Y0 - Math.sin(rad(S.a)) * 42);
+    const [x, y, vx, vy] = S.q, [ten, nay] = VL.chamCua(p.vat);
+    if (S.xong) { /* sau khi chạm đất vật còn nảy và lăn thêm */
+      const [dx, dy, n] = VL.nayTiep(s, vx, vy, nay, S.gg); if (n > (S.nay_ || 0)) { S.nay_ = n; if (n < 6) S.keu(ten, { to: .6 / n }); } const X = k.X(x + dx), Y = D0 - dy * k.s - r * .8;
+      k.bong(X, D0 + 2, r, dy * k.s); k.vat(p.vat, X, Y, r, S.t * 7 + dx * k.s / r, { huong: Math.atan2(vy, vx) });
+    } else if (S.t > 0) {
+      const X = k.X(x), Y = k.Y(y), n = S.duong.length, h = Math.atan2(vy, vx); k.bong(X, D0 + 2, r, D0 - Y);
+      for (let i = 1; i <= 5; i++) { const q = S.duong[n - 1 - Math.round(i * 5)]; if (q) k.pt(k.X(q[0]), k.Y(q[1]), r * (1 - i * .13), { to: 'q-v', w: 0, mo: .2 * (1 - i / 6) }); }
+      const vuong = vy <= 0, day = D0 - 9;
+      if (p.vt) { k.ten(X, Y, X + vx * kv, Y, { c: 'q-n', w: 2.6 }); if (vx * kv > 16) k.chu('v_x', X + vx * kv * .55 + 6, Y + (vuong ? -13 : 15), { dam: 700 }); k.ten(X, Y, X, Y - vy * kv, { c: 'q-g', w: 2.6 }); if (Math.abs(vy * kv) > 14) k.chu('v_y', X - 9, Math.min(day, Y - vy * kv * (vuong ? .72 : .5)), { can: 'right', dam: 700 }); }
+      const ax = X + vx * kv, ay = Y - vy * kv; k.ten(X, Y, ax, ay, { c: 'q-v', w: 3.2 }); k.chu(p.vt ? 'v' : `v = ${so(Math.hypot(vx, vy), 1)} m/s`, ax + (ax > k.w - 40 ? -12 : 10), vuong ? Math.min(day, ay + 2) : ay - 12, { dam: 700, can: ax > k.w - 40 ? 'right' : 'left' });
+      k.vat(p.vat, X, Y, r, S.t * 7, { huong: h });
+    }
+    if (S.kq && p.che !== 'dich') { const Yk = D0 + 36, X1 = k.X(S.kq.L); k.ten(X0, Yk, X1, Yk, { c: 'muc', w: 1.8 }); for (const x of [X0, X1]) k.pd(x, D0 + 24, x, Yk + 7, { w: 1.4 }); k.tam(`L = ${so(S.kq.L, 1)} m`, (X0 + X1) / 2, Yk, { co: 15 }); }
+    if (chi) {
+      const ax = X0 + Math.cos(rad(S.a)) * p.v0 * kv, ay = Y0 - Math.sin(rad(S.a)) * p.v0 * kv; if (!S.xong) k.vat(p.vat, X0 + Math.cos(rad(S.a)) * 40, Y0 - Math.sin(rad(S.a)) * 40, Math.min(r, 8), 0, { huong: rad(S.a) });
+      if (p.che !== 'ngang') { k.pd(X0 + 22, Y0, X0 + 74, Y0, { c: 'muc', w: 1.2, dut: [4, 4] }); k.goc(X0, Y0, 50, 0, S.a, `${so(S.a, 0)}°`, { c: 'q-f', cach: 20 }); }
+      k.ten(X0 + Math.cos(rad(S.a)) * 44, Y0 - Math.sin(rad(S.a)) * 44, ax, ay, { c: 'q-f', w: 3.6 }); k.chu(`${so(p.v0, 1)} m/s`, ax + 16, ay - 10, { can: 'left', dam: 700 });
+      k.tay('v', ax, ay, (_, __, px, py) => {
+        const L = Math.hypot(px - X0, Y0 - py), a = Math.round(kep(do_(Math.atan2(Y0 - py, px - X0)), p.h > 0 ? -30 : 0, 90));
+        if (p.che !== 'ngang' && p.goc !== a) { S.p.goc = a; VL.am?.tik(a / 90); } S.dat('v0', Math.max(1, L / kv)); if (S.p.goc !== S.a && p.che !== 'ngang') { S.t = 0; S.xong = false; S.loi = null; S.log = {}; S.d.khoi(S); }
+      });
+    }
+    if (!S.chay && (p.h > 0 || p.che === 'ngang')) k.tay('h', X0 - 44, Y0, (_, y) => S.dat('h', y));
   },
   doc(S) {
     const p = S.p, [x, y, vx, vy] = S.q;
