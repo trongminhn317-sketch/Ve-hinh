@@ -52,7 +52,7 @@ VL.sim('roi', {
   },
   ve(S, k) {
     const p = S.p, e = k.em(S, [-1, 1, 0, p.h * 1.12]);
-    k.khung(-1, 1, 0, e[3], { deu: false, le: [30, 10, 30, 10] });
+    const tren = k.nho ? 46 : 30; k.khung(-1, 1, 0, e[3], { deu: false, le: [tren, 10, 30, 10] });
     const by = VL.dep(44 / k.sy), cot = p.che === 'chup' ? [.0] : [-.32, .32];
     k.luoi({ deu: false, by, bx: 2 / 12, soX: false, day: k.Y(0) });
     if (!p.kk) { const a = k.w / 2 - Math.min(170, k.w * .4), b = k.w - 2 * a; k.ph(a, 8, b, k.Y(0) - 8, { to: 'v-troi', c: 'nhat', bo: 26, mo: .55, w: 2.5 }); k.chu('Ống hút hết không khí', k.w / 2, 24, { c: 'nhat', co: 13 }); }
@@ -68,7 +68,7 @@ VL.sim('roi', {
       if (p.che !== 'chup') k.chu(VATROI[o.l][0], X, k.h - 12, { co: 13 });
     });
     k.led(k.w - 12, 30, sx(S.t, 2), 20, { can: 'right' });
-    if (!S.chay) k.tay('h', k.w / 2, k.Y(p.h), (_, __, ___, py) => { const ty = (k.h - 30 - py) / (k.h - 60) * S.em_[3]; S.dat('h', +Math.max(.2, ty).toPrecision(2)); });
+    if (!S.chay) k.tay('h', k.w / 2, k.Y(p.h), (_, __, ___, py) => { const ty = (k.h - 30 - py) / (k.h - 30 - tren) * S.em_[3]; S.dat('h', +Math.max(.2, ty).toPrecision(2)); });
   },
   doc(S) { const [x, y] = S.v, r = [['Thời gian $t$', sx(S.t, 2), 's'], [y ? VATROI[x.l][0] + ', đã rơi' : 'Đã rơi $s$', so(x.s, 3), 'm'], ['Tốc độ $v$', so(x.v, 2), 'm/s']]; if (y) r.push([VATROI[y.l][0] + ', đã rơi', so(y.s, 3), 'm'], ['Tốc độ $v$', so(y.v, 2), 'm/s']); return r; },
   toan(S) {
@@ -178,7 +178,7 @@ VL.sim('tha-hang', {
       if (S.chay) k.nuoc; k.tay('c', D, k.Y(0) - 8, x => S.dat('cach', x), { r: 6 }); k.tay('h', X - 8, Y, (_, y) => S.dat('h', y));
       return;
     }
-    if (p.che === 'may') { const X = k.X(0), Y0 = k.Y(0); for (const [r, m] of [[24, 'q-ms'], [15, 'nen'], [7, 'q-ms']]) k.pe(X, Y0, r, r * .28, { to: m, w: 0 }); k.chu('Mục tiêu', X, Y0 - 16, { dam: 600 }); const Xt = k.X(-p.xa); if (!S.daTha) { k.pd(Xt, Y, Xt, Y0, { c: 'tim', w: 1.4, dut: [6, 5] }); k.chu('chỗ thả', Xt, Y + 34, { co: 13 }); } k.ten(X, Y0 - 34, Xt, Y0 - 34, { c: 'muc', w: 1.3 }); k.chu(`${so(p.xa, 0)} m`, (X + Xt) / 2, Y0 - 46, { dam: 700 }); }
+    if (p.che === 'may') { const X = k.X(0), Y0 = k.Y(0); for (const [r, m] of [[24, 'q-ms'], [15, 'nen'], [7, 'q-ms']]) k.pe(X, Y0, r, r * .28, { to: m, w: 0 }); k.chu('Mục tiêu', X - 30, Y0 - 10, { dam: 600, can: 'right' }); const Xt = k.X(-p.xa), sat = Xt < 72; if (!S.daTha) { k.pd(Xt, Y, Xt, Y0, { c: 'tim', w: 1.4, dut: [6, 5] }); k.chu('chỗ thả', Xt + (sat ? 7 : -7), Y + 24, { co: 13, can: sat ? 'left' : 'right' }); } if (X - Xt > 34) { k.ten(X, Y0 - 34, Xt, Y0 - 34, { c: 'muc', w: 1.3 }); k.chu(`${so(p.xa, 0)} m`, (X + Xt) / 2, Y0 - 46, { dam: 700 }); } }
     /* vết bay */
     for (const q of S.v) { const d = []; for (let i = 0; i <= 40; i++) { const x = q[4] + (q[0] - q[4]) * i / 40, t = (x - q[4]) / p.v0; d.push([x, Math.max(0, p.h - p.g * t * t / 2)]); } k.n(d, { c: 'q-v', w: 1.8, mo: .75 }); }
     for (const q of S.v) { const X = k.X(q[0]), y = k.Y(q[1]); if (q[1] > 0 && p.che === 'may') { k.pd(k.X(S.x), Y + 8, X, y, { c: 'nhat', w: 1, dut: [3, 4] }); const kv = 62 / Math.hypot(p.v0, p.g * S.T); k.ten(X, y, X + q[2] * kv, y, { c: 'q-n', w: 2.2, nhan: 'v_x' }); k.ten(X, y, X, y + q[3] * kv, { c: 'q-g', w: 2.2, nhan: 'v_y' }); } k.ph(X - 6, y - 7, 12, 11, { to: 'v-xe', bo: 2 }); }

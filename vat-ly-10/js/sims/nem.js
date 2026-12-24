@@ -114,15 +114,15 @@ VL.sim('nem', {
     const Hm = p.che === 'ngang' ? p.h : p.h + (p.v0 * Math.sin(rad(p.che === 'quat' ? 75 : Math.max(S.a, 45)))) ** 2 / 2 / S.gg;
     const xa = Math.max(g.L * 1.1, S.dich && p.che === 'dich' ? S.dich * 1.15 : 0, 4);
     const e = k.em(S, [-xa * .1, xa, 0, Math.max(Hm * 1.12, xa * .3)], k.dangKeo && p.h > 0);
-    k.khung(e[0], e[1], e[2], e[3], { le: [16, 14, 34, 14], nx: 0, ny: 0 });
+    k.khung(e[0], e[1], e[2], e[3], { le: [16, 14, p.vt && p.che !== 'quat' && !k.mini ? Math.max(34, k.h * .24) : 34, 14], nx: 0, ny: 0 });
     k.luoi({ day: k.Y(0), xmin: 0 });
-    if (p.h > 0) { k.ph(-4, k.Y(p.h), k.X(0) + 4, k.Y(0) - k.Y(p.h) + 1, { to: 'v-da', bo: 0 }); k.pd(k.X(0) + 9, k.Y(0), k.X(0) + 9, k.Y(p.h), { c: 'nhat', w: 1.3, dut: [5, 4] }); k.chu(`h = ${so(p.h, 1)} m`, k.X(0) + 15, k.Y(p.h * .42), { can: 'left' }); }
+    if (p.h > 0) { k.ph(-4, k.Y(p.h), k.X(0) + 4, k.Y(0) - k.Y(p.h) + 1, { to: 'v-da', bo: 0 }); k.pd(k.X(0) + 9, k.Y(0), k.X(0) + 9, k.Y(p.h), { c: 'nhat', w: 1.3, dut: [5, 4] }); const hp = p.h * k.s; k.chu(`h = ${so(p.h, 1)} m`, k.X(0) + 15, k.Y(p.h * (hp > 66 ? .62 : hp > 30 ? .2 : .42)), { can: 'left' }); }
     k.dat(0);
     const X0 = k.X(0), Y0 = k.Y(p.h), kv = Math.min(k.h, k.w * .7) / 62;
     k.nguoi(X0 - Math.max(15, 1.2 * k.s), Y0, 1.7 * k.s, { dang: 'dung', c: 'nhat' });
     for (const v of S.vet) { k.n(v.d, { c: 'nhat', w: 1.4, mo: .5 }); if (p.che !== 'dich') k.chu(so(v.a, 0) + '°', k.X(v.L), k.Y(0) - 11, { co: 13, c: 'nhat' }); }
     if (p.che === 'dich') { const X = k.X(S.dich), Y = k.Y(0); for (const [r, m] of [[22, 'q-ms'], [14, 'nen'], [7, 'q-ms']]) k.pe(X, Y, r, r * .28, { to: m, w: 0 }); k.pd(X, Y, X, Y - 46, { w: 2 }); k.pn([[X, Y - 46], [X + 22, Y - 39], [X, Y - 31]], { to: 'q-ms', w: 0, kin: true }); k.chu(`${S.dich} m`, X, Y - 58, { dam: 600 }); }
-    if (S.quat) for (const o of S.quat) { k.n(o.d, { c: o.c, w: 2.2 }); k.pt(k.X(o.q[0]), k.Y(o.q[1]), 6.5, { to: o.c, c: 'nen', w: 1.5 }); if (o.L != null) k.chu(o.a + '°', k.X(o.L), k.Y(0) - (o.a > 45 ? 34 : 15), { dam: 600 }); else if (!S.chay) k.ten(X0, Y0, X0 + Math.cos(rad(o.a)) * 60, Y0 - Math.sin(rad(o.a)) * 60, { c: o.c, w: 2, nhan: o.a + '°' }); else k.chu(o.a + '°', k.X(o.q[0]) + 14, k.Y(o.q[1]) - 10, { co: 13 }); }
+    if (S.quat) for (const o of S.quat) { k.n(o.d, { c: o.c, w: 2.2 }); k.pt(k.X(o.q[0]), k.Y(o.q[1]), 6.5, { to: o.c, c: 'nen', w: 1.5 }); if (o.L != null) k.chu(o.a + '°', k.X(o.L), k.Y(0) - (o.a > 45 ? 34 : 15), { dam: 600 }); else if (!S.chay) k.ten(X0, Y0, X0 + Math.cos(rad(o.a)) * 60, Y0 - Math.sin(rad(o.a)) * 60, { c: o.c, w: 2, nhan: o.a + '°' }); else { const X = k.X(o.q[0]), Y = k.Y(o.q[1]), cs = Math.cos(rad(o.a)), sn = Math.sin(rad(o.a)), gan = Math.hypot(X - X0, Y - Y0) < 62; k.chu(o.a + '°', gan ? X0 + cs * 73 : X + 14, gan ? Y0 - sn * 73 : Y - 10, { co: 13, dam: 600, can: gan && cs > .35 ? 'left' : 'center' }); } }
     else {
       if (p.truoc && p.che !== 'dich') k.n(S.du.d, { c: 'q-v', w: 1.6, dut: [3, 6], mo: .8 });
       k.n(S.duong, { c: 'q-v', w: 2.6 });
@@ -131,11 +131,11 @@ VL.sim('nem', {
       c.save(); c.translate(X0, Y0); c.rotate(-rad(S.a)); k.ph(-12, -8, 40, 16, { to: 'v-kl', bo: 5 }); c.restore(); k.pt(X0, Y0, 8, { to: 'v-kl', a0: Math.PI, a1: 2 * Math.PI, kin: true });
       const [x, y, vx, vy] = S.q, X = k.X(x), Y = k.Y(y), r = Math.max(6, VAT[p.vat][2] / 2 * k.s);
       if (S.t > 0) {
-        if (p.vt) { k.ten(X, Y, X + vx * kv, Y, { c: 'q-n', w: 2.4, nhan: 'v_x', ben: 1 }); k.ten(X, Y, X, Y - vy * kv, { c: 'q-g', w: 2.4, nhan: 'v_y', ben: vy > 0 ? -1 : 1 }); }
+        if (p.vt) { const xuong = vy <= 0; k.ten(X, Y, X + vx * kv, Y, { c: 'q-n', w: 2.4, nhan: 'v_x', ben: xuong ? -1 : 1 }); k.ten(X, Y, X, Y - vy * kv, { c: 'q-g', w: 2.4 }); if (Math.abs(vy * kv) > 14) k.chu('v_y', X - 9, Y - vy * kv * (xuong ? .72 : .5), { can: 'right', dam: 600 }); }
         k.ten(X, Y, X + vx * kv, Y - vy * kv, { c: 'q-v', nhan: p.vt ? 'v' : `v = ${so(Math.hypot(vx, vy), 1)}` });
         k.pt(X, Y, r, { to: VAT[p.vat][4], w: 1.6 });
       } else k.pt(X0, Y0, r, { to: VAT[p.vat][4], w: 1.6 });
-      if (S.kq && p.che !== 'dich') { const Yk = k.Y(0) - 26; k.ten(X0 + 4, Yk, k.X(S.kq.L), Yk, { c: 'muc', w: 1.3 }); k.chu(`L = ${so(S.kq.L, 1)} m`, (X0 + k.X(S.kq.L)) / 2, Yk - 12, { dam: 700, co: 15 }); }
+      if (S.kq && p.che !== 'dich') { const Yk = k.Y(0) - 26; k.ten(X0 + 4, Yk, k.X(S.kq.L), Yk, { c: 'muc', w: 1.3 }); k.chu(`L = ${so(S.kq.L, 1)} m`, (X0 + k.X(S.kq.L)) / 2, Yk, { dam: 700, co: 15 }); }
       if (S.t === 0 || S.xong) {
         k.goc(X0, Y0, 44, 0, S.a, p.che === 'ngang' ? '' : `${so(S.a, 0)}°`); if (p.che !== 'ngang') k.pd(X0, Y0, X0 + 62, Y0, { c: 'nhat', w: 1.2, dut: [4, 4] });
         const ax = X0 + Math.cos(rad(S.a)) * p.v0 * kv, ay = Y0 - Math.sin(rad(S.a)) * p.v0 * kv;

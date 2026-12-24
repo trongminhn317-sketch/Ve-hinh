@@ -153,6 +153,15 @@ class Ve {
     }
     return W;
   }
+  /* chữ trên tấm nền, đọc được dù đặt đè lên hình; trả về mép trái và mép phải của tấm */
+  tam(s, x, y, o = {}) {
+    if (this.mini) return [x, x];
+    const co = o.co || 14, c = this.c; c.font = `700 ${co}px "Be Vietnam Pro",system-ui,sans-serif`;
+    const W = c.measureText(s).width + 16, H = co + 10, px = kep(x - W / 2, 3, Math.max(3, this.w - W - 3));
+    this.ph(px, y - H / 2, W, H, { to: 'nen', c: 'ke2', w: 1.2, bo: 7 });
+    this.chu(s, px + W / 2, y, { co, dam: 700, nen: false, trong: false });
+    return [px, px + W];
+  }
   /* mũi tên theo điểm ảnh */
   ten(x1, y1, x2, y2, o = {}) {
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), w = o.w ?? 3;
@@ -163,8 +172,15 @@ class Ve {
     c.lineTo(x2 - ux * H - uy * B, y2 - uy * H + ux * B); c.lineTo(x2 - ux * H + uy * B, y2 - uy * H - ux * B); c.closePath(); c.fill(); c.globalAlpha = 1;
     if (o.nhan) {
       const k = o.cach ?? 13; let px = x2 + ux * k, py = y2 + uy * k;
-      if (o.ben) { px = (x1 + x2) / 2 - uy * k * o.ben; py = (y1 + y2) / 2 + ux * k * o.ben; }
-      const huong = o.ben ? -uy * o.ben : ux;
+      let ben = o.ben;
+      if (ben) { px = (x1 + x2) / 2 - uy * k * ben; py = (y1 + y2) / 2 + ux * k * ben; }
+      else if (px < 2 || px > this.w - 2 || py < 10 || py > this.h - 10) {
+        /* ngọn ra ngoài khung hình: đặt nhãn cạnh thân, ở chỗ cuối cùng còn nhìn thấy */
+        const tx = ux > 0 ? (this.w - 12 - x1) / ux : ux < 0 ? (12 - x1) / ux : 1e9, ty = uy > 0 ? (this.h - 14 - y1) / uy : uy < 0 ? (14 - y1) / uy : 1e9, s = kep(Math.min(tx, ty) - 8, 0, L);
+        ben = Math.abs(uy) > .35 ? (x1 + ux * s + 30 > this.w ? 1 : -1) * Math.sign(uy) : y1 < 40 ? Math.sign(ux) : -Math.sign(ux);
+        px = x1 + ux * s - uy * 14 * ben; py = y1 + uy * s + ux * 14 * ben;
+      }
+      const huong = ben ? -uy * ben : ux;
       this.chu(o.nhan, px, py, { co: o.co || 14, dam: 600, can: huong > .35 ? 'left' : huong < -.35 ? 'right' : 'center' });
     }
   }
@@ -414,7 +430,9 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
   const d = VL.sims[id], S = taoS(d);
   const cv = h('canvas', { role: 'img', 'aria-label': `Mô phỏng ${d.ten}. ${d.mo}`, tabindex: 0 });
   const k = new Ve(cv); k.moi = true; S.k = k;
-  const bao = h('div.mp-bao', { 'aria-live': 'polite', hidden: true }, h('span'));
+  /* dòng trạng thái dưới hình: có sẵn chỗ từ đầu nếu mô phỏng này có lúc báo kết quả */
+  const coBao = !!d.moi || !d.tinh && Object.values(d).some(f => typeof f === 'function' && /S\.(noi|het)\((?!\))/.test(f));
+  const bao = h('p.mp-bao', { 'aria-live': 'polite' });
   const san = h('div.mp-san', cv, bao);
   const thanh = h('div.mp-thanh'), doc = h('dl.mp-doc'), chinh = h('div.mp-chinh'), toan = h('div.mp-toan'), vung = h('div.mp-do'), thu = h('div.mp-thu');
   const uid = 'mp' + Math.random().toString(36).slice(2, 7);
@@ -539,7 +557,14 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     veDo();
   };
   const veDo = () => { for (const x of cacDo) if (!x.f.hidden && x.g) { x.k.bat(); doThi(x.k, x.g, x.chi); } };
-  const capBao = () => { const l = S.loi; bao.hidden = !l; if (l) { bao.className = 'mp-bao ' + l[1] + (d.baoPhai ? ' phai' : ''); const s = mdi(l[0]); if (bao.firstChild.innerHTML !== s && bao._s !== s) { bao.firstChild.innerHTML = bao._s = s; } } };
+  let baoCu = null;
+  const capBao = () => {
+    const l = S.loi, moi = typeof d.moi === 'function' ? d.moi(S) : d.moi;
+    const t = l ? l[0] : !coBao ? '' : d.tinh || d.song ? moi || '' : S.chay ? 'Đang chạy…' : S.xong ? 'Đã chạy xong.' : S.t > 0 ? 'Đang dừng. Bấm “Tiếp tục” để chạy nốt.' : moi || `Bấm “${d.nut || 'Chạy'}” để xem kết quả.`;
+    const kieu = l ? 'mp-bao ' + (l[1] || 'tin') : 'mp-bao';
+    if (baoCu === kieu + t) return; baoCu = kieu + t;
+    bao.className = kieu; bao.innerHTML = mdi(t); bao.hidden = !coBao && !l;
+  };
 
   /* --- vòng lặp --- */
   const ve = () => {

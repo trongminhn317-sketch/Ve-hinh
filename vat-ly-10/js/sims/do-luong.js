@@ -54,7 +54,7 @@ VL.sim('thuoc', {
   ve(S, k) {
     const p = S.p, c = k.c;
     if (p.che === 'mat') {
-      const u = (k.w - 40) / 14, X = x => 20 + x * u, Y = k.h * .74, day = k.h * .13, H = k.h * .5, e = .09 * H / (1 - .09);
+      const u = (k.w - 40) / 14, X = x => 20 + x * u, Y = k.h * (k.h < 300 ? .7 : .74), day = k.h * .13, H = k.h * .5, e = .09 * H / (1 - .09);
       S.doc_ = p.L + (p.L - p.x) * e / H;
       k.ph(8, Y, k.w - 16, 44, { to: 'v-go', bo: 4 });
       for (let i = 0; i <= 140; i++) { const x = X(i / 10); k.pd(x, Y, x, Y + (i % 10 ? i % 5 ? 7 : 11 : 16), { w: i % 10 ? 1 : 1.5 }); if (i % 10 === 0) k.chu(i / 10, x, Y + 28, { co: 13, nen: false }); }
@@ -78,8 +78,8 @@ VL.sim('thuoc', {
       k.ph(X - r * .75, Y - r * 1.52, r * 1.5, 9, { to: 'v-kl' }); k.pd(X, Y - r * 1.5 + 9, X, Y - r, { w: 6, c: 'v-kl' }); k.pt(X, Y, r, { to: 'nen', w: 3 });
       for (let i = 0; i <= 50; i++) { const a = g(i * 10), l = i % 5 ? 7 : 13; k.pd(X + Math.sin(a) * (r - 4), Y - Math.cos(a) * (r - 4), X + Math.sin(a) * (r - 4 - l), Y - Math.cos(a) * (r - 4 - l), { w: i % 5 ? 1 : 1.8 }); if (i % 10 === 0) k.chu(i * 10, X + Math.sin(a) * (r - 32), Y - Math.cos(a) * (r - 32), { co: 13 }); }
       const a = g(chi); k.pd(X, Y, X + Math.sin(a) * r * .8, Y - Math.cos(a) * r * .8, { c: 'do', w: 3 }); k.pt(X, Y, 6, { to: 'do', w: 0 });
-      const a0 = g(p.lech); k.pd(X, Y, X + Math.sin(a0) * r * .5, Y - Math.cos(a0) * r * .5, { c: 'nhat', w: 1.6, dut: [4, 4] }); k.chu('kim lúc trống', X + Math.sin(a0) * r * .5 - 10, Y - Math.cos(a0) * r * .5 + 14, { co: 13, c: 'nhat', can: 'right' });
-      k.ps('M-20 0V-22Q-20-30-8-30H8Q20-30 20-22V0Z', X, Y - r * 1.52, 1, { to: 'q-a' }); k.chu(`${so(p.m)} g`, X, Y - r * 1.52 - 13, { co: 13, dam: 600, nen: false }); k.chu(`cân chỉ ${so(chi)} g`, X, Y + r * .52, { dam: 700, co: 15 });
+      const a0 = g(p.lech), s0 = Math.sin(a0); k.pd(X, Y, X + s0 * r * .8, Y - Math.cos(a0) * r * .8, { c: 'nhat', w: 1.6, dut: [4, 4] }); k.chu('kim lúc trống', X + s0 * (r + 8), Y - Math.cos(a0) * (r + 8), { co: 13, c: 'nhat', can: s0 < -.3 ? 'right' : s0 > .3 ? 'left' : 'center' });
+      k.ps('M-20 0V-22Q-20-30-8-30H8Q20-30 20-22V0Z', X, Y - r * 1.52, 1, { to: 'q-a' }); k.chu(`${so(p.m)} g`, X, Y - r * 1.52 - 13, { co: 13, dam: 600, nen: false }); const xp = X + r + 14; if (k.w - xp > 118) k.chu(`cân chỉ ${so(chi)} g`, xp, Y - r * .7, { dam: 700, co: 15, can: 'left' }); else { k.chu('cân chỉ', (X + r + k.w) / 2 + 4, Y - r * .95, { co: 13 }); k.chu(`${so(chi)} g`, (X + r + k.w) / 2 + 4, Y - r * .95 + 19, { dam: 700, co: 15 }); }
       S.ds.forEach((v, i) => k.chu(`lần ${i + 1}: ${so(v, 1)} g`, 14, 24 + i * 20, { can: 'left', co: 13 }));
     }
   },
@@ -165,7 +165,7 @@ const KQ = {
   xa: ['Đúng: hơi dễ cháy không gặp nguồn nhiệt thì không bắt lửa.', 'dat'], ngui: ['Hơi hoá chất có thể gây bỏng đường thở. Chỉ phẩy nhẹ tay cho hơi bay lại.', 'hong'], cam: ['Bỏng tay và làm rơi bình. Phải dùng kẹp hoặc găng chịu nhiệt.', 'hong'], bon: ['Hơi dễ cháy tích lại trong đường ống, có thể cháy ngược lên!', 'hong']
 };
 VL.sim('an-toan', {
-  ten: 'An toàn trong phòng thực hành', chuong: 1, song: true, che: 'che', cao: .5, toc: false, nut: 'Chạy',
+  ten: 'An toàn trong phòng thực hành', chuong: 1, song: true, che: 'che', cao: .5, toc: false, nut: 'Chạy', moi: S => S.p.che === 'bien' ? 'Chọn nhóm của biển này ở các nút bên dưới.' : 'Chọn một cách làm bên dưới để xem điều gì xảy ra.',
   mo: 'Chọn thao tác và xem hậu quả: chập điện, đấu mạch, laser, hoá chất. Luyện nhận biển báo.',
   p: { che: ['Tình huống', 'chay', { chay: 'Cháy do chập điện', bien: 'Biển báo', mach: 'Đấu mạch điện', laser: 'Laser', hoa: 'Hoá chất' }] }, anh: { p: { che: 'bien' } },
   khoi(S) { S.lua_ = 1; S.dien = true; S.vua = null; S.bien = S.bien ?? 0; S.diem = S.diem || [0, 0]; S.gio = 0; },
@@ -183,7 +183,7 @@ VL.sim('an-toan', {
   buoc() {},
   ve(S, k) {
     const t = performance.now() / 1000, X = k.w * .5, Y = k.h * .5, day = k.h - 26, che = S.p.che;
-    if (che === 'bien') { if (k.mini) { BIEN.slice(0, 8).forEach((b, i) => veBien(k, b, k.w * (.15 + .233 * (i % 4)), k.h * (.3 + .44 * Math.floor(i / 4)), 38)); return; } veBien(k, BIEN[S.bien], X, k.h * .52, Math.min(84, k.h * .3)); k.chu(`Đúng ${S.diem[0]} trên ${S.diem[1]} lượt`, k.w - 14, k.h - 16, { can: 'right', co: 13, c: 'nhat' }); k.chu('Biển này thuộc nhóm nào?', X, k.h - 16, { dam: 600 }); return; }
+    if (che === 'bien') { if (k.mini) { BIEN.slice(0, 8).forEach((b, i) => veBien(k, b, k.w * (.15 + .233 * (i % 4)), k.h * (.3 + .44 * Math.floor(i / 4)), 38)); return; } veBien(k, BIEN[S.bien], X, k.h * .52, Math.min(84, k.h * .3)); if (S.diem[1]) k.chu(`đúng ${S.diem[0]} trên ${S.diem[1]} lượt`, k.w - 14, 20, { can: 'right', co: 13, c: 'nhat' }); k.chu('Biển này thuộc nhóm nào?', X, k.h - 16, { dam: 600 }); return; }
     k.pd(0, day, k.w, day, { w: 2 }); k.ph(X - 170, day - 70, 340, 10, { to: 'v-go' }); k.pd(X - 150, day - 60, X - 150, day, { w: 5, c: 'v-go' }); k.pd(X + 150, day - 60, X + 150, day, { w: 5, c: 'v-go' });
     const B = day - 70; k.nguoi(X - 215, day, 130, { dang: S.vua && KQ[S.vua][1] === 'hong' ? 'om' : S.vua ? 'day' : 'dung' });
     if (che === 'chay') {

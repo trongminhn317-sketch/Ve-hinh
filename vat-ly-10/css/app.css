@@ -185,11 +185,11 @@ section.muc>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-cont
 .mp-than{display:grid;gap:14px}
 .mp-san{position:relative;border:1.5px solid var(--ke2);border-radius:12px;overflow:hidden;background:var(--nen)}
 .mp-san canvas{display:block;width:100%;touch-action:pan-y}
-.mp-bao{position:absolute;inset:10px 10px auto 10px;display:flex;pointer-events:none}
-.mp-bao span{background:var(--nen);border:1.5px solid var(--vien);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px;line-height:1.4;max-width:46ch;box-shadow:0 2px 10px rgb(20 10 50/.08)}
-.mp-bao.phai{justify-content:flex-end}
-.mp-bao.dat span{border-color:var(--la);color:var(--la)}
-.mp-bao.hong span{border-color:var(--do);color:var(--do)}
+.mp-bao{display:flex;align-items:center;min-height:56px;margin:0;padding:7px 14px;border-top:1.5px solid var(--ke2);font-size:14px;line-height:1.4;color:var(--nhat);max-width:none}
+.mp-bao:is(.tin,.dat,.hong){font-weight:600;color:var(--muc)}
+.mp-bao.dat{color:var(--la)}
+.mp-bao.hong{color:var(--do)}
+@container (min-width:560px){.mp-bao{min-height:42px}}
 .mp-thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mp-thanh .phan button{padding-inline:10px;min-height:44px;font-variant-numeric:tabular-nums}
 .mp-doc{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));border:1px solid var(--vien);border-radius:10px;overflow:hidden}
