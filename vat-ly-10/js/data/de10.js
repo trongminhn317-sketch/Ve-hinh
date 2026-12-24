@@ -139,7 +139,7 @@ $d$ là khoảng cách từ bản lề tới giá của lực. Muốn cửa quay
     ['So với khi đẩy gần bản lề', r`Đẩy ở chỗ cách bản lề $0,3\dv{m}$ phải dùng $\dfrac{18}{0,3}=60\dv{N}$, nặng gấp 3 lần. Đẩy ngay tại bản lề ($d=0$) thì lực lớn mấy cửa cũng không quay.`]],
     thu: r`$20\cdot0,9=18\dv{N·m}$, đúng moment cần thiết.`, dap: r`Mép ngoài cho cánh tay đòn lớn nhất nên lực nhỏ nhất; $F_{min}=20\dv{N}$`, goi: ['Cửa quay quanh đâu? Tác dụng làm quay phụ thuộc hai yếu tố nào?', 'Từ $M=Fd$, tìm $F$ khi biết $M$ và $d$.'] },
   [[.25, r`Nêu cửa quay quanh bản lề, tác dụng làm quay là moment $M=Fd$`], [.25, 'Giải thích: đặt tay xa bản lề thì cánh tay đòn lớn, lực cần nhỏ'], [.25, r`Viết đúng $F_{min}=\dfrac{M_{min}}{d}$`], [.25, r`Tính đúng $F_{min}=20\dv{N}$`]],
-  ['don-bay', { che: 'cua', F: 20, d: .88, Mc: 18 }, 'Đẩy ở mép ngoài rồi kéo tay vào gần bản lề: cùng lực đó cửa không mở nữa.'])
+  ['don-bay', { che: 'cua', F: 20, d: .9, Mc: 18 }, 'Đẩy ở mép ngoài rồi kéo tay vào gần bản lề: cùng lực đó cửa không mở nữa.'])
 ]
 });
 })();

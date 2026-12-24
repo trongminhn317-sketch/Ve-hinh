@@ -183,7 +183,7 @@ tl('moment', r`Một người thợ muốn nâng một thùng phi nặng 120 kg 
     thu: r`Công của tay $300\cdot1,6=480\dv{J}$, công nâng thùng $1200\cdot0,4=480\dv{J}$: bằng nhau.`, dap: r`$F_{min}=300\dv{N}$; máy cơ đơn giản giúp lợi về lực, đỡ sức và an toàn hơn, không lợi về công`,
     goi: ['Trọng lượng thùng phi bằng bao nhiêu niutơn?', 'Cánh tay đòn phía tay dài gấp 4 thì lực tay bằng mấy phần trọng lượng?'] },
   [[.25, r`Tính đúng $P=1200\dv{N}$`], [.25, r`Viết đúng quy tắc moment $F_1d_1=Pd_2$`], [.25, r`Tính đúng $F_1=300\dv{N}$`], [.25, 'Nêu ý nghĩa: lợi về lực, đỡ sức, an toàn (không lợi về công)']],
-  ['don-bay', { che: 'xabeng', F: 300, L: 1.5, d1: .3, P: 1200 }, 'Lực 300 N vừa đủ. Bớt 10 N là thùng không nhấc lên nữa.'])
+  ['don-bay', { che: 'xabeng', vat_: 'phi', F: 300, L: 1.5, d1: .3, P: 1200 }, 'Lực 300 N vừa đủ. Bớt 10 N là thùng không nhấc lên nữa.'])
 ]
 });
 })();

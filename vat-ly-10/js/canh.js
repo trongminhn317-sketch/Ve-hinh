@@ -260,6 +260,37 @@ CANH.trang = {
 };
 CANH.hoa = { lop: [[0, (k, o) => { T.troi(k, o.y, 'hoa'); k.pt(k.w * .8, o.y * .2, 11 * k.u, { to: k.sm('#fff3da', '#ffe3bb'), w: 0 }); k.quang(k.w * .8, o.y * .2, 50 * k.u, 'rgba(255,240,215,.8)', .6); T.nui(k, o.y, o.y * .34, k.sm('#d39a72', '#5b3021'), 6, 5, k.sm('#deab84', '#6c3a28')); T.doi(k, o.y + 2, o.y * .13, k.sm('#c4845c', '#6b3a27'), 9, 1, 4); doc(k, -LE, o.y, k.w + 2 * LE, k.h - o.y + LE, k.toi ? ['#8a4e33', '#6a3826'] : ['#cf8d62', '#b9744c']); const q = ngau(4), H = k.h - o.y; for (let i = 0; i < k.w / 40; i++) { const v = q(); k.pe(q(0, k.w), o.y + H * (.2 + .75 * v), q(3, 9) * (.5 + v), q(2, 5) * (.5 + v), { to: k.sm('#a5633f', '#4f2a1c'), w: 0 }); } }]], dong(k, o) { const c = k.c, r = ngau(3); c.strokeStyle = k.sm('rgba(200,130,90,.4)', 'rgba(220,150,110,.25)'); c.lineWidth = 2; for (let i = 0; i < 7; i++) { const W = k.w + 160, x = (r(0, W) + k.tg * r(20, 50)) % W - 80, y = o.y - r(4, 60); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 26, y - 6, x + 60, y + 1); c.stroke(); } } };
 CANH.moc = { lop: [[0, (k, o) => { T.troi(k, o.y, 'moc'); const c = k.c, m = k.toi ? ['#6a4a35', '#7f5d42', '#5b3f30', '#8f6b4b', '#6a4a35', '#a07a55'] : ['#e8c79c', '#f6e6cc', '#dcae7e', '#f3d9b4', '#e2bb8c', '#fbf0de']; const n = 11, H = o.y / n; for (let i = 0; i < n; i++) { c.beginPath(); c.moveTo(-LE, i * H); for (let x = -LE; x <= k.w + LE; x += 10) c.lineTo(x, i * H + 4 * Math.sin(x / 55 + i * 1.700) + 2 * Math.sin(x / 21 + i)); c.lineTo(k.w + LE, (i + 1) * H + 8); c.lineTo(-LE, (i + 1) * H + 8); c.closePath(); c.globalAlpha = .8; c.fillStyle = m[i % m.length]; c.fill(); } c.globalAlpha = 1; k.pe(k.w * .74, o.y * .6, 42 * k.u, 20 * k.u, { to: k.sm('#d98a5c', '#96543a'), w: 0 }); k.pe(k.w * .74, o.y * .6, 28 * k.u, 12 * k.u, { to: k.sm('#e6a478', '#ad6a4a'), w: 0 }); doc(k, -LE, o.y, k.w + 2 * LE, k.h - o.y + LE, k.toi ? ['#7f5d42', '#5b3f30'] : ['#e2bb8c', '#cf9f6e']); }]] };
+/* công trường: cần trục tháp, nhà đang xây có giàn giáo, nền đất, đống gạch */
+T.canTruc = (k, x, y, H, f = 1) => {
+  const c = k.c, b = H * .03, Y = y - H, L = H * .7 * f, l = -H * .25 * f, h = H * .045, D = Y - H * .13; c.strokeStyle = k.sm('#e2a740', '#80683c'); c.lineWidth = Math.max(1.1, H * .009); c.beginPath();
+  for (const s of [-1, 1]) { c.moveTo(x + s * b, y); c.lineTo(x + s * b, Y); c.lineTo(x, D); } for (let i = 0; i < 16; i++) { const a = y - i * H / 16, e = a - H / 16; c.moveTo(x - b, a); c.lineTo(x + b, e); c.moveTo(x + b, a); c.lineTo(x - b, e); }
+  c.moveTo(x + l, Y); c.lineTo(x + L, Y); c.lineTo(x + L * .93, Y - h); c.lineTo(x + l, Y - h); for (let i = 0; i < 18; i++) { c.moveTo(x + L * i / 18, Y); c.lineTo(x + L * (i + .5) / 18, Y - h); c.lineTo(x + L * (i + 1) / 18, Y); } c.moveTo(x + L * .66, Y - h); c.lineTo(x, D); c.lineTo(x + l * .9, Y - h); c.stroke();
+  cn(k, x + l * .82 - H * .045, Y - 1, H * .09, H * .07, k.sm('#a3adc0', '#465660')); cn(k, x + (f > 0 ? b : -b - H * .06), Y + 1, H * .06, H * .06, k.sm('#ffffff', '#6c8089'));
+  c.strokeStyle = k.sm('#7b7690', '#7f929a'); c.lineWidth = 1; c.beginPath(); const xm = x + L * .6; c.moveTo(xm, Y); c.lineTo(xm, Y + H * .26); c.moveTo(xm, Y + H * .26); c.lineTo(xm - H * .05, Y + H * .31); c.moveTo(xm, Y + H * .26); c.lineTo(xm + H * .05, Y + H * .31); c.stroke(); cn(k, xm - H * .065, Y + H * .31, H * .13, H * .03, k.sm('#d98a6a', '#7a4a3a'));
+};
+T.nhaXay = (k, x, y, tang, hat) => {
+  const u = k.u, c = k.c, r = ngau(hat), w = 158 * u, h = 40 * u, bt = k.sm('#c3c8d4', '#4c5b64'), dam = k.sm('#aab0bf', '#3d4a52'), B = w / 3;
+  for (let j = 0; j < tang; j++) {
+    const Y = y - (j + 1) * h; for (let a = 0; a < 3; a++) { const q = r(); if (j < tang - 1 && q < .62) { const x0 = x - w / 2 + a * B, cao = h * r(.55, 1); cn(k, x0, Y + h - cao, B, cao, k.sm('#d99176', '#7c4c3e')); c.strokeStyle = k.sm('rgba(255,255,255,.5)', 'rgba(0,0,0,.25)'); c.lineWidth = .8; c.beginPath(); for (let v = 5 * u; v < cao; v += 5 * u) { c.moveTo(x0, Y + h - v); c.lineTo(x0 + B, Y + h - v); } c.stroke(); if (q < .3 && cao > h * .8) cn(k, x0 + B * .28, Y + h * .3, B * .44, h * .38, k.sm('#8fa3bd', '#22323b')); } }
+    for (let a = 0; a <= 3; a++) cn(k, x - w / 2 + a * B - 3.500 * u, Y, 7 * u, h, dam); cn(k, x - w / 2 - 8 * u, Y - 2 * u, w + 16 * u, 6 * u, bt);
+  }
+  const top = y - tang * h; for (let a = 0; a <= 3; a++) for (const d of [-2.500, 0, 2.500]) cn(k, x - w / 2 + a * B + d * u - .6, top - r(9, 15) * u, 1.200, 14 * u, k.sm('#b0673f', '#7a5038'));
+  /* giàn giáo ống thép */
+  c.strokeStyle = k.sm('#6f8fc4', '#4d6a8f'); c.lineWidth = 1.600 * u; c.beginPath(); const g0 = x + w / 2 - 6 * u, g1 = x + w / 2 + 26 * u; for (const X of [g0, g1]) { c.moveTo(X, y); c.lineTo(X, top - 10 * u); } for (let j = 0; j <= tang; j++) { const Y = y - j * h - 8 * u; c.moveTo(g0 - 3 * u, Y); c.lineTo(g1 + 3 * u, Y); if (j) { c.moveTo(g0, Y); c.lineTo(g1, Y + h); } } c.stroke(); for (let j = 1; j <= tang; j++) cn(k, g0 - 4 * u, y - j * h - 11 * u, 40 * u, 3 * u, k.sm('#d9b277', '#6e5637'));
+};
+CANH.congtruong = {
+  lop: [
+    [0, (k, o) => { T.troi(k, o.y); T.mat(k, k.w * (o.xmt ?? .84), o.y * .19 + 5, 16 * k.u); }],
+    [.05, (k, o) => { T.nhaXa(k, o.y, o.y * .4, o.hat + 3, k.sm('#c4d7ea', '#1b3649')); if (o.truc !== false) rai(k, Math.max(1, Math.round(k.w / 460)), o.hat + 31, (x, r, i) => T.canTruc(k, x, o.y, o.y * r(.68, .8), i % 2 ? -1 : 1), 260); }],
+    [.35, (k, o) => { if (o.nha !== false) rai(k, Math.max(1, Math.round(k.w / 360)), o.hat + 12, (x, r, i) => T.nhaXay(k, x, o.y - 5, r() < .5 ? 2 : 3, i * 7 + o.hat), 200); }],
+    [1, (k, o) => {
+      doc(k, -LE, o.y - 6, k.w + 2 * LE, k.h - o.y + LE + 6, k.toi ? ['#5d4c3b', '#4b3d30', '#3a3027'] : ['#e3c79d', '#d6b586', '#c5a06f']); cn(k, -LE, o.y - 6, k.w + 2 * LE, 2, k.sm('#b99566', '#7a6650')); const r = ngau(o.hat + 61);
+      for (let i = 0; i < k.w * (k.h - o.y) / 700; i++) { const x = r(0, k.w), y = r(o.y + 4, k.h); k.pe(x, y, r(1.500, 5), r(1, 2.500), { to: k.sm(...(r() < .5 ? ['#b48f61', '#2f271f'] : ['#ecd7b4', '#6d5a46'])), w: 0 }); }
+      rai(k, Math.max(1, Math.round(k.w / 330)), o.hat + 44, (x, q) => { const s = 9 * k.u; for (let j = 0; j < 4; j++) for (let a = 0; a < 6 - j; a++) cn(k, x + (a - (6 - j) / 2) * s * 1.050, o.y - 3 - (j + 1) * s * .56, s, s * .5, k.sm(...(q() < .5 ? ['#d47d60', '#80493a'] : ['#c96f53', '#743f32']))); }, 60);
+    }]
+  ],
+  dong(k, o) { T.mayTroi(k, o, 3, .03, .3, .85); T.co(k, o, .2, 4, 12); }
+};
 /* chọn cảnh theo gia tốc rơi tự do */
 VL.canhTheoG = (g, macDinh) => g < 2.500 ? 'trang' : g < 5 ? 'hoa' : g > 20 ? 'moc' : macDinh;
 })();

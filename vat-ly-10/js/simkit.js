@@ -155,6 +155,8 @@ class Ve {
     }
     return W;
   }
+  /* bề rộng của một dòng chữ */
+  rongChu(s, co = 14, dam = 600) { const c = this.c; c.font = `${dam} ${co}px "Be Vietnam Pro",system-ui,sans-serif`; return c.measureText(String(s).replace(/[_^{}]/g, '')).width; }
   /* chữ trên tấm nền, đọc được dù đặt đè lên hình; trả về mép trái và mép phải của tấm */
   tam(s, x, y, o = {}) {
     if (this.mini) return [x, x];
@@ -322,7 +324,8 @@ const doThi = (k, g, chi) => {
 VL.doThi = doThi;
 
 /* ================= GẮN MÔ PHỎNG VÀO TRANG ================= */
-const macDinh = d => { const p = {}; for (const k in d.p) p[k] = d.p[k][1]; return p; };
+/* rieng(p): số mặc định riêng của tình huống p[che]; số được đưa sẵn (dat) luôn thắng */
+const macDinh = (d, dat = {}) => { const p = {}; for (const k in d.p) p[k] = d.p[k][1]; return { ...p, ...d.rieng?.({ ...p, ...dat }), ...dat }; };
 const taoS = d => {
   const S = { p: macDinh(d), mien() {}, ban() {}, rung() {}, keu() {}, sau: () => 0, t: 0, chay: false, xong: false, toc: 1, log: {}, d, loi: null };
   S.luu = (k, x, y) => { const a = S.log[k] || (S.log[k] = []); a.push([x, y]); if (a.length > 2400) S.log[k] = a.filter((_, i) => i % 2 === 0 || i === a.length - 1); };
@@ -337,7 +340,7 @@ const veLai = S => { S.t = 0; S.xong = false; S.log = {}; S.loi = null; S.no = 0
 /* ảnh thu nhỏ: chạy thử vài giây rồi vẽ một khung */
 VL.anhMP = (cv, id) => {
   const d = VL.sims[id], S = taoS(d), k = new Ve(cv, true);
-  Object.assign(S.p, d.anh?.p); veLai(S);
+  S.p = macDinh(d, d.anh?.p); veLai(S);
   const T = d.anh?.t || 0, dt = typeof d.dt === 'function' ? d.dt(S) : d.dt || 1 / 240;
   if (d.buoc) { S.chay = true; for (let t = 0, i = 0; t < T && S.chay && i < 60000; t += dt, i++) { d.buoc(S, dt); S.t += dt; } }
   k.bat(); d.ve(S, k);
@@ -550,7 +553,8 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     const loi = h('p', { hidden: true });
     thu.append(h('b', 'Thử xem'), h('div.hang', d.thu.map(([ten, p, vi, chay]) => h('button.nut', { type: 'button', onclick: () => { nap(p); loi.innerHTML = mdi(vi || ''); loi.hidden = !vi; if (chay) { S.chay = true; d.batDau?.(S); nutChay(); yeuCau(); } } }, h('span', { html: mdi(ten) })))), loi);
   }
-  const nap = p => { S.p = { ...macDinh(d), ...dat, ...p }; veLai(S); datCao(); S.chay = !!d.song; dongBo(); nutChay(); ve(); yeuCau(); };
+  /* đổi sang tình huống khác thì không mang theo số của tình huống cũ */
+  const nap = p => { const khac = d.rieng && p[d.che] != null && p[d.che] !== (dat[d.che] ?? d.p[d.che][1]); S.p = macDinh(d, khac ? p : { ...dat, ...p }); veLai(S); datCao(); S.chay = !!d.song; dongBo(); nutChay(); ve(); yeuCau(); };
 
   const than = h('div.mp-than', che,
     h('div.mp-trai', san, oLua, d.tinh && !thanh.childNodes.length ? null : thanh, doc, oBang, vung),
@@ -558,10 +562,10 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     thu.childNodes.length ? h('div.rong', thu) : null,
     d.gia && !o.gon ? h('p.rong.nhat', { style: 'font-size:14px;max-width:86ch', html: '<b>Mô hình.</b> ' + mdi(d.gia) }) : null);
   cho.append(h('div.mp', than));
-  function datCao() { const W = san.clientWidth || 600; cv.style.height = Math.round(kep(W * (typeof d.cao === 'function' ? d.cao(S) : d.cao || .58), 250, d.caoMax || 470)) + 'px'; }
+  function datCao() { const W = san.clientWidth || 600; cv.style.height = Math.round(kep(W * (typeof d.cao === 'function' ? d.cao(S, W) : d.cao || .58), 250, d.caoMax || 470)) + 'px'; }
   const ro = new ResizeObserver(() => { datCao(); ve(); }); ro.observe(san);
   VL.nghe.add(ve);
-  datCao(); Object.assign(S.p, dat); veLai(S); S.chay = !!d.song; dongBo(); nutChay();
+  datCao(); S.p = macDinh(d, dat); veLai(S); S.chay = !!d.song; dongBo(); nutChay();
   ve(); truoc = performance.now(); yeuCau();
   return { S, nap, ve, huy() { het = true; cancelAnimationFrame(raf); clearTimeout(toanHen); ro.disconnect(); io.disconnect(); VL.nghe.delete(ve); d.huy?.(S); } };
 };
