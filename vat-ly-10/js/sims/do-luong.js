@@ -25,7 +25,8 @@ VL.sim('sai-so', {
     return { dc, xau, a, n, tb, D, DD: D + dc, d: (D + dc) / tb * 100, c: Math.max(2, dc < .01 ? 3 : 2) };
   },
   ve(S, k) {
-    const q = S.q = S.d.tinhToan(S), A = S.A, min = Math.min(...A, q.tb - q.DD), max = Math.max(...A, q.tb + q.DD), w = Math.max(max - min, .02) * .16, Y = k.h - 52;
+    const q = S.q = S.d.tinhToan(S), A = S.A; S.noi(q.tb ? '' : 'Đo ra 0 s: đồng hồ này chỉ đọc tới 1 s, quá thô để đo khoảng thời gian ngắn như vậy', 'hong');
+    const min = Math.min(...A, q.tb - q.DD), max = Math.max(...A, q.tb + q.DD), w = Math.max(max - min, .02) * .16, Y = k.h - 52;
     k.khung(min - w, max + w, 0, 1, { deu: false, le: [10, 20, 52, 20] });
     k.luoi({ deu: false, soY: false, by: .25, day: Y, dv: 's', y0: 0, yso: k.h - 14 });
     k.pd(0, Y, k.w, Y, { w: 2 });
@@ -37,7 +38,7 @@ VL.sim('sai-so', {
     A.forEach((x, i) => { const px = Math.round(k.X(x) / (r * 1.7)), j = cot[px] = (cot[px] || 0) + 1, y = Y - 10 - (j - 1) * r * 2.15, xx = k.X(x); k.pt(xx, y, r, { to: q.xau[i] ? 'nen' : 'q-v', c: q.xau[i] ? 'do' : 'nen', w: q.xau[i] ? 2.5 : 1.5 }); if (q.xau[i]) { k.chu('ngoại lai', xx, y - 20, { co: 13, dam: 600, c: 'do' }); if (S.p.bo) k.pd(xx - 9, y + 9, xx + 9, y - 9, { c: 'do', w: 2.5 }); } });
     k.chu(`dải kết quả ± ${so(q.DD, 4)} s`, (a + b) / 2, Y + 16, { co: 13, c: 'nhat' });
   },
-  doc(S) { const q = S.q, p = S.p, r = [['Số lần dùng', q.n, 'lần'], ['Trung bình $\\overline t$', so(q.tb, 4), 's'], ['Sai số $\\Delta t$', so(q.DD, 4), 's'], ['Sai số tỉ đối', so(q.d, 2), '%']]; if (p.s) r.push(['Tốc độ $s/\\overline t$', so(p.s / q.tb, 3), 'm/s']); if (p.h) r.push(['$g=2h/\\overline t^2$', so(2 * p.h / q.tb ** 2, 2), 'm/s²']); else if (!p.A) r.push(['Lệch so với thật', so(Math.abs(q.tb - p.T) / p.T * 100, 2), '%']); return r; },
+  doc(S) { const q = S.q, p = S.p, r = [['Số lần dùng', q.n, 'lần'], ['Trung bình $\\overline t$', so(q.tb, 4), 's'], ['Sai số $\\Delta t$', so(q.DD, 4), 's'], ['Sai số tỉ đối', q.tb ? so(q.d, 2) : 'không tính được', q.tb ? '%' : '']]; if (p.s) r.push(['Tốc độ $s/\\overline t$', so(p.s / q.tb, 3), 'm/s']); if (p.h) r.push(['$g=2h/\\overline t^2$', so(2 * p.h / q.tb ** 2, 2), 'm/s²']); else if (!p.A) r.push(['Lệch so với thật', so(Math.abs(q.tb - p.T) / p.T * 100, 2), '%']); return r; },
   toan(S) { const q = S.q, m = q.a.slice(0, 5); return [['Giá trị trung bình', R`\tb t=\dfrac{${m.map(x => tx(x, 3)).join('+')}${q.n > 5 ? '+\\dots' : ''}}{${q.n}}${eq(q.tb, 4)}\dv{s}`], ['Sai số ngẫu nhiên', R`\tb{\Delta t}=\dfrac{\sum|\tb t-t_i|}{n}${eq(q.D, 4)}\dv{s}`], ['Cộng sai số dụng cụ', R`\Delta t=${tx(q.D, 4)}+${tx(q.dc, 3)}${eq(q.DD, 4)}\dv{s}`], ['Kết quả', R`t=${txx(q.tb, q.c)}\pm${txx(Math.max(q.DD, 10 ** -q.c), q.c)}\dv{s}`]]; },
   thu: [['Đo tay hay cổng quang?', { dung: 'cong', T: .45, n: 12, hong: false }, 'Các chấm dồn sát nhau: dụng cụ tự động không có độ trễ của tay. Đổi sang bấm tay để so độ tản.'], ['Đo 1 lần hay 20 lần?', { dung: 'tay', T: 1.1, n: 20, hong: false }, 'Từng lần đo lệch lung tung nhưng trung bình của 20 lần thường rất gần giá trị thật.'], ['Một lần bấm nhầm', { dung: 'tay', T: .8, n: 4, hong: true }, 'Bật "Bỏ số liệu ngoại lai" rồi tắt đi: chỉ một số liệu sai cũng kéo trung bình lệch hẳn.']]
 });

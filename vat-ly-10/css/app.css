@@ -68,6 +68,7 @@ p{margin:0}
 .duoi{display:none}
 @media(max-width:819px){
   .dau nav{display:none}
+  .nut-tim{margin-inline:auto -10px}
   .duoi{position:fixed;inset:auto 0 0 0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--nen);border-top:1px solid var(--vien);padding-bottom:env(safe-area-inset-bottom,0px)}
   .duoi a{display:grid;justify-items:center;align-content:center;gap:3px;min-height:58px;color:var(--nhat);text-decoration:none;font-size:13px;font-weight:500}
   .duoi a[aria-current=page]{color:var(--tim)}
@@ -163,8 +164,9 @@ section.muc>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-cont
 .cot-chuong h3{padding-bottom:8px;border-bottom:2px solid var(--muc);margin-bottom:2px}
 .ds{list-style:none;margin:0;padding:0}
 .ds li{border-bottom:1px solid var(--vien)}
-.ds a{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px 14px;align-items:center;min-height:52px;padding:8px 0;color:var(--muc);text-decoration:none;font-weight:500;line-height:1.35}
+.ds a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:52px;padding:8px 0;color:var(--muc);text-decoration:none;font-weight:500;line-height:1.35}
 .ds a:hover{color:var(--tim)}
+.ds .vach{width:72px}
 .ds small{color:var(--nhat);font-weight:400;font-size:13px;display:block}
 @media(min-width:760px){.ds.hai-cot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}}
 
@@ -388,11 +390,12 @@ textarea{width:100%;min-height:110px;border:1.5px solid var(--vien);border-radiu
 .o-diem>div{padding:10px 16px 16px}
 .o-diem>div+div{border-inline-start:2px solid var(--muc)}
 .o-diem h3{font-size:15px;text-align:center;font-weight:600}
-.o-diem .d{font:400 clamp(38px,7vw,56px)/1.5 "Playwrite VN",cursive;color:var(--do);text-align:center}
+.o-diem .d{font:400 clamp(34px,6vw,46px)/2.05 "Playwrite VN",cursive;color:var(--do);text-align:center}
 .o-diem .p{font:400 clamp(16px,2.4vw,20px)/2 "Playwrite VN",cursive;color:var(--do)}
 .chi-tiet{display:grid;gap:8px;margin:10px 0 22px;max-width:760px}
-.chi-tiet .r{display:grid;grid-template-columns:minmax(0,1.4fr) 2fr 84px;gap:12px;align-items:center;font-size:15px}
+.chi-tiet .r{display:grid;grid-template-columns:minmax(0,1.4fr) 2fr 104px;gap:12px;align-items:center;font-size:15px}
 .chi-tiet .r span:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.chi-tiet .r{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.chi-tiet .r .vach{grid-column:1/-1;grid-row:2}.chi-tiet .r+.r{margin-top:6px}}
 
 /* ---------- lý thuyết ---------- */
 .ly{display:grid;gap:52px}
@@ -455,5 +458,8 @@ textarea{width:100%;min-height:110px;border:1.5px solid var(--vien);border-radiu
 .katex{font-size:1.1em}
 .katex .text,.katex .text>.mord{font-family:"Be Vietnam Pro",KaTeX_Main,sans-serif}
 .katex-display{margin:.5em 0}
-@media(max-width:560px){.katex{font-size:1.06em}}
+.lien{white-space:nowrap}
+.nhieu{display:flex;flex-wrap:wrap;gap:0 34px;justify-content:center}
+.ct .nhieu,.mp-toan .nhieu{justify-content:flex-start}
+@media(max-width:560px){.katex{font-size:1.06em}.katex-display>.katex,.pt .katex-display>.katex{white-space:normal}.bang.chu th,.bang.chu td{min-width:84px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

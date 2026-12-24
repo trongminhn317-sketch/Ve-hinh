@@ -39,7 +39,12 @@ T.de = m => {
 const lichSu = VL.lichSu = () => {
   const e = kho.d.e.filter(x => x.k); if (!e.length) return null;
   const f = h('figure.do-diem', h('figcaption', 'Điểm các lần thi thử (đã tính tự luận)')), cv = h('canvas', { role: 'img', 'aria-label': 'Đồ thị điểm các lần thi thử: ' + e.map(x => so(VL.tongDiem(x).tong, 2)).join('; ') }), day = e.filter(x => VL.tongDiem(x).du);
-  if (day.length > 1) { f.append(cv); const ve = () => { if (!cv.isConnected) return; k.bat(); VL.doThi(k, { ten: '', x: 'lần', y: 'điểm', xr: [1, day.length], yr: [0, 10], s: [{ c: 'tim', d: day.map((x, i) => [i + 1, VL.tongDiem(x).tong]) }, { c: 'tim', cham: true, d: day.map((x, i) => [i + 1, VL.tongDiem(x).tong]) }] }, null); }; const k = new VL.Ve(cv); setTimeout(ve, 0); VL.nghe.add(ve); addEventListener('resize', ve); VL.don.add(() => { VL.nghe.delete(ve); removeEventListener('resize', ve); }); }
+  if (day.length > 1) {
+    f.append(cv); const k = new VL.Ve(cv), d = day.map((x, i) => [i + 1, VL.tongDiem(x).tong]); let chi = null;
+    const ve = () => { if (!cv.isConnected) return; k.bat(); VL.doThi(k, { ten: '', x: 'lần', y: 'điểm', xr: [.5, day.length + .5], yr: [0, 10], bx: Math.max(1, Math.ceil(day.length / 9)), nx: 1, s: [{ c: 'tim', d }, { c: 'tim', cham: true, d }].slice(0, chi == null ? 2 : 1) }, chi); };
+    cv.onpointermove = cv.onpointerdown = e => { chi = e.offsetX; ve(); }; cv.onpointerleave = () => { chi = null; ve(); };
+    setTimeout(ve, 0); VL.nghe.add(ve); addEventListener('resize', ve); VL.don.add(() => { VL.nghe.delete(ve); removeEventListener('resize', ve); });
+  }
   return h('section.muc', h('h2', 'Các lần thi thử'), day.length > 1 ? f : null, h('ul.ds', [...e].reverse().slice(0, 12).map(x => { const d = VL.tongDiem(x); return h('li', h('a', { href: `#de-${x.id === 'tron' ? 'tron' : x.id.slice(1)}-kq-${x.t}` }, h('span', VL.tenDe(x.id), h('small', ngay(x.t))), h('b', { style: 'text-align:right;color:var(--do)' }, `${so(d.tong, 2)}/${d.toiDa}`))); })));
 };
 const ngay = t => new Date(t).toLocaleString('vi-VN', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -79,7 +84,7 @@ const trangThi = (m, id, cau, goc) => {
     const thi = { tra: st.tra, doi() { ph.cap(); dem(); kho.dat(K, st); } };
     const trai = h('div.trai'), dh = h('div.dongho', { role: 'timer' }), con = h('span.nhat'), xn = h('div.xac-nhan', { hidden: true });
     ds.forEach((c, i) => { if (!i || ds[i - 1].loai !== c.loai) trai.append(dauPhan(c.loai)); trai.append(VL.veCau(c, { thi, ten: ds.dem ? `Câu ${i + 1}` : null })); });
-    const ph = VL.phieu(ds, c => st.tra[c.id] === undefined ? '' : 'co', c => { ben.classList.remove('mo'); const e = document.getElementById('c-' + c.id); e.scrollIntoView({ behavior: VL.itDong ? 'auto' : 'smooth' }); e.focus({ preventScroll: true }); });
+    const ph = VL.phieu(ds, c => st.tra[c.id] === undefined ? '' : 'co', c => { ben.classList.remove('mo'); VL.cuonToi(document.getElementById('c-' + c.id)); });
     const lamRoi = () => ds.filter(c => st.tra[c.id] !== undefined).length;
     const dem = () => { con.textContent = `Đã trả lời ${lamRoi()}/${ds.length}`; };
     const nop = () => {
@@ -88,7 +93,7 @@ const trangThi = (m, id, cau, goc) => {
         const v = st.tra[c.id], x = c.loai === 'tln' ? VL.docSo(v ?? '') : v;
         k[c.id] = c.loai === 'tl' ? (v == null ? 0 : null) : v == null ? 0 : c.loai === 'tn' ? +VL.dungTN(c, v) : c.loai === 'ds' ? VL.diemDS(v.filter((y, i) => y === c.y[i][1]).length) : isFinite(x) && VL.dungSo(c, x) ? 1 : 0;
         if (v !== undefined) tra[c.id] = c.loai === 'tl' ? String(v).slice(0, 4000) : v;
-        if (k[c.id] != null) kho.traLoi(c.id, c.loai === 'tln' && isFinite(x) ? x : c.loai === 'tl' ? null : v ?? null, k[c.id]);
+        if (k[c.id] != null && (v != null || !kho.d.a[c.id])) /* câu bỏ trống không xoá kết quả đã có */ kho.traLoi(c.id, c.loai === 'tln' && isFinite(x) ? x : c.loai === 'tl' ? null : v ?? null, k[c.id]);
       }
       const e = { id, t: Date.now(), giay: Math.round((Date.now() - st.bd) / 1000), k, tra, ...(id === 'tron' ? { ids: st.ids } : {}) };
       kho.d.e.push(e); for (const c of kho.d.e.slice(0, -14)) delete c.tra; /* bài cũ chỉ giữ điểm cho nhẹ */
@@ -107,7 +112,7 @@ const trangThi = (m, id, cau, goc) => {
 const loiPhe = (e, ds, d) => {
   const p = d.tong / d.toiDa, tl = LOAI.map(k => { const c = ds.filter(x => x.loai === k && e.k[x.id] != null); const max = c.length * HE[k], dat = c.reduce((a, x) => a + e.k[x.id] * HE[k], 0); return [k, max - dat]; }).sort((a, b) => b[1] - a[1])[0];
   const dau = p >= .95 ? 'Xuất sắc.' : p >= .8 ? 'Giỏi, nắm chắc bài.' : p >= .65 ? 'Khá, còn vài chỗ hổng.' : p >= .5 ? 'Đạt, cần luyện thêm.' : 'Chưa đạt, ôn lại từ lý thuyết.';
-  return dau + (tl[1] >= .25 ? ` Mất nhiều điểm nhất ở phần ${TEN[tl[0]].toLowerCase()}.` : ' Không mất điểm ở phần nào đáng kể.');
+  return dau + (tl[1] >= .25 ? ` Mất nhiều điểm nhất ở phần ${TEN[tl[0]].toLowerCase()}.` : d.toiDa - d.tong > .001 ? ' Chỉ mất chút điểm ở bước trình bày.' : ' Không mất điểm nào.');
 };
 const ketQua = (m, e, luot, goc) => {
   const ds = cauCua(e.id, e.ids || Object.keys(e.k)); ds.dem = e.id === 'tron';
@@ -121,7 +126,7 @@ const ketQua = (m, e, luot, goc) => {
     yeu.replaceChildren(...(y.length ? [h('h2', 'Nên ôn lại'), h('ul.ds', y.map(([k, [mat]]) => h('li', h('a', { href: '#dang-' + k }, h('span', VL.DANG[k].ten), h('small', { style: 'text-align:right' }, `mất ${so(mat, 2)} điểm`)))))] : []));
   };
   const xem = { tra: e.tra || {}, diem: e.k, cham(c, k) { e.k[c.id] = k; kho.traLoi(c.id, null, k); kho.luu(); cap(); ph.cap(); } };
-  const trai = h('div.trai'), toi = c => { ben.classList.remove('mo'); const x = document.getElementById('c-' + c.id); x?.scrollIntoView({ behavior: VL.itDong ? 'auto' : 'smooth' }); x?.focus({ preventScroll: true }); };
+  const trai = h('div.trai'), toi = c => { ben.classList.remove('mo'); VL.cuonToi(document.getElementById('c-' + c.id)); };
   const ph = VL.phieu(ds, c => { const k = e.k[c.id]; return k == null ? 'co' : k >= .999 ? 'dung' : k > 0 ? 'motphan' : 'sai'; }, toi);
   const nutMo = h('button.nut.tran.chi-nho', { type: 'button', 'aria-expanded': false, onclick: () => nutMo.setAttribute('aria-expanded', ben.classList.toggle('mo')) }, 'Phiếu chấm');
   const ben = h('aside.ben', { 'aria-label': 'Phiếu chấm' }, h('div.thanh-thi', h('span.nhat', 'Xanh: đúng. Đỏ: sai.'), nutMo), ph.e);
@@ -200,15 +205,15 @@ const lichOn = () => {
     const tu = new Date((l.tu || iso(homNay())) + 'T00:00:00'), thi = new Date(l.ngay + 'T00:00:00'), so_ = Math.round((thi - tu) / 864e5);
     if (!(so_ > 0)) { ra.replaceChildren(h('p.trong-rong', 'Ngày thi đã qua. Chọn ngày khác.')); return; }
     const quy = so_ * l.phut; let a = viec(), d = viecDe(), bo = 0;
-    /* thiếu thời gian: giữ các dạng hay gặp nhất, chừa chỗ cho ít nhất một đề */
-    const tong = x => x.reduce((s, v) => s + v.phut, 0);
-    while (a.length > 4 && tong(a) + 65 > quy) { a.splice(a.indexOf(a.reduce((x, y) => y.nang < x.nang ? y : x)), 1); bo++; }
-    const soDe = kep(Math.floor((quy - tong(a) - 30) / 65), 1, 11); d = d.slice(0, soDe);
+    /* thiếu thời gian: giữ các dạng hay gặp nhất, chừa khoảng ba phần mười thời gian để thi thử */
+    const tong = x => x.reduce((s, v) => s + v.phut, 0), chua = quy >= 180 ? Math.max(1, Math.floor(quy * .3 / 65)) * 65 : 0;
+    while (a.length > 1 && tong(a) + 30 + chua > quy) { a.splice(a.indexOf(a.reduce((x, y) => y.nang < x.nang ? y : x)), 1); bo++; }
+    const soDe = kep(Math.floor((quy - tong(a) - 30) / 65), 0, 11); d = d.slice(0, soDe);
     const het = [...a, ...d, { ten: 'Xem lại câu sai, đọc bảng công thức', phu: 'ngủ sớm', u: '#on-lai-sai', phut: 30, xong: () => false }];
     const ngayCo = Array.from({ length: Math.min(so_, het.length) }, () => []), moiNgay = tong(het) / ngayCo.length; let i = 0, dem = 0;
     het.forEach((v, j) => { const con = het.length - j, cho = ngayCo.length - 1 - i; if (ngayCo[i].length && i < ngayCo.length - 1 && (dem + v.phut / 2 > moiNgay * (i + 1) || con <= cho)) i++; ngayCo[i].push(v); dem += v.phut; });
     const nay = +homNay(), buoc = so_ > het.length ? so_ / het.length : 1, TH = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
-    ra.replaceChildren(h('p', { style: 'margin-bottom:12px' }, `Còn ${Math.max(0, Math.round((thi - nay) / 864e5))} ngày. ${bo ? `Ít thời gian nên lịch bỏ bớt ${bo} dạng ít gặp, ` : 'Lịch có đủ 25 dạng, '}thêm ${soDe} đề thi thử, trung bình ${Math.round(moiNgay)} phút mỗi ngày học.`),
+    ra.replaceChildren(h('p', { style: 'margin-bottom:12px' }, `Còn ${Math.max(0, Math.round((thi - nay) / 864e5))} ngày. ${bo ? `Thời gian ít nên lịch chỉ giữ ${a.length} dạng hay gặp nhất` : 'Lịch có đủ 25 dạng'}${soDe ? ` và ${soDe} đề thi thử` : ''}, khoảng ${Math.round(moiNgay)} phút mỗi ngày học.`),
       h('ol.lich', ngayCo.map((x, j) => { const n = new Date(+tu + Math.floor(j * buoc) * 864e5), t = +n - nay; return h('li', { class: Math.abs(t) < 36e5 * 2 ? 'nay' : t < 0 ? 'qua' : '' }, h('b', Math.abs(t) < 36e5 * 2 ? 'Hôm nay' : `${TH[n.getDay()]} ${n.getDate()}/${n.getMonth() + 1}`), h('ul', x.map(v => { const ok = v.xong(); return h('li', { class: ok ? 'xong' : '' }, h('a', { href: v.u }, v.ten), h('small', ok ? 'đã xong' : v.phu)); }))); })));
   };
   setTimeout(() => lap(false), 0);

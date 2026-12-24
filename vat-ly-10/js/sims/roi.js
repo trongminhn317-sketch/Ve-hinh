@@ -144,14 +144,14 @@ VL.sim('tha-hang', {
   anh: { t: 4.2, p: { xa: 120 } }, dt: 1 / 240,
   doi(S, key) { if (key === 'che') Object.assign(S.p, { may: { v0: 40, h: 45 }, lien: { v0: 12, h: 45, dt: .75 }, voi: { v0: 20, h: 3.2 } }[S.p.che]); const voi = S.p.che === 'voi', c = S.chay; S.t = 0; S.xong = false; S.log = {}; S.loi = null; S.chay = voi && c; S.d.khoi(S); },
   khoi(S) {
-    const p = S.p; S.T = Math.sqrt(2 * p.h / p.g); S.L = p.v0 * S.T; S.v = []; S.roi = []; S.x = p.che === 'lien' ? 0 : -Math.max(p.xa, S.L) * 1.12; S.k = 0; S.tia = 0;
+    const p = S.p; S.T = Math.sqrt(2 * p.h / p.g); S.L = p.v0 * S.T; S.v = []; S.roi = []; S.x = p.che === 'lien' ? 0 : -Math.max(p.xa, S.L) * 1.12; S.daTha = 0; S.tia = 0;
     S.b = p.gio ? .012 : 0; if (p.che === 'voi') { const m = [[0, p.h]]; let q = [0, p.h, p.v0, 0]; for (let i = 0; i < 4000 && q[1] > 0; i++) { q = buocBay(q, 1 / 120, p.g, S.b, p.gio); m.push([q[0], Math.max(0, q[1])]); } S.duong = m; S.Lg = q[0]; }
   },
   buoc(S, dt) {
     const p = S.p, t = S.t + dt;
     if (p.che === 'voi') { S.tia += dt; if (S.tia > .035) { S.tia = 0; S.v.push([0, p.h, p.v0 * (1 + (Math.random() - .5) * .03), (Math.random() - .5) * .25]); } S.v = S.v.map(q => buocBay(q, dt, p.g, S.b, p.gio)).filter(q => q[1] > 0); return; }
     S.x += p.v0 * dt;
-    if (p.che === 'may' ? !S.k && S.x >= -p.xa : S.k < 7 && t >= S.k * p.dt) { S.v.push([S.x, p.h, p.v0, 0, S.x]); S.k++; }
+    if (p.che === 'may' ? !S.daTha && S.x >= -p.xa : S.daTha < 7 && t >= S.daTha * p.dt) { S.v.push([S.x, p.h, p.v0, 0, S.x]); S.daTha++; }
     for (const q of S.v) if (q[1] > 0) { q[0] += q[2] * dt; q[1] -= q[3] * dt + .5 * p.g * dt * dt; q[3] += p.g * dt; if (q[1] <= 0) { q[1] = 0; q[0] = q[4] + S.L; S.roi.push(q[0]); } }
     if (p.che === 'may' && S.roi.length) { const e = S.roi[0]; const tr = Math.abs(e) <= Math.max(1.5, S.L * .015); S.het(tr ? `Trúng mục tiêu! Thả trước ${so(p.xa, 0)} m` : e > 0 ? `Quá mục tiêu ${so(e, 1)} m: phải thả sớm hơn` : `Rơi trước mục tiêu ${so(-e, 1)} m: thả sớm quá`, tr ? 'dat' : 'hong'); }
     if (p.che === 'lien' && S.roi.length >= 7) S.het(`Hai điểm rơi liên tiếp cách nhau đúng ${so(p.v0 * p.dt, 2)} m`, 'dat');
@@ -178,14 +178,14 @@ VL.sim('tha-hang', {
       if (S.chay) k.nuoc; k.tay('c', D, k.Y(0) - 8, x => S.dat('cach', x), { r: 6 }); k.tay('h', X - 8, Y, (_, y) => S.dat('h', y));
       return;
     }
-    if (p.che === 'may') { const X = k.X(0), Y0 = k.Y(0); for (const [r, m] of [[24, 'q-ms'], [15, 'nen'], [7, 'q-ms']]) k.pe(X, Y0, r, r * .28, { to: m, w: 0 }); k.chu('Mục tiêu', X, Y0 - 16, { dam: 600 }); const Xt = k.X(-p.xa); if (!S.k) { k.pd(Xt, Y, Xt, Y0, { c: 'tim', w: 1.4, dut: [6, 5] }); k.chu('chỗ thả', Xt, Y + 34, { co: 13 }); } k.ten(X, Y0 - 34, Xt, Y0 - 34, { c: 'muc', w: 1.3 }); k.chu(`${so(p.xa, 0)} m`, (X + Xt) / 2, Y0 - 46, { dam: 700 }); }
+    if (p.che === 'may') { const X = k.X(0), Y0 = k.Y(0); for (const [r, m] of [[24, 'q-ms'], [15, 'nen'], [7, 'q-ms']]) k.pe(X, Y0, r, r * .28, { to: m, w: 0 }); k.chu('Mục tiêu', X, Y0 - 16, { dam: 600 }); const Xt = k.X(-p.xa); if (!S.daTha) { k.pd(Xt, Y, Xt, Y0, { c: 'tim', w: 1.4, dut: [6, 5] }); k.chu('chỗ thả', Xt, Y + 34, { co: 13 }); } k.ten(X, Y0 - 34, Xt, Y0 - 34, { c: 'muc', w: 1.3 }); k.chu(`${so(p.xa, 0)} m`, (X + Xt) / 2, Y0 - 46, { dam: 700 }); }
     /* vết bay */
     for (const q of S.v) { const d = []; for (let i = 0; i <= 40; i++) { const x = q[4] + (q[0] - q[4]) * i / 40, t = (x - q[4]) / p.v0; d.push([x, Math.max(0, p.h - p.g * t * t / 2)]); } k.n(d, { c: 'q-v', w: 1.8, mo: .75 }); }
     for (const q of S.v) { const X = k.X(q[0]), y = k.Y(q[1]); if (q[1] > 0 && p.che === 'may') { k.pd(k.X(S.x), Y + 8, X, y, { c: 'nhat', w: 1, dut: [3, 4] }); const kv = 62 / Math.hypot(p.v0, p.g * S.T); k.ten(X, y, X + q[2] * kv, y, { c: 'q-n', w: 2.2, nhan: 'v_x' }); k.ten(X, y, X, y + q[3] * kv, { c: 'q-g', w: 2.2, nhan: 'v_y' }); } k.ph(X - 6, y - 7, 12, 11, { to: 'v-xe', bo: 2 }); }
     if (p.che === 'lien') for (let i = 1; i < S.roi.length; i++) { const a = k.X(S.roi[i - 1]), b = k.X(S.roi[i]); k.pd(a, k.Y(0) - 18, b, k.Y(0) - 18, { w: 1.3 }); k.pd(a, k.Y(0) - 23, a, k.Y(0) - 13, { w: 1.3 }); k.pd(b, k.Y(0) - 23, b, k.Y(0) - 13, { w: 1.3 }); if (b - a > 34) k.chu(so(S.roi[i] - S.roi[i - 1], 1) + (b - a > 50 ? ' m' : ''), (a + b) / 2, k.Y(0) - 30, { dam: 600, co: 13 }); }
     const Xm = k.X(S.x); p.v0 > 30 ? k.maybay(Xm, Y - 9, Math.min(110, k.w * .16)) : k.drone(Xm, Y - 14, Math.min(74, k.w * .13), .1, { t: S.t });
     k.chu(`${so(p.v0, 1)} m/s`, Xm, Y - 38, { dam: 600 });
-    if (!S.chay && !S.k) { if (p.che === 'may') k.tay('xa', k.X(-p.xa), Y, (x, y) => { S.p.h = Math.max(1, Math.round(y)); S.dat('xa', Math.max(0, -x)); S.d.khoi(S); }); else k.tay('h', Xm, Y, (_, y) => S.dat('h', y)); }
+    if (!S.chay && !S.daTha) { if (p.che === 'may') k.tay('xa', k.X(-p.xa), Y, (x, y) => { S.p.h = Math.max(1, Math.round(y)); S.dat('xa', Math.max(0, -x)); S.d.khoi(S); }); else k.tay('h', Xm, Y, (_, y) => S.dat('h', y)); }
   },
   doc(S) { const p = S.p, q = S.v[S.v.length - 1]; if (p.che === 'voi') return [['Thời gian nước bay', sx(S.T, 2), 's'], ['Không gió tới', sx(S.L, 1), 'm'], ['Có gió tới', sx(p.gio ? S.Lg : S.L, 1), 'm'], ['Cần đứng cách', sx(p.gio ? S.Lg : S.L, 1), 'm']]; return [['Thời gian', sx(S.t, 2), 's'], ['Độ cao hàng', sx(q ? q[1] : p.h, 1), 'm'], ['Tốc độ hàng', sx(q ? Math.hypot(q[2], q[3]) : p.v0, 1), 'm/s'], ['Thời gian rơi', sx(S.T, 2), 's'], ['Đi ngang khi rơi', sx(S.L, 1), 'm']]; },
   toan(S) { const p = S.p; return [['Thời gian rơi chỉ do độ cao quyết định', R`t=\sqrt{\dfrac{2h}{g}}=\sqrt{\dfrac{2\cdot${tx(p.h)}}{${tx(p.g)}}}=${tx(S.T, 2)}\dv{s}`], [p.che === 'voi' ? 'Nước tới được' : 'Trong lúc rơi, hàng vẫn đi ngang', R`L=v_0t=${tx(p.v0)}\cdot${tx(S.T, 2)}=${tx(S.L, 1)}\dv{m}`], p.che === 'lien' && ['Hai điểm rơi liên tiếp cách nhau', R`\Delta x=v_0\,\Delta t=${tx(p.v0)}\cdot${tx(p.dt)}=${tx(p.v0 * p.dt, 2)}\dv{m}`], p.che === 'voi' && p.gio && [p.gio < 0 ? 'Gió ngược làm nước tới gần hơn, phải tiến lại gần đám cháy' : 'Gió xuôi đẩy nước xa hơn, phải lùi lại', R`L'\approx${tx(S.Lg, 1)}\dv{m}`]]; },

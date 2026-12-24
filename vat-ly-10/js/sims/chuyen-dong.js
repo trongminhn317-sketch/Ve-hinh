@@ -143,7 +143,7 @@ VL.sim('hai-xe', {
       if (g && g <= T) { k.pt(k.X(g), k.Y(p.v1 * g), 6, { to: 'tim', c: 'nen', w: 2 }); k.chu('gặp nhau', k.X(g) - 10, k.Y(p.v1 * g) - 13, { co: 13, dam: 700, can: 'right' }); }
       if (t > 0) { k.pt(k.X(t), k.Y(p.v1 * t), 5, { to: 'q-v', c: 'nen', w: 1.6 }); k.pt(k.X(t), k.Y(p.d0 + p.v2 * t), 5, { to: 'q-ms', c: 'nen', w: 1.6 }); k.d(t, S.kh[0], t, S.kh[1], { c: 'nhat', w: 1 }); }
       const m = T * .88, m2 = T * .7; k.tay('v1', k.X(m), k.Y(p.v1 * m), (_, y) => S.dat('v1', y / m)); k.tay('v2', k.X(m2), k.Y(p.d0 + p.v2 * m2), (_, y) => S.dat('v2', (y - p.d0) / m2)); k.tay('d0', k.X(0), k.Y(p.d0), (_, y) => S.dat('d0', y));
-      x1 = p.v1 * t; x2 = p.d0 + p.v2 * t; const a = Math.min(0, p.d0 + p.v2 * T), z = Math.max(p.v1 * T, p.d0 + p.v2 * T, p.d0); X = d => 44 + (d - a) / (z - a) * (k.w - 100);
+      x1 = p.v1 * t; x2 = p.d0 + p.v2 * t; const a = Math.min(0, p.d0 + p.v2 * T), z = Math.max(p.v1 * T, p.d0 + p.v2 * T, p.d0); X = d => 44 + (d - a) / (z - a || 1) * (k.w - 100);
     } else {
       const f = (u, a) => Array.from({ length: 61 }, (_, i) => [T * i / 60, S.d.bien(u, a, T * i / 60)[0]]), A = f(p.u1, p.a1), B = f(p.u2, p.a2), yb = Math.max(...A.map(q => q[1]), ...B.map(q => q[1])) * 1.1 + 1; if (!k.dangKeo || !S.kh) S.kh = [0, yb]; k.truc(0, T, 0, S.kh[1], { le, x: 't (s)', y: 'v (m/s)' });
       k.n(A, { c: 'q-v', w: 3 }); k.n(B, { c: 'q-ms', w: 3 }); k.chu(n1, k.X(T) + 9, k.Y(A[60][1]), { can: 'left', dam: 700 }); k.chu(n2, k.X(T) + 9, k.Y(B[60][1]) + (Math.abs(A[60][1] - B[60][1]) * k.sy < 18 ? 18 : 0), { can: 'left', dam: 700 }); if (t > 0) k.d(t, 0, t, S.kh[1], { c: 'nhat', w: 1 });

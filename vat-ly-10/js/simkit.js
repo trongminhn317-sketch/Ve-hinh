@@ -331,7 +331,7 @@ class Ve {
     for (const [t, x, y, can] of nhan) k.chu(t, x, y, { co: 13, c: 'nhat', can, dam: 400 });
     const y0 = ya <= 0 && yb >= 0 ? 0 : ya;
     k.pd(k.X(xa), k.Y(y0), k.X(xb), k.Y(y0), { w: 1.6 }); k.pd(k.X(xa), day, k.X(xa), k.Y(yb), { w: 1.6 });
-    if (o.y) k.chu(o.y, Math.max(6, k.X(xa) - 44), k.Y(yb) - 13, { co: 13, can: 'left', dam: 600 });
+    if (o.y) k.chu(o.y, Math.max(6, k.X(xa) - 44), k.Y(yb) - 15, { co: 13, can: 'left', dam: 600 });
     if (o.x) k.chu(o.x, k.X(xb) + le[1] - 8, day + 15, { co: 13, can: 'right', dam: 600 });
     return y0;
   }
@@ -361,7 +361,7 @@ const doThi = (k, g, chi) => {
   if (!(xb > xa)) xb = xa + 1;
   if (!(yb > ya)) yb = ya + 1;
   if (!g.yr) { yb += (yb - ya) * .08; if (ya < 0) ya -= (yb - ya) * .06; }
-  const y0 = k.truc(xa, xb, ya, yb, { x: g.x, y: g.y });
+  const y0 = k.truc(xa, xb, ya, yb, { x: g.x, y: g.y, bx: g.bx, nx: g.nx });
   c.save(); c.beginPath(); c.rect(k.X(xa) - 2, k.Y(yb) - 8, k.X(xb) - k.X(xa) + 10, k.Y(ya) - k.Y(yb) + 12); c.clip();
   for (const s of g.s) {
     if (s.d.length < 2) continue;
@@ -434,7 +434,7 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
     if (key === d.che) datCao();
     dongBo(); nutChay(); ve();
   };
-  S.dat = (key, v) => { const c = d.p[key]; if (typeof v === 'number' && c.length > 3) { v = kep(v, o_[key]?.min ?? c[2], o_[key]?.max ?? c[3]); const b = S.bd[key] || c[4]; v = Math.round(v / b) * b; v = +v.toFixed(6); } if (S.p[key] !== v) doi(key, v); };
+  S.dat = (key, v) => { const c = d.p[key]; if (typeof v === 'number' && c.length > 3) { v = kep(v, o_[key]?.min ?? c[2], o_[key]?.max ?? c[3]); const b = S.bd[key] || c[4]; v = kep(Math.round(v / b) * b, Math.min(v, o_[key]?.min ?? c[2]), Math.max(v, o_[key]?.max ?? c[3])); v = +v.toFixed(6); } if (S.p[key] !== v) doi(key, v); };
   S.mien = (key, mn, mx, b) => { const r = o_[key]; if (!r?.sl) return; r.min = mn; r.max = mx; r.sl.min = mn; r.sl.max = mx; if (b) { r.sl.step = b; S.bd[key] = b; } };
   S.bd = {};
   const themO = key => {
@@ -452,10 +452,13 @@ VL.gan = (cho, id, dat = {}, o = {}) => {
       return { e: h('div.o', h('label', { for: id_, html: mdi(c[0]) }), s), cap: v => { s.value = v; } };
     }
     const [nhan, , mn, mx, b, dv] = c;
+    /* số gõ tay được vượt thanh trượt tới 10 lần; góc, phần trăm và số lần đếm thì giữ trong khoảng cho phép */
+    const dem = dv === 'lần' || dv === 'vòng', chat = dem || dv === '°' || dv === '%';
+    const goTay = v => kep(dem ? Math.round(v) : v, chat ? mn : mn < 0 ? mn * 10 : mn / 10, chat ? mx : mx * 10);
     const r = { min: mn, max: mx };
     const sl = h('input', { type: 'range', min: mn, max: mx, step: b, id: id_, oninput: () => doi(key, +sl.value) });
     const tk = v => { sl.style.setProperty('--pt', (v - r.min) / (r.max - r.min) * 100 + '%'); };
-    const n = h('input', { type: 'text', inputmode: 'decimal', id: id_ + '-so', 'aria-label': nhan.replace(/\$|\\/g, ''), onchange: () => { const v = VL.docSo(n.value); if (isFinite(v)) { r.min = Math.min(r.min, Math.max(v, mn < 0 ? -1e6 : 0)); r.max = Math.max(r.max, v); sl.min = r.min; sl.max = r.max; doi(key, kep(v, r.min, r.max)); } else n.value = so(S.p[key], 4); } });
+    const n = h('input', { type: 'text', inputmode: 'decimal', id: id_ + '-so', 'aria-label': nhan.replace(/\$|\\/g, ''), onchange: () => { let v = VL.docSo(n.value); if (isFinite(v)) { v = goTay(v); r.min = Math.min(r.min, v); r.max = Math.max(r.max, v); sl.min = r.min; sl.max = r.max; doi(key, v); } n.value = so(S.p[key], 4); } });
     const e = h('div.o', h('label', { for: id_, html: mdi(nhan) }), h('span.gt', n, dv ? h('span', { html: mdi(dv) }) : null), sl);
     r.e = e; r.sl = sl;
     r.cap = v => { if (v < r.min || v > r.max) { r.min = Math.min(r.min, v); r.max = Math.max(r.max, v); sl.min = r.min; sl.max = r.max; } sl.value = v; tk(v); if (document.activeElement !== n) n.value = so(v, 4); n.style.width = Math.max(4.6, n.value.length + 2) + 'ch'; };

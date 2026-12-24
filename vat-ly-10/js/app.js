@@ -31,7 +31,7 @@ const di = VL.di = () => {
   document.title = s === 'trang-chu' ? 'Ôn Vật lí 10' : `${ten} | Ôn Vật lí 10`;
   $$('[data-nav]').forEach(a => { if (a.dataset.nav === muc) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const y = cu != null ? cho.get(khoa) : null;
-  if (VL.toiCho && y == null) { VL.toiCho()?.scrollIntoView({ behavior: coSan && !VL.itDong ? 'smooth' : 'auto', block: 'start' }); VL.toiCho()?.focus({ preventScroll: true }); }
+  if (VL.toiCho && y == null) VL.cuonToi(VL.toiCho());
   else if (y) { let n = 0; const cuon = () => { scrollTo(0, y); if (Math.abs(scrollY - y) > 4 && n++ < 40) setTimeout(cuon, 40); }; cuon(); } /* danh sách dài dựng dần nên chờ tới khi đủ chiều cao */
   else if (!dau || tenCu) scrollTo(0, 0);
   if (!dau && !VL.toiCho) m.focus({ preventScroll: true });

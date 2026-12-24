@@ -52,7 +52,7 @@ const sanNem = () => {
     const n = nhat(), s = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35 && Math.abs(x.goc + v.goc - 90) < 2);
     loi.innerHTML = mdi(vet.length < 2 ? 'Thử một góc khác rồi so hai vệt.' : s ? `Góc ${s.goc}° và ${v.goc}° rơi cùng một chỗ, vì hai góc cộng lại bằng 90°.`
       : Math.abs(n.goc - 45) <= 1 ? `Góc ${n.goc}° đang xa nhất: ${so(n.L, 1)} m. ` : v === n ? `Kỉ lục mới: góc ${v.goc}°, xa ${so(v.L, 1)} m. Còn góc nào xa hơn không?` : `Gần hơn kỉ lục (góc ${n.goc}°) ${so(n.L - v.L, 1)} m.`);
-    if (!s && vet.length > 1 && Math.abs(n.goc - 45) <= 1) loi.append(h('a', { href: '#bai-nem-xien' }, 'Vì sao lại là 45°?'));
+    if (!s && vet.length > 1 && Math.abs(n.goc - 45) <= 1) loi.append(' ', h('a', { href: '#bai-nem-xien' }, 'Vì sao lại là 45°?'));
     ve();
   };
   const nhat = () => vet.reduce((a, b) => b.L > a.L ? b : a, vet[0]);
@@ -63,7 +63,11 @@ const sanNem = () => {
     const n = nhat(), X0 = k.X(0), Y0 = k.Y(0), daGhi = [];
     for (const v of vet) if (v !== n) k.n(v.d, { c: 'nhat', w: 1.3, mo: .55 });
     if (n) k.n(n.d, { c: 'q-f', w: 2.2 });
-    for (const v of [n, ...[...vet].reverse()]) if (v && !daGhi.some(x => Math.abs(x - k.X(v.L)) < 34)) { daGhi.push(k.X(v.L)); k.chu(v.goc + '°', k.X(v.L), Y0 - 12, { co: 14, dam: v === n ? 700 : 500, c: v === n ? 'muc' : 'nhat' }); }
+    for (const v of [n, ...[...vet].reverse()]) {
+      if (!v || daGhi.some(x => Math.abs(x - k.X(v.L)) < 34)) continue;
+      const doi = vet.find(x => x !== v && Math.abs(x.L - v.L) < .35), chu = doi ? `${Math.min(v.goc, doi.goc)}° và ${Math.max(v.goc, doi.goc)}°` : v.goc + '°';
+      daGhi.push(k.X(v.L)); k.chu(chu, k.X(v.L), Y0 - 12, { co: 14, dam: v === n ? 700 : 500, c: v === n ? 'muc' : 'nhat' });
+    }
     k.nguoi(X0 - Math.max(16, 1.3 * k.s), Y0, Math.max(26, 1.7 * k.s), { dang: 'dung', c: 'nhat' });
     const g = VL.rad(goc), R = 9.5 * k.s, c = k.c, tx = X0 + Math.cos(g) * R, ty = Y0 - Math.sin(g) * R;
     c.save(); c.translate(X0, Y0); c.rotate(-g); k.ph(-10, -7, 34, 14, { to: 'v-kl', bo: 5 }); c.restore(); k.pt(X0, Y0, 8, { to: 'v-kl', a0: Math.PI, a1: 2 * Math.PI, kin: true });
@@ -129,11 +133,12 @@ const oDe = VL.oDe = id => {
 T.chu = m => {
   const lam = Object.entries(kho.d.a).filter(([id]) => VL.CAU[id]).sort((a, b) => b[1].t - a[1].t), s = tt(CAU);
   let tiep = null;
-  if (lam.length) { const c = VL.CAU[lam[0][0]], ds = VL.DE[c.de].cau, i = ds.indexOf(c); tiep = [...ds.slice(i + 1), ...ds.slice(0, i)].find(x => !kho.d.a[x.id]); }
+  if (lam.length) { const c = VL.CAU[lam[0][0]], ds = VL.DE[c.de].cau, i = ds.indexOf(c); chua = x => !kho.d.a[x.id]; tiep = [...ds.slice(i + 1), ...ds.slice(0, i)].find(chua); const thu = ['dc', ...MA_DE], j = thu.indexOf(c.de); for (let n = 1; !tiep && n < thu.length; n++) tiep = VL.DE[thu[(j + n) % thu.length]].cau.find(chua); }
+  const dangThi = [...MA_DE, 'tron'].find(id => kho.lay('thi-' + id));
   VL.them(m, 
     h('section.bia', h('div.khung', h('div.loi', h('h1', 'Ném góc nào thì xa nhất?'), h('p', 'Kéo đầu mũi tên rồi thả tay. Mỗi lần ném để lại một vệt, so các vệt là thấy câu trả lời.'),
       h('p', 'Cả 295 câu của đề cương và 11 đề tự luyện đều có lời giải từng bước, công thức và một mô phỏng kéo thử được như thế này.'),
-      h('div.hang', tiep ? h('a.nut.chinh', { href: '#cau-' + tiep.id }, `Làm tiếp ${VL.tenCau(tiep)}`) : h('a.nut.chinh', { href: '#ly-thuyet' }, 'Bắt đầu từ lý thuyết'), h('a.nut', { href: '#mo-phong-nem' }, 'Đổi tốc độ, độ cao, sức gió')),
+      h('div.hang', dangThi ? h('a.nut.chinh', { href: `#de-${dangThi.replace('d', '')}-thi` }, `Làm tiếp ${VL.tenDe(dangThi)} đang thi`) : tiep ? h('a.nut.chinh', { href: '#cau-' + tiep.id }, `Làm tiếp ${VL.tenCau(tiep)}`) : h('a.nut.chinh', { href: '#ly-thuyet' }, 'Bắt đầu từ lý thuyết'), h('a.nut', { href: '#mo-phong-nem' }, 'Đổi tốc độ, độ cao, sức gió')),
       s.lam ? h('p.nhat', { style: 'font-size:15px' }, `Bạn đã làm ${s.lam}/${s.n} câu, đúng ${s.dung}.`) : null), sanNem())),
     h('div.khung',
       h('section.muc', oTim(5)),

@@ -69,6 +69,8 @@ VL.docSo = s => {
 const MACRO = { '\\tb': '\\overline{#1}', '\\dfr': '\\dfrac{#1}{#2}' };
 const nhoTex = new Map();
 VL.tex = (s, rieng = false) => {
+  /* vài công thức đặt cạnh nhau: tách ra để màn hình hẹp tự xuống dòng */
+  if (rieng && s.includes('\\qquad')) return `<div class="nhieu">${s.split(/\s*\\qquad\s*/).map(x => VL.tex(x, true)).join('')}</div>`;
   const k = (rieng ? 'D' : 'I') + s;
   let o = nhoTex.get(k);
   if (o === undefined) {
@@ -85,13 +87,15 @@ const thoat = VL.thoat = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&l
 const trongDong = s => thoat(s)
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
   .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<i>$2</i>');
+/* ước lượng độ dài công thức khi hiện ra: ngắn thì không cho gãy dòng giữa chừng */
+const dai = a => a.replace(/\\d?t?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, x, y) => x.length > y.length ? x : y).replace(/\\(text|dv|sqrt|tb|vec|overline)\b/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}\\^_\s]/g, '').length;
 const nhoMd = new Map();
 const dung = (s, khoi) => {
   const kho = [];
   const giu = x => `\u0001${kho.push(x) - 1}\u0001`;
   s = s.replace(/\$\$([\s\S]+?)\$\$(?:\((\w+)\))?/g, (_, a, n) =>
     '\n\n' + giu(`<div class="pt"><div class="cuon">${VL.tex(a.trim(), true)}</div>${n ? `<span class="so">(${n})</span>` : ''}</div>`) + '\n\n');
-  s = s.replace(/\$([^$]+?)\$/g, (_, a) => giu(VL.tex(a)));
+  s = s.replace(/\$([^$]+?)\$/g, (_, a) => giu(dai(a) < 24 ? `<span class="lien">${VL.tex(a)}</span>` : VL.tex(a)));
   const tra = t => t.replace(/\u0001(\d+)\u0001/g, (_, i) => kho[i]);
   if (!khoi) return tra(trongDong(s.trim()));
   return s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
@@ -224,4 +228,6 @@ VL.chonNgau = a => a[Math.floor(Math.random() * a.length)];
 /* nhiễu chuẩn (Box–Muller) cho các phép đo có sai số */
 VL.gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 VL.itDong = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* cuộn tới một phần tử: gần thì cuộn êm, xa thì nhảy thẳng cho khỏi chờ */
+VL.cuonToi = e => { if (!e) return; const xa = Math.abs(e.getBoundingClientRect().top) > innerHeight * 2.5; e.scrollIntoView({ behavior: xa || VL.itDong ? 'auto' : 'smooth', block: 'start' }); e.focus({ preventScroll: true }); };
 })();

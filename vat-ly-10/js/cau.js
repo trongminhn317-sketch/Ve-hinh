@@ -263,7 +263,7 @@ VL.dsCau = (cho, ds, o = {}) => {
   const veMot = i => { const c = ds[i]; if (o.dau?.(c, i)) trai.append(o.dau(c, i)); trai.append(VL.veCau(c, { ...o.cau?.(c, i), khi: () => cap() })); };
   let i = 0, hen = 0;
   const tiep = n => { clearTimeout(hen); for (let k = 0; k < n && i < ds.length; k++) veMot(i++); if (i < ds.length) hen = setTimeout(() => tiep(6), 30); };
-  const toi = c => { if (i < ds.length && ds.indexOf(c) >= i) tiep(ds.length); ben.classList.remove('mo'); nutMo.setAttribute('aria-expanded', false); const e = document.getElementById('c-' + c.id); e?.scrollIntoView({ behavior: VL.itDong ? 'auto' : 'smooth', block: 'start' }); e?.focus({ preventScroll: true }); };
+  const toi = c => { if (i < ds.length && ds.indexOf(c) >= i) tiep(ds.length); ben.classList.remove('mo'); nutMo.setAttribute('aria-expanded', false); VL.cuonToi(document.getElementById('c-' + c.id)); };
   const ph = VL.phieu(ds, VL.ttKho, toi);
   const cap = () => { ph.cap(); const lam = ds.filter(c => kho.d.a[c.id]), dung = lam.filter(c => kho.d.a[c.id].k >= .999).length; dem.textContent = lam.length ? `Đã làm ${lam.length}/${ds.length} câu, đúng ${dung}` : `${ds.length} câu, chưa làm câu nào`; vach.style.width = lam.length / ds.length * 100 + '%'; };
   const nutMo = h('button.nut.tran.chi-nho', { type: 'button', 'aria-expanded': false, onclick: () => nutMo.setAttribute('aria-expanded', ben.classList.toggle('mo')) }, 'Phiếu câu hỏi');
