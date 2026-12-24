@@ -184,7 +184,13 @@ P.xe = function (x, y, L, o = {}) {
     const T = this.m('muc');
     for (const dx of [-30, 30]) { this.pt(dx * z, -15 * z, 15 * z, { c: this.sm('#3a3548', '#d6dfe2'), w: Math.max(1.4, 2.6 * z) }); c.save(); c.translate(dx * z, -15 * z); c.rotate(o.f ? -q : q); c.lineWidth = Math.max(.5, .5 * z); c.strokeStyle = T; c.globalAlpha = .55; c.beginPath(); for (let i = 0; i < 8; i++) { const g = i * Math.PI / 4; c.moveTo(0, 0); c.lineTo(Math.cos(g) * 14 * z, Math.sin(g) * 14 * z); } c.stroke(); c.restore(); }
     V('M-30-15L-8-15L14-38L-14-38ZM-14-38L-8-15M14-38L12-44L22-46M14-38L30-15M-14-38L-16-43', null, 2.6); V('M-30-15L-8-15L14-38L-14-38ZM-14-38L-8-15M14-38L30-15', null, 1.5, { c: to === 'v-xe' ? 'q-ms' : to }); V('M-23-44Q-14-46-8-43Q-14-42-23-44Z', '#3a3344', .8);
-    const g = (o.quay || 0) * .45; c.save(); c.translate(-8 * z, -15 * z); this.pt(0, 0, 4.500 * z, { to: 'v-kl', w: w * .8 }); for (const s of [0, Math.PI]) { const px = Math.cos(g + s) * 8 * z, py = Math.sin(g + s) * 8 * z; this.pd(0, 0, px, py, { w: 1.6 * z }); this.pd(px - 3 * z, py, px + 3 * z, py, { w: 2 * z }); } c.restore();
+    const g = o.dap === false ? .35 : (o.quay || 0) * .45; c.save(); c.translate(-8 * z, -15 * z); this.pt(0, 0, 4.500 * z, { to: 'v-kl', w: w * .8 }); for (const s of [0, Math.PI]) { const px = Math.cos(g + s) * 8 * z, py = Math.sin(g + s) * 8 * z; this.pd(0, 0, px, py, { w: 1.6 * z }); this.pd(px - 3 * z, py, px + 3 * z, py, { w: 2 * z }); } c.restore();
+    /* người đạp: chân theo bàn đạp, tay nắm ghi đông, tính góc bằng hai cạnh */
+    if (o.nguoi) {
+      const H = (o.nguoi.H || 84) * z, hx = -15 * z, hy = -46 * z, nga = o.nguoi.cui ?? 34, hai = (dx, dy, l, dau) => { const d = Math.min(Math.hypot(dx, dy), l * 1.996), a = Math.acos(d / (2 * l)), b = Math.atan2(dx, dy); return [(b + dau * a) / RAD, (b - dau * a) / RAD]; };
+      const chan = s => hai(-8 * z + Math.cos(g + s) * 8 * z - hx, -15 * z + Math.sin(g + s) * 8 * z - 3 * z - hy, H * .235, 1), t = H * .276, tay = hai(21 * z - hx - Math.sin(nga * RAD) * t, -47 * z - hy + Math.cos(nga * RAD) * t, H * .16, -1);
+      this.nguoi(hx, hy, H, { goc: [nga, tay, tay.map(v => v - 3), chan(0), chan(Math.PI)], dau: -nga * .5, hong: true, do_: 'hs', ...o.nguoi });
+    }
   } else if (k === 'toa') {
     than(() => { V('M-49-9V-41Q-49-45-45-45H45Q49-45 49-41V-9Z', to); V('M-49-15H49V-9H-49Z', d3, 0); V('M-49-21H49V-18.500H-49Z', 'rgba(255,255,255,.75)', 0); V('M-43-39H-31V-25H-43ZM-27-39H-15V-25H-27ZM-11-39H1V-25H-11ZM5-39H17V-25H5ZM21-39H33V-25H21Z', kinh, .7); V('M37-39H45V-11H37Z', d3, .6); V('M-41-26L-34-38M-25-26L-18-38M-9-26L-2-38M7-26L14-38M23-26L30-38', null, 1, { c: 'rgba(255,255,255,.7)' }); V('M-49-11h-5M49-11h5', null, 1.6); });
     B(-36, 6); B(-22, 6); B(22, 6); B(36, 6);

@@ -45,15 +45,18 @@ CANH.lop = {
   dong(k, o) { if (o.quat !== false && o.y > 230) T.quatTran(k, k.w * .5, 15 * k.u, .9 * k.u); }
 };
 /* phòng thí nghiệm: kệ bình lọ, tranh, cửa sổ, đồng hồ */
+const tuongTN = (k, o) => {
+  const y = o.ban ? o.y : o.y, u = k.u, W = k.w; tuong(k, y, k.toi ? ['#2c4350', '#263b46'] : ['#eff5fc', '#e3edf8'], k.sm('#d3e0f0', '#22343e'), .2);
+  if (o.o !== false) { const c = k.c; c.strokeStyle = k.sm('rgba(120,150,190,.17)', 'rgba(180,220,230,.05)'); c.lineWidth = 1; c.beginPath(); for (let X = 0; X < W; X += 26) { c.moveTo(X, y * .8); c.lineTo(X, y); } for (let Y = y * .8; Y < y; Y += 13) { c.moveTo(-LE, Y); c.lineTo(W + LE, Y); } c.stroke(); }
+  const d = o.ds || (W > 560 ? ['ke', 'so', 'tranh', 'ke'] : ['ke', 'so', 'tranh']), n = d.length; d.forEach((v, i) => { const w = W / n, x = i * w + w * .1, b = w * .8; if (v === 'ke') { T.ke(k, x, y * .33, b, o.hat + i * 7, u, i % 2 ? '' : 'lo'); if (y > 170) T.ke(k, x, y * .58, b, o.hat + i * 11 + 3, u); } else if (v === 'so') T.cuaSo(k, x + b * .12, y * .15, b * .76, y * .4); else if (v === 'tranh') { const ph = y * .4, pw = Math.min(b, ph * 1.300), px = x + (b - pw) / 2, py = y * .15; cn(k, px, py, pw, ph, k.sm('#ffffff', '#c9d5d2')); cn(k, px, py, pw, ph * .2, k.sm('#8d6fd0', '#6b5a9c')); chuB(k, 'ĐỊNH LUẬT', px + pw / 2, py + ph * .105, ph * .1, '#fff', 'center', 700); const X = px + pw * .5, Y = py + ph * .66; k.pt(X, Y, ph * .06, { to: '#e0641c', w: 0 }); for (let j = 0; j < 3; j++) k.pe(X, Y, ph * .3, ph * .12, { c: k.sm('#1f6fd6', '#2b5ea6'), w: 1.600, q: j * 1.047 }); cn(k, px + pw / 2 - 1, py - 5, 2, 6, '#8b849f'); } });
+};
+const nenTN = (k, o) => { if (o.ban) T.ban(k, o.y, o.ban === true ? 'da' : o.ban); else T.san(k, o.y); };
 CANH.tn = {
-  lop: [[0, (k, o) => {
-    const y = o.ban ? o.y : o.y, u = k.u, W = k.w; tuong(k, y, k.toi ? ['#2c4350', '#263b46'] : ['#eff5fc', '#e3edf8'], k.sm('#d3e0f0', '#22343e'), .2);
-    if (o.o !== false) { const c = k.c; c.strokeStyle = k.sm('rgba(120,150,190,.17)', 'rgba(180,220,230,.05)'); c.lineWidth = 1; c.beginPath(); for (let X = 0; X < W; X += 26) { c.moveTo(X, y * .8); c.lineTo(X, y); } for (let Y = y * .8; Y < y; Y += 13) { c.moveTo(-LE, Y); c.lineTo(W + LE, Y); } c.stroke(); }
-    const d = o.ds || (W > 560 ? ['ke', 'so', 'tranh', 'ke'] : ['ke', 'so', 'tranh']), n = d.length; d.forEach((v, i) => { const w = W / n, x = i * w + w * .1, b = w * .8; if (v === 'ke') { T.ke(k, x, y * .33, b, o.hat + i * 7, u, i % 2 ? '' : 'lo'); if (y > 170) T.ke(k, x, y * .58, b, o.hat + i * 11 + 3, u); } else if (v === 'so') T.cuaSo(k, x + b * .12, y * .15, b * .76, y * .4); else if (v === 'tranh') { const ph = y * .4, pw = Math.min(b, ph * 1.300), px = x + (b - pw) / 2, py = y * .15; cn(k, px, py, pw, ph, k.sm('#ffffff', '#c9d5d2')); cn(k, px, py, pw, ph * .2, k.sm('#8d6fd0', '#6b5a9c')); chuB(k, 'ĐỊNH LUẬT', px + pw / 2, py + ph * .105, ph * .1, '#fff', 'center', 700); const X = px + pw * .5, Y = py + ph * .66; k.pt(X, Y, ph * .06, { to: '#e0641c', w: 0 }); for (let j = 0; j < 3; j++) k.pe(X, Y, ph * .3, ph * .12, { c: k.sm('#1f6fd6', '#2b5ea6'), w: 1.600, q: j * 1.047 }); cn(k, px + pw / 2 - 1, py - 5, 2, 6, '#8b849f'); } });
-    if (o.ban) T.ban(k, o.y, o.ban === true ? 'da' : o.ban); else T.san(k, o.y);
-  }]],
+  lop: [[0, (k, o) => { tuongTN(k, o); nenTN(k, o); }]],
   dong(k, o) { if (o.dongho !== false && k.w > 560) T.dongHoTuong(k, k.w * (o.xd ?? .5), o.y * .17, 15 * k.u); }
 };
+/* như trên nhưng chạy ngang theo máy quay (troi) */
+CANH.tncuon = { lop: [[.3, tuongTN], [1, nenTN]] };
 /* xưởng mộc: tường ván, bảng treo đồ nghề, đèn chụp, cửa sổ; ban: true thì y là mặt bàn */
 CANH.xuong = {
   lop: [[0, (k, o) => {
