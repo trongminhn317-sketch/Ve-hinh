@@ -35,7 +35,7 @@ tn('ma-sat', 'Khi chạy trên đường có nhiều sỏi cát nhỏ hoặc lá
 
 Người và xe $70\dv{kg}$ trên đường khô ($\mu_n\approx0,8$) chịu được lực hãm $560\dv{N}$, trên lá khô ($\mu_n\approx0,3$) chỉ còn $210\dv{N}$.`,
   ['', 'Trọng lượng $P=mg$ không đổi. Khi phanh, bánh trước chịu lực ép lớn hơn nhưng tổng vẫn bằng $P$.', 'Phanh làm bánh quay chậm lại hoặc khoá cứng.', 'Xe vẫn đè lên đường nên phản lực khác 0.'],
-  ['abs', { v: 25, duong: 'cat', lai: 10, D: 15 }, 'Xe khoá bánh trượt thẳng dù đã đánh lái, xe còn lăn bánh thì tránh được.']),
+  ['abs', { v: 35, duong: 'cat', lai: 18, D: 16 }, 'Xe khoá bánh trượt thẳng dù đã đánh lái, xe còn lăn bánh thì tránh được.']),
 tn('hop-luc', r`Hai tàu kéo dùng hai dây cáp nằm ngang hợp với nhau góc $120^\circ$ cùng lai dắt một sà lan. Mỗi tàu kéo tác dụng lên dây cáp một lực có độ lớn 35 000 N. Hợp lực của hai lực kéo này có độ lớn là`,
   ['70 000 N.', '17 500 N.', '35 000 N.', '60 622 N.'], 'C', G('hop-luc', { F1: 35000, F2: 35000, goc: 120 }), null,
   ['hop-luc', { che: 'hai', canh: 'tau', F1: 35000, F2: 35000, goc: 120 }, 'Hai tàu kéo 70 000 N tổng cộng mà sà lan chỉ nhận được một nửa. Khép góc lại thử.']),

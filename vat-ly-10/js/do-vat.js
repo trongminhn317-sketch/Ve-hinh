@@ -105,4 +105,55 @@ P.tu = function (t0) { return t0 == null || this.mini || VL.itDong ? 99 : this.t
 P.kepTha = function (x, y, mo = 0, s = 1) { const g = .18 + .75 * mo; this.ph(x - 9 * s, y - 13 * s, 18 * s, 10 * s, { to: this.sm('#8d6fd0', '#8a78c4'), w: 1.500 }); this.pt(x, y - 8 * s, 2.200 * s, { to: mo > .4 ? '#3ddc6b' : '#ff5a4a', w: 0 }); for (const f of [-1, 1]) { const a = x + f * 6 * s, b = y - 4 * s, u = a + f * Math.sin(g) * 13 * s, v = b + Math.cos(g) * 11 * s; this.pn([[a, b], [u, v], [u - f * 5 * s * (1 - mo * .4), v + 6 * s]], { w: 2.600, c: this.sm('#6b6684', '#b9c6c2') }); } };
 /* vệt gió bay ngang: v > 0 sang phải */
 P.vetGio = function (v, y0, y1, o = {}) { const n = o.n || 9, r = ngau(o.hat || 12), W = this.w + 160, c = this.c, a = kep(Math.abs(v) / 14, .15, 1); c.save(); c.lineCap = 'round'; c.strokeStyle = o.m || this.sm('#ffffff', '#cfe3e6'); for (let i = 0; i < n; i++) { const s = r(.7, 1.300), x = ((r(0, W) + this.tg * v * 26 * s) % W + W) % W - 80, y = y0 + (y1 - y0) * (i + r()) / n, L = (22 + 46 * a) * s * Math.sign(v); c.globalAlpha = (o.mo || .8) * (.35 + .65 * a); c.lineWidth = 1.500 + a; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + L * .5, y - 5, x + L, y); if (i % 3 === 0) c.arc(x + L, y - 5, 5, Math.PI / 2, v > 0 ? -Math.PI : Math.PI * 2, v > 0); c.stroke(); } c.restore(); };
+/* cứ T giây trả về true một lần, chỉ khi mô phỏng đang chạy: để nhả khói, bước chân, tiếng ray */
+P.nhip = function (S, ten, T) { if (this.mini || !S.chay) return false; const n = S.nhip_ ||= {}; if (this.tg < (n[ten] ?? -1)) return false; n[ten] = this.tg + T; return true; };
+/* phần thời gian thật vừa trôi giữa hai khung hình */
+P.troi_ = function (S, ten = 'tr') { const a = S.troi__ ||= {}, d = kep(this.tg - (a[ten] ?? this.tg), 0, .05); a[ten] = this.tg; return d; };
+
+/* ---------- nhìn từ trên xuống ---------- */
+/* xe: tâm (x,y), dài L, quay góc g (rad, theo chiều kim đồng hồ), lai: góc bánh trước, q: vòng lăn (có thì vân lốp chạy), khoa: bánh bó cứng */
+P.xeTren = function (x, y, L, g = 0, o = {}) {
+  const c = this.c, z = L / 100, buyt = o.loai === 'buyt', R = buyt ? 16 : 21, net = kep(1.5 * z, .9, 2), V = (d, m, n = 1, t = {}) => this.ps(d, 0, 0, z, { to: m || undefined, w: n ? net * n : 0, ...t }), to = o.to || 'v-xe', kinh = this.sm('#cbe7fa', '#27485c');
+  c.save(); c.translate(x, y); c.save(); c.translate(3, 4); c.rotate(g); c.globalAlpha *= this.toi ? .38 : .17; c.fillStyle = '#17122a'; c.beginPath(); c.roundRect(-50 * z, -R * z, 100 * z, 2 * R * z, 11 * z); c.fill(); c.restore(); c.rotate(g);
+  if (this.toi && o.den !== false) for (const s of [-1, 1]) { const q = c.createLinearGradient(48 * z, 0, 165 * z, 0); q.addColorStop(0, 'rgba(255,238,170,.42)'); q.addColorStop(1, 'rgba(255,238,170,0)'); c.fillStyle = q; c.beginPath(); c.moveTo(48 * z, (s * 12 - 3) * z); c.lineTo(165 * z, (s * 20 - 17) * z); c.lineTo(165 * z, (s * 20 + 17) * z); c.lineTo(48 * z, (s * 12 + 3) * z); c.closePath(); c.fill(); }
+  for (const [a, b, t] of [[30, -R + 1, 1], [30, R - 1, 1], [-30, -R + 1, 0], [-30, R - 1, 0]]) { c.save(); c.translate(a * z, b * z); if (t) c.rotate(o.lai || 0); this.ph(-10 * z, -4.500 * z, 20 * z, 9 * z, { to: o.khoa ? '#b3261e' : this.sm('#2b2738', '#0c1115'), w: 0, bo: 2.500 * z }); if (o.q != null && !o.khoa) for (const e of [0, .5]) { const m = ((o.q + e + (t ? .3 : 0)) % 1 + 1) % 1; this.pd((-9 + 18 * m) * z, -4 * z, (-9 + 18 * m) * z, 4 * z, { c: '#9a95b0', w: 1 }); } c.restore(); }
+  if (buyt) {
+    V('M-47-17H44Q50-16 50-8V8Q50 16 44 17H-47Q-50 17-50 13V-13Q-50-17-47-17Z', to); V('M-50 12V13Q-50 17-47 17H44Q50 16 50 8Q48 12 43 12Z', 'rgba(29,24,48,.16)', 0); V('M-46-13H38V-10H-46Z', 'rgba(255,255,255,.4)', 0);
+    V('M42-14Q48-12 48 0Q48 12 42 14H39V-14Z', kinh, .7); V('M-34-8H-14V8H-34ZM4-8H24V8H4Z', this.sm('#e3e8f2', '#8b9aa6'), .7); V('M-30-5V5M-26-5V5M-22-5V5M-18-5V5M8-5V5M12-5V5M16-5V5M20-5V5', null, .5, { mo: .5 }); V('M-8-4H-1V4H-8Z', this.sm('#f6f8fc', '#a9b6bf'), .6);
+    V('M44-17L48-22H51L48-16ZM44 17L48 22H51L48 16Z', to, .7);
+  } else {
+    V('M-47-17Q-50-12-50 0Q-50 12-47 17Q-44 20-36 20H32Q46 19 49 8Q50 0 49-8Q46-19 32-20H-36Q-44-20-47-17Z', to); V('M-47 17Q-44 20-36 20H32Q46 19 49 8Q45 14 32 15H-36Q-44 15-47 17Z', 'rgba(29,24,48,.16)', 0);
+    V('M27-13Q40-11 46-6M27 13Q40 11 46 6', null, .6, { mo: .45 }); V('M12-16Q25-10 25 0Q25 10 12 16L6 13V-13Z', kinh, .8); V('M-26-13L-35-15Q-38 0-35 15L-26 13Z', kinh, .8); V('M-22-17H4L8-15H-20ZM-22 17H4L8 15H-20Z', kinh, .6);
+    V('M-24-13.500H6Q8 0 6 13.500H-24Q-26 0-24-13.500Z', to, .8); V('M-22-11H4V-8H-22Z', 'rgba(255,255,255,.42)', 0); V('M13-19L16-25H20L18-19ZM13 19L16 25H20L18 19Z', to, .7);
+  }
+  for (const s of [-1, 1]) { V(`M42 ${s * (buyt ? 14 : 16)}L48 ${s * (buyt ? 12 : 11)}L49 ${s * 7}Q45 ${s * 11} 41 ${s * 13}Z`, this.sm('#fff2b3', '#fff6c9'), .6); V(`M-46 ${s * (buyt ? 15 : 17)}L-49.500 ${s * 9}H-46.500L-43 ${s * 16}Z`, o.phanh ? '#ff3b2f' : '#b5322a', .5); if (o.phanh) this.quang(-49 * z, s * 12 * z, 17 * z, 'rgba(255,60,40,.95)', .8); }
+  c.restore();
+};
+/* người nhìn từ trên: đội nón lá hoặc đầu trần, quay mặt theo góc g */
+P.ngTren = function (x, y, r, o = {}) {
+  const c = this.c, z = r / 10; c.save(); c.translate(x, y); c.rotate(o.g || 0); this.pe(0, 0, 6 * z, 11 * z, { to: o.ao || 'q-v', w: 1 });
+  if (o.non !== false) { this.pt(0, 0, 9 * z, { to: this.sm('#f4e0a6', '#cdb682'), w: 1 }); this.pt(0, 0, 5.500 * z, { c: this.sm('rgba(150,110,40,.45)', 'rgba(70,50,20,.5)'), w: .8 }); this.pt(0, 0, 1.300 * z, { to: this.sm('#a9843c', '#6d5628'), w: 0 }); } else { this.pt(0, 0, 6 * z, { to: this.sm('#33262b', '#1c151a'), w: 0 }); this.pt(4.500 * z, 0, 2 * z, { to: this.sm('#f3c69d', '#dba77e'), w: 0 }); }
+  c.restore();
+};
+/* phà chở khách, mũi hướng lên trên khi g = 0 */
+P.phaTren = function (x, y, L, g = 0, o = {}) {
+  const c = this.c, z = L / 100, V = (d, m, n = 1, t = {}) => this.ps(d, 0, 0, z, { to: m || undefined, w: n ? kep(1.600 * z, 1, 2) * n : 0, ...t });
+  c.save(); c.translate(x, y); c.save(); c.translate(4, 6); c.rotate(g); this.ps('M0-52Q17-40 19-20V36Q19 46 12 48H-12Q-19 46-19 36V-20Q-17-40 0-52Z', 0, 0, z, { to: 'rgba(10,30,60,.22)', w: 0 }); c.restore(); c.rotate(g);
+  for (const s of [-1, 1]) for (const a of [-14, 6, 26]) this.pt(s * 19 * z, a * z, 4 * z, { to: this.sm('#3a3548', '#1a2026'), c: this.sm('#6b6684', '#5b6c76'), w: 1.200 });
+  V('M0-52Q17-40 19-20V36Q19 46 12 48H-12Q-19 46-19 36V-20Q-17-40 0-52Z', this.sm('#c9653d', '#94492f')); V('M0-44Q12-33 14-18V36Q14 42 9 43H-9Q-14 42-14 36V-18Q-12-33 0-44Z', this.sm('#efcf9d', '#94744f'), .7); V('M-13-8H13M-14 2H14M-14 12H14M-10-22H10M-6-32H6', null, .5, { mo: .35 });
+  V('M-12 13H12V41H-12Z', this.sm('#2f78d6', '#2d5f9f'), .9); V('M-12 13H-7.200V41H-12ZM-2.400 13H2.400V41H-2.400ZM7.200 13H12V41H7.200Z', this.sm('#ffffff', '#b9c9d6'), 0); V('M-12 13H12V41H-12Z', null, .9);
+  if (L > 34) { this.ngTren(-6 * z, -24 * z, 7.500 * z, { ao: 'q-ms' }); this.ngTren(6.500 * z, -15 * z, 7.500 * z, { ao: 'q-g', non: false, g: -Math.PI / 2 }); this.ngTren(-6 * z, -6 * z, 7.500 * z, { ao: 'q-fa' }); this.ngTren(6 * z, 4 * z, 7.500 * z, { ao: 'q-a' }); }
+  c.restore();
+};
+/* cụm lục bình trôi sông */
+P.lucBinh = function (x, y, s, q = 0) { this.dan('lucbinh', x, y + 13 * s, 40 * s, 26 * s, b => { for (const [a, d, r] of [[10, 15, .3], [18, 9, -.4], [27, 12, .5], [14, 20, -.2], [24, 20, .2], [31, 18, -.5]]) { b.pe(a * s, d * s, 6.500 * s, 4.600 * s, { to: b.sm('#5fae57', '#3d7f4f'), c: b.sm('#3f8444', '#2a5c3b'), w: .9, q: r }); b.pd((a - 4) * s, d * s, (a + 4) * s, d * s, { c: b.sm('#8fd07f', '#5aa06b'), w: .8 }); } for (const [a, d] of [[21, 14], [23.500, 12], [19, 11.500]]) b.pt(a * s, d * s, 2.300 * s, { to: b.sm('#b58be0', '#8f73bb'), w: 0 }); }, { q }); };
+/* dấu chân dọc theo đường gấp khúc Q (điểm ảnh) */
+P.dauchan = function (Q, o = {}) { const b = o.buoc || 11, c = this.c; let du = b * .5, n = 0; c.save(); c.fillStyle = this.m(o.c || 'muc'); c.globalAlpha = o.mo ?? .5; for (let i = 1; i < Q.length && n < 400; i++) { const [x0, y0] = Q[i - 1], [x1, y1] = Q[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue; const ux = (x1 - x0) / L, uy = (y1 - y0) / L, g = Math.atan2(uy, ux); for (; du < L; du += b, n++) { const s = n % 2 ? 1 : -1, e = o.rong || 6; c.beginPath(); c.ellipse(x0 + ux * du - uy * s * e, y0 + uy * du + ux * s * e, 3.300, 1.700, g, 0, HAIPI); c.fill(); } du -= L; } c.restore(); };
+/* con cò đang bay, đầu quay sang phải */
+P.chim = function (x, y, s = 1, o = {}) {
+  const c = this.c, v = Math.sin((this.mini ? .25 : this.tg) * (o.v || 8)), V = (d, m, n = 1) => this.ps(d, 0, 0, 1, { to: m, w: n ? 1.300 * n / Math.max(.7, s) : 0 }), tr = this.sm('#ffffff', '#e6eef0'), xa = this.sm('#dfe5f0', '#b4c3ca');
+  c.save(); c.translate(x, y - v * 1.500 * s); c.scale((o.f ? -1 : 1) * s, s); if (o.q) c.rotate(o.q);
+  V(`M-5-1Q-9 ${-13 * v - 2} -15 ${-20 * v - 1}Q0 ${-17 * v - 2} 5-1Z`, xa); V('M-11 2L-23 4M-10 3L-22 6', null, .9); V('M-14 1Q-5-5 6-3Q11-7 16-7Q19-7 19-5L26-4L19-3Q15-3 11 1Q3 5-6 4Q-12 4-14 1Z', tr); this.ps('M19-5.300L27-4L19-3Z', 0, 0, 1, { to: '#f0a52c', w: .8 }); this.pt(16.500, -5.200, .9, { to: '#1d1830', w: 0 });
+  V(`M-6 0Q-7 ${-12 * v} -11 ${-22 * v + 1}Q4 ${-15 * v} 6 0Z`, tr); c.restore();
+};
 })();

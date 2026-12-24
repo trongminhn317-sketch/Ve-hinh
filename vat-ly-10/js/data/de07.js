@@ -78,7 +78,7 @@ ds('ma-sat', 'Khi phân tích tác dụng của hệ thống phanh ABS (chống 
   ['Trên đường trơn ướt, lực ma sát giữa lốp xe và mặt đường giảm nên quãng đường phanh sẽ ngắn hơn đường khô.', false, r`Vế đầu đúng, vế sau sai. $$s=\dfrac{v_0^2}{2\mu g}$$(1)
 $\mu$ giảm thì $s$ **dài ra**. Xe chạy $20\dv{m/s}$, $g=10\dv{m/s²}$: đường khô $\mu=0,8$ cần $25\dv{m}$, đường ướt $\mu=0,4$ cần $50\dv{m}$.`],
   ['Việc kiểm tra độ mòn gai lốp định kì giúp đảm bảo lực ma sát bám đường an toàn.', true, r`Gai lốp dẫn nước ra ngoài để cao su chạm được mặt đường. Lốp mòn thì trượt trên màng nước, ABS cũng không cứu được vì ABS chỉ tận dụng ma sát sẵn có. Độ sâu gai dưới $1,6\dv{mm}$ là phải thay.`]
-], ['abs', { v: 60, duong: 'uot', lai: 8, D: 25 }, 'Hai xe cùng phanh và cùng đánh lái: xe khoá bánh trượt thẳng, xe có ABS vòng tránh được.'])
+], ['abs', { v: 60, duong: 'uot', lai: 20, D: 25 }, 'Hai xe cùng phanh và cùng đánh lái: xe khoá bánh trượt thẳng, xe có ABS vòng tránh được.'])
 ],
 tln: [
 tln('sai-so', 'Một nhóm học sinh đo thời gian 3 lần được: 2,50 s; 2,54 s; 2,46 s. Giá trị trung bình của phép đo là bao nhiêu giây?', 2.5, 's',

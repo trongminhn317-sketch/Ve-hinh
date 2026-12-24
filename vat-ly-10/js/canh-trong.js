@@ -142,6 +142,14 @@ T.maiTren = (k, x, y, w, h, hat = 0) => { cn(k, x + 5, y + 6, w, h, k.sm('rgba(4
 T.coTren = (k, o = {}) => { const c = k.c, r = ngau((o.hat || 1) + 3); cn(k, -LE, -LE, k.w + 2 * LE, k.h + 2 * LE, k.sm('#b3dba0', '#275240')); const b = 62; for (let i = 0; i < k.w / b + 2; i += 2) hinh(k, `M0 0H${b}L${b - 70} ${k.h + 40}H-70Z`, i * b, -20, 1, k.sm('rgba(255,255,255,.17)', 'rgba(255,255,255,.028)')); c.strokeStyle = k.sm('#8cc27a', '#367054'); c.lineWidth = 1.200; c.beginPath(); for (let i = 0; i < k.w * k.h / 1700; i++) { const x = r(0, k.w), y = r(0, k.h); c.moveTo(x, y); c.lineTo(x - 2, y - 4); c.moveTo(x, y); c.lineTo(x + 2, y - 4); } c.stroke(); };
 /* đồng cỏ nhìn từ trên; o.tranh(x, y) → true thì chỗ đó để trống (đường, vòi tưới…) */
 CANH.tren = { nhin: 'tren', lop: [[0, (k, o) => { T.coTren(k, o); const r = ngau(o.hat + 11), D = [], cam = o.cam || []; for (let i = 0; i < k.w * k.h / 6500 && D.length < 26; i++) { const x = r(0, k.w), y = r(0, k.h), R = r(12, 23) * k.u; if (D.some(d => Math.hypot(d[0] - x, d[1] - y) < d[2] + R) || cam.some(([a, b, q]) => Math.hypot(a * k.w - x, b * k.h - y) < q * k.h + R)) continue; D.push([x, y, R]); T.cayTren(k, x, y, R, i + 3); } if (o.nha) for (const [a, b, w, h] of o.nha) T.maiTren(k, a * k.w, b * k.h, w * k.u, h * k.u, Math.round(a * 17)); }]] };
+/* khúc sông nhìn từ trên: y là bờ trên, yb là bờ dưới */
+CANH.songtren = { nhin: 'tren', lop: [[0, (k, o) => {
+  const c = k.c, W = k.w, a = o.y, b = o.yb ?? k.h - 40, u = kep(k.u, .75, 1.150); T.coTren(k, o);
+  doc(k, -LE, a, W + 2 * LE, b - a, k.toi ? ['#22566a', '#174459', '#133a4f', '#174459', '#22566a'] : ['#a9dcf0', '#7cc3e8', '#62b1df', '#7cc3e8', '#a9dcf0']);
+  for (const [y, s] of [[a, 1], [b, -1]]) for (const [r, m] of [[8, k.sm('rgba(255,255,255,.55)', 'rgba(190,225,230,.2)')], [4.500, k.sm('#eedcab', '#6d6a50')]]) { c.beginPath(); c.moveTo(-LE, y - 8 * s); for (let x = -LE; x <= W + LE; x += 7) c.lineTo(x, y + s * (r * .4 + r * .35 * Math.sin(x / 41 + o.hat) + 1.600 * Math.sin(x / 15) + (r > 5 ? 3 : 0))); c.lineTo(W + LE, y - 8 * s); c.closePath(); c.fillStyle = m; c.fill(); }
+  const r = ngau(o.hat + 31), veBo = (y0, y1, d) => { const H = y1 - y0; for (let i = 0, x = -10; x < W + 20 && i < 90; i++) { x += r(20, 46) * u; if (i % 6 === 4) { T.maiTren(k, x, y0 + r(.08, .3) * H, 40 * u, Math.min(H * .62, 27 * u), i + d); x += 42 * u; } else T.cayTren(k, x, y0 + r(.12, .72) * H, r(8, 13) * u, i + d); } };
+  veBo(0, a - 6, 2); veBo(b + 8, k.h, 40);
+}]] };
 /* bản đồ thành phố */
 CANH.bando = { nhin: 'tren', lop: [[0, (k, o) => {
   const c = k.c, W = k.w, H = k.h, r = ngau(o.hat + 2); cn(k, -LE, -LE, W + 2 * LE, H + 2 * LE, k.sm('#f1ede2', '#24353a')); const bx = o.bx || 92 * k.u, by = o.by || 78 * k.u, d = 13 * k.u, ox = o.ox || 0, oy = o.oy || 0, oX = (ox % bx + bx) % bx - bx, oY = (oy % by + by) % by - by;
