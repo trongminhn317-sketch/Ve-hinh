@@ -20,9 +20,9 @@ const h = VL.h = (ten, at, ...con) => {
     else if (k === 'style') e.style.cssText = v;
     else e.setAttribute(k, v === true && !k.startsWith('aria-') ? '' : v);
   }
-  for (const c of con.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : String(c));
-  return e;
+  return VL.them(e, ...con);
 };
+VL.them = (e, ...con) => { for (const c of con.flat(9)) if (c != null && c !== false) e.append(c.nodeType ? c : String(c)); return e; };
 
 /* ---------- số kiểu Việt Nam: 1 234,5 ---------- */
 const nhom = s => s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
