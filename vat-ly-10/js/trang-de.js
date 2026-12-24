@@ -97,7 +97,7 @@ const trangThi = (m, id, cau, goc) => {
       }
       const e = { id, t: Date.now(), giay: Math.round((Date.now() - st.bd) / 1000), k, tra, ...(id === 'tron' ? { ids: st.ids } : {}) };
       kho.d.e.push(e); for (const c of kho.d.e.slice(0, -14)) delete c.tra; /* bài cũ chỉ giữ điểm cho nhẹ */
-      delete kho.d.x[K]; kho.luu(); location.replace(goc + '-kq');
+      kho.dat(K, null); location.replace(goc + '-kq');
     };
     const nutNop = h('button.nut.chinh', { type: 'button', onclick: () => { const c = ds.length - lamRoi(); xn.hidden = false; xn.replaceChildren(h('p', c ? `Còn ${c} câu chưa trả lời. Nộp bài luôn?` : 'Đã trả lời đủ. Nộp bài?'), h('div.hang', h('button.nut.chinh', { type: 'button', onclick: nop }, 'Nộp bài'), h('button.nut', { type: 'button', onclick: () => { xn.hidden = true; nutNop.focus(); } }, 'Làm tiếp'))); xn.querySelector('button').focus(); } }, 'Nộp bài');
     const nutMo = h('button.nut.tran.chi-nho', { type: 'button', 'aria-expanded': false, onclick: () => nutMo.setAttribute('aria-expanded', ben.classList.toggle('mo')) }, 'Phiếu');
@@ -125,7 +125,7 @@ const ketQua = (m, e, luot, goc) => {
     const y = Object.entries(theo).filter(x => x[1][0] > .1).sort((a, b) => b[1][0] - a[1][0]).slice(0, 4);
     yeu.replaceChildren(...(y.length ? [h('h2', 'Nên ôn lại'), h('ul.ds', y.map(([k, [mat]]) => h('li', h('a', { href: '#dang-' + k }, h('span', VL.DANG[k].ten), h('small', { style: 'text-align:right' }, `mất ${so(mat, 2)} điểm`)))))] : []));
   };
-  const xem = { tra: e.tra || {}, diem: e.k, cham(c, k) { e.k[c.id] = k; kho.traLoi(c.id, null, k); kho.luu(); cap(); ph.cap(); } };
+  const xem = { tra: e.tra || {}, diem: e.k, cham(c, k) { e.k[c.id] = k; e.s = Date.now(); kho.traLoi(c.id, null, k); kho.luu(); cap(); ph.cap(); } };
   const trai = h('div.trai'), toi = c => { ben.classList.remove('mo'); VL.cuonToi(document.getElementById('c-' + c.id)); };
   const ph = VL.phieu(ds, c => { const k = e.k[c.id]; return k == null ? 'co' : k >= .999 ? 'dung' : k > 0 ? 'motphan' : 'sai'; }, toi);
   const nutMo = h('button.nut.tran.chi-nho', { type: 'button', 'aria-expanded': false, onclick: () => nutMo.setAttribute('aria-expanded', ben.classList.toggle('mo')) }, 'Phiếu chấm');
@@ -154,7 +154,7 @@ const deTron = m => {
       for (let muc = 1; lay.length < n && muc < 9; muc++) for (const c of a) { if (lay.length >= n) break; if (da.has(c.id) || (dem[c.dang] || 0) >= muc) continue; da.add(c.id); dem[c.dang] = (dem[c.dang] || 0) + 1; lay.push(c); }
       kq.push(...lay.sort((x, y) => VL.DANG[x.dang].chuong - VL.DANG[y.dang].chuong));
     }
-    delete kho.d.x['thi-tron']; kho.dat('tron', { ids: kq.map(c => c.id) }); location.hash = '#de-tron-thi';
+    kho.dat('thi-tron', null); kho.dat('tron', { ids: kq.map(c => c.id) }); location.hash = '#de-tron-thi';
   };
   VL.them(m, lui('#de', 'Luyện đề'), dauTrang('Đề trộn', 'Lấy câu từ đề cương và 11 đề, đủ bốn phần như đề thật: 12 trắc nghiệm, 2 đúng – sai, 4 trả lời ngắn, 3 tự luận.'),
     h('div.bat-dau', h('fieldset', h('legend', 'Lấy câu trong'), h('div.hang', [1, 2, 3].map(c => h('label.bat', h('input', { type: 'checkbox', checked: st.ch.includes(c), onchange: e => { st.ch = e.target.checked ? [...st.ch, c].sort() : st.ch.filter(x => x !== c); } }), h('span', `Chương ${c}`))))),
@@ -183,9 +183,11 @@ T.onLai = (m, muc) => {
 const theDen = () => VL.THE.filter(t => { const f = kho.d.f[t.id]; return !f || f.den <= Date.now(); }).length;
 const xoaHet = () => {
   const o = h('div.hang');
-  const dau = () => o.replaceChildren(h('button.nut.tran', { type: 'button', onclick: () => o.replaceChildren(h('span', 'Xoá mọi câu trả lời, điểm thi, thẻ nhớ và đánh dấu? Không lấy lại được.'), h('button.nut', { type: 'button', onclick: () => { for (const k of ['a', 's', 'f', 'n', 'x']) for (const i in kho.d[k]) delete kho.d[k][i]; kho.d.e.length = 0; kho.luu(); VL.di(); } }, 'Xoá hết'), h('button.nut', { type: 'button', onclick: dau }, 'Giữ lại')) }, 'Xoá toàn bộ tiến độ'));
+  const dau = () => o.replaceChildren(h('button.nut.tran', { type: 'button', onclick: () => o.replaceChildren(h('span', 'Xoá mọi câu trả lời, điểm thi, thẻ nhớ và đánh dấu? Không lấy lại được.'), h('button.nut', { type: 'button', onclick: () => { kho.xoaHet(); VL.di(); } }, 'Xoá hết'), h('button.nut', { type: 'button', onclick: dau }, 'Giữ lại')) }, 'Xoá toàn bộ tiến độ'));
   dau();
-  return h('section.muc', h('p.nhat', { style: 'font-size:14px' }, kho.trangThai === 'dongbo' ? 'Tiến độ được lưu vào tài khoản Claude của bạn, mở trên máy khác vẫn còn.' : 'Tiến độ được lưu ngay trong trình duyệt này.'), o);
+  const p = h('p.nhat', { style: 'font-size:14px' }), cap = () => { p.textContent = kho.trangThai === 'dongbo' ? 'Tiến độ được lưu vào tài khoản Claude của bạn, mở trên máy khác vẫn còn.' : 'Tiến độ được lưu ngay trong trình duyệt này.'; };
+  cap(); kho.khiNoi.add(cap); VL.don.add(() => kho.khiNoi.delete(cap));
+  return h('section.muc', p, o);
 };
 
 /* ---------- lịch ôn ---------- */

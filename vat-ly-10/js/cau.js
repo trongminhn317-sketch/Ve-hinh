@@ -57,17 +57,25 @@ const boDeBai = c => {
 };
 const LUAT = 'Bạn là giáo viên Vật lí lớp 10 ở Việt Nam. Viết tiếng Việt, câu ngắn, dễ hiểu với học sinh lớp 10. Công thức trong dòng đặt giữa $...$, công thức riêng dòng đặt giữa $$...$$. Dùng "- " để gạch đầu dòng, **chữ đậm** cho tiêu đề từng bước. Không dùng bảng, không dùng dấu # để làm tiêu đề, không dùng khối mã. Dùng số thập phân kiểu Việt Nam (7,5). Làm theo lời giải đã kiểm tra, không đưa ra đáp số khác.';
 const sach = s => s.replace(/\\\[([\s\S]*?)\\\]/g, '$$$$$1$$$$').replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$').replace(/^#{1,5}\s*(.+)$/gm, '**$1**').replace(/^\s*[*•]\s+/gm, '- ').replace(/^\s*---+\s*$/gm, '');
-const loiHoi = e => ({ not_granted: 'Bạn chưa cho phép trang này hỏi Claude.', rate_limited: 'Bạn đã hỏi nhiều quá, chờ vài phút rồi thử lại.', aborted: 'Đã dừng.' })[e?.code] || 'Chưa hỏi được Claude. Kiểm tra mạng rồi thử lại.';
+const HET_HOI = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']; /* những lỗi hỏi lại cũng vô ích */
+const loiHoi = e => HET_HOI.includes(e?.code) ? 'Trang này chưa được phép hỏi Claude. Tải lại trang nếu bạn muốn cho phép.' : ({
+  cancelled: 'Đã dừng.', refused: 'Claude không trả lời câu này. Thử hỏi theo cách khác.', empty_completion: 'Claude chưa viết được gì. Thử hỏi ngắn hơn.',
+  session_expired: 'Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử tiếp.', images_unavailable: 'Ở đây chưa gửi ảnh được. Gõ bài làm vào ô rồi thử lại.', image_rejected: 'Không đọc được ảnh. Chọn ảnh JPG hoặc PNG khác.',
+  rate_limited: e?.reason === 'usage_limit' ? 'Bạn đã dùng hết lượt hỏi Claude lúc này. Để sau rồi thử lại.' : 'Bạn hỏi hơi nhanh. Chờ một lát rồi thử lại.'
+})[e?.code] || 'Chưa hỏi được Claude, có thể do mạng. Bấm lại để thử.';
 /* gửi một yêu cầu, chữ hiện dần vào ô ra; trả về toàn bộ câu trả lời hoặc null */
 VL.guiClaude = async (cau, ra, nut, o = {}) => {
   const ac = new AbortController(), chuNut = nut.textContent, huy = () => ac.abort();
-  VL.don.add(huy); nut.textContent = 'Dừng'; const cu = nut.onclick; nut.onclick = huy; ra.hidden = false; ra.innerHTML = '<p>Đang nghĩ…</p>';
+  VL.don.add(huy); nut.textContent = 'Dừng'; const cu = nut.onclick; nut.onclick = huy; ra.hidden = false; ra.innerHTML = '<p class="nhat">Claude đang đọc bài, thường mất chưa tới một phút…</p>';
   let kq = null, luc = 0;
   try {
     const r = await VL.hoi(cau, { signal: ac.signal, cache: false, ...o, onText: ({ text }) => { const n = performance.now(); if (n - luc > 120 && text) { luc = n; ra.innerHTML = md(sach(text)); } } });
     kq = r.text; ra.innerHTML = md(sach(kq)) + (r.truncated ? '<p class="nhat">Câu trả lời bị cắt vì quá dài. Hỏi lại phần còn thiếu nhé.</p>' : '');
-  } catch (e) { ra.innerHTML = `<p>${thoat(ac.signal.aborted ? 'Đã dừng.' : loiHoi(e))}</p>`; }
-  nut.textContent = chuNut; nut.onclick = cu; VL.don.delete(huy);
+  } catch (e) {
+    ra.innerHTML = (e?.text ? md(sach(e.text)) : '') + `<p class="nhat">${thoat(loiHoi(ac.signal.aborted ? { code: 'cancelled' } : e))}</p>`;
+    if (HET_HOI.includes(e?.code)) { VL.hoi = null; VL.hoiSan = Promise.resolve(null); }
+  }
+  nut.textContent = chuNut; nut.onclick = cu; nut.disabled = !VL.hoi; VL.don.delete(huy);
   return kq;
 };
 const oClaude = (c, traLoi) => {
@@ -76,7 +84,7 @@ const oClaude = (c, traLoi) => {
   const nut = h('button.nut.chinh', { type: 'button' }, 'Hỏi');
   nut.onclick = () => { if (o.value.trim()) hoi(o.value.trim()); else o.focus(); };
   const san = ['Giảng lại thật dễ hiểu', 'Cho một ví dụ đời thường', 'Dạng này hay sai ở đâu?'];
-  return h('div.claude', h('label', { for: id }, h('b', 'Hỏi Claude về câu này')), h('div.hang', san.map(s => h('button.nut', { type: 'button', onclick: () => hoi(s) }, s))), o, h('div.hang', nut), ra);
+  return h('div.claude', h('label', { for: id }, h('b', 'Hỏi Claude về câu này')), h('div.hang', san.map(s => h('button.nut', { type: 'button', onclick: () => { if (VL.hoi && nut.textContent === 'Hỏi') hoi(s); } }, s))), o, h('div.hang', nut), ra);
 };
 const nenAnh = async f => { /* thu nhỏ ảnh chụp bài làm trước khi gửi */
   const b = await createImageBitmap(f), z = Math.min(1, 1600 / Math.max(b.width, b.height)), cv = h('canvas', { width: Math.round(b.width * z), height: Math.round(b.height * z) });
@@ -179,7 +187,8 @@ VL.veCau = (c, o = {}) => {
       if (!thi) VL.hoiSan.then(async sample => {
         if (!sample || !e.isConnected) return;
         const anhDuoc = (await sample.limits?.().catch(() => null))?.images; let anh = [];
-        const ra = h('div.tl', { hidden: true, 'aria-live': 'polite' }), tenAnh = h('span.nhat'), f = h('input.vh', { type: 'file', accept: 'image/*', multiple: true, id: id + 'anh', onchange: () => { anh = [...f.files].slice(0, 3); tenAnh.textContent = anh.length ? `Đã chọn ${anh.length} ảnh` : ''; } });
+        if (!e.isConnected) return;
+        const ra = h('div.tl', { hidden: true, 'aria-live': 'polite' }), tenAnh = h('span.nhat'), f = h('input.vh', { type: 'file', accept: anhDuoc?.mediaTypes?.join(',') || 'image/*', multiple: true, id: id + 'anh', onchange: () => { anh = [...f.files].slice(0, Math.min(3, anhDuoc?.maxCount || 3)); tenAnh.textContent = anh.length ? `Đã chọn ${anh.length} ảnh` : ''; } });
         const cham = h('button.nut.chinh', { type: 'button' }, 'Nhờ Claude chấm');
         cham.onclick = async () => {
           if (!o_.value.trim() && !anh.length) { noi('goi', anhDuoc ? 'Viết bài làm vào ô trên, hoặc chụp ảnh bài làm trên giấy rồi chọn ảnh.' : 'Viết bài làm vào ô trên trước đã.'); return; }

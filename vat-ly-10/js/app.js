@@ -40,10 +40,12 @@ const di = VL.di = () => {
 addEventListener('hashchange', di);
 /* bấm lại đúng trang đang mở thì lên đầu trang */
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#trang-chu') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); scrollTo({ top: 0, behavior: VL.itDong ? 'auto' : 'smooth' }); } });
-/* tiến độ từ máy khác về tới: vẽ lại các trang tổng hợp */
-kho.cbs.add(() => { if (/^(trang-chu|de|dang|on-lai.*|ly-thuyet|the-nho.*)$/.test(tenCu)) { const y = scrollY; di(); scrollTo(0, y); } });
+/* tiến độ từ máy khác về tới: vẽ lại các trang tổng hợp; trang khác thì chỉ vẽ lại khi người học chưa chạm vào gì */
+let daCham = false;
+for (const x of ['pointerdown', 'keydown']) addEventListener(x, () => { daCham = true; }, { capture: true, once: true });
+kho.cbs.add(() => { if (!dau && (!daCham || /^(trang-chu|de|dang|on-lai.*|ly-thuyet)$/.test(tenCu))) { const y = scrollY; di(); scrollTo(0, y); } });
 
-const hot = window.claude?.hot, batDau = s => { if (s?.d) kho.d = s.d; di(); };
+const hot = window.claude?.hot, batDau = s => { if (s?.d) kho.d = kho.gop(s.d, kho.d); di(); };
 hot?.snapshot?.(() => ({ d: kho.d }));
 if (hot?.ready) hot.ready(batDau); else batDau(hot?.data);
 })();

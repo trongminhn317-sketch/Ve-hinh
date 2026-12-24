@@ -156,36 +156,55 @@ VL.ic = (t, co) => { const e = document.createElement('span'); e.innerHTML = `<s
 /* ---------- kho lưu tiến độ ----------
    a: câu trả lời {v giá trị, k điểm 0..1, k1 điểm lần đầu, n số lần, t lúc}
    s: câu đánh dấu, e: các lần thi thử, f: hộp flashcard, n: nháp tự luận, x: cài đặt nhỏ
-   Luôn lưu trong máy; mở trong Claude thì chép thêm vào kho riêng của người dùng để đồng bộ giữa các máy. */
-const KHOA = 'vl10-v1';
+   Luôn lưu trong máy; mở trong Claude thì chép thêm vào kho riêng của người dùng để đồng bộ giữa các máy.
+   Mọi mục đều mang giờ sửa t. Hai bản khác nhau thì gộp từng mục, mục sửa sau được giữ. Muốn bỏ một mục
+   thì ghi giá trị null chứ không xoá, để bản cũ ở máy khác không làm nó sống lại. */
+const KHOA = 'vl10-v1', NGAN = ['a', 's', 'f', 'n', 'x'];
 const rong = () => ({ a: {}, s: {}, e: [], f: {}, n: {}, x: {} });
-const kho = VL.kho = { d: rong(), cbs: new Set(), trangThai: 'may' };
+const kho = VL.kho = { d: rong(), cbs: new Set(), khiNoi: new Set(), trangThai: 'may' };
 try { const c = JSON.parse(localStorage.getItem(KHOA)); if (c) kho.d = { ...rong(), ...c }; } catch { /* trình duyệt chặn lưu */ }
+const luuMay = () => { try { localStorage.setItem(KHOA, JSON.stringify(kho.d)); } catch { /* bỏ qua */ } };
+const maThi = e => e.id + '.' + e.t, sua = e => e.s || e.t; /* bài thi được chấm thêm phần tự luận thì có giờ sửa s */
+/* gộp hai bản; bằng giờ nhau thì giữ bản x (bản trong máy này) */
 const gop = (x, y) => {
-  const z = rong();
-  for (const k of ['a', 's', 'f', 'n', 'x']) {
-    z[k] = { ...x[k] };
-    for (const i in y[k] || {}) if (!z[k][i] || (y[k][i].t || 0) > (z[k][i].t || 0)) z[k][i] = y[k][i];
+  const z = rong(), moc = Math.max(x.x?.xoa?.v || 0, y.x?.xoa?.v || 0); /* lần bấm "Xoá toàn bộ" gần nhất */
+  for (const k of NGAN) for (const o of [x[k], y[k]]) for (const i in o || {}) {
+    const m = o[i];
+    if ((m?.t || 0) > moc || i === 'xoa' || (!moc && m)) if (!z[k][i] || (m.t || 0) > (z[k][i].t || 0)) z[k][i] = m;
   }
-  const m = new Map([...(x.e || []), ...(y.e || [])].map(e => [e.id + e.t, e]));
-  z.e = [...m.values()].sort((p, q) => p.t - q.t).slice(-200);
+  const thi = new Map();
+  for (const e of [...(x.e || []), ...(y.e || [])]) if (e.t > moc) { const c = thi.get(maThi(e)); if (!c || sua(e) > sua(c)) thi.set(maThi(e), e); }
+  z.e = [...thi.values()].sort((p, q) => p.t - q.t).slice(-200);
   return z;
 };
-let hen = 0, henXa = 0, xa = null, dangGhi = false, conGhi = false;
+/* bản x có gì mới hơn bản y không */
+const moiHon = (x, y) => NGAN.some(k => Object.entries(x[k]).some(([i, m]) => (m.t || 0) > (y[k]?.[i]?.t ?? -1))) || x.e.some(e => { const c = (y.e || []).find(o => maThi(o) === maThi(e)); return !c || sua(e) > sua(c); });
+/* bản gọn để gửi đi: một tài liệu chỉ chứa được 256 KiB */
+const banGon = () => {
+  const d = JSON.parse(JSON.stringify(kho.d)), nang = () => new TextEncoder().encode(JSON.stringify(d)).length > 230e3;
+  for (const e of d.e) { if (!nang()) return d; delete e.tra; }
+  for (const i in d.n) { if (!nang()) return d; d.n[i].v = String(d.n[i].v ?? '').slice(0, 1200); }
+  return d;
+};
+let hen = 0, henXa = 0, xa = null, dangGhi = false, conGhi = false, soLai = 0;
+const noi = t => { if (kho.trangThai !== t) { kho.trangThai = t; for (const f of kho.khiNoi) f(); } };
 const ghiXa = async () => {
+  clearTimeout(henXa); henXa = 0;
   if (!xa) return;
   if (dangGhi) { conGhi = true; return; }
   dangGhi = true;
-  try { await xa.set(JSON.parse(JSON.stringify(kho.d))); kho.trangThai = 'dongbo'; }
-  catch (e) { if (['revoked', 'not_granted', 'invalid_argument', 'quota_exceeded'].includes(e?.code)) { xa = null; kho.trangThai = 'may'; } }
+  try { await xa.set(banGon()); soLai = 0; noi('dongbo'); }
+  catch (e) {
+    if (['unavailable', 'resource_exhausted'].includes(e?.code)) { if (soLai++ < 2) henXa = setTimeout(ghiXa, 15e3 + Math.random() * 15e3); } /* trục trặc tạm thời: thử lại sau */
+    else { xa = null; noi('may'); }
+  }
   dangGhi = false;
   if (conGhi) { conGhi = false; ghiXa(); }
 };
+const henGhi = ms => { clearTimeout(henXa); henXa = setTimeout(ghiXa, ms); };
 kho.luu = () => {
-  clearTimeout(hen);
-  hen = setTimeout(() => { try { localStorage.setItem(KHOA, JSON.stringify(kho.d)); } catch { /* bỏ qua */ } }, 200);
-  clearTimeout(henXa);
-  henXa = setTimeout(ghiXa, 2500);
+  clearTimeout(hen); hen = setTimeout(luuMay, 200);
+  soLai = 0; henGhi(2500);
 };
 kho.traLoi = (id, v, k) => {
   const c = kho.d.a[id];
@@ -193,10 +212,14 @@ kho.traLoi = (id, v, k) => {
   kho.luu();
 };
 kho.danhDau = id => { const c = kho.d.s[id]; kho.d.s[id] = { b: c?.b ? 0 : 1, t: Date.now() }; kho.luu(); return !!kho.d.s[id].b; };
+kho.gop = gop;
 kho.coSao = id => !!kho.d.s[id]?.b;
 kho.dat = (k, v) => { kho.d.x[k] = { v, t: Date.now() }; kho.luu(); };
 kho.lay = (k, md) => kho.d.x[k]?.v ?? md;
-addEventListener('pagehide', () => { try { localStorage.setItem(KHOA, JSON.stringify(kho.d)); } catch { /* bỏ qua */ } });
+kho.xoaHet = () => { const t = Date.now(); kho.d = rong(); kho.d.x.xoa = { v: t, t }; kho.luu(); };
+addEventListener('pagehide', luuMay);
+/* chuyển sang ứng dụng khác thì gửi luôn, khỏi chờ */
+document.addEventListener('visibilitychange', () => { if (document.hidden) { luuMay(); if (henXa) ghiXa(); } });
 /* nối kho riêng khi trang chạy trong Claude; không có thì thôi */
 (async () => {
   try {
@@ -205,14 +228,14 @@ addEventListener('pagehide', () => { try { localStorage.setItem(KHOA, JSON.strin
     const uid = await user?.id();
     if (!db || !uid) return;
     const doc = db.doc(`data/users/${uid}/tien-do`);
-    const s = await doc.get();
-    if (s.metadata?.fromCache && !s.exists) return;
-    const truoc = JSON.stringify(kho.d);
-    if (s.exists) kho.d = gop(kho.d, { ...rong(), ...JSON.parse(JSON.stringify(s.data())) });
-    xa = doc;
-    kho.trangThai = 'dongbo';
-    if (JSON.stringify(kho.d) !== truoc) { try { localStorage.setItem(KHOA, JSON.stringify(kho.d)); } catch { /* bỏ qua */ } for (const f of kho.cbs) f(); }
-    if (!s.exists && Object.keys(kho.d.a).length) ghiXa();
+    doc.onSnapshot(s => {
+      if (s.metadata?.hasPendingWrites) return; /* bản do chính trang này vừa ghi */
+      const kia = { ...rong(), ...(s.exists ? JSON.parse(JSON.stringify(s.data())) : {}) };
+      if (moiHon(kia, kho.d)) { kho.d = gop(kho.d, kia); luuMay(); for (const f of kho.cbs) f(); }
+      if (s.metadata?.fromCache) return; /* chưa chắc là bản mới nhất nên chưa được ghi đè */
+      xa = doc; noi('dongbo');
+      if (moiHon(kho.d, kia)) henGhi(1500);
+    }, () => { xa = null; noi('may'); });
   } catch { /* không có kho riêng thì lưu trong máy */ }
 })();
 /* Claude trả lời ngay trong trang (chấm tự luận, giải thích thêm); ngoài Claude thì ẩn */
