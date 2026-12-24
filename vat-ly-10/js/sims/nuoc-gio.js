@@ -149,17 +149,17 @@ const thanNgam = 'M-78-26H58Q100-23 100 0Q100 23 58 26H-78Q-98 15-106 0Q-98-15-7
 VL.sim('tau-ngam', {
   ten: 'Lái tàu ngầm', chuong: 3, cao: (S, W) => W < 520 ? .98 : .6, song: true, toc: false,
   mo: 'Bơm nước vào để lặn, thổi nước ra để nổi. Thử giữ tàu đứng yên ở độ sâu 100 m.',
-  gia: 'Vỏ tàu không đổi thể tích 100 m³, khối lượng khi khoang dằn rỗng 92 tấn. Lực cản tỉ lệ với bình phương tốc độ. Hình chạy nhanh gấp 4 lần thật, tàu vẽ to hơn nhiều so với độ sâu.',
+  gia: 'Vỏ tàu không đổi thể tích 100 m³, khối lượng khi khoang dằn rỗng 92 tấn. Lực cản tỉ lệ với bình phương tốc độ, sát mặt nước có thêm sức cản của sóng. Hình chạy nhanh gấp 4 lần thật, tàu vẽ to hơn nhiều so với độ sâu.',
   p: { nuoc: ['Nước trong khoang dằn', 6, 0, 20, .1, 'tấn'], rho: ['Khối lượng riêng nước biển', 1025, 1000, 1050, 1, 'kg/m³'] }, anh: { t: 5, p: { nuoc: 11.4 } },
-  khoi(S) { S.z = 0; S.v = 0; S.bom = 0; S.giu = false; S.ok = false; S.day_ = false; S.noi_ = true; },
+  khoi(S) { const q = (92 + S.p.nuoc) * 10 / S.p.rho; S.z = q < 1 ? Math.max(-.4, (q - .45) * 3) : 0; /* đủ nhẹ thì nổi yên sẵn trên mặt nước */ S.v = 0; S.bom = 0; S.giu = false; S.ok = false; S.day_ = false; S.noi_ = true; },
   gt(S) { const p = S.p, chim = kep(.45 + S.z / 3, 0, 1), m = 92 + p.nuoc; return { m, P: m * 9.8, FA: p.rho * .1 * 9.8 * chim, chim, tb: m * 1000 / 100 }; },
   buoc(S, dt) {
     const p = S.p, d = dt * 4; if (S.bom) { p.nuoc = kep(p.nuoc + S.bom * 1.6 * dt, 0, 20); if (p.nuoc === 0 || p.nuoc === 20) S.bom = 0; }
     /* giữ độ sâu: bù nước dằn theo độ lệch và theo vận tốc */
     if (S.giu) p.nuoc = kep(p.nuoc + kep(p.rho * .1 - 92 + (S.zg - S.z) * .5 - S.v * 5.500 - p.nuoc, -1, 1) * 2.400 * dt, 0, 20);
     if (S.k?.dangKeo === 'z') { S.v = 0; S.luu('z', S.t, S.z); return; }
-    const q = S.d.gt(S), a = (q.P - q.FA) / q.m - S.v * Math.abs(S.v) * .035 - S.v * .02; S.v += a * d; S.z += S.v * d; if (S.z < -.4 && S.v < 0) S.v *= .9;
-    if (S.z < 1.500 !== S.noi_) { S.noi_ = !S.noi_; if (Math.abs(S.v) > .15) { S.keu(S.noi_ ? 'thuy' : 'tum', { to: kep(Math.abs(S.v), .25, .8) }); S.ban('nuoc', 'mat', { n: 16, rong: 150, toa: 40, v: .7 }); } }
+    const q = S.d.gt(S), a = (q.P - q.FA) / q.m - S.v * Math.abs(S.v) * .035 - S.v * (.02 + .5 * kep((4 - S.z) / 2.5, 0, 1)); S.v += a * d; S.z += S.v * d; if (S.z < -.4 && S.v < 0) S.v *= .9;
+    if (S.z < (S.noi_ ? 2.1 : 1.3) !== S.noi_) { S.noi_ = !S.noi_; if (Math.abs(S.v) > .15) { S.keu(S.noi_ ? 'thuy' : 'tum', { to: kep(Math.abs(S.v), .25, .8) }); S.ban('nuoc', 'mat', { n: 16, rong: 150, toa: 40, v: .7 }); } }
     if (S.z > 196) { S.z = 196; if (S.v > .3 && !S.day_) { S.day_ = true; S.noi('Chạm đáy rồi, thổi bớt nước ra!', 'hong'); S.keu('dat_', { to: .8 }); S.rung(5); S.ban('dat', 'day', { n: 26, rong: 150, huong: 90, toa: 120, v: .7, c: '#d9c48f' }); } S.v = 0; } if (S.z < 185) S.day_ = false;
     S.luu('z', S.t, S.z); if (S.t > 90) { S.log = {}; S.t = 0; }
     if (Math.abs(S.z - 100) < 3 && Math.abs(S.v) < .12 && !S.ok) { S.ok = true; S.noi('Lơ lửng ở 100 m: P bằng F_A', 'dat'); } if (Math.abs(S.z - 100) > 12) S.ok = false;
