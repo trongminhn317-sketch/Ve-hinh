@@ -1,0 +1,156 @@
+// So luật trong game với các con số của bản kế hoạch.
+import { match, run, B, S, M, K, EV, CELL, N } from './lib.mjs';
+import { CH, EUREKA, MINES } from '../js/core/data.js';
+import { hitFighter } from '../js/core/sim.js';
+let ok = 0, bad = 0;
+const eq = (name, got, want) => { if (got === want) { ok++; } else { bad++; console.log(`SAI  ${name}: ra ${got}, đúng phải là ${want}`); } };
+const yes = (name, c, extra = '') => { if (c) ok++; else { bad++; console.log(`SAI  ${name} ${extra}`); } };
+
+// Người chơi theo danh sách lệnh: mỗi lệnh bấm ngay khi rảnh tay hoặc khi đòn trước vừa chạm
+function driver(list) {
+  let i = 0, wait = 0, busy = null;
+  return (g) => {
+    const p = g.p[0];
+    // chờ lệnh vừa bấm được thực hiện rồi mới bấm lệnh sau
+    if (busy) { if (p.aid !== busy.aid || (p.st !== busy.st && (p.st === S.DASH || p.st === S.BDASH)) || ++busy.n > 12) busy = null; else return 0; }
+    if (wait > 0) { wait--; return 0; }
+    if (i >= list.length) return 0;
+    const it = list[i], free = p.st === S.IDLE || p.st === S.WALK, can = free || (p.st === S.ATK && (p.hit === 1 || p.hit === 2) && p.mv <= M.D) || (it.any);
+    if (typeof it === 'number') { if (can) { i++; busy = { aid: p.aid, st: p.st, n: 0 }; return it; } return 0; }
+    if (it.wait) { wait = it.wait; i++; return 0; }
+    if (it.when ? it.when(g) : can) { i++; busy = { aid: p.aid, st: p.st, n: 0 }; return typeof it.b === 'function' ? it.b(g) : it.b; }
+    return it.hold ? it.hold(g) : 0;
+  };
+}
+function combo(c0, c1, list, o = {}) {
+  const g = match(c0, c1, { x0: 8, x1: 10.5, ...o }); const hits = []; let best = 0;
+  if (o.pre) o.pre(g);
+  const d = driver(list);
+  run(g, o.n || 260, d, o.foe || (() => 0), (e) => { if (e.t === EV.HIT && e.p === 1) hits.push(e.c); });
+  return { g, hits, tot: CH[c1].hp - g.p[1].hp, best: g.p[0].best };
+}
+const { W, E, S1W, S1E, S2W, S2E, S3W, S3E, ULT, DASH } = B;
+
+// ---- Pythagoras ----
+let r = combo(0, 2, [W, W, E, S1E]);
+eq('Pythagoras W W E Chiêu 1 bản E', r.best, 154);
+r = combo(0, 2, [W, W, E, ULT], { en: 100 });
+eq('Pythagoras W W E chiêu cuối', r.best, 242);
+r = combo(0, 2, [S2W, { b: S2E, when: (g) => g.p[0].mf > 14 }, DASH, { b: S1E, when: (g) => g.p[0].st === S.DASH && g.p[0].sf >= 7 }], { x0: 8, x1: 13.2 });
+eq('Pythagoras hai nốt nhạc rồi Chiêu 1', r.best, 174);
+r = combo(0, 3, [S2W, { b: S2E, when: (g) => g.p[0].mf > 14 }, DASH, { b: S1E, when: (g) => g.p[0].st === S.DASH && g.p[0].sf >= 7 }], { x0: 8, x1: 13.2 });
+eq('...đánh vào Cauchy thì ε cắt còn 135', r.best, 135);
+// đường gấp khúc 7 ô mất 21 khung, cạnh huyền 5 ô mất 15 khung
+for (const [bt, T, dx, dy] of [[S1W, 21, 3, 4], [S1E, 15, 3, 4]]) {
+  const g = match(0, 1, { x0: 4, x1: 20 }); const x0 = g.p[0].x; let k = 0;
+  run(g, 1, () => bt); for (k = 1; k < 80 && !(g.p[0].mv === M.S1 && g.p[0].mph === 1); k++) run(g, 1, () => 0);
+  eq('Chiêu 1 tới đỉnh sau số khung', k - CH[0].s1.s, T); eq('Chiêu 1 ngang', (g.p[0].x - x0) / CELL, dx); eq('Chiêu 1 cao', g.p[0].y / CELL, dy);
+}
+// thưởng số lẻ đúng bằng cạnh huyền
+for (const m of [3, 5, 7]) eq('cạnh huyền ' + m, (m * m + 1) >> 1, { 3: 5, 5: 13, 7: 25 }[m]);
+// căn hai: đỡ rồi phản
+r = null; {
+  const g = match(0, 1, { x0: 8, x1: 10.5 }); let hp = g.p[0].hp;
+  run(g, 60, (g2, k) => (k === 0 ? S3W : 0), (g2, k) => (k === 4 ? E : 0));
+  eq('√2 không mất máu', g.p[0].hp, hp); eq('√2 đánh trả', CH[1].hp - g.p[1].hp, 50); yes('√2 ra sau lưng', g.p[0].x > g.p[1].x); yes('√2 còn bùa sát thương gốc', g.p[0].nomul > 0);
+}
+// Chiêu cuối: tổng luôn là 25 phần
+{
+  const full = combo(0, 2, [ULT], { en: 100, x1: 14 }); eq('Chiêu cuối trúng cả', full.tot, 200);
+  const g = match(0, 2, { en: 100, x0: 8, x1: 14 }); const back = B.R;
+  run(g, 300, (q, k) => (k === 0 ? ULT : 0), (q) => (q.o.some((o) => o.k === K.SQ && o.v === 3) ? back : 0));
+  eq('chặn khối 3: khối 5 mang 9 phần, tổng 128 + 72', CH[2].hp - g.p[1].hp, 200);
+}
+// ---- Euler ----
+{
+  // đặt đường thẳng, hất lên bằng Chiêu 1 bản W, H nổ, vào đánh E
+  const seq = (last) => [S2W, { b: S1W, when: (g) => g.p[0].mv === M.S2 && g.p[0].mf > 11 }, { b: DASH, when: (g) => g.p[0].st === S.IDLE }, last];
+  let best = 0, bu = 0;
+  for (let x1 = 13; x1 <= 20; x1 += 0.25) for (let w = 0; w < 4; w++) {
+    r = combo(1, 2, seq({ b: E, when: (g) => g.p[0].st === S.DASH && g.p[0].sf >= 11 + w }), { x0: 8, x1 }); best = Math.max(best, r.best);
+    r = combo(1, 2, seq({ b: ULT, when: (g) => g.p[0].st === S.IDLE || (g.p[0].st === S.DASH && g.p[0].sf >= 11 + w) }), { x0: 8, x1, en: 100 }); bu = Math.max(bu, r.best);
+  }
+  eq('Euler tính trước', best, 178); eq('Euler tám cây cầu', bu, 322);
+}
+{
+  const g = match(1, 2, { x0: 8, x1: 14, noCd: 0 }); const digs = [0];
+  for (let c = 0; c < 4; c++) { g.p[0].cd1 = c < 3 ? 0 : 0; g.p[0].cd2 = 200; run(g, 130, (q, k) => (k === 0 ? S1E : 0), () => 0, (e) => { if (e.t === EV.DIGIT) digs.push(e.a); }); g.p[1].x = 14 * CELL; g.p[1].st = 0; }
+  eq('Euler 1→3→9→7→1', digs.join(), '0,1,2,3,0');
+}
+{ // khiên tứ diện chịu 3 đòn, lập phương 5 đòn; mỗi đòn còn 40%
+  for (const [bt, n, pop] of [[S3W, 3, 40], [S3E, 5, 80]]) {
+    const g = match(1, 2, { x0: 8, x1: 10.5 }); run(g, bt === S3E ? 42 : 20, (q, k) => (k === 0 ? bt : 0));
+    let c = 0; const h0 = g.p[1].hp; for (; c < 9 && g.p[0].sh > 0; c++) { const h = mkhit(g, 100); hitFighter(g, 1, 0, h); }
+    eq('khiên chịu số đòn', c, n); eq('mất 40% mỗi đòn', CH[1].hp - g.p[0].hp, 40 * n); eq('nổ', h0 - g.p[1].hp, pop);
+  }
+}
+function mkhit(g, raw) { return { raw, full: 0, aid: ++g.aidSeq, cast: 0, dir: 0, cls: 0, unb: 0, hs: 10, bs: 8, kv: 0, kf: 0, lvy: 0, lvx: 0, kd: 0, stop: 0, astop: 0, x: 0, y: 0, proj: 0, note: 0, hold: 0, src: 'dW', dz: 0, mine: 0, sd: 0, mel: 0, rev: 0, nochip: 0 }; }
+// ---- Gauss ----
+r = combo(2, 0, [W, W, E]); eq('Gauss W W E', r.best, 122);
+{
+  let best = 0; // Chiêu 2 bản E giữ chân, Chiêu 1 bản E canh ô, lướt vào đánh E
+  for (let x0 = 5; x0 <= 8; x0 += 0.5) for (let d = 7; d <= 10; d += 0.25) {
+    r = combo(2, 0, [S2E, { b: S1E, when: (g) => g.p[0].st === S.IDLE }, { b: DASH, when: (g) => g.p[0].st === S.IDLE && g.p[1].cbN >= 1 }, { b: E, when: (g) => g.p[0].st === S.DASH && g.p[0].sf >= 13 }], { x0, x1: x0 + d, n: 320 }); best = Math.max(best, r.best);
+  }
+  eq('Gauss giữ rồi nổ', best, 212);
+}
+for (let s = 0; s <= 10; s++) {
+  const t = EUREKA[15 + s], tri = (v) => { const q = Math.floor(Math.sqrt(8 * v + 1)); return q * q === 8 * v + 1; };
+  yes('Eureka ' + (15 + s), t.reduce((a, b) => a + b) === 15 + s && t.every(tri));
+}
+{ const g = match(2, 0, { x0: 2.5, x1: 7 }); let mask = 0; run(g, 30, (q, k) => (k === 0 ? S1W : 0), () => 0, (e) => { if (e.t === EV.SPAWN && e.a === K.COL) mask = e.c; }); const c = []; for (let k = 0; k < 24; k++) if (mask >> k & 1) c.push(k + 1); eq('Gauss đứng ô 3, mod 4', c.join(), '7,11,15'); }
+// ---- Cauchy ----
+r = combo(3, 2, [W, W, E, S1W, { b: W, when: (g) => g.p[0].mv === M.S1 && g.p[0].mph === 1 }, { b: W, when: (g) => g.p[0].mv === M.S1 && g.p[0].mph === 2 }]);
+eq('Cauchy W W E + 14 cú đấm', r.best, 165);
+r = combo(3, 2, [S3W, W, W, E, S1W, { b: W, when: (g) => g.p[0].mv === M.S1 && g.p[0].mph === 1 }, { b: W, when: (g) => g.p[0].mv === M.S1 && g.p[0].mph === 2 }], { n: 400, x1: 10.5 });
+eq('...gộp trong quả cầu vẫn đúng tổng', r.tot, 165);
+{ const g = match(3, 0, { x0: 8, x1: 10.2, en: 100 }); g.p[0].hp = 400; g.p[1].hp = 600; run(g, 160, (q, k) => (k === 0 ? ULT | B.L : 0)); eq('san máu 400/600', g.p[0].hp + '/' + g.p[1].hp, '500/500'); }
+{ const g = match(3, 0, { x0: 8, x1: 10.2, en: 100 }); g.p[0].hp = 200; g.p[1].hp = 800; run(g, 160, (q, k) => (k === 0 ? ULT | B.L : 0)); eq('san máu 200/800', g.p[0].hp + '/' + g.p[1].hp, '320/680'); }
+{ const g = match(3, 0, { x0: 8, x1: 10.2, en: 100 }); g.p[0].hp = 800; g.p[1].hp = 300; run(g, 160, (q, k) => (k === 0 ? ULT | B.R : 0)); eq('bản E 800/300: 100 + (550 - 489)', 300 - g.p[1].hp, 161); }
+for (const [dirKeys, want, mine] of [[0, 60, 0], [B.U | B.L, 42, 18], [B.U, 0, 60]]) {
+  const g = match(3, 1, { x0: 8, x1: 10.5 }); run(g, 50, (q, k) => (k === 0 ? S2W | dirKeys : k < 28 ? dirKeys : 0), (q, k) => (k === 3 ? E : 0));
+  eq('phản theo góc, trả lại', CH[1].hp - g.p[1].hp, want); eq('phản theo góc, phải nhận', CH[3].hp - g.p[0].hp, mine);
+}
+// ---- Dirichlet ----
+{ // Chiêu 1 trúng chuồng 2 con, đánh E đẩy lùi vào mìn ô 13
+  let best = 0, all = new Set();
+  for (let seed = 1; seed < 40; seed++) for (let x1 = 11; x1 <= 12.6; x1 += 0.2) {
+    const g = match(4, 2, { x0: x1 - 3, x1, seed }); let st = 0, hits = [];
+    run(g, 200, (q, k) => {
+      const p = q.p[0], v = q.p[1];
+      if (k === 0) return S3W; if (k === 28) return S1W;
+      if (st === 0 && v.st === S.HSTUN && v.sp === 1 && v.stop === 0 && p.st === S.IDLE) { st = 1; return E; }
+      return 0;
+    }, () => 0, (e) => { if (e.t === EV.HIT && e.p === 1) hits.push(e.c); });
+    all.add(hits.join('+')); best = Math.max(best, hits.join('+') === '60+70+56' ? g.p[0].best : 0);
+  }
+  eq('Dirichlet choáng rồi bồi vào mìn', best, 186);
+}
+eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn 4n+3', MINES[1].filter((q) => q % 4 === 3).join(), '3,7,11,19,23');
+{ // ba đòn bị chặn thì đòn thứ tư xuyên
+  const g = match(4, 2, { x0: 8, x1: 10.2 }); const got = [];
+  for (let k = 0; k < 200; k++) { g.p[1].x = Math.round(10.2 * CELL); g.p[0].x = 8 * CELL; run(g, 1, () => (k % 45 === 0 ? W : 0), () => B.R, (e) => { if (e.t === EV.BLOCK) got.push('c'); if (e.t === EV.HIT) got.push('t' + e.c); }); }
+  eq('xấp xỉ Dirichlet', got.join(), 'c,c,c,t35,c');
+}
+{ // chuông: đứng yên thì nhịp 2 nổ 250
+  const g = match(4, 2, { x0: 8, x1: 14, en: 100 }); run(g, 260, (q, k) => (k === 0 ? ULT : 0)); eq('đứng yên trong chuông', CH[2].hp - g.p[1].hp, 250);
+}
+// ---- Luật chung ----
+{ // bảng khung hình: +5 khi trúng, -2 và -7 khi bị chặn
+  for (let c = 0; c < 5; c++) for (const [bt, h, b] of [[W, 5, -2], [E, 5, -7]]) for (const blk of [0, 1]) {
+    const g = match(c, 2, { x0: 8, x1: 10.2 }); let t0 = -1, t1 = -1, hit = 0;
+    run(g, 90, (q, k) => (k === 0 ? bt : 0), () => (blk ? B.R : 0), (e, q, k) => { if (e.t === EV.HIT || e.t === EV.BLOCK) hit = 1; });
+    const g2 = match(c, 2, { x0: 8, x1: 10.2 }); hit = 0;
+    for (let k = 0; k < 90; k++) { run(g2, 1, () => (k === 0 ? bt : 0), () => (blk && !hit ? B.R : 0), (e) => { if (e.t === EV.HIT || e.t === EV.BLOCK) hit = 1; }); if (hit) { if (t0 < 0 && g2.p[0].st === S.IDLE) t0 = k; if (t1 < 0 && (g2.p[1].st === S.IDLE || g2.p[1].st === S.WALK)) t1 = k; } }
+    eq(`${N[c]} ${bt === W ? 'W' : 'E'} ${blk ? 'bị chặn' : 'trúng'}`, t1 - t0, blk ? b : h);
+  }
+}
+{ // vật: 70, thoát được trong 8 khung
+  const g = match(0, 2, { x0: 8, x1: 10.2 }); run(g, 90, (q, k) => (k === 1 ? E | B.R : k < 3 ? B.R : 0)); eq('Vật', CH[2].hp - g.p[1].hp, 70);
+  const g2 = match(0, 2, { x0: 8, x1: 10.2 }); run(g2, 90, (q, k) => (k === 1 ? E | B.R : 0), (q, k) => (k === 12 ? E : 0)); eq('thoát Vật', CH[2].hp - g2.p[1].hp, 0);
+}
+{ // bung ra
+  const g = match(0, 2, { x0: 8, x1: 10.5 }); g.p[1].en = 1000; const d = driver([W, W, E, S1E]);
+  run(g, 60, d, (q) => (q.p[1].cbN >= 2 && !q.p[1].burst ? ULT : 0)); yes('Bung ra', g.p[1].burst === 1 && g.p[1].en < 200, g.p[1].en);
+}
+console.log(`${ok} đúng, ${bad} sai`); process.exit(bad ? 1 : 0);

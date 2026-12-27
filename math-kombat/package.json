@@ -1,0 +1,11 @@
+{
+  "name": "math-kombat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Math Kombat - game đối kháng 5 nhà toán học, chơi trên trình duyệt",
+  "scripts": {
+    "test": "node tools/test-rules.mjs && node tools/test-determinism.mjs",
+    "balance": "node tools/balance.mjs"
+  }
+}
