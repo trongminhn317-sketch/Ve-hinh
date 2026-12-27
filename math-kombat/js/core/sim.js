@@ -819,7 +819,7 @@ function updateFighter(g, i) {
         if (p.ch === 1 && p.dig !== 0) { p.dig = 0; ev(g, EV.DIGIT, i, 0, 1); }
       }
       return;
-    case S.DOWN: if (p.sf >= UNI.down) { p.st = S.RISE; p.sf = 0; } return;
+    case S.DOWN: if (p.sf >= UNI.down && (p.hp > 0 || g.ph === PH.FIGHT)) { p.st = S.RISE; p.sf = 0; } return;   // hết máu thì nằm luôn
     case S.RISE: if (p.sf >= UNI.rise) { toIdle(p); p.inv = UNI.wakeInv; p.tinv = UNI.wakeInv; } return;
     case S.GRAB: {
       p.mf++;
