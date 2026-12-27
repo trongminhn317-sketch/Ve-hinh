@@ -19,7 +19,7 @@ export const INFO = [
       { n: 'Hình vuông trên cạnh huyền', fk: 'pytU', c: 'p345', t: () => `Ba khối vuông lần lượt lao tới. Khối 3² gây ${9 * P.u.per}, khối 4² gây ${16 * P.u.per}. Khối 5² nhận lại mọi phần bị chặn hay bị né, không chặn được, chỉ nhảy qua được.`, th: 'Diện tích hình vuông dựng trên cạnh huyền bằng tổng diện tích hai hình vuông dựng trên hai cạnh góc vuông.', y: 'Diện tích được bảo toàn. Phần nào chưa trúng ở hai hình nhỏ thì nằm lại trong hình lớn, nên tổng luôn là 25 phần.' },
     ],
     tips: ['Bắn Chiêu 2 bản W rồi bản E từ xa, lướt vào Chiêu 1 bản E: đòn thứ 3 vừa nhân 2 vừa cộng 5.', 'Nhịp thưởng nằm ở đòn 3, 5, 7. Đếm đòn để kết ở số lẻ.', 'Đỡ được một đòn bằng Chiêu 3 thì có 3 giây miễn nhiễm hệ số: đó là lúc tấn công.'],
-    combos: [['Cơ bản', 'W W E S1E'], ['Từ xa, nhân đôi', 'S2W S2E → S1E'], ['Kết liễu', 'W W E U']],
+    combos: [['Cơ bản', 'W W E S1E'], ['Từ xa, nhân đôi', 'S2W S2E → S1E', 3], ['Nhảy vào', 'J JE W W E S1E'], ['Kết liễu', 'S2W S2E → E U', 2]],
   },
   {
     name: 'Euler', epi: 'Bậc thầy của tất cả chúng ta', years: '1707 đến 1783', style: 'Giữ khoảng cách, tính trước chỗ nổ', shape: 'Đường tròn',
@@ -34,7 +34,7 @@ export const INFO = [
       { n: 'Bảy cây cầu Königsberg', fk: 'eulU', c: 'bck', t: () => `Mỗi cây cầu là một nhát chém ${E.u.d}. Bình thường đi được 6 cầu, gây ${6 * E.u.d}. Khi trên sàn còn đoạn OH thì nó thành cầu thứ tám: đi hết 8 cầu, gây ${8 * E.u.d}.`, th: 'Một đồ thị liên thông vẽ được bằng một nét khi và chỉ khi số đỉnh bậc lẻ bằng 0 hoặc 2.', y: 'Bốn vùng đất có bậc 5, 3, 3, 3: bốn đỉnh bậc lẻ nên không đi hết 7 cầu được. Thêm một cầu nối hai vùng bậc 3 thì chỉ còn hai đỉnh bậc lẻ và đường đi tồn tại.', x: 'Euler chứng minh chiều cần, chiều đủ được Hierholzer chứng minh sau.' },
     ],
     tips: ['Ném Chiêu 2 bản W rồi Chiêu 1 bản W: đối thủ bị hất lên đúng lúc H nổ.', 'Dùng chiêu cuối khi đoạn OH còn trên sàn để có đủ 8 cầu.', 'Đủ 4 chiêu chạm là hồi hết. Để dành Chiêu 1 làm chiêu thứ tư.'],
-    combos: [['Tính trước', 'S2W S1W → E'], ['Tám cây cầu', 'S2W S1W → U'], ['Cơ bản', 'W W E S1W']],
+    combos: [['Cơ bản', 'W W E S1W'], ['Tính trước', 'S2W S1W → E'], ['Nhảy vào', 'J JE E S1W → E'], ['Tám cây cầu', 'S2W S1W → U']],
   },
   {
     name: 'Gauss', epi: 'Hoàng tử toán học', years: '1777 đến 1855', style: 'Bắn xa, giữ chuỗi', shape: 'Đa giác 17 cạnh',
@@ -49,7 +49,7 @@ export const INFO = [
       { n: 'Eureka', fk: 'gauU', c: 'eur', t: () => `Gọi s là độ dài chuỗi. Số n = 15 + s được tách thành tổng ba số tam giác, mỗi điểm sáng gây ${G.u.per} sát thương. Bắn xong chuỗi về 0.`, th: 'Mọi số tự nhiên đều là tổng của ba số tam giác, tính cả số 0 (Gauss, 1796).', y: 'Dù chuỗi dài bao nhiêu, game luôn tách được, không điểm nào thừa. Riêng số 20 không tách được thành ba số tam giác đều dương, nên s = 5 chỉ có hai phát, dễ né hơn.', x: 'Ngày 10 tháng 7 năm 1796 Gauss ghi vào nhật ký: ΕΥΡΗΚΑ, num = Δ + Δ + Δ.' },
     ],
     tips: ['Nhẩm trước ô mình đứng: đứng ô 3, bản W mọc cột ở ô 7, 11, 15.', 'Chiêu 2 bản E giữ chân đủ lâu để cột của Chiêu 1 mọc đúng chỗ.', 'Tránh bắn chiêu cuối khi chuỗi bằng 5: 20 = 10 + 10 + 0 chỉ có hai phát.'],
-    combos: [['Giữ rồi nổ', 'S2E S1E → E'], ['Tự vệ', 'W W E'], ['Kết liễu', 'S2E → U']],
+    combos: [['Cơ bản', 'W W E S2W'], ['Cột đồng dư', 'S1E → E'], ['Giữ rồi áp sát', 'S2E → W W E', 3], ['Kết liễu', 'S2W → W W E U', 2]],
   },
   {
     name: 'Cauchy', epi: 'Người đặt nền cho sự chặt chẽ', years: '1789 đến 1857', style: 'Lì đòn, phản đòn, lật kèo', shape: 'Dải hẹp dần',
@@ -64,7 +64,7 @@ export const INFO = [
       { n: 'Dấu bằng xảy ra', fk: 'cauU', c: 'amgm', t: () => `Túm đối thủ trong 2 ô, không chặn được, nhảy để tránh. Đang thua máu: hai thanh máu cùng kéo về trung bình cộng, mỗi bên đổi tối đa ${C.u.cap}. Đang hơn máu: gây ${C.u.base} cộng khoảng cách hai trung bình, tối đa ${C.u.max}.`, th: 'AM-GM cho hai số.', y: 'Tổng x + y giữ nguyên khi san máu, còn tích xy lớn nhất khi x = y. Bản kia thì ngược lại: càng chênh máu, khoảng cách giữa hai trung bình càng lớn, đòn càng đau.' },
     ],
     tips: ['Giữ phương ngang khi đỡ đòn thường, chéo khi đối thủ nhảy vào, thẳng đứng khi gặp cột, chim và điểm H.', 'Bật Chiêu 3 bản W trước khi vào combo: đối thủ chưa thấy mất máu nên không biết mình sắp gục.', 'Còn ít máu hơn hẳn thì đừng vội thua: chiêu cuối kéo khoảng cách lại gần.'],
-    combos: [['Cơ bản', 'W W E S1W+W+W'], ['Gộp một đòn', 'S3W W W E S1W+W+W'], ['Lật kèo', 'S3E → U']],
+    combos: [['Cơ bản', 'W W E S1W+W+W'], ['Bước vào đấm', 'E S1W+W+W'], ['Nhảy vào', 'J JE W W E S1W+W+W'], ['Gộp một đòn', 'S3W W W E S1W+W+W']],
   },
   {
     name: 'Dirichlet', epi: 'Người giữ chuồng bồ câu', years: '1805 đến 1859', style: 'Đặt bẫy, dồn chỗ đứng', shape: 'Ô ngăn kéo',
@@ -79,7 +79,7 @@ export const INFO = [
       { n: 'Năm nhịp, bốn chuồng', fk: 'dirU', c: 'dirU', t: () => `Cả sàn chia thành 4 chuồng. Chuông điểm 5 nhịp, mỗi nhịp đánh dấu chuồng mà đối thủ đang đứng. Đứng lại vào chuồng đã đánh dấu thì nó nổ: ${D.u.dmg.slice(2).join(', ')} sát thương ở nhịp 2, 3, 4, 5. Chặn được. Đánh trúng Dirichlet thì chuông ngừng.`, th: 'Nguyên lý Dirichlet với 5 nhịp là thỏ và 4 vùng sàn là chuồng.', y: 'Năm nhịp mà chỉ có bốn chuồng nên chắc chắn có một chuồng bị đứng hai lần. Định lý bảo đảm sẽ có vụ nổ, còn trúng hay không là do hai người chơi.' },
     ],
     tips: ['Choáng rồi bồi: chuồng 2 con trúng thì lướt tới đánh E, đối thủ rơi xuống mìn.', 'Ném Chiêu 2 bản E, chờ vòng đứt nét rồi đánh E.', 'Kéo đối thủ vào giữa sàn rồi mới gọi chiêu cuối: đứng giữa chỉ cầm cự được tới nhịp 4.'],
-    combos: [['Choáng rồi bồi', 'S3W S1W → E'], ['Phá thế chặn', 'S2E → E'], ['Cơ bản', 'W W E']],
+    combos: [['Cơ bản', 'W W E'], ['Bồ câu đôi', 'S1E → W W E'], ['Choáng rồi bồi mìn', 'S1W → W W E S3W'], ['Mìn đón đường', 'S3E S1E → E']],
   },
 ];
 

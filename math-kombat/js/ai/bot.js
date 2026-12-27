@@ -8,7 +8,7 @@ import { step, guardOff } from '../core/sim.js';
 
 export const A = {
   WAIT: 0, BACK: 1, FWD: 2, DASH: 3, BDASH: 4, JFE: 5, JFW: 6, JNE: 7, JB: 8, JF0: 9, W: 10, E: 11, D: 12, THR: 13,
-  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31,
+  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31, MASH: 32,
 };
 export const ANAME = Object.keys(A);
 const BITS = { [A.S1W]: B.S1W, [A.S1E]: B.S1E, [A.S2W]: B.S2W, [A.S2E]: B.S2E, [A.S3W]: B.S3W, [A.S3E]: B.S3E };
@@ -22,11 +22,12 @@ export const STYLE = [
   { pref: 0.8, k: 3.0, corner: 4, idle: 0 },   // Cauchy: dính sát
   { pref: 4.0, k: 1.4, corner: 5, idle: 0 },   // Dirichlet: khống chế ô đất
 ];
+// learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
 export const LEVELS = [
-  { name: 'Dễ', delay: 24, rnd: 0.42, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35 },
-  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8 },
-  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1 },
+  { name: 'Dễ', delay: 24, rnd: 0.42, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0 },
+  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6 },
+  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7 },
 ];
 
 const free = (p) => p.st === S.IDLE || p.st === S.WALK;
@@ -64,6 +65,7 @@ function drive(g, i, m, t) {
       return p.vy < 0 && near && p.y < 4300 + o.y && !(p.in & B.E) ? B.E : 0;
     }
     case A.W: return press(B.W);
+    case A.MASH: return t < 44 && gapOf(p, o) < 2 * CELL ? (t % 5 === 0 ? B.W : 0) : -1; // bấm W liên tục
     case A.E: return press(B.E);
     case A.D: return press(B.D | B.E);
     case A.THR: return press(B.E, F);
@@ -289,15 +291,41 @@ function solve(mat, n, m, iters) {
 const UX = new Float64Array(40), MAT = new Float64Array(40 * 12);
 
 // ---------- bộ điều khiển ----------
-const RING = 40;
+const RING = 40, NA = 33;
+// Thói quen: ở mỗi tầm (sát, vừa, xa, rất xa) đối thủ hay ra gì
+const zoneOf = (c) => (c < 1.6 ? 0 : c < 3.4 ? 1 : c < 6.5 ? 2 : 3);
+function actOf(q, c) { // đổi việc đối thủ vừa làm thành một cách đi
+  if (q.st === S.GRAB) return A.THR; if (q.st !== S.ATK) return -1;
+  switch (q.mv) {
+    case M.W: return c < 1.8 ? A.MASH : A.W; case M.E: return A.E; case M.D: return A.D; case M.JW: return A.JFW; case M.JE: return A.JFE;
+    case M.S1: return q.mvv ? A.S1E : A.S1W; case M.S2: return q.mvv ? A.S2E : A.S2W; case M.S3: return q.mvv ? A.S3E : A.S3W; case M.U: return A.ULT; default: return -1;
+  }
+}
 export class Bot {
   constructor(i, level = 2, seed = 1, over = null) {
     this.i = i; this.lv = { ...LEVELS[level], ...(over || {}) }; this.s = (seed * 2654435761) | 0 || 7;
     this.ring = []; for (let k = 0; k < RING; k++) this.ring.push(null);
-    this.mine = new Int32Array(RING); this.reset(); this.log = null; this.slice = 0;
+    this.mine = new Int32Array(RING); this.hab = new Float64Array(4 * NA); this.hsum = new Float64Array(4); this.hkey = 0; this.hz = -1; this.reset(); this.log = null; this.slice = 0;
   }
   reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.start = -1; }
   r() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s | 0; return (s >>> 0) / 4294967296; }
+
+  // ghi lại đối thủ vừa ra gì, theo hình ảnh trễ; chuyện cũ nhạt dần
+  note(g) {
+    const s = this.ring[(g.f - this.lv.delay + 4 * RING) % RING]; if (!s || s.f !== g.f - this.lv.delay || g.f - this.lv.delay < this.start) return;
+    const q = s.p[1 - this.i], key = q.st === S.ATK ? 8 + q.aid * 32 + q.mv : q.st === S.GRAB ? 1 : q.st === S.DASH ? 2 : 0; if (key === this.hkey) return; this.hkey = key; if (key === 0) return;
+    const c = max(0, gapOf(q, s.p[this.i])) / CELL; if (key === 2) { this.hz = zoneOf(c); return; }   // lướt: chờ xem sau đó ra đòn gì
+    const a = actOf(q, c); if (a < 0) return; const w = this.hz; this.hz = -1;
+    if (w > 0) this.count(w, a === A.MASH || a === A.W ? A.DW : a === A.E ? A.DE : a === A.D ? A.DD : a === A.THR ? A.DT : a); this.count(zoneOf(c), a);
+  }
+  count(z, a) { const h = this.hab; for (let k = 0; k < NA; k++) h[z * NA + k] *= 0.88; this.hsum[z] = this.hsum[z] * 0.88 + 1; h[z * NA + a] += 1; }
+
+  // thêm những thói quen rõ rệt vào danh sách đáp trả, kèm mức tin
+  expect(g, reps, W) {
+    const p = g.p[this.i], o = g.p[1 - this.i], z = zoneOf(max(0, gapOf(o, p)) / CELL), n = this.hsum[z]; W.fill(0); if (!(this.lv.learn > 0) || n < 2 || reps[0] === -1) return 0;
+    let tot = 0; for (let a = 0; a < NA; a++) { const w = this.hab[z * NA + a] / n; if (w < 0.2 || !ready(o, p, a)) continue; let k = reps.indexOf(a); if (k < 0) { if (reps.length >= 8) continue; k = reps.length; reps.push(a); } W[k] = w; tot += w; }
+    return tot > 0.3 ? min(1, n / 5) * min(1, tot * 1.2) : 0;
+  }
 
   // Thế trận mà máy "thấy": hình ảnh cũ vài khung, tự đoán phần còn lại
   look(g) {
@@ -310,12 +338,16 @@ export class Bot {
     return EST;
   }
 
-  pick(g, opts, reps) {
+  pick(g, opts, reps, trust = 0) {
     const n = opts.length, m = reps.length, i = this.i, H = 100;
     for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) MAT[a * 12 + b] = rollout(g, i, opts[a] === -2 ? -1 : opts[a], reps[b], H);
     if (n === 1) return opts[0];
     if (this.r() < this.lv.rnd) return opts[Math.floor(this.r() * n)];
     if (m === 1) { let bi = 0; for (let a = 1; a < n; a++) if (MAT[a * 12] > MAT[bi * 12]) bi = a; return opts[bi]; }
+    if (trust > 0 && this.r() < trust * this.lv.learn) { // đã quen bài: chọn cách ăn được nhiều nhất trước thói quen đó
+      let sw = 0, bi = 0, bv = -1e9; for (let b = 0; b < m; b++) sw += HABW[b]; const rest = max(0, 1 - sw) / m;
+      for (let a = 0; a < n; a++) { let u = 0; for (let b = 0; b < m; b++) u += (HABW[b] + rest) * MAT[a * 12 + b]; u += this.r() * 6; if (u > bv) { bv = u; bi = a; } } return opts[bi];
+    }
     const mix = solve(MAT, n, m, 90); let q = this.r(), a = 0;
     // bỏ những lựa chọn gần như không bao giờ dùng
     let tot = 0; for (let k = 0; k < n; k++) { if (mix[k] < 0.04) mix[k] = 0; tot += mix[k]; } q *= tot;
@@ -329,7 +361,7 @@ export class Bot {
     const e = this.look(g), i = this.i, L = this.lv; this.last = g.f;
     if (kind === 1) { const o = cancels(e, i, OPT); this.trim(o, L.rows); return this.pick(e, o, replies(e, 1 - i, REP, min(3, L.cols), () => this.r())); }
     const o = options(e, i, OPT); this.trim(o, L.rows);
-    return this.pick(e, o, replies(e, 1 - i, REP, L.cols, () => this.r()));
+    const q = replies(e, 1 - i, REP, L.cols, () => this.r()), trust = this.expect(e, q, HABW); return this.pick(e, o, q, trust);
   }
 
   // gọi mỗi khung TRƯỚC khi đẩy luật đấu; trả về nút bấm
@@ -338,7 +370,7 @@ export class Bot {
     PREF[i] = this.lv.style || null; PREF[1 - i] = null;
     if (g.ph !== PH.FIGHT) { this.reset(); this.start = g.f + 1; return 0; }
     if (this.start < 0) this.start = g.f;
-    if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g);
+    if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g); if (this.lv.learn > 0) this.note(g);
     let x = this.think(g, p, o); if (x < 0) x = 0;
     this.mine[(g.f + 1) % RING] = x; return x;
   }
@@ -397,7 +429,10 @@ export class Bot {
     return p.y > 0 ? 0 : Bk;
   }
 }
-const OPT = [], REP = [];
+const OPT = [], REP = [], HABW = new Float64Array(12);
+function ready(o, p, a) { // chiêu trong thói quen đã hồi xong chưa
+  switch (a) { case A.S1W: case A.S1E: return o.cd1 === 0; case A.S2W: case A.S2E: return o.ch === 0 ? o.ch2 > 0 : o.cd2 === 0; case A.S3W: case A.S3E: return o.cd3 === 0; case A.ULT: return o.en >= EMAX; default: return true; }
+}
 function objSig(g, ow) { let n = 0; for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k !== 0 && b.ow === ow) n = (n * 31 + b.k + (b.aid & 255)) & 0xffff; } return n; }
 function rolloutBurst(base, i) {
   copyState(SIM, base); SIM.mute = 1; let k = 0; COUNT.roll++;

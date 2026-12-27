@@ -1,5 +1,6 @@
 // Hai đường nhắn tin công cộng để hai máy tìm thấy nhau. Chỉ dùng lúc bắt tay, còn trận đấu thì hai máy nói chuyện thẳng với nhau.
 const PRE = 'mkombat1-';
+// Máy chuyển tiếp (turn:) chỉ dùng khi hai mạng không cho nối thẳng. Muốn thêm máy riêng thì thêm một dòng { urls, username, credential } vào đây.
 export const RTC = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }], iceCandidatePoolSize: 2 };
 const rnd = (n = 8) => { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map((x) => (x % 36).toString(36)).join(''); };
 

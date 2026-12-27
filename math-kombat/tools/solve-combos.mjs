@@ -1,5 +1,5 @@
 // Tìm nhịp bấm cho các combo mẫu ghi trong js/data/info.js rồi lưu ra js/data/combos.js.
-// Combo nào không còn nối được sau khi chỉnh số liệu thì báo lỗi. Dùng: node tools/solve-combos.mjs [--save]
+// Số thứ ba trong combo (nếu có) là khoảng cách tối thiểu lúc bắt đầu. Combo nào không còn nối được sau khi chỉnh số liệu thì báo lỗi. Dùng: node tools/solve-combos.mjs [--save]
 import { writeFileSync } from 'node:fs';
 import { newMatch, step } from '../js/core/sim.js';
 import { newState, copyState } from '../js/core/state.js';
@@ -37,7 +37,7 @@ function dfs(g, T, i, inp, f0) {
   return null;
 }
 if (process.argv[1].endsWith('solve-combos.mjs')) {
-  const out = [], bad = []; for (let c = 0; c < 5; c++) out.push(INFO[c].combos.map(([n, s]) => { const r = solve(c, s); console.log(INFO[c].name.padEnd(11), n.padEnd(18), s.padEnd(20), r ? `${r.n} đòn, ${r.dmg} sát thương, đứng cách ${r.gap} ô, ${r.len} khung` : 'KHÔNG NỐI ĐƯỢC'); if (!r) bad.push(n); return r ? { n, s, gap: r.gap, dmg: r.dmg, hits: r.n, in: r.in } : null; }));
+  const out = [], bad = []; for (let c = 0; c < 5; c++) out.push(INFO[c].combos.map(([n, s, far = 0]) => { const r = solve(c, s, 1, [0.3, 0.8, 1.4, 2, 3, 4, 5, 6, 7].filter((v) => v >= far)); console.log(INFO[c].name.padEnd(11), n.padEnd(18), s.padEnd(20), r ? `${r.n} đòn, ${r.dmg} sát thương, đứng cách ${r.gap} ô, ${r.len} khung` : 'KHÔNG NỐI ĐƯỢC'); if (!r) bad.push(n); return r ? { n, s, gap: r.gap, dmg: r.dmg, hits: r.n, in: r.in } : null; }));
   if (process.argv.includes('--save')) writeFileSync(new URL('../js/data/combos.js', import.meta.url), '// Tạo bởi tools/solve-combos.mjs. in: [khung bấm, số khung giữ, nút]\nexport const COMBOS = ' + JSON.stringify(out) + ';\n'); process.exit(bad.length ? 1 : 0);
 }
 void M; void EV;
