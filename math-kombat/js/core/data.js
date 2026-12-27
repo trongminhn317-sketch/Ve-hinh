@@ -61,7 +61,7 @@ export const CH = [
     key: 'cauchy', name: 'Cauchy', hp: 1250, spd: 6,
     W: W(34, 6), E: E(75, 12), D: D(60, 10, { rg: o(1.4), y1: o(5.6) }), JW: JW(30), JE: JE(65),
     // Húc vai: chậm nhưng lì, đỡ được một đòn giữa đường
-    dash: { dur: 18, can: 14, len: o(4), armor: 1 }, bdash: { dur: 15, len: o(3), inv: 5 }, thr: { rg: o(1.2), d: 100 },
+    dash: { dur: 18, can: 14, len: o(4), armor: 50 }, bdash: { dur: 15, len: o(3), inv: 5 }, thr: { rg: o(1.2), d: 100 },
     s1: { sW: 8, sE: 13, step: o(2), cd: 170, d: 6, rg: o(1.9), win: 14, r: 13, blk: 17, hop: o(3) },
     s2: { act: 24, r: 18, cd: 300, cap: 110, hs: 24, step: o(1) },
     s3: { s: 8, r: 10, cd: 500, orb: 150, split: 180, hs: 26 },

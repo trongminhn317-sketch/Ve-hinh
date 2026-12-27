@@ -22,21 +22,23 @@ class Link {
 }
 
 export class Room {
-  // on(tên, dữ liệu): 'state' (opening | waiting | linking | open | lost | full | nobody | failed), 'msg', 'bin', 'code'
-  constructor(on, o = {}) { this.on = on; this.state = ''; this.sid = newSid(); this.peerSid = null; this.link = null; this.att = new Map(); this.sig = []; this.rtt = 0; this.closed = 0; this.o = o; this.iv = setInterval(() => this.beat(), 500); }
+  // on(tên, dữ liệu): 'state' (opening | waiting | linking | open | lost | left | full | nobody | failed), 'msg', 'bin', 'code'
+  constructor(on, o = {}) { this.on = on; this.state = ''; this.sid = newSid(); this.peerSid = null; this.link = null; this.att = new Map(); this.sig = []; this.rtt = 0; this.closed = 0; this.o = o; this.iv = setInterval(() => this.beat(), 500); let off = 0; this.eye = () => { if (document.hidden) off = performance.now(); else if (off && performance.now() - off > 2500) { off = 0; this.wake(); } }; this.net = () => this.wake(); if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', this.eye); addEventListener('online', this.net); addEventListener('pageshow', this.eye); } }
+  // vừa quay lại trang, hoặc vừa có mạng lại: mở lại đường nhắn tin, khách thì gọi lại ngay
+  wake() { if (this.closed || this.halt || (this.link && !this.link.dead && performance.now() - this.link.last < 1500)) return; this.sig.forEach((s) => s.wake()); if (!this.isHost) { this.t0 = performance.now(); this.lastDial = Math.min(this.lastDial || 0, performance.now() - 4200); } }
   set(s) { if (this.state !== s && !this.closed) { this.state = s; this.on('state', s); } }
   // ---------- chủ phòng ----------
-  host(code = newCode()) {
-    this.isHost = 1; this.code = code; this.set('opening'); this.on('code', code); this.sig.forEach((s) => s.close()); const cb = { up: () => { if (!this.link) this.set('waiting'); }, msg: (from, p, s) => this.hostMsg(from, p, s), taken: () => { if (!this.link) this.host(newCode()); }, nobody: () => {} }; this.sig = [new PeerSig(code, 1, cb), ...(this.o.noTrack ? [] : [new TrackSig(code, 1, cb)])];
+  host(code = newCode(), tok = newSid()) {
+    this.isHost = 1; this.tok = tok; this.code = code; this.set('opening'); this.on('code', code); this.sig.forEach((s) => s.close()); const cb = { up: () => { if (!this.link) this.set('waiting'); }, msg: (from, p, s) => this.hostMsg(from, p, s), taken: () => { if (!this.link) this.host(newCode()); }, nobody: () => {} }; this.sig = [new PeerSig(code, 1, cb, tok), ...(this.o.noTrack ? [] : [new TrackSig(code, 1, cb)])];
   }
   async hostMsg(from, p, s) {
     const key = from; if (p.k === 'ice') { const a = this.att.get(key); if (a) a.add(p.c); return; } if (p.k !== 'offer' || !p.sdp) return; const sid = p.sid; if (this.peerSid && this.peerSid !== sid && this.link && !this.link.dead) { s.send(from, { k: 'answer', full: 1, oid: p.oid, cid: p.cid }); return; } if (this.done && this.done.has(sid + p.n)) return; const old = this.att.get(key); if (old && old.off === p.sdp) return; if (old && !old.open) old.end();
     const track = from.startsWith('t:'); if (track && this.link && !this.link.dead && performance.now() - this.link.last < 1500) return; const L = this.make(sid, (c) => { if (!track) s.send(from, { k: 'ice', c, cid: p.cid }); }); L.off = p.sdp; this.att.set(key, L); if (!this.link) this.set('linking'); try { const sdp = await L.answer(p.sdp, track); s.send(from, { k: 'answer', sdp, oid: p.oid, cid: p.cid }); } catch (e) { L.end(); }
   }
   // ---------- khách ----------
-  join(code) { this.isHost = 0; this.code = code; this.set('opening'); this.t0 = performance.now(); this.miss = 0; this.dial(1); }
+  join(code, sid) { this.isHost = 0; this.code = code; if (sid) this.sid = sid; this.set('opening'); this.t0 = performance.now(); this.miss = 0; this.dial(1); }
   dial(first) {
-    if (this.closed) return; this.lastDial = performance.now(); this.nd = (this.nd || 0) + 1; const mk = (track) => { const cb = { up: () => { if (!this.link) this.set('linking'); }, nobody: () => { if (++this.miss >= 2 && !this.link) this.set('nobody'); }, msg: (from, p) => { if (p.full) { this.set('full'); this.stop(); return; } const L = track ? this.lt : this.lp; if (!L || L.dead) return; if (p.k === 'answer') { this.miss = -5; L.accept(p.sdp).catch(() => {}); } else if (p.k === 'ice') L.add(p.c); } }; return track ? new TrackSig(this.code, 0, cb) : new PeerSig(this.code, 0, cb); };
+    if (this.closed) return; this.lastDial = performance.now(); this.nd = (this.nd || 0) + 1; const mk = (track) => { const cb = { up: () => { if (!this.link && this.state !== 'nobody') this.set('linking'); }, nobody: () => { if (++this.miss >= 2 && !this.link) this.set('nobody'); }, msg: (from, p) => { if (p.full) { this.set('full'); this.stop(); return; } const L = track ? this.lt : this.lp; if (!L || L.dead) return; if (p.k === 'answer') { this.miss = -5; if (this.state === 'nobody') this.set('linking'); this.met ||= performance.now(); L.accept(p.sdp).catch(() => {}); } else if (p.k === 'ice') L.add(p.c); } }; return track ? new TrackSig(this.code, 0, cb) : new PeerSig(this.code, 0, cb); };
     if (!this.sp) { this.sp = mk(0); this.sig.push(this.sp); } if (this.lp && !this.lp.open) this.lp.end(); const L = (this.lp = this.make(null, (c) => this.sp.send(null, { k: 'ice', c }))); L.offer(0).then((sdp) => this.sp.send(null, { k: 'offer', sdp, sid: this.sid, n: this.nd })).catch(() => {});
     if (!this.o.noTrack) setTimeout(() => { if (this.closed || (this.link && !this.link.dead)) return; if (!this.st) { this.st = mk(1); this.sig.push(this.st); } if (this.lt && !this.lt.open) this.lt.end(); const T = (this.lt = this.make(null, null)); T.offer(1).then((sdp) => this.st.offer(sdp, this.sid)).catch(() => {}); }, first ? 3500 : 2000);
   }
@@ -47,9 +49,11 @@ export class Room {
   // nhịp nửa giây: đo độ trễ, phát hiện mất nối, khách tự gọi lại
   beat() {
     if (this.closed) return; const now = performance.now(), L = this.link; if (L) { L.json({ t: 'ping', a: now }); if (now - L.last > 6000) L.end(); return; } if (this.isHost || this.halt || this.bye) return; if (this.state === 'lost') { if (now - this.lastDial > 5000) this.dial(0); return; }
-    if (['opening', 'linking', 'nobody'].includes(this.state)) { if (now - this.t0 > 32000) { this.set('failed'); this.stop(); } else if (now - this.lastDial > 11000) this.dial(0); }
+    if (!this.met && this.state === 'linking' && now - this.t0 > 7500) this.set('nobody');
+    // chưa thấy chủ phòng thì cứ gọi lại vài phút, vì chủ phòng hay đang mở Zalo để gửi đường dẫn; đã gặp mà không nối được thì báo sau 32 giây
+    if (this.met && now - this.met > 32000) { this.set('failed'); this.stop(); } else if (!this.met && now - this.t0 > 240000) { this.set('failed'); this.stop(); } else if (now - this.lastDial > (this.state === 'nobody' ? 4500 : 11000)) this.dial(0);
   }
   json(o) { return !!(this.link && this.link.json(o)); } bin(b) { return !!(this.link && this.link.bin(b)); }
   // trận đã nối thẳng rồi thì vẫn giữ máy chủ nhắn tin để nối lại khi rớt mạng
-  close() { if (this.closed) return; this.json({ t: 'bye' }); this.closed = 1; clearInterval(this.iv); const L = this.link; setTimeout(() => { if (L) L.end(); for (const [, a] of this.att) a.end(); for (const x of [this.lp, this.lt]) if (x) x.end(); this.sig.forEach((s) => s.close()); }, 120); }
+  close() { if (this.closed) return; this.json({ t: 'bye' }); this.closed = 1; clearInterval(this.iv); if (typeof document !== 'undefined') { document.removeEventListener('visibilitychange', this.eye); removeEventListener('online', this.net); removeEventListener('pageshow', this.eye); } const L = this.link; setTimeout(() => { if (L) L.end(); for (const [, a] of this.att) a.end(); for (const x of [this.lp, this.lt]) if (x) x.end(); this.sig.forEach((s) => s.close()); }, 120); }
 }

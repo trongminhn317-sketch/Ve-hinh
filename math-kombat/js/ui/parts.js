@@ -29,7 +29,7 @@ export class Cast {
   play(i, seq) { const q = this.F[i]; q.f.play(seq || SHOW[q.c][Math.floor(Math.random() * SHOW[q.c].length)]); q.hop = 1; }
   tick(dt) {
     const r = this.cv, w = r.clientWidth, H = r.clientHeight; if (!w) return; const d = Math.min(2, devicePixelRatio || 1); if (r.width !== Math.round(w * d) || r.height !== Math.round(H * d)) { r.width = Math.round(w * d); r.height = Math.round(H * d); } const g = this.g, c = g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, r.width, r.height); this.t += dt; if ((this.next -= dt) < 0) { this.next = 1.4 + Math.random() * 2; this.play(Math.floor(Math.random() * 5)); }
-    const n = this.F.length, sw = w / n, z = Math.min(H / 292, sw / 172), at = (i) => { const q = this.F[i], k = ez.back(cl(q.t / 0.45)); g.cam(z * d, (sw * (i + 0.5)) * d, (H - 14 * z + (1 - k) * H) * d); return k; };
+    const n = this.F.length, sw = w / n, z = Math.min(H / 316, sw / 172), at = (i) => { const q = this.F[i], k = ez.back(cl(q.t / 0.45)); g.cam(z * d, (sw * (i + 0.5)) * d, (H - 14 * z + (1 - k) * H) * d); return k; };
     this.F.forEach((q, i) => { q.t += dt; q.hop = Math.max(0, q.hop - dt * 2.4); const k = at(i); if (k > 0) shape(g, q.c, PAL[q.c], this.t + i * 2, 0.92 + 0.06 * Math.sin(q.hop * 9) * q.hop); }); this.F.forEach((q, i) => { const k = at(i); g.m(0, 4, 0, 1, 0.15); c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fillStyle = 'rgba(18,20,28,.22)'; c.fill(); q.f.update(dt * 60); if (k > 0) q.f.draw(g, q.face * -8, 0, q.face, 1.02); });
   }
 }

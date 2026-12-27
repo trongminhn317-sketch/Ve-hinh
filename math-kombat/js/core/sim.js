@@ -197,7 +197,7 @@ function hitCore(g, ai, vi, h) {
   // Húc vai: một đòn không làm Cauchy khựng
   if (v.ch === 3 && st === S.DASH && v.mph === 0 && v.sf >= 3 && h.cls < 2 && !h.hold) {
     v.mph = 1;
-    const dmg = loseHp(g, vi, Math.floor(full / 2), ai, h.src);
+    const dmg = loseHp(g, vi, Math.floor(full * CH[3].dash.armor / 100), ai, h.src);
     v.stop = 5; if (h.mel) a.stop = 7;
     ev(g, EV.ARMOR, vi, h.x, h.y, dmg);
     return 4;

@@ -30,6 +30,7 @@ export function play(c0, c1, l0, l1, seed, live, stage, o0 = null, o1 = null, wi
 if (!isMainThread && !(workerData && workerData.until)) {
   const scale = (o, m) => { for (const k in o) if (typeof o[k] === 'object' && !Array.isArray(o[k])) scale(o[k], m); else if (/^(d|dW|dE|dG|dH|dmg|cap|base|max|bW|bE)$/.test(k) && k !== 'max') o[k] = Array.isArray(o[k]) ? o[k].map((v) => Math.round(v * m)) : Math.round(o[k] * m); };
   if (workerData && workerData.pow) workerData.pow.forEach((m, c) => { if (m !== 1) scale(CH[c], m); });
+  if (workerData && workerData.ov) for (const [k, v] of workerData.ov) { const q = k.split('.'), f = q.pop(); let t = CH; for (const n of q) t = t[n]; if (t[f] === undefined) throw new Error('Không có ' + k); t[f] = v; }
   parentPort.on('message', (j) => { if (!j) process.exit(0); const r = play(...j), o = j[7] || j[8]; if (o && o.style) { const me = j[7] ? 0 : 1; r.tag = j[me] + '|' + o.style.pref + '|' + o.style.k; r.tw = r.st[me].w; } parentPort.postMessage(r); });
   parentPort.postMessage(null);
 } else if (process.argv[1].endsWith('balance.mjs')) {
@@ -42,7 +43,7 @@ export async function run(N, L, live, base = 1000, pairs = null, data = null) {
   return pool(jobs, data);
 }
 export function pool(jobs, data = null) {
-  const out = []; let at = 0; const nW = Math.min(4, cpus().length);
+  const out = []; let at = 0; const nW = +process.env.MK_T || Math.min(4, cpus().length);
   return Promise.all(Array.from({ length: nW }, () => new Promise((ok, no) => {
     const w = new Worker(new URL('./balance.mjs', import.meta.url), { workerData: data });
     w.on('message', (m) => { if (m) out.push(m); w.postMessage(at < jobs.length ? jobs[at++] : null); }); w.on('error', no); w.on('exit', ok);
