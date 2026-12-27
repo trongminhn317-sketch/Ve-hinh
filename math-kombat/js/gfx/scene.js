@@ -33,7 +33,7 @@ export class Scene {
       this.key = key; this.chsNew = [c0, c1]; const A = (this.atlas = new Atlas(2048)); const P0 = addChar(A, c0, 'a', 0, res), P1 = addChar(A, c1, 'b', c0 === c1, res);
       for (const [k, c] of [['a', c0], ['b', c1]]) this.faces(A, k, c, res);
       if (!A.build(4096)) { A.list.forEach((s) => { s.res *= 0.7; }); A.build(4096); }
-      this.g.upload('tex', A.canvas, true); this.chs = [c0, c1]; this.pal = [num(P0), num(P1)];
+      this.g.upload('tex', A.canvas, true); this.chs = [c0, c1]; this.pal = [num(P0), { ...num(P1), name: PAL[c1].name }];
     }
     this.fig = [0, 1].map((i) => ({ rig: new Rig(this.atlas, i ? 'b' : 'a', this.chs[i], i && c0 === c1 ? ALT[c1] : PAL[this.chs[i]]), x: 0, y: 0, px: 0, py: 0, face: 1, turn: 1, fl: 0, fc: 0xffffff, sq: 0, tr: [], gh: [], ghT: 0, a: 1, hide: 0, vx: 0, vy: 0, jit: 0 }));
     if (stage !== this.stageKey) { this.stageKey = stage; const Z = STAGE_ART[stage]; const A = (this.satlas = new Atlas(2048, 2)), q = [0.8, 1.1, 1.5][this.opt.q]; this.stage = new Z(this); this.stage.pieces(A, q); if (!A.build(this.opt.q > 1 ? 4096 : 2048)) { let k = 0.85; for (let i = 0; i < 6; i++) { A.list.forEach((s) => { s.res *= k; }); if (A.build(2048)) break; } } this.g.upload('stg', A.canvas, true); this.sp = A.map; }

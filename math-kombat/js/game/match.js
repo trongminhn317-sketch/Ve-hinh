@@ -26,10 +26,11 @@ export class Match {
   }
   sum(i) { const p = this.g.p[i]; return SRC.map((k) => p[k]); }
   start() {
+    if (this.net) this.bg();
     const sc = this.sc, o = this.o; sc.load(o.c[0], o.c[1], o.stage); sc.hud.names = o.names || null; sc.hud.you = o.you ?? -1; sc.hud.hide = 0; sc.hud.keys = this.labels(); this.app.snd.music('stage' + o.stage); this.run = 1; this.last = 0; this.raf = requestAnimationFrame(this.loop); this.app.input.layouts = this.ctl.filter((c) => c.t === 'me' && c.keys).map((c) => c.keys); this.app.input.on = 1; this.app.input.clear();
   }
   labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3)]; }); return L[0] || L[1] ? L : null; }
-  stop() { this.run = 0; cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
+  stop() { this.run = 0; if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
   again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.app.touch.release(); this.app.snd.duck(v ? 0.35 : 1); }
   snapPrev() { for (let i = 0; i < 2; i++) { this.prev[i].x = this.g.p[i].x; this.prev[i].y = this.g.p[i].y; } }
@@ -49,7 +50,7 @@ export class Match {
   }
   // ---------- một khung luật ----------
   tick() {
-    const g = this.g; if (this.net) { const r = this.net.advance(() => this.me(this.ctl[this.o.you])); this.app.input.next(); if (!r) return false; this.snapPrevNet(); this.after(r); return true; }
+    const g = this.g; if (this.net) { const r = this.net.advance(() => { const v = this.app.input.on ? this.me(this.ctl[this.o.you]) : 0; this.app.input.next(); return v; }); if (!r) return false; this.snapPrevNet(); this.after(r); return true; }
     this.snapPrev(); if ((g.f - this.f0) % 60 === 0) { const a = new Int32Array(STATE_LEN); packState(g, a); this.snaps.push([g.f, a]); if (this.snaps.length > 7) this.snaps.shift(); }
     const a = this.read(0), b = this.read(1); this.app.input.next(); this.inA.push(a); this.inB.push(b); step(g, a, b); this.after(g.ev); return true;
   }
@@ -70,6 +71,8 @@ export class Match {
     const ev = this.evs; for (const e of ev) { this.app.snd.event(this.g, e, this.o.you ?? -1); this.feel(e); }
     this.sc.update(this.g, Math.min(4, vis), ev, { al, prev: this.prev, boxes: this.boxesOn ? drawBoxes : null, side: this.side }); if (ev.length) ev.length = 0; this.sc.paint(this.g); this.perf(dt); if (this.o.touchI !== undefined && this.app.touch.on) this.app.touch.refresh(this.g.p[this.o.touchI]); this.onFrame && this.onFrame(this);
   }
+  // đấu online mà chuyển sang thẻ khác: một luồng phụ giữ nhịp để bạn kia không bị đứng hình
+  bg() { let w = null, t = 0, acc = 0; const on = () => { if (w) { w.terminate(); w = null; } if (!document.hidden || !this.run) return; try { w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'], { type: 'text/javascript' }))); } catch (e) { return; } t = performance.now(); w.onmessage = () => { if (!this.run) { w.terminate(); w = null; return; } const n = performance.now(); acc += ((n - t) / T0) * this.net.rate; t = n; if (acc > 30) acc = 30; while (acc >= 1) { acc--; if (!this.tick()) break; } this.evs.length = 0; }; }; document.addEventListener('visibilitychange', on); this.offBg = () => { document.removeEventListener('visibilitychange', on); if (w) w.terminate(); }; }
   // máy yếu thì tự giảm chất lượng hình, luật đấu vẫn đủ 60 khung
   perf(dt) { if (this.app.set.q !== 'auto' || document.hidden) return; if (++this.warm < 90) return; this.slow = (this.slow || 0) * 0.98 + (dt > 21.5 ? 1 : 0) * 0.02; if (this.slow > 0.42) { this.slow = 0; this.warm = 0; this.app.degrade(); } }
   feel(e) {
