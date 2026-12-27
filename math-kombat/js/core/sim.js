@@ -431,7 +431,7 @@ function popOrb(g, vi, ai) {
   if (v.st === S.DOWN || v.st === S.RISE || v.st === S.THROWN || v.st === S.BURST || v.st === S.KO) return;
   const air = v.y > 0;
   const inCombo = v.st === S.HSTUN || v.st === S.AIRHIT || v.st === S.HOLD;
-  if (!inCombo) endCombo(g, v);
+  if (!inCombo) endCombo(g, v); else if (v.cbN > 0) v.cbN++;   // quả cầu nổ cũng tính là một đòn trong combo
   interrupt(g, vi, v); v.sf = 0; v.sp = 0; v.stop = 9; v.kf = 0;
   if (air) { v.st = S.AIRHIT; v.vy = 260; v.vx = 0; v.jug++; } else { v.st = S.HSTUN; v.stun = CH[3].s3.hs; }
   ev(g, EV.BOOM, ai, 27, v.x, v.y + 2600, got);
