@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Math Kombat: năm nhà toán học, mỗi chiêu một định lý</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Game đối kháng 2D: Pythagoras, Euler, Gauss, Cauchy, Dirichlet. Chơi với máy, hai người một máy, hoặc mời bạn bè qua đường dẫn.">
+<meta name="theme-color" content="#f3ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Kombat">
+<meta property="og:title" content="Math Kombat">
+<meta property="og:description" content="Năm nhà toán học. Mỗi chiêu là một định lý. Bấm vào là chơi được.">
+<meta property="og:image" content="icons/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<!--preload-->
+</head>
+<body>
+<div id="app" class="menu">
+  <canvas id="cv"></canvas>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="ui"></div>
+  <div id="pad" aria-hidden="true"></div>
+  <div id="over"></div>
+  <div id="sheet" aria-hidden="true"><span>Đang dựng sàn đấu</span></div>
+</div>
+<div id="boot"><div><b>MATH KOMBAT</b><span id="bootm">Đang mở sổ…</span></div></div>
+<noscript>Game cần JavaScript để chạy.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
