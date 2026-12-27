@@ -46,7 +46,7 @@ export class Touch {
   fire(bit, dir = 0) { this.pulse |= bit; this.pulseT = 2; if (dir) { this.dirB = dir; this.dirT = 14; } }
   move(e) {
     const r = this.ptr.get(e.pointerId); if (!r) return; e.preventDefault(); const [x, y] = this.app.local(e.clientX, e.clientY); if (r.t === 'stick') { this.steer(r, x, y); return; }
-    const u = this.u; if (r.k[0] === 'S' && !r.done) { if (r.y - y > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); } return; }
+    const u = this.u; if (r.k[0] === 'S' && !r.done) { r.lift = r.y - y; if (r.lift > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); } return; }
     if (r.k === 'ULT' && !r.done) { if (Math.abs(x - r.x) > 15 * u) { this.fire(B.ULT, x > r.x ? B.R : B.L); r.done = 1; } return; }
     if (BIT[r.k]) { const n = this.hitBtn(x, y, 1); if (n && n !== r.k && BIT[n]) { this.btn[r.k].classList.remove('dn'); r.k = n; this.btn[n].classList.add('dn'); this.held[e.pointerId] = BIT[n]; this.fire(BIT[n]); } }
   }
@@ -62,7 +62,8 @@ export class Touch {
   }
   // gọi đúng một lần mỗi khung luật
   poll() {
-    this.f++; for (const [, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= 5) { if (r.k[0] === 'S') { this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); r.done = 1; } else if (r.k === 'ULT' && this.f - r.f >= 9) { this.fire(B.ULT); r.done = 1; } }
+    this.f++; for (const [, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= 6) { if (r.k[0] === 'S') { if (r.lift > 4 * this.u && this.f - r.f < 13) continue; // ngón tay đang vuốt lên thì chờ thêm chút
+        this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); r.done = 1; } else if (r.k === 'ULT' && this.f - r.f >= 9) { this.fire(B.ULT); r.done = 1; } }
     let v = this.dir; if (this.dirT > 0) { this.dirT--; v = (v & ~(B.L | B.R)) | this.dirB; } for (const k in this.held) v |= this.held[k]; if (this.pulseT > 0) { v |= this.pulse; if (--this.pulseT === 0) this.pulse = 0; } return v;
   }
   // cập nhật hồi chiêu, năng lượng lên nút (chỉ ghi khi có thay đổi)
