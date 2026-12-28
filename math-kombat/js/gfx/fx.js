@@ -1,5 +1,8 @@
 // Hiệu ứng tạm thời: giấy vụn bay, sao va chạm, nét dựng hình, chữ số bay lên.
+import { NO } from '../core/state.js';
 import { COL } from './gl.js';
+// vật thể loại k mà người ow đang có trên sàn
+export const own = (g, k, ow) => { for (let i = 0; i < NO; i++) if (g.o[i].k === k && g.o[i].ow === ow) return g.o[i]; return null; };
 export const TAU = Math.PI * 2;
 export const ez = { out: (t) => 1 - (1 - t) * (1 - t), out3: (t) => 1 - Math.pow(1 - t, 3), io: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), back: (t) => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2), in: (t) => t * t, el: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * TAU / 3) + 1) };
 export const cl = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -23,8 +26,8 @@ export function crescent(g, x, y, r, a0, sw, th, c, o = {}, gc = 0) {
 }
 
 export class FX {
-  constructor(sc) { this.sc = sc; this.L = []; this.P = []; this.max = 150; this.w = 0; }
-  clear() { this.L.length = 0; this.P.length = 0; }
+  constructor(sc) { this.sc = sc; this.L = []; this.P = []; this.T = new Map(); this.max = 150; this.w = 0; }
+  clear() { this.L.length = 0; this.P.length = 0; this.T.clear(); }
   // draw(g, t khung đã qua, k = t / life); lớp 0: sau người, 1: trước người, 2: theo màn hình
   add(life, draw, layer = 1) { const e = { t: 0, life, draw, layer, on: true }; this.L.push(e); return e; }
   update(dt) {
@@ -62,7 +65,20 @@ export class FX {
   // tia toả ra: nhọn hai đầu
   rays(x, y, r0, r1, n, hex, life = 12, w = 5, a0 = 0, sp = TAU) { const A = []; for (let i = 0; i < n; i++) A.push([a0 + (sp === TAU ? i / n : (i + 0.5) / n - 0.5) * sp + R(-0.12, 0.12), R(0.7, 1.2), R(0.7, 1.5)]); this.add(life, (g, t, k) => { const e = ez.out3(k); for (const [a, l, q] of A) { const c = Math.cos(a), s = Math.sin(a), u = lerp(r0, r1 * l, e), v = lerp(r0, r1 * l, cl(e * 1.5 - 0.75)); kite(g, x + c * u, y + s * u, x + c * v, y + s * v, w * q * 1.9 * (1 - k * 0.8), COL(hex, 1 - k * 0.5), 0.3, COL(hex, 0.45 * (1 - k))); } }); }
   ring(x, y, r0, r1, hex, life = 16, w = 8, o = {}) { this.add(life, (g, t, k) => { const r = lerp(r0, r1, ez.out3(k)), W = w * (1 - k) + 0.6; if (o.flat) { g.oval(x, y, r, r * o.flat, 0, COL(hex, (1 - k) * (o.a ?? 1)), W); return; } g.circle(x, y, r, COL(hex, (1 - k) * (o.a ?? 1)), W, o.gl ?? 8, COL(hex, 0.4 * (1 - k))); }, o.layer ?? 1); }
-  num(x, y, str, st, size, o = {}) { const vx = o.vx ?? R(-0.6, 0.6), rot = o.rot ?? R(-0.12, 0.12); return this.add(o.life || 46, (g, t, k) => { const s = size * (t < 4 ? 1.7 - t * 0.175 : 1) * (k > 0.8 ? 1 - (k - 0.8) * 2 : 1), a = k > 0.75 ? (1 - k) * 4 : 1; const Y = y - 52 * ez.out3(k) * (o.up ?? 1); this.sc.txt(str, st, x + vx * t, (o.layer ?? 1) < 2 ? this.sc.top(Y, o.m) : Y, s, { rot, a }); }, o.layer ?? 1); }
+  // số và chữ bay lên. tag: cùng một chỗ thì số mới hiện là số cũ bị đẩy lên rồi mờ đi, không đè nhau
+  num(x, y, str, st, size, o = {}) {
+    const vx = o.vx ?? R(-0.6, 0.6), rot = o.rot ?? R(-0.12, 0.12), top = (o.layer ?? 1) < 2;
+    const e = this.add(o.life || 46, (g, t, k) => {
+      const q = e.out ? cl((t - e.out) / 9) : 0; if (q >= 1) { e.on = false; return; } const pop = e.pop ?? 0, s = e.size * (t - pop < 4 ? 1.7 - (t - pop) * 0.175 : 1) * (k > 0.8 ? 1 - (k - 0.8) * 2 : 1) * (1 - 0.3 * q), a = (k > 0.75 ? (1 - k) * 4 : 1) * (1 - q), Y = e.y - 52 * ez.out3(k) * (o.up ?? 1) - 44 * ez.out(q);
+      this.sc.txt(e.str, st, e.x + vx * t, top ? this.sc.top(Y, o.m) : Y, s, { rot, a });
+    }, o.layer ?? 1); Object.assign(e, { x, y, str, size }); this.tag(o.tag, e); return e;
+  }
+  tag(k, e) { if (!k) return; const p = this.T.get(k); if (p && p !== e && !p.out) p.out = Math.max(0.01, p.t); this.T.set(k, e); }
+  // đòn liên hoàn: cộng dồn vào một con số đang nảy, không rải ra thành nhiều số nhỏ
+  sum(tag, x, y, v, st, size, o = {}) {
+    const p = this.T.get(tag); if (p && p.v && p.on && !p.out && p.t < p.life) { p.v += v; p.str = String(p.v); p.size = Math.min(size * 1.9, p.size + 1.6); p.t = 0; return p; }
+    const e = this.num(x, y, String(v), st, size, { rot: 0, vx: 0, up: 0.35, life: 30, ...o, tag }); e.v = v; return e;
+  }
   // ---------- nét lực ----------
   // lưỡi chém trăng khuyết: đầu quét nhanh, đuôi đuổi theo rồi tan. at(): tâm chạy theo người
   slash(o) {

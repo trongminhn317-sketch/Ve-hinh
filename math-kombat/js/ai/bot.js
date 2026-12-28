@@ -24,11 +24,12 @@ export const STYLE = [
   { pref: 2.8, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Fermat: tầm vừa, ném bút rồi lao vào kẹp hai đầu
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
+// turn: tỉ lệ kịp đổi hướng chặn khi bút của Fermat bay về từ sau lưng.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
 export const LEVELS = [
-  { name: 'Dễ', delay: 24, rnd: 0.42, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0 },
-  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6 },
-  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7 },
+  { name: 'Dễ', delay: 24, rnd: 0.42, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0, turn: 0.1 },
+  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6, turn: 0.45 },
+  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7, turn: 0.75 },
 ];
 // Đối thủ cứ lặp đúng một hai trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
 const SHARP = { delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };
@@ -39,6 +40,12 @@ const gapOf = (p, o) => abs(o.x - p.x) - 2 * HB;
 const toward = (p, o) => (o.x > p.x || (o.x === p.x && p.face > 0) ? B.R : B.L);
 const flip = (d) => (d === B.R ? B.L : B.R);
 
+// Bút của Fermat bay về từ sau lưng thì phải chặn ngược lại; ngoài lúc đó cứ lùi ra xa đối thủ
+function guard(g, i, Bk) {
+  if (g.p[1 - i].ch !== 5) return Bk; const v = g.p[i], a = g.p[1 - i];
+  for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k === K.QUILL && b.ow !== i && b.a === 1 && b.d < 3 && !(b.b & 2) && (b.x - v.x) * (a.x - v.x) < 0 && abs(b.x - v.x) < HB + 380 + 5 * CH[5].s1.v) return flip(Bk); }
+  return Bk;
+}
 // ---------- dịch cách đi thành nút bấm ----------
 // t: số khung đã đi; trả về -1 khi xong
 function drive(g, i, m, t) {
@@ -46,8 +53,8 @@ function drive(g, i, m, t) {
   const press = (bit, dir = 0) => (t === 0 ? bit | dir : -1);
   switch (m) {
     case A.WAIT: return t < 6 ? 0 : -1;
-    case A.BACK: return t < 9 ? b : -1;
-    case A.BACKL: return t < 24 ? b : -1;
+    case A.BACK: return t < 9 ? guard(g, i, b) : -1;
+    case A.BACKL: return t < 24 ? guard(g, i, b) : -1;
     case A.FWD: return t < 9 ? f : -1;
     case A.DASH: if (t === 0) return B.DASH | (rv ? Bk : 0); return p.st === S.DASH && p.sf < CH[p.ch].dash.can ? 0 : t < 3 ? 0 : -1;
     case A.BDASH: if (t === 0) return B.DASH | (rv ? 0 : Bk); return p.st === S.BDASH ? b : t < 3 ? b : -1;
@@ -163,7 +170,7 @@ function auto(g, i) {
     }
     if (o.st === S.HOLD || (o.st === S.HSTUN && o.sp === 1 && o.stun > 20)) return gap < d.E.rg - 200 ? (p.in & B.E ? 0 : B.E) : F;
   }
-  return Bk;
+  return guard(g, i, Bk);
 }
 
 // ---------- chấm điểm một thế trận ----------
@@ -318,7 +325,7 @@ export class Bot {
     this.ring = []; for (let k = 0; k < RING; k++) this.ring.push(null);
     this.mine = new Int32Array(RING); this.hab = new Float64Array(4 * NA); this.hsum = new Float64Array(4); this.hkey = 0; this.hz = -1; this.reset(); this.log = null; this.slice = 0;
   }
-  reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.start = -1; this.dry = 0; this.ohp = -1; }
+  reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.qa = -1; this.qok = false; this.start = -1; this.dry = 0; this.ohp = -1; }
   r() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s | 0; return (s >>> 0) / 4294967296; }
 
   // ghi lại đối thủ vừa ra gì, theo hình ảnh trễ; chuyện cũ nhạt dần
@@ -385,6 +392,9 @@ export class Bot {
     if (this.start < 0) this.start = g.f;
     if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g); if (this.lv.learn > 0) { this.note(g); if (this.hi) this.lv = this.onto() ? this.hi : this.lo; }
     let x = this.think(g, p, o); if (x < 0) x = 0;
+    if (o.ch === 5 && p.y === 0 && (x & ~DIRS) === 0) {   // có kịp đổi hướng chặn hay không: quyết một lần cho mỗi cây bút
+      const Bk = flip(toward(p, o)), G = guard(g, i, Bk); if (G !== Bk) { if (this.qa !== o.aid) { this.qa = o.aid; this.qok = this.r() < this.lv.turn; } if (x === Bk || x === G) x = this.qok ? G : Bk; }
+    }
     this.mine[(g.f + 1) % RING] = x; return x;
   }
 

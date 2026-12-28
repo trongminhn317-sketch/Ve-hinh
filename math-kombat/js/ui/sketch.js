@@ -1,4 +1,4 @@
-// Nền của các màn hình chọn: thước và compa tự dựng lần lượt năm hình của năm nhà toán học trên giấy kẻ ô.
+// Nền của các màn hình chọn: thước và compa tự dựng lần lượt hình của từng nhà toán học trên giấy kẻ ô.
 import { C2, PAL } from '../gfx/c2d.js';
 import { COL } from '../gfx/gl.js';
 import { polyPts, cl, ez, hx, TAU } from '../gfx/fx.js';
@@ -24,13 +24,19 @@ const DRAW = [
   (g, t, c, l) => { // năm chim, bốn chuồng
     for (let i = 0; i < 4; i++) { const k = seg(t, i * 0.25, 0.6), x = -190 + i * 97; g.path([x, 60, x + 88, 60, x + 88, 170, x, 170], 4, c, k, 0, 0, true); } const at = [0, 2, 1, 3, 2]; at.forEach((b, i) => { const q = cl((t - 1.4 - i * 0.55) / 0.7), up = at.slice(0, i).filter((v) => v === b).length; if (q <= 0) return; const e = 1 - Math.abs(Math.cos(q * 4.7)) * (1 - q), x = -146 + b * 97, y = -190 + (320 - up * 42) * e; g.circle(x, y, 19, c); g.tri(x + 14, y - 5, x + 30, y, x + 14, y + 5, c); g.circle(x + 6, y - 5, 3, 0xffffffff); g.poly([x - 6, y - 4, x - 34, y - 16 - 10 * Math.sin(t * 16) * (1 - q), x - 14, y + 9], l); }); const k = seg(t, 4.6, 0.4); if (k > 0) g.path([-190 + 194 - 6, 54, -190 + 194 + 94, 54, -190 + 194 + 94, 176, -190 + 194 - 6, 176], 6, l, k, 0, 0, true);
   },
+  (g, t, c, l) => { // tia sáng dội gương đi đường ngắn nhất: lấy đối xứng của B qua gương rồi kẻ thẳng
+    const A = [-190, -130], B = [170, -70], M = 90, B1 = [B[0], 2 * M - B[1]], ln = (p, q, k, w, col, d) => k > 0 && g.line(p[0], p[1], p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, w, col, 0, 0, d), u = (M - A[1]) / (B1[1] - A[1]), P = [A[0] + (B1[0] - A[0]) * u, M];
+    ln([-250, M], [250, M], seg(t, 0, 0.8), 5, c); for (let i = 0; i < 20; i++) ln([-240 + i * 25, M + 4], [-252 + i * 25, M + 18], seg(t, 0.3 + i * 0.03, 0.2), 1.4, l); ln(B, B1, seg(t, 1.2, 0.7), 1.6, l, 12); ln(A, B1, seg(t, 2, 1), 2, l, 12);
+    ln(A, P, seg(t, 3.2, 0.6), 5, c); ln(P, B, seg(t, 3.8, 0.6), 5, c); const k = seg(t, 4.5, 0.6), a = Math.atan2(M - A[1], P[0] - A[0]); if (k > 0) { g.arc(P[0], P[1], 46, 3, Math.PI, a * k, c); g.arc(P[0], P[1], 46, 3, 0, -a * k, c); ln(P, [P[0], P[1] - 150], k, 1.6, l, 12); }
+    [[A, 0.6], [B, 0.8], [B1, 1.9], [P, 3]].forEach(([p, at]) => { const q = seg(t, at, 0.3); if (q > 0) { g.circle(p[0], p[1], 10 * q, 0xffffffff); g.circle(p[0], p[1], 7 * q, c); } });
+  },
 ];
 export class Sketch {
-  constructor(cv) { this.cv = cv; this.g = new C2(cv.getContext('2d')); this.t = 0; this.i = Math.floor(Math.random() * 5); this.at = [0.34, 0.42, 1]; this.a = 0.5; this.only = -1; }
+  constructor(cv) { this.cv = cv; this.g = new C2(cv.getContext('2d')); this.t = 0; this.i = Math.floor(Math.random() * DRAW.length); this.at = [0.34, 0.42, 1]; this.a = 0.5; this.only = -1; }
   resize(w, h, dpr) { this.w = w; this.h = h; this.d = Math.min(1.5, dpr); this.cv.width = Math.round(w * this.d); this.cv.height = Math.round(h * this.d); }
   show(ch) { if (this.only !== ch) { this.only = ch; if (ch >= 0) { this.i = ch; this.t = 0; } } }
   draw(dt) {
-    this.t += dt; const L = 8.4; if (this.t > L) { this.t = 0; if (this.only < 0) this.i = (this.i + 1) % 5; } const c = this.g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); const al = this.a * cl((L - this.t) / 1), z = Math.min(this.h / 470, this.w / 900) * this.at[2] * this.d, P = PAL[this.i]; if (al <= 0) return;
+    this.t += dt; const L = 8.4; if (this.t > L) { this.t = 0; if (this.only < 0) this.i = (this.i + 1) % DRAW.length; } const c = this.g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); const al = this.a * cl((L - this.t) / 1), z = Math.min(this.h / 470, this.w / 900) * this.at[2] * this.d, P = PAL[this.i]; if (al <= 0) return;
     this.g.cam(z, this.w * this.at[0] * this.d, this.h * this.at[1] * this.d); DRAW[this.i](this.g, this.t, COL(hx(P.m), al), COL(hx(P.m), al * 0.55));
   }
 }

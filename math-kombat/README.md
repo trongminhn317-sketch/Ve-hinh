@@ -1,6 +1,6 @@
 # Math Kombat
 
-Game đối kháng 2D trên trình duyệt. Năm nhà toán học, mỗi chiêu là một định lý. Chạy trên máy tính và điện thoại, không cần cài gì.
+Game đối kháng 2D trên trình duyệt. Sáu nhà toán học, mỗi chiêu là một định lý. Chạy trên máy tính và điện thoại, không cần cài gì.
 
 ## Chơi
 

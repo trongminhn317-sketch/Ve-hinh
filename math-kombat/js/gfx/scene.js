@@ -11,7 +11,7 @@ import { STAGE_ART } from './stages/index.js';
 import { Cine } from './cine.js';
 import { Hud } from './hud.js';
 import { fsprite } from './math.js';
-import { S, M, K, PH, EV, CELL } from '../core/const.js';
+import { S, M, K, PH, EV, CELL, GRAV } from '../core/const.js';
 import { CH } from '../core/data.js';
 
 const num = (p) => ({ m: hx(p.m), l: hx(p.l), d: hx(p.d), w: hx(p.w), name: p.name });
@@ -118,7 +118,7 @@ export class Scene {
       const T = targetPose(p, o, g, this.t, i), r = f.rig; r.dove = this.chs[i] === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.noq = this.chs[i] === 5 && quillOut(g, i) ? 1 : 0;
       if (this.chs[i] === 5) f.z = this.shrink(f, p, dt); r.flap = p.st === S.AIR || p.st === S.AIRHIT || p.st === S.WIN ? 0.5 : 0;
       r.update(T, p.stop > 0 && p.st !== S.ATK ? dt * 0.35 : dt * fz, f.vx * p.face, f.vy, this.snap); r.solve();
-      if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); const rc = f.rec; f.kx = f.ky = 1; let push = 0; if (rc) { rc.t += dt; const q = Math.exp(-rc.t / (3.5 + rc.p)), w = Math.cos(rc.t * 0.62) * q * Math.min(2.2, rc.p); f.kx = 1 - (rc.u ? 0.09 : 0.12) * w; f.ky = 1 + (rc.u ? 0.14 : 0.07) * w; push = rc.d * 7 * q * Math.min(2.4, rc.p); if (rc.t > 26) f.rec = null; }
+      if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); if (f.eq > 0) f.eq = Math.max(0, f.eq - dt); const rc = f.rec; f.kx = f.ky = 1; let push = 0; if (rc) { rc.t += dt; const q = Math.exp(-rc.t / (3.5 + rc.p)), w = Math.cos(rc.t * 0.62) * q * Math.min(2.2, rc.p); f.kx = 1 - (rc.u ? 0.09 : 0.12) * w; f.ky = 1 + (rc.u ? 0.14 : 0.07) * w; push = rc.d * 7 * q * Math.min(2.4, rc.p); if (rc.t > 26) f.rec = null; }
       f.jit = push + (p.stop > 0 && (p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.BSTUN) ? (Math.round(this.t) & 1 ? 1 : -1) * (p.st === S.BSTUN ? 1.6 : 2.6 + (rc ? Math.min(4.5, rc.p * 2) : 0)) : 0);
       if (p.st === S.ATK && p.mf <= 2) this.front = i;
       // mờ dần khi trốn trong ngăn kéo
@@ -154,11 +154,11 @@ export class Scene {
     r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, z: f.z ?? 1, kx: f.kx, ky: f.ky, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
   }
   // Hai người lúc nào cũng nằm trọn giữa bảng máu và mép dưới. Đứng sát nhau thì chỉ phóng vừa phải (SMAX) để còn chỗ thấy chiêu;
-  // có người nhảy hay bị hất lên thì hạ mặt sàn xuống một chút trước, thiếu nữa mới thu nhỏ
+  // có người nhảy hay bị hất lên thì tính luôn đỉnh cú bay, hạ mặt sàn xuống một chút trước, thiếu nữa mới lùi máy ra xa
   camera(g, dt) {
-    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = 1.16, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120))), hud = (ph ? 120 : 104) + this.safe.t;
-    const T = (i) => TOP[this.chs[i]], dx = Math.abs(A.x - B.x), need = Math.max(A.y + T(0), B.y + T(1)) + 20, drop = low ? 84 : 64; let s = Math.max(smin, Math.min(smax, G.vw / (dx + 620)));
-    let gd = Math.max(0, Math.min(drop, need * s - (gT - hud))); s = Math.min(s, Math.max(smin * 0.94, (gT + gd - hud) / need)); let x = (A.x + B.x) / 2, lift = -gd / s, k = need > 330 ? 0.12 : 0.075, kx = 0.13;
+    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = 1.1, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120))), vmin = Math.min(0.76, smin * 0.94), hud = (ph ? 120 : 104) + this.safe.t;
+    const T = (i) => TOP[this.chs[i]], ap = (i) => { const v = g.p[i].vy; return this.fig[i].y + (v > 0 ? v * v / GRAV / 44 : 0); }, dx = Math.abs(A.x - B.x), need = Math.max(ap(0) + T(0), ap(1) + T(1)) + 20, drop = low ? 84 : 64; let s = Math.max(smin, Math.min(smax, G.vw / (dx + 620)));
+    let gd = Math.max(0, Math.min(drop, need * s - (gT - hud))); s = Math.min(s, Math.max(vmin, (gT + gd - hud) / need)); let x = (A.x + B.x) / 2, lift = -gd / s, k = need > 330 ? 0.12 : 0.075, kx = 0.13;
     if (F) { s = F.s; x = F.x; lift = F.lift || 0; k = F.k || 0.16; kx = k; if (F.who !== undefined) s = Math.min(s, (gT - 104) / T(F.who)); } // F.who: người đứng thẳng cần thấy trọn từ đầu tới chân
     const e = 1 - Math.pow(1 - k, dt), ex = 1 - Math.pow(1 - kx, dt); if (this.snap) { c.s = s; c.x = x; c.lift = lift; this.gy = gT; } this.gy += (gT - this.gy) * e; const gy = this.gy; c.s += (s - c.s) * e; c.lift += (lift - c.lift) * e; const half = G.vw / 2 / c.s, m = 70, lo = half - m, hi = W - half + m + (F && this.info.side ? 320 : 0); const t = lo > hi ? W / 2 : Math.max(lo, Math.min(hi, x)); c.x += (t - c.x) * ex; c.y = -(gy - G.vh / 2) / c.s + c.lift;
   }

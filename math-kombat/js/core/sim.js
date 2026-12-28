@@ -32,14 +32,14 @@ export const guardOff = (v) => v.tog > 0 && ((Math.floor((CH[4].s2.dur - v.tog) 
 // ---------- mô tả một cú đánh ----------
 function mkH() {
   return { raw: 0, full: 0, aid: 0, cast: 0, dir: 0, cls: 0, unb: 0, hs: 0, bs: 0, kv: 0, kf: 0, lvy: 0, lvx: 0, kd: 0,
-    stop: 0, astop: 0, x: 0, y: 0, proj: 0, note: 0, hold: 0, src: 'dW', dz: 0, mine: 0, sd: 0, mel: 0, rev: 0, nochip: 0, spread: 0, cont: 0, fin: 0, bkv: 0 };
+    stop: 0, astop: 0, x: 0, y: 0, proj: 0, note: 0, hold: 0, src: 'dW', dz: 0, mine: 0, sd: 0, mel: 0, rev: 0, nochip: 0, spread: 0, cont: 0, fin: 0, bkv: 0, rear: 0 };
 }
 let lastTotal = 0;   // tổng sát thương của chiêu nhiều nhịp, tính ngay ở nhịp đầu
 const HM = [mkH(), mkH()], HO = mkH();
 function rst(h, raw, cls, src, aid) {
   h.raw = raw; h.full = 0; h.aid = aid; h.cast = aid; h.dir = 0; h.cls = cls; h.unb = 0; h.hs = 18; h.bs = 12; h.kv = 60; h.kf = 8;
   h.lvy = 0; h.lvx = 0; h.kd = 0; h.stop = 8; h.astop = 0; h.x = 0; h.y = 0; h.proj = 0; h.note = 0; h.hold = 0; h.src = src;
-  h.dz = 0; h.mine = 0; h.sd = 0; h.mel = 0; h.rev = 0; h.nochip = 0; h.spread = 0; h.cont = 0; h.fin = 0; h.bkv = 0;
+  h.dz = 0; h.mine = 0; h.sd = 0; h.mel = 0; h.rev = 0; h.nochip = 0; h.spread = 0; h.cont = 0; h.fin = 0; h.bkv = 0; h.rear = 0;
   return h;
 }
 // Vùng đánh của tay chân trong khung này
@@ -84,17 +84,17 @@ function loseHp(g, vi, amt, ai, src) {
   return amt;
 }
 
-export function holdsBack(v, o) {
+export function holdsBack(v, o, rear = 0) {   // rear: đòn tới từ sau lưng, phải giữ hướng ngược lại mới chặn được
   const h = v.in & (B.L | B.R);
   if (v.rev > 0) return h !== 0;
   const away = v.x < o.x ? B.L : v.x > o.x ? B.R : (v.face > 0 ? B.L : B.R);
-  return h === away;
+  return rear === 0 ? h === away : h !== 0 && h !== away;
 }
-function canBlock(v, o) {
+function canBlock(v, o, rear = 0) {
   if (v.y > 0) return false;
   if (v.st === S.BSTUN) return true;
   if (v.st !== S.IDLE && v.st !== S.WALK && v.st !== S.LAND) return false;
-  return holdsBack(v, o);
+  return holdsBack(v, o, rear);
 }
 
 function endCombo(g, p) {
@@ -168,7 +168,7 @@ function hitCore(g, ai, vi, h) {
   }
 
   // Chặn
-  if (canBlock(v, a)) {
+  if (canBlock(v, a, h.rear)) {
     let ok = h.unb === 0;
     if (ok && guardOff(v)) { ok = false; ev(g, EV.FLICK, vi, 1); }
     if (ok && a.ch === 4 && a.blk >= CH[4].sure && a.blkAid !== h.aid) { ok = false; ev(g, EV.FLICK, vi, 2); }
@@ -1145,7 +1145,7 @@ function objTick(g, k) {
       const q = b.a === 0 || b.d > 0 ? 1 : 2;
       if (!(b.b & q) && abs(b.x - v.x) < HB + 380 && inY(v, b.y - 650, b.y + 650)) {
         rst(h, q === 1 ? c.d : c.dR, 1, 'd1', q === 1 ? b.aid : b.aid2); h.cast = b.aid; h.stop = 6; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = b.y;
-        if (q === 1) { h.hs = c.hs; h.bs = c.bs; h.kv = 40; h.kf = 6; } else { h.hs = c.hsR; h.bs = c.bsR; h.kv = c.pull; h.kf = 8; }   // lượt về kéo đối thủ lại gần
+        if (q === 1) { h.hs = c.hs; h.bs = c.bs; h.kv = 40; h.kf = 6; } else { h.hs = c.hsR; h.bs = c.bsR; h.kv = c.pull; h.kf = 8; h.rear = (b.x - v.x) * b.vx < 0 ? 1 : 0; }   // lượt về kéo đối thủ lại gần; tới từ sau lưng thì phải đổi hướng chặn
         const r = hitFighter(g, i, vi, h);
         if (r === 3) { clearObj(b); return; } if (r !== 0) b.b |= q;
       }

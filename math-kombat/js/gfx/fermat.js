@@ -1,7 +1,7 @@
 // Toàn bộ phần hình của Fermat: bút lông bay đi rồi về, tia sáng dội gương, lùi vô hạn, trang sách "lề này hẹp quá".
-// Mỗi nhân vật thêm mới chỉ cần một tệp như thế này rồi ghi tên vào EXTRA (impact.js).
+// Mỗi nhân vật thêm mới chỉ cần một tệp như thế này rồi ghi tên vào EXTRA (extra.js).
 import { COL } from './gl.js';
-import { TAU, ez, cl, lerp, R, shade, dash, polyPts, kite, crescent } from './fx.js';
+import { TAU, ez, cl, lerp, R, shade, dash, polyPts, kite, crescent, own } from './fx.js';
 import { S, M, K, EV } from '../core/const.js';
 import { CH } from '../core/data.js';
 import { TOP } from './rig.js';
@@ -26,7 +26,7 @@ function quill(sc, G, o, P, x, y) {
   const sp = t * 0.62 * d; // vệt mực phía sau và hai lưỡi mực xoáy quanh bút
   if (o.a === 0 || o.d === 0) for (const [w, L, c, a] of [[44, 190, P.m, 0.42], [26, 140, P.l, 0.75], [10, 100, WH, 0.95]]) kite(G, x + dir * 22, y, x - dir * L, y + Math.sin(t * 0.7) * 5, w, COL(c, a), 0.16);
   for (const q of [0, Math.PI]) { const o2 = { b: 1.6 }; crescent(G, x + 3, y + 5, 46, sp + q, 2.5 * d, 28, COL(SH, 0.24), o2); crescent(G, x, y, 46, sp + q, 2.5 * d, 27, COL(INK, 0.95), o2); crescent(G, x, y, 46, sp + q, 2.5 * d, 20, COL(P.m), o2, COL(P.m, 0.6)); crescent(G, x, y, 47, sp + q, 2.5 * d, 10, COL(P.l), o2); }
-  if (s) { G.shadow(s, x + 4, y + 7, sp, 1.35, 1.35, COL(SH, 0.3), 2.4); G.sprite(s, x, y, sp, 1.35, 1.35, COL(WH), 0); } sc.fm(o.v ? 'fw7' : 'fw5', x, y - 70, 20);
+  if (s) { G.shadow(s, x + 4, y + 7, sp, 1.35, 1.35, COL(SH, 0.3), 2.4); G.sprite(s, x, y, sp, 1.35, 1.35, COL(WH), 0); }
 }
 // đường đi của tia: thẳng, hoặc lên gương rồi xuống; góc tới bằng góc phản xạ
 const TOPY = -C.s2.top / 20;
@@ -86,16 +86,16 @@ export const FERMAT = {
     if (e.t !== EV.FER) return false;
     const x = X(e.b), y = Y(e.c), m = (s, c, o) => sc.st('m', 60, c, o, 6); switch (e.a) {
       case 0: { const X0 = X(e.b), Y0 = -X(e.c); F.add(34, (G, t, k) => { const a = 1 - k, u = ez.out3(cl(k * 3)); let px = null, py = 0; for (let q = -12; q <= 12; q++) { const v = q / 12 * u, xx = X0 + v * 210, yy = Y0 + 14 + v * v * 190; if (px !== null) { G.line(px, py, xx, yy, 8, COL(INK, 0.6 * a)); G.line(px, py, xx, yy, 4.5, COL(P.m, a), 6, COL(P.m, 0.4 * a)); } px = xx; py = yy; } }, 0); F.ring(X0, Y0 - 90, 30, 130, P.m, 18, 10); break; }
-      case 1: F.ring(x, y, 20, 130, WH, 16, 13); F.slash({ x, y, r: 66, a0: 0, sw: 4.6 * d, w: 26, P, life: 15 }); F.num(x, y - 104, p.mvv || e.d ? 'a⁷ ≡ a' : 'aᵖ ≡ a', m(0, '#ffffff', '#6e1846'), 36, { rot: 0, vx: 0, life: 50 }); break;
-      case 2: { const h = () => [f.x + f.rig.back[0] * f.turn, -f.y + f.rig.back[1]], q = h(); F.ring(q[0], q[1], 60, 12, P.m, 14, 12); F.rays(q[0], q[1], 16, 90, 9, P.l, 12, 7); F.num(f.x, -f.y - 262, 'bắt được bút: hồi nhanh gấp đôi', sc.st('b', 60, '#ffffff', '#6e1846', 6), 22, { rot: 0, vx: 0, life: 50 }); break; }
+      case 1: F.ring(x, y, 20, 130, WH, 16, 13); F.slash({ x, y, r: 66, a0: 0, sw: 4.6 * d, w: 26, P, life: 15 }); { const q = own(g, K.QUILL, e.p); F.num(x, y - 96, q && q.v ? 'a⁷ ≡ a' : 'a⁵ ≡ a', m(0, '#ffffff', '#6e1846'), 34, { rot: 0, vx: 0, life: 38, tag: 'h' + e.p }); } break;
+      case 2: { const h = () => [f.x + f.rig.back[0] * f.turn, -f.y + f.rig.back[1]], q = h(); F.ring(q[0], q[1], 60, 12, P.m, 14, 12); F.rays(q[0], q[1], 16, 90, 9, P.l, 12, 7); F.num(f.x, -f.y - 262, 'đón được bút!', sc.st('b', 60, '#ffffff', '#6e1846', 6), 22, { rot: 0, vx: 0, life: 34, tag: 'h' + e.p }); break; }
       case 3: { const x1 = X(e.c), v = e.b, yy = v ? 6 : -150; F.add(12, (G, t, k) => { const r = 120 * (1 - ez.out3(k)) + 26; if (v) { G.oval(x1, yy, r * 1.3, r * 0.26, 0, COL(INK, 0.8), 9); G.oval(x1, yy, r * 1.3, r * 0.26, 0, COL(0xffe27a), 5); } else { G.circle(x1, yy, r, COL(INK, 0.8), 9); G.circle(x1, yy, r, COL(0xffe27a), 5); } }); break; }
       case 4: { const v = sc.fig[1 - e.p]; F.star(v.x, -v.y - 120, 78, P.m, { n: 11, life: 18 }); leaves(F, v.x, -v.y - 130, 5, 1); F.num(f.x, -f.y - 290, '“Lề này hẹp quá!”', sc.st('b', 60, '#ffffff', '#6e1846', 6), 32, { rot: -0.03, vx: 0, life: 90 }); break; }
       case 5: { const v = sc.fig[1 - e.p], y0 = -v.y - 130; F.num(v.x, -v.y - 226, '+1 trang', sc.st('b', 60, '#ffe27a', '#6e1846', 6), 24, { rot: 0 }); const a0 = R(0, TAU); F.add(16, (G, t, k) => { const r = 170 * (1 - ez.in(k)); leaf(G, v.x + Math.cos(a0) * r, y0 + Math.sin(a0) * r, 0.5, k * 6, cl(k * 4)); }); break; }
       case 6: { // năm 1995: Wiles chứng minh xong, mọi trang giấy nổ tung
         const Y0 = y - 130, n = e.d; sc.shake(18); sc.flash(0xffe6f2, 0.5, 0.05); sc.punch(0.085, x, Y0, 0, -10); sc.dimKick(0.6, shade(P.d, 0.4)); F.focus(x, Y0, 24, { c: P.l, r: 280, n: 42 }); F.star(x, Y0, 150 + n * 8, P.m, { n: 15, life: 26 }); F.ring(x, Y0, 40, 430, WH, 28, 32); F.ring(x, Y0, 20, 340, P.m, 26, 24); F.rays(x, Y0, 60, 460, 22, P.l, 24, 16); F.slam(x, 2.3 + n * 0.1, P, dust, { gl: P.m }); leaves(F, x, Y0, 9 + n * 2, 1.9, 1.1); F.shock(x, Y0, 460, 0.045, 30); F.num(x, Y0 - 190, '1995', sc.st('b', 100, '#ffe27a', '#6e1846', 9), 84, { rot: -0.04, vx: 0, life: 76 });
-        F.add(84, (G, t, k) => sc.fm('fmtU', x, sc.top(Y0 - 120, 210), 38, { a: k > 0.75 ? (1 - k) * 4 : cl(t / 8) })); sc.stage.hit && sc.stage.hit(2, x); break; }
-      case 7: { const X0 = f.x, Y0 = -f.y - 110; F.add(20, (G, t, k) => { for (let q = 0; q < 5; q++) { const u = cl(k * 1.8 - q * 0.14), z = 240 * Math.pow(0.5, q) * (1 - u * 0.5), a = (1 - u); if (a <= 0) continue; const yy = lerp(Y0, -30, u); G.rect(X0, yy, z, z, COL(INK, 0.8 * a), 4, 15 * a + 3, k * 0.8 * d); G.rect(X0, yy, z, z, COL(q & 1 ? P.l : P.m, a), 4, 10 * a + 1, k * 0.8 * d); } }, 0); F.smoke(X0, 7, dust, 1); F.num(X0, Y0 - 130, 'n₀ > n₁ > n₂ > …', m(0, '#ffffff', '#6e1846'), 28, { rot: 0, vx: 0, life: 44 }); break; }
-      case 8: { const X0 = f.x, v = e.b, D = p.face; F.add(18, (G, t, k) => { for (let q = 0; q < 4; q++) { const u = cl(k * 1.7 - q * 0.1), z = lerp(26, 260 * Math.pow(0.8, q), ez.out3(u)), a = 1 - u; if (a <= 0) continue; G.rect(X0, -110, z, z, COL(INK, 0.8 * a), 4, 15 * a + 2, -k * 0.7 * d); G.rect(X0, -110, z, z, COL(q & 1 ? P.l : P.m, a), 4, 10 * a + 1, -k * 0.7 * d); } }, 0); F.slam(X0, 1, P, dust); sc.punch(0.018, X0, -110, D * 4, v ? 0 : -6); const at = () => [f.x + (v ? 18 : 46) * D, -f.y - 118]; F.slash(v ? { at, r: 158, a0: flip(D, -1.7), sw: D * 2.7, w: 56, P, life: 17, delay: 1 } : { at, r: 130, a0: flip(D, 1.5), sw: -D * 3, w: 56, ex: 0.8, ey: 1.45, P, life: 17, delay: 1 }); break; }
+        sc.stage.hit && sc.stage.hit(2, x); break; }
+      case 7: { const X0 = f.x, Y0 = -f.y - 110; F.add(20, (G, t, k) => { for (let q = 0; q < 5; q++) { const u = cl(k * 1.8 - q * 0.14), z = 240 * Math.pow(0.5, q) * (1 - u * 0.5), a = (1 - u); if (a <= 0) continue; const yy = lerp(Y0, -30, u); G.rect(X0, yy, z, z, COL(INK, 0.8 * a), 4, 15 * a + 3, k * 0.8 * d); G.rect(X0, yy, z, z, COL(q & 1 ? P.l : P.m, a), 4, 10 * a + 1, k * 0.8 * d); } }, 0); F.smoke(X0, 7, dust, 1); break; }
+      case 8: { const X0 = f.x, v = e.b, D = p.face; F.add(18, (G, t, k) => { for (let q = 0; q < 4; q++) { const u = cl(k * 1.7 - q * 0.1), z = lerp(26, 260 * Math.pow(0.8, q), ez.out3(u)), a = 1 - u; if (a <= 0) continue; G.rect(X0, -110, z, z, COL(INK, 0.8 * a), 4, 15 * a + 2, -k * 0.7 * d); G.rect(X0, -110, z, z, COL(q & 1 ? P.l : P.m, a), 4, 10 * a + 1, -k * 0.7 * d); } }, 0); F.slam(X0, 1, P, dust); sc.punch(0.018, X0, -110, D * 4, v ? 0 : -6); const at = () => [f.x + (v ? 18 : 46) * D, -f.y - 118]; F.slash(v ? { at, r: 158, a0: flip(D, -1.7), sw: D * 2.7, w: 56, P, life: 17, delay: 1 } : { at, r: 122, a0: flip(D, 1.12), sw: -D * 2.65, w: 56, ex: 0.85, ey: 1.4, P, life: 17, delay: 1 }); break; }
       case 9: { const s = sc.atlas.map[(e.p ? 'b' : 'a') + 'prop2'], vx = -d * R(1.5, 3); if (s) F.add(50, (G, t, k) => G.sprite(s, x + vx * t, Math.min(-6, y - 7 * t + 0.32 * t * t), t * 0.3, 1.2, 1.2, COL(WH, k > 0.7 ? (1 - k) / 0.3 : 1), 0)); break; }
       default: break;
     } void Q; void polyPts; return true;
