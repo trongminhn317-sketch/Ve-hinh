@@ -5,6 +5,7 @@ import { COL } from '../gfx/gl.js';
 import { icon } from '../gfx/hud.js';
 import { fsvg } from '../gfx/math.js';
 import { hx, polyPts, tint, cl, ez } from '../gfx/fx.js';
+import { TOP } from '../gfx/rig.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { FM } from '../data/formulas.js';
 import { CH } from '../core/data.js';
@@ -23,7 +24,7 @@ export class Stand {
   size() { const r = this.cv, w = r.clientWidth, H = r.clientHeight; if (!w) return; this.d = Math.min(2, devicePixelRatio || 1); this.w = w; this.h = H; r.width = Math.round(w * this.d); r.height = Math.round(H * this.d); }
   tick(dt) {
     if (!this.w || this.w !== this.cv.clientWidth) this.size(); if (!this.w) return; const c = this.g.c, d = this.d; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); this.t += dt; if (!this.f) return; this.pop = Math.max(0, this.pop - dt * 4);
-    const z = Math.min(this.h / 300, this.w / 250) * this.o.z, P = this.alt ? ALT[this.ch] : PAL[this.ch], k = 1 - this.pop, f = this.o.face; this.g.cam(z * d, this.w * d / 2 - f * this.pop * 60 * d, (this.h - 26 * z) * d); shape(this.g, this.ch, P, this.t, ez.back(cl(k * 1.2)));
+    const z = Math.min(this.h / Math.max(300, TOP[this.ch] * 1.06 + 34), this.w / 250) * this.o.z, P = this.alt ? ALT[this.ch] : PAL[this.ch], k = 1 - this.pop, f = this.o.face; this.g.cam(z * d, this.w * d / 2 - f * this.pop * 60 * d, (this.h - 26 * z) * d); shape(this.g, this.ch, P, this.t, ez.back(cl(k * 1.2)));
     const g = this.g; g.m(0, 6, 0, 1, 0.16); c.beginPath(); c.arc(0, 0, 82, 0, 7); c.fillStyle = 'rgba(18,20,28,.24)'; c.fill(); if (this.o.idle && (this.next -= dt) < 0) { this.next = 4 + Math.random() * 4; this.f.play(IDLE[this.ch][Math.floor(Math.random() * 3)]); } this.f.update(dt * 60); this.f.draw(g, f * -8, 0, f, 1.06);
   }
 }
