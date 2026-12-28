@@ -1,14 +1,15 @@
 # Cân bằng
 
-Số liệu của bản 1.0, đo ngày 27 và 28/12/2026. Mọi con số của luật đấu nằm trong `js/core/data.js`. Tệp này ghi lại đã đo gì, đã đổi gì so với kế hoạch và vì sao.
+Số liệu của bản 1.2, đo ngày 27 và 28/12/2026. Mọi con số của luật đấu nằm trong `js/core/data.js`. Tệp này ghi lại đã đo gì, đã đổi gì so với kế hoạch và vì sao.
 
 ## Đo thế nào
 
 - Máy đấu với máy trên đúng luật của game, không phải bản mô phỏng rút gọn như trong kế hoạch. Máy chỉ bấm nút như người, có độ trễ phản xạ.
 - Bước 1: chơi khoảng 6.600 trận, mỗi trận thay đổi ngẫu nhiên vài chỉ số của hai bên, rồi hồi quy để biết chỉnh chỉ số nào thì từng cặp nhúc nhích bao nhiêu.
-- Bước 2: chọn bộ số tròn làm cả 10 cặp gần 50% nhất mà phải đổi ít nhất.
+- Bước 2: chọn bộ số tròn làm cả 10 cặp của năm người đầu gần 50% nhất mà phải đổi ít nhất.
 - Bước 3: đấu thẳng thêm vài nghìn trận, chỉnh tiếp những cặp còn lệch. Soi riêng từng thứ như combo, lối đánh lười, chiêu cuối, chỗ nào hỏng thì sửa luật rồi đo lại. Xong mới khóa bộ số.
 - Bước 4: đấu lại từ đầu bằng hạt giống mới với bộ số đã khóa. Lượt xác nhận đầu tiên cho thấy Euler và Gauss còn lép trước Cauchy (39%), nên chỉnh thêm ba số nhỏ: Euler thêm 20 máu, Gauss lướt nhanh hơn 1 khung, Cauchy lướt chậm hơn 1 khung. Sau đó đo lại toàn bộ lần nữa. Bảng dưới là kết quả của lần đo cuối đó.
+- Bản 1.2 thêm Fermat mà không đụng tới luật của năm người cũ: cho 10 cặp cũ đấu lại bằng đúng hạt giống cũ ở máy dễ và máy vừa thì trận nào cũng ra y hệt bản trước. Vì vậy bảng 10 cặp giữ nguyên, chỉ đo thêm 5 cặp của Fermat, ghi ở mục riêng.
 
 ## Kết quả
 
@@ -33,6 +34,32 @@ Trung bình bốn cặp của mỗi người: Pythagoras 48%, Euler 52%, Gauss 5
 
 Mục tiêu trong kế hoạch là hai bên ngang trình độ thì không cặp nào quá 60%. Theo cột gộp, cặp lệch nhất là Gauss thắng Dirichlet 58% số hiệp, kế đó là Dirichlet thắng Cauchy 58%. Tách riêng từng mức máy thì có cặp lệch hơn thế, ghi ở mục Chưa chắc.
 
+## Fermat, người thứ sáu
+
+Tỉ lệ thắng hiệp của Fermat trước từng người, gộp mọi lượt đo của bộ số đang dùng.
+
+| Fermat gặp | Máy vừa | Máy khó | Trung bình |
+|---|---|---|---|
+| Pythagoras | 56% | 50% | **53%** |
+| Euler | 46% | 58% | **52%** |
+| Gauss | 57% | 55% | **56%** |
+| Cauchy | 53% | 46% | **49%** |
+| Dirichlet | 54% | 59% | **56%** |
+
+2.364 hiệp, mỗi con số trung bình còn sai lệch chừng 5 điểm. Không cặp nào quá 60%, kể cả khi tách riêng từng mức máy. Tính chung Fermat thắng 53%, nhỉnh hơn năm người cũ một chút.
+
+Bản đầu của Fermat lệch nặng ở máy khó: thắng Gauss 78% nhưng chỉ thắng Pythagoras 37%. Cách sửa là chỉnh **độ chính xác** chứ không hạ sát thương: chiêu của ông dễ tránh hơn, còn đã trúng thì vẫn đau như cũ. Bù lại hai đòn tay ra nhanh hơn để ông không chịu trận khi bị áp sát.
+
+| Chỉ số | Bản đầu | Bản này | Tác dụng |
+|---|---|---|---|
+| Chiêu 1, bút bay | 20 ô mỗi giây | 17 ô mỗi giây | Thấy bút tới thì kịp nhảy hoặc quay lại chặn |
+| Chiêu 2, lúc khóa đích | khung thứ 8 (bản W), 10 (bản E) | khung thứ 4 và 6 | Khóa sớm hơn, người bị nhắm có thêm 4 khung để rời chỗ |
+| Chiêu 2 bản W, tia dừng ở đâu | hết sân | quá đích nửa ô | Lướt lùi kịp là ra khỏi tầm tia, trước kia lùi rồi vẫn nằm trên đường tia |
+| Đòn E, khung ra đòn | 13 | 12 | Bớt lép khi bị áp sát, nhất là trước Pythagoras |
+| Đòn ↓E, khung ra đòn | 10 | 8 | Kịp đánh rơi người nhảy vào |
+
+Mọi con số sát thương, máu và thời gian hồi của Fermat giữ nguyên từ bản đầu.
+
 ## Mỗi người một lối đánh
 
 | Nhân vật | Khoảng cách ưa thích (ô) | Thời gian trên không | Đòn thường | Ba chiêu | Chiêu cuối | Vật | Combo dài nhất mỗi trận |
@@ -42,6 +69,7 @@ Mục tiêu trong kế hoạch là hai bên ngang trình độ thì không cặp
 | Gauss | 4,5 | 21% | 54% | 36% | 3% | 6% | 213 |
 | Cauchy | 0,8 | 24% | 54% | 30% | 4% | 12% | 185 |
 | Dirichlet | 4 | 20% | 59% | 24% | 3% | 11% | 204 |
+| Fermat | 2,8 | 21% | 49% | 36% | 6% | 6% | 201 |
 
 ## Đã đổi gì so với kế hoạch
 
@@ -97,6 +125,7 @@ Vì sao phải đổi nhiều: bộ số trong kế hoạch cân bằng cho bả
 | Gauss | 274 | 323 |
 | Cauchy | 269 | 315 |
 | Dirichlet | 230 | 339 |
+| Fermat | 232 | 280 |
 
 Đối thủ có từ 950 đến 1100 máu, nên combo nặng nhất lấy hơn một phần tư máu một chút, có chiêu cuối thì chừng một phần ba. Gauss khi đã cộng đủ chuỗi 10 thì lên 333 và 381, đổi lại rất khó giữ được chuỗi đó.
 
@@ -111,13 +140,16 @@ Mỗi lần bấm chiêu cuối thì lời thêm bao nhiêu máu so với không
 | Gauss | 54 | 48 | 4 | 36 |
 | Cauchy | −44 | 33 | −10 | 17 |
 | Dirichlet | −22 | 15 | −56 | −4 |
+| Fermat | mới có ở bản 1.2 | 57 | mới có ở bản 1.2 | 28 |
 
 Lần đo đầu cho thấy chiêu cuối của Cauchy chỉ trúng 4 trên 117 lần, của Dirichlet 6 trên 67 lần, nên hai luật được sửa:
 
 - **Cauchy, Dấu bằng xảy ra.** Trước đây màn hình dừng lại ngay lúc bấm, đối thủ có thừa thời gian để nhảy, còn không thì đấm một cái là ngắt. Giờ lúc vung tay ông lì đòn: bị đánh vẫn túm, mỗi đòn chỉ mất 30% sát thương, và màn hình chỉ dừng khi đã túm được. Cách tránh vẫn như kế hoạch: nhảy. Vật ông trước cũng phá được.
 - **Dirichlet, Năm nhịp, bốn chuồng.** Trước đây chuồng sáng lên rồi mà đối thủ vẫn kịp chạy ra. Giờ khi đối thủ đứng lại vào một chuồng đã đánh dấu thì cửa chuồng sập, chỉ còn cách chặn. Đánh trúng Dirichlet trước khi cửa sập thì chuông vẫn ngừng như kế hoạch, sập rồi thì chắc chắn nổ, đúng với điều nguyên lý bảo đảm. Chuông cũng điểm nhịp đầu sớm hơn.
 
-Sau khi sửa, bốn người kia bấm chiêu cuối đều có lời ở cả hai mức máy. Dirichlet có lời trước máy vừa, còn gặp máy khó thì chỉ hòa vốn (trước kia lỗ 56).
+Sau khi sửa, ai bấm chiêu cuối cũng có lời ở cả hai mức máy, trừ Dirichlet: có lời trước máy vừa, còn gặp máy khó thì chỉ hòa vốn (trước kia lỗ 56).
+
+Đo lại ở bản 1.2, có thêm Fermat trong số đối thủ, máy vừa rồi tới máy khó: Pythagoras 103 và 101, Euler 51 và 126, Gauss 48 và 36, Cauchy 50 và 24, Dirichlet −1 và −24. Chiêu cuối của Dirichlet vẫn yếu nhất game.
 
 ## Lối đánh lười
 

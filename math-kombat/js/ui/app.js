@@ -84,11 +84,15 @@ export class App {
   // ---------- trận đấu ----------
   showPad(on) { const m = this.match, i = m ? m.o.touchI : undefined; if (i === undefined) { this.touch.show(0); return; } const same = m.o.c[0] === m.o.c[1]; this.touch.show(on, m.o.c[i], same && i === 1); }
   async startMatch(o) {
-    if (this.busy) return null; this.busy = 1; if (this.isTouch && !this.set.nofull) this.full(true); this.snd.ui('page'); this.root.classList.add('turn', 'loadm'); await wait(200); this.endMatch(); this.hideUi(); this.demoBox = null; this.root.insertBefore(this.cv, this.root.firstChild); try { this.getScene(); } catch (e) { this.busy = 0; this.root.classList.remove('turn', 'loadm'); console.error(e); this.go('nogl', {}, { root: 1 }); return null; }
-    this.sizeScene(); const m = (this.match = new Match(this, o)); this.last0 = o; m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return m;
+    if (this.busy) return null; this.busy = 2; if (this.isTouch && !this.set.nofull) this.full(true); this.snd.ui('page'); this.root.classList.add('turn', 'loadm'); await wait(200); this.endMatch(); this.hideUi(); this.demoBox = null; this.root.insertBefore(this.cv, this.root.firstChild); try { this.getScene(); } catch (e) { this.busy = 0; this.root.classList.remove('turn', 'loadm'); console.error(e); this.go('nogl', {}, { root: 1 }); return null; }
+    this.sizeScene(); const m = (this.match = new Match(this, o)); this.last0 = o; m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return this.match === m ? m : null; // trận đã bị bỏ ngay lúc lật trang thì thôi
   }
   endMatch() { if (this.match) { this.match.stop(); this.match = null; } this.root.classList.remove('ingame', 'training'); this.touch.show(0); }
-  async leaveMatch(name = 'title', params = {}, o = { root: 1 }) { while (this.modals.length) this.modals[this.modals.length - 1].close(); this.endMatch(); await this.go(name, params, o); }
-  askPause() { const m = this.match; if (!m || m.over || this.modals.length) return; if (m.onPause) { m.onPause(); return; } m.pause(1); this.touch.show(0); this.snd.ui('page'); this.SC.pause(this, m, () => { m.pause(0); this.showPad(this.isTouch ? 1 : 0); }); }
+  async leaveMatch(name = 'title', params = {}, o = { root: 1 }) {
+    const k = (this.lv = (this.lv || 0) + 1); while (this.modals.length) this.modals[this.modals.length - 1].close(); while (this.busy === 2) await wait(30); // trận đang dựng dở thì đợi xong rồi mới rời, không thì màn hình trống trơn
+    if (k !== this.lv) return; this.endMatch(); // hộp vừa đóng đã tự rời trận thì khỏi lật trang hai lần
+    await this.go(name, params, o);
+  }
+  askPause() { const m = this.match; if (!m || m.over || this.modals.length || this.root.classList.contains('turn')) return; /* đang lật trang thì khoan */ if (m.onPause) { m.onPause(); return; } m.pause(1); this.touch.show(0); this.snd.ui('page'); this.SC.pause(this, m, () => { m.pause(0); this.showPad(this.isTouch ? 1 : 0); }); }
   replay(m, done) { const r = m.replay(); if (!r) return false; m.run = 0; cancelAnimationFrame(m.raf); const p = new Replay(this, m, r, () => { this.rep = null; m.run = 1; m.last = 0; this.scene.reset(); m.raf = requestAnimationFrame(m.loop); done(); }); this.rep = p; p.start(); return true; }
 }

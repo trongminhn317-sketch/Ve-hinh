@@ -45,7 +45,7 @@ class Session {
   async start(m) {
     this.want = this.wantYou = 0; this.me.ready = this.you.ready = 0; this.over = null; this.view = null; const app = this.app, i = this.idx, nm = [this.isHost ? this.me.name : this.you.name, this.isHost ? this.you.name : this.me.name].map((s, k) => s || (k === i ? 'Bạn' : 'Bạn kia')); while (app.modals.length) app.modals[app.modals.length - 1].close();
     const rb = (this.rb = new Rollback({ params: { c0: m.c[0], c1: m.c[1], stage: m.stage, live: m.live, seed: m.seed, wins: m.wins }, me: i, delay: m.delay, rtt: this.room.rtt, bin: (b) => this.room.bin(b), json: (o) => this.room.json(o) })); while (app.busy) await new Promise((r) => setTimeout(r, 30)); if (this.rb !== rb) return;
-    const ctl = [{ t: 'none' }, { t: 'none' }]; ctl[i] = { t: 'me', keys: 'solo', pad: 0, touch: 1 }; const M = await app.startMatch({ mode: 'net', c: m.c, stage: m.stage, live: m.live, wins: m.wins, you: i, touchI: i, ctl, names: nm, net: rb, onEnd: (x) => this.end(x) }); this.busy = 0; if (!M) return; rb.last = performance.now(); this.live = performance.now(); this.watch(M, rb); M.onPause = () => this.menu(M);
+    const ctl = [{ t: 'none' }, { t: 'none' }]; ctl[i] = { t: 'me', keys: 'solo', pad: 0, touch: 1 }; const M = await app.startMatch({ mode: 'net', c: m.c, stage: m.stage, live: m.live, wins: m.wins, you: i, touchI: i, ctl, names: nm, net: rb, onEnd: (x) => this.end(x) }); this.busy = 0; if (!M) { if (this.rb === rb) this.rb = null; return; } rb.last = performance.now(); this.live = performance.now(); this.watch(M, rb); M.onPause = () => this.menu(M);
   }
   // theo dõi đường truyền trong trận
   watch(M, rb) {
@@ -63,8 +63,8 @@ class Session {
     const W = w === i; box = app.modal(h('div.paper.res', null, h('h3', { cls: W ? 'win' : w < 0 ? '' : 'lose' }, s.head), h('p.sub', null, s.sub), h('div.resb', null, s.stats, s.th), note, h('div.row.says', null, this.says()), h('div.row', null, rb, btn('Đổi nhân vật', () => { box.close(); this.send({ t: 'lb' }); this.toLobby(0); }), btn('Rời phòng', () => { box.close(); this.quit(); }, '', { 'data-snd': 'back' }))), { cls: 'side' }); this.bub = (t) => app.toast(`${this.you.name || 'Bạn kia'}: ${t}`); upd();
   }
   says() { return SAY.map((s, i) => btn(s, () => { this.send({ t: 'say', i }); if (this.bubMe) this.bubMe(s); }, 'small', { 'data-snd': 'tick' })); }
-  toLobby() { this.want = this.wantYou = 0; this.me.ready = 0; this.busy = 0; this.over = null; this.again = null; this.rb = null; const app = this.app; if (app.match) app.leaveMatch('online', { s: this }).then(() => { app.stack.unshift({ name: 'title', params: {} }); this.push(); }); else { this.push(); if (this.view) this.view('msg', {}); } }
-  quit() { this.room.close(); forget(); this.app.net = null; if (this.app.match) this.app.leaveMatch(); else this.app.go('title', {}, { root: 1 }); }
+  toLobby() { this.want = this.wantYou = 0; this.me.ready = 0; this.busy = 0; this.over = null; this.again = null; this.rb = null; const app = this.app; if (app.match || app.busy === 2) app.leaveMatch('online', { s: this }).then(() => { app.stack.unshift({ name: 'title', params: {} }); this.push(); }); else { this.push(); if (this.view) this.view('msg', {}); } }
+  quit() { this.room.close(); forget(); this.app.net = null; if (this.app.match || this.app.busy === 2) this.app.leaveMatch(); else this.app.go('title', {}, { root: 1 }); }
 }
 
 export function online(app, q) {
