@@ -30,11 +30,11 @@ export class App {
   sizeScene() { if (!this.scene) return; const box = this.demoBox, r = box ? [box.clientWidth, box.clientHeight] : [this.w, this.h], [q, d] = this.quality(); let dpr = Math.min(d, devicePixelRatio || 1); if (d < 1) dpr = d * Math.min(1.5, devicePixelRatio || 1); dpr = Math.min(dpr, Math.sqrt(2.4e6 / Math.max(1, r[0] * r[1]))); if (r[0] < 2 || r[1] < 2) return; const k = 720 / r[1], ph = this.isTouch && !box ? 1 : 0; this.scene.setOptions({ q, shake: this.set.shake, flash: this.set.flash, phone: ph }); this.scene.safe = box ? { l: 0, r: 0, t: 0, b: 0 } : { l: this.safe.l * k, r: this.safe.r * k, t: this.safe.t * k, b: this.safe.b * k }; this.scene.resize(r[0], r[1], dpr); this.scene.fonts = {}; }
   degrade() { if (this.qi < STEPS.length - 1) { this.qi++; this.sizeScene(); } }
   getScene() { if (!this.scene) { const [q] = this.quality(); this.scene = new Scene(this.cv, { q, shake: this.set.shake, flash: this.set.flash, phone: this.isTouch ? 1 : 0 }); this.sizeScene(); } return this.scene; }
-  unlock() { this.snd.unlock(); }
+  unlock(ev) { this.snd.unlock(ev); }
 
   // ---------- sự kiện chung ----------
   wire() {
-    addEventListener('resize', this.layout); addEventListener('orientationchange', () => setTimeout(this.layout, 250)); for (const n of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(n, () => this.unlock(), { capture: true }); addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
+    addEventListener('resize', this.layout); addEventListener('orientationchange', () => setTimeout(this.layout, 250)); for (const n of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(n, () => this.unlock(n), { capture: true }); addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
     addEventListener('touchstart', () => { if (!this.isTouch) { this.isTouch = true; this.layout(); } const m = this.match; if (m && !m.paused && !m.over && !this.rep && !this.modals.length && !this.touch.on) this.showPad(1); }, { passive: true }); // đang mở thẻ bài hay bảng kết quả thì chạm vào đâu cũng không gọi nút ra
     this.root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest && e.target.closest('.btn,.card,.snd'); if (b && b !== this.hov && !b.disabled) this.snd.ui('move'); this.hov = b; });
     this.root.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b && !b.dataset.mute) this.snd.ui(b.dataset.snd || 'ok'); }, true);

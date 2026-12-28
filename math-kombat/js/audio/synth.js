@@ -3,14 +3,16 @@ const TAU = Math.PI * 2;
 let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1; };
 
 export class Synth {
-  constructor(ctx) {
-    const c = (this.c = ctx), sr = (this.sr = ctx.sampleRate); this.cache = new Map(); this.live = 0;
+  // old: bộ tiếng cũ, nếu có thì dùng lại các tiếng đã tính sẵn cho khỏi phải tính lần nữa
+  constructor(ctx, old) {
+    const c = (this.c = ctx), sr = (this.sr = ctx.sampleRate); const cu = old && old.sr === sr ? old : null; this.cache = cu ? cu.cache : new Map(); this.live = 0;
     const G = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 10; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.16; lim.connect(c.destination);
     this.out = G(0.9, lim); this.sfx = G(0.8, this.out); this.duckG = G(1, this.out); this.mus = G(0.5, this.duckG);
     // tiếng vang của một căn phòng nhỏ
-    const n = Math.floor(sr * 1.5), ir = c.createBuffer(2, n, sr); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 2.6); lp += (rnd() - lp) * (0.55 * e + 0.12); d[i] = lp * e * (i < 200 ? i / 200 : 1); } }
+    const n = Math.floor(sr * 1.5), ir = (this.ir = cu ? cu.ir : c.createBuffer(2, n, sr)); if (!cu) for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 2.6); lp += (rnd() - lp) * (0.55 * e + 0.12); d[i] = lp * e * (i < 200 ? i / 200 : 1); } }
     const cv = c.createConvolver(); cv.buffer = ir; const back = G(0.55, this.out); cv.connect(back); this.revS = G(1, cv); this.revM = G(1, cv);
+    if (cu) { for (const k of ['white', 'pink', 'paper', 'rip']) this[k] = cu[k]; return; }
     this.white = this.noise(2, 0); this.pink = this.noise(2, 1); this.paper = this.crackle(1.6, 900); this.rip = this.crackle(1.2, 5200);
   }
   buf(n, f) { const b = this.c.createBuffer(1, Math.max(1, Math.floor(n)), this.sr); f(b.getChannelData(0), this.sr); return b; }
