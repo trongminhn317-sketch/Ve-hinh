@@ -8,7 +8,7 @@ Mở `index.html` qua một địa chỉ web (GitHub Pages là đủ). Muốn ch
 
 | Chế độ | Nội dung |
 |---|---|
-| Đấu với máy | 3 mức. Mức Vừa và Khó nhớ thói quen của bạn |
+| Đấu với máy | 3 mức, lần đầu mở là mức Dễ, xong trận có nút đổi mức. Mức Vừa và Khó nhớ thói quen của bạn |
 | Chơi với bạn bè | Tạo phòng, gửi đường dẫn, mã 5 ký tự hoặc mã QR |
 | Hai người một máy | Chung bàn phím hoặc tay cầm |
 | Vượt ải | 6 trận liên tiếp, khó dần |

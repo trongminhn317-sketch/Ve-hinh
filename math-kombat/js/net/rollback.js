@@ -51,7 +51,7 @@ export class Rollback {
   cmp(f) { if (!this.hs.has(f) || !this.hr.has(f)) return; const ok = this.hs.get(f) === this.hr.get(f); this.hs.delete(f); this.hr.delete(f); if (ok) { this.okF = f; return; } this.st.desync++; if (this.me === 0) this.give(); }
   // lệch nhau: chủ phòng gửi nguyên trạng thái, khách nhận rồi chạy tiếp từ đó
   give() { let k = Math.min(this.rc + 1, this.f - 1); while (k > this.f - KEEP && this.sf[k % KEEP] !== k) k--; if (this.sf[k % KEEP] === k) this.o.json({ t: 's', f: k, d: [...this.sn[k % KEEP]] }); }
-  onState(m) { if (this.me === 0 || !Array.isArray(m.d) || m.d.length !== STATE_LEN) return; const f = m.f; if (f > this.rc + 1) { this.wait = m; return; } unpackState(this.g, Int32Array.from(m.d)); const end = Math.max(f, this.f); while (this.li.length <= end + this.delay) this.li.push(0); this.log = this.log.filter((e) => e.n < f); this.bad = -1; const evs = []; this.f = f; for (let k = f; k < end; k++) this.one(k, evs, null, 0); this.f = end; this.hk = Math.floor(this.f / 60) * 60; }
+  onState(m) { if (this.me === 0 || !Array.isArray(m.d) || m.d.length !== STATE_LEN) return; const f = m.f; if (f > this.rc + 1) return; /* tới sớm hơn nút bấm thì bỏ, lần so kế tiếp chủ phòng gửi lại */ unpackState(this.g, Int32Array.from(m.d)); const end = Math.max(f, this.f); while (this.li.length <= end + this.delay) this.li.push(0); this.log = this.log.filter((e) => e.n < f); this.bad = -1; const evs = []; this.f = f; for (let k = f; k < end; k++) this.one(k, evs, null, 0); this.f = end; this.hk = Math.floor(this.f / 60) * 60; }
   close() {}
 }
 void hashState;
