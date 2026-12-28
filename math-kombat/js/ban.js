@@ -1,6 +1,6 @@
 // Một link dùng mãi: lúc mở, game hỏi tệp ban.txt trên nhánh xem có bản mới hơn không, có thì tự chuyển sang link của bản đó.
 // ban.txt chỉ có một dòng "<số bản> <mã commit>". Chỉ đi tới số lớn hơn nên không bao giờ lùi bản hay chạy vòng.
-export const BAN = 3;
+export const BAN = 4;
 const GOC = 'https://raw.githubusercontent.com/trongminhn317-sketch/Ve-hinh/claude/gifted-hawking-bzhof6/math-kombat/ban.txt';
 const cho = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms, null))]);
 // trả về true nếu đang chuyển trang. Hỏi quá 2 giây không được thì cứ chơi bản đang có.
