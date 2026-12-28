@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '1.1';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '1.2';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô

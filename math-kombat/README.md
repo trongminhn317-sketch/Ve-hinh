@@ -11,8 +11,8 @@ Mở `index.html` qua một địa chỉ web (GitHub Pages là đủ). Muốn ch
 | Đấu với máy | 3 mức, lần đầu mở là mức Dễ, xong trận có nút đổi mức. Mức Vừa và Khó nhớ thói quen của bạn |
 | Chơi với bạn bè | Tạo phòng, gửi đường dẫn, mã 5 ký tự hoặc mã QR |
 | Hai người một máy | Chung bàn phím hoặc tay cầm |
-| Vượt ải | 6 trận liên tiếp, khó dần |
-| Luyện tập | Hiện số khung, sát thương, vùng trúng, thử combo mẫu |
+| Vượt ải | 7 trận liên tiếp, khó dần |
+| Luyện tập | Học chơi từng người: 7 bài điều khiển, 8 bài chiêu, 4 combo rồi một trận thử. Mỗi bài có mẫu chạy bên cạnh, nút cần bấm sáng lên, bấm sai thì được nhắc sai ở đâu. Mục Tập tự do hiện số khung, sát thương, vùng trúng |
 | Sổ định lý | Xem thử từng chiêu cùng công thức và lời giải thích |
 
 ## Phím mặc định (đổi được trong Cài đặt)
@@ -26,7 +26,7 @@ Mở `index.html` qua một địa chỉ web (GitHub Pages là đủ). Muốn ch
 | Chiêu cuối, Bung ra | R | V | / |
 | Lướt | Cách | H | ; |
 
-Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bên phải để đánh, vuốt nút chiêu lên để ra bản E.
+Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bên phải để đánh, chạm nút chiêu là bản W, quẹt nhanh từ nút lên trên là bản E.
 
 ## Chơi với bạn bè hoạt động thế nào
 
@@ -60,9 +60,9 @@ Cân bằng được đo thế nào và đã đổi những số nào so với k
 ## Kiểm tra sau khi sửa
 
 ```
-npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả
+npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả, mọi bài học đều làm được
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
-node tools/balance.mjs 24 2 0             # tỉ lệ thắng của 10 cặp, 24 trận mỗi cặp, máy cấp 2
+node tools/balance.mjs 24 2 0             # tỉ lệ thắng của 15 cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/spam.mjs 2 1                   # có lối đánh lười nào thắng được máy không
 node tools/ult.mjs 1 16                   # chiêu cuối của từng người đáng giá bao nhiêu máu
 node tools/combo.mjs                      # dò combo đau nhất của từng nhân vật, báo nếu vượt mức

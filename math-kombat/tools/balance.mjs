@@ -1,4 +1,4 @@
-// Cho máy đấu với máy trên cả 10 cặp nhân vật rồi tính tỉ lệ thắng và cách chơi của từng người.
+// Cho máy đấu với máy trên mọi cặp nhân vật rồi tính tỉ lệ thắng và cách chơi của từng người.
 // Dùng: node tools/balance.mjs [số trận mỗi cặp] [cấp máy 0-2] [bản đồ sống 0/1] [tệp ghi kết quả]
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { writeFileSync } from 'node:fs';

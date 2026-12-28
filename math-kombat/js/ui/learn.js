@@ -50,7 +50,7 @@ export function learn(app, q) {
   }
   paint(1); return { el, a: 0.06, sk: c, tick: (dt) => st.tick(dt), enter: () => { const d = foot.querySelector('.def'); d && d.focus({ preventScroll: true }); const x = list.querySelector('.nx'); if (x && x.offsetTop > list.clientHeight - 60) list.scrollTop = x.offsetTop - list.clientHeight / 2; } };
 }
-const home = (app, c) => app.leaveMatch('learn', { ch: c }, { root: 1 }).then(() => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); });
+export const home = (app, c) => app.leaveMatch('learn', { ch: c }, { root: 1 }).then(() => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); });
 
 // ---------- vào bài ----------
 const me = () => ({ t: 'me', keys: 'solo', pad: 0, touch: 1 });

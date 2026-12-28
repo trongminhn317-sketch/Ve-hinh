@@ -107,7 +107,7 @@ export class Touch {
     let v = this.dir; if (this.dirT > 0) { this.dirT--; v = (v & ~(B.L | B.R)) | this.dirB; } for (const k in this.held) v |= this.held[k]; if (this.gap) { v &= ~this.gap; this.gap = 0; } if (this.pulseT > 0) { v |= this.pulse; if (--this.pulseT === 0) this.pulse = 0; } return v;
   }
   // cập nhật hồi chiêu, năng lượng lên nút (chỉ ghi khi có thay đổi)
-  // đang giới thiệu hai bên thì nút ẩn đi cho khỏi che bảng tên, chạm vào vẫn ăn
+  // đang giới thiệu hai bên hoặc người thắng đang tạo dáng thì nút ẩn đi cho khỏi che, chạm vào vẫn ăn
   calm(v) { if (this.quiet !== v) { this.quiet = v; this.root.classList.toggle('calm', v); } }
   refresh(p) {
     const c = CH[p.ch], set = (k, key, v, f) => { const id = k + key; if (this.vis[id] !== v) { this.vis[id] = v; f(this.btn[k], v); } };
