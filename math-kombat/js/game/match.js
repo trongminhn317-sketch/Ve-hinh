@@ -1,7 +1,7 @@
 // Một trận đấu: đọc nút bấm, chạy luật đúng 60 khung mỗi giây, đưa trạng thái cho phần hình và phần tiếng.
 import { newMatch, step } from '../core/sim.js';
 import { newState, packState, unpackState, STATE_LEN } from '../core/state.js';
-import { B, S, M, PH, EV, K, HB, HH, CELL } from '../core/const.js';
+import { B, S, M, PH, EV, K, HB, HH } from '../core/const.js';
 import { CH, UNI, SV } from '../core/data.js';
 import { COL } from '../gfx/gl.js';
 import { Brain } from '../ai/brain.js';

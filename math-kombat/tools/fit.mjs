@@ -1,7 +1,7 @@
 // Đọc kết quả của sense.mjs, hồi quy logistic: thắng hiệp ~ cặp × cấp + độ nhạy của từng chỉ số, rồi đề xuất mức chỉnh.
 // Dùng: node tools/fit.mjs <tệp> [trọng số cấp 0,1,2]
 import { readFileSync } from 'node:fs';
-import { KNOB, SPAN } from './sense.mjs';
+import { KNOB } from './sense.mjs';
 import { NAME } from './balance.mjs';
 import { NCH } from '../js/core/data.js';
 const rows = readFileSync(process.argv[2], 'utf8').trim().split('\n').map((l) => JSON.parse(l)), wl = (process.argv[3] || '0.7,1,1').split(',').map(Number);

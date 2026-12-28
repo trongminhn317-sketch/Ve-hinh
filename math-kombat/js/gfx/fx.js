@@ -148,5 +148,4 @@ export function hoop(g, x, y, r, w, hex, a = 1, glow = 0, casing = 0xffffff) { g
 export function node(g, x, y, r, hex, a = 1) { g.circle(x + 2, y + 3, r + 1.5, COL(0x12141c, 0.22 * a)); g.circle(x, y, r + 2, COL(0xffffff, a)); g.circle(x, y, r, COL(hex, a)); }
 // viền sọc đen trắng nhấp nháy: chỉ dành cho thứ KHÔNG CHẶN ĐƯỢC
 export function danger(g, pts, t, w = 7, closed = true) { const n = pts.length / 2; g.path(pts, w + 3, COL(INK, 1), 1, 0, 0, closed); g.path(pts, w, COL(0xffffff, 1), 1, 6, COL(0xffffff, 0.35 + 0.25 * Math.sin(t * 0.6)), closed); g.path(pts, w, COL(INK, 1), 1, 0, 0, closed, 26, t * 1.5); void n; }
-export function dangerRing(g, x, y, r, t, w = 7) { g.circle(x, y, r + 1.5, COL(INK, 1), w + 3); g.circle(x, y, r, COL(0xffffff, 1), w, 6, COL(0xffffff, 0.4)); g.arc(x, y, r, w, 0, 6.2832, COL(INK, 1), 0, 0, Math.max(6, Math.round(r / 8)), t * 0.04); }
 export function polyPts(x, y, r, n, rot) { const p = []; for (let i = 0; i < n; i++) { const a = rot + (i / n) * TAU; p.push(x + Math.cos(a) * r, y + Math.sin(a) * r); } return p; }

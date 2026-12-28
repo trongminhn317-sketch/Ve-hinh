@@ -83,7 +83,6 @@ void main(){
 
 const STR = 16; // số ô nhớ 32 bit cho mỗi miếng
 export const COL = (hex, a = 1) => { const n = typeof hex === 'string' ? parseInt(hex.slice(1), 16) : hex; return ((Math.max(0, Math.min(255, a * 255)) << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
-export const mixHex = (a, b, t) => { const A = typeof a === 'string' ? parseInt(a.slice(1), 16) : a, B = typeof b === 'string' ? parseInt(b.slice(1), 16) : b, f = (s) => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t); return (f(16) << 16) | (f(8) << 8) | f(0); };
 
 class Batch {
   constructor(n) { this.max = n; this.buf = new ArrayBuffer(n * STR * 4); this.f = new Float32Array(this.buf); this.u = new Uint32Array(this.buf); this.n = 0; }

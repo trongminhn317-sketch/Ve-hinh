@@ -3,7 +3,6 @@ import { CELL } from './const.js';
 const o = (n) => Math.round(n * CELL);          // đổi số ô ra đơn vị nguyên
 
 export const PRIMES = [3, 5, 7, 11, 13];
-export const NOTE_NUM = [3, 4], NOTE_DEN = [2, 3];
 // Mức còn lại của đòn thứ 1, 2, 3... trong combo
 export const SCALE = [100, 100, 100, 80, 70, 60, 50, 40, 30, 20];
 export const scaleOf = (n) => (n >= 9 ? 20 : SCALE[n]);

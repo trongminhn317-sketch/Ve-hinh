@@ -2,7 +2,7 @@
 // Chiêu nào cũng đi đủ ba nhịp: lấy đà (lực hút vào tay), nổ (nét dày, vạch tập trung, máy quay giật), dư chấn (sàn nứt, đá, bụi).
 // Chỉ đọc trạng thái trận để vẽ, không bao giờ sửa.
 import { COL } from './gl.js';
-import { TAU, ez, cl, lerp, R, shade, strip, dash, polyPts, kite, crescent, own } from './fx.js';
+import { TAU, ez, cl, lerp, R, shade, strip, polyPts, kite, crescent, own } from './fx.js';
 import { S, M, K, EV, NC } from '../core/const.js';
 import { CH } from '../core/data.js';
 import { arrow, GV } from './moves.js';

@@ -4,8 +4,6 @@ import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
 import { C2, PAL, ALT } from '../gfx/c2d.js';
 import { icon } from '../gfx/hud.js';
-import { hx } from '../gfx/fx.js';
-
 // tâm nút tính từ góc dưới bên phải, đơn vị là điểm ảnh của màn hình cao 375
 const SPOT = { W: [60, 54, 38], E: [141, 43, 33], S1: [209, 58, 27], S2: [151, 111, 27], S3: [86, 123, 27], ULT: [274, 66, 30], DASH: [214, 118, 23] };
 const BIT = { W: B.W, E: B.E, DASH: B.DASH };

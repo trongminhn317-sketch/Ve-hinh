@@ -1,9 +1,9 @@
 // Lối đánh lười: người chơi giả chỉ lặp một chiêu, xem có lối nào thắng được máy hay không.
 // Dùng: node tools/spam.mjs [số trận mỗi cặp] [cấp máy] [ngưỡng % để in chi tiết] [lọc: vd "3:lướt rồi W|4:S2 bản W", số là nhân vật 0–5]
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { cpus } from 'node:os';
 import { newMatch, step } from '../js/core/sim.js';
-import { PH, HB, CELL, S, B } from '../js/core/const.js';
+import { PH, HB, CELL, B } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
 import { CH, NCH } from '../js/core/data.js';
 const NAME = CH.map((c) => c.name);

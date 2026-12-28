@@ -1,7 +1,7 @@
 // Mỗi chiêu trông thế nào. Ba nhịp: nét đứt báo trước, nét đậm lúc có hiệu lực, rồi tan thành giấy vụn.
 // Hình vẽ khớp với vùng trúng thật trong sim.js. 1 ô = 60 đơn vị vẽ = 1200 đơn vị luật.
 import { COL } from './gl.js';
-import { TAU, ez, cl, lerp, R, shade, tint, strip, dash, hoop, node, danger, polyPts, kite, crescent, own } from './fx.js';
+import { TAU, ez, cl, lerp, R, shade, tint, strip, dash, hoop, node, danger, polyPts, kite, crescent } from './fx.js';
 import { S, M, K, NC } from '../core/const.js';
 import { CH, SV, PRIMES } from '../core/data.js';
 import { guardOff } from '../core/sim.js';

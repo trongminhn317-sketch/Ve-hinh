@@ -20,7 +20,6 @@ const abs = (v) => (v < 0 ? -v : v);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 function ev(g, t, p, a, b, c, d) { if (g.mute === 0) g.ev.push({ t, f: g.f, p, a: a | 0, b: b | 0, c: c | 0, d: d | 0 }); }
 
-export const cellOf = (x) => clamp(Math.floor(x / CELL), 0, NC - 1); // số thứ tự ô, tính từ 0 (ô ghi số k có thứ tự k-1)
 const cellFace = (p) => (p.face > 0 ? clamp(Math.floor(p.x / CELL), 0, NC - 1) : clamp(Math.ceil(p.x / CELL) - 1, 0, NC - 1));
 const cellMid = (k) => k * CELL + CELL / 2;
 export const isMinus = (p, q) => PRIMES[p.prime] % 4 === 3 && PRIMES[q.prime] % 4 === 3;

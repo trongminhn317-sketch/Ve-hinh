@@ -1,10 +1,10 @@
 // Máy đấu. Mỗi lần phải quyết định, máy thử trước nhiều cách đi bằng chính luật đấu thật, với nhiều cách đối thủ
 // có thể đáp lại, rồi giải bảng được-mất đó như một trò chơi (kiểu kéo búa bao) để chọn cách đi khó bị bắt bài.
 // Máy chỉ thấy đối thủ trễ vài khung như mắt người, và không đọc nút người chơi đang bấm.
-import { B, S, M, K, PH, HB, CELL, SW, NC, EMAX, EU, DIRS, ROUND_T } from '../core/const.js';
-import { CH, UNI, MINES } from '../core/data.js';
+import { B, S, M, K, PH, HB, CELL, SW, EMAX, EU, DIRS, ROUND_T } from '../core/const.js';
+import { CH, UNI } from '../core/data.js';
 import { newState, copyState, copyFighter, NO } from '../core/state.js';
-import { step, guardOff } from '../core/sim.js';
+import { step } from '../core/sim.js';
 
 export const A = {
   WAIT: 0, BACK: 1, FWD: 2, DASH: 3, BDASH: 4, JFE: 5, JFW: 6, JNE: 7, JB: 8, JF0: 9, W: 10, E: 11, D: 12, THR: 13,

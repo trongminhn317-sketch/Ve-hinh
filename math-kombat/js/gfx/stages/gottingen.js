@@ -1,5 +1,5 @@
 // Göttingen: sân thượng đài thiên văn. Mười bảy ngôi sao nối dần thành đa giác, kính viễn vọng dõi theo trận đấu.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, COL, paper, dot, box, cl, lerp, ez, R, shade, rn, WH, SH, TAU } from './base.js';
 import { SV } from '../../core/data.js';
 
 export class Gottingen extends Base {

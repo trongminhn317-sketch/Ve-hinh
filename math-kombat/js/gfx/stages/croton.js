@@ -1,5 +1,5 @@
 // Croton: sân đền trên vách biển. Bóng cột dài dần theo hiệp đấu, dây đàn một sợi căng dọc sàn.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, rn, WH, SH, TAU } from './base.js';
 import { CELL } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 

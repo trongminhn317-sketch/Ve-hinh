@@ -1,6 +1,6 @@
 // Tư thế của từng nhân vật theo trạng thái và khung hình của luật đấu.
 // Tay: đích của bàn tay so với vai (x tới trước, y xuống dưới). Chân: đích của bàn chân so với chỗ đứng (y âm là nhấc lên).
-import { S, M, B, K, CELL } from '../core/const.js';
+import { S, M, K } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
 
 // hx hy: hông lệch; ta: nghiêng thân; hd: nghiêng đầu; f/b: tay trước, tay sau; f1 f2, g1 g2: chân trước, chân sau; a1 a2: góc bàn chân
@@ -65,7 +65,6 @@ const N = [
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t, cl01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const mixP = (a, b, t) => { const o = { ...b }; for (const k of KEYS) o[k] = lerp(a[k], b[k], t); return o; };
 function strike(c, f, n, pair) { // f khung, n số liệu đòn
   const w = D(c, pair[0]), h = D(c, pair[1]);
   if (f < n.s * 0.62) return { ...w, rate: 0.45, ex: 1 };

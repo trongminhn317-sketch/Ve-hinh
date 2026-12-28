@@ -4,8 +4,8 @@ import { Worker, isMainThread, workerData, parentPort } from 'node:worker_thread
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { newMatch, step, PROBE } from '../js/core/sim.js';
-import { PH, HB, CELL, S, M, EV } from '../js/core/const.js';
-import { Bot, ANAME, A, STYLE } from '../js/ai/bot.js';
+import { PH, HB, CELL, S, EV } from '../js/core/const.js';
+import { Bot } from '../js/ai/bot.js';
 import { CH, NCH } from '../js/core/data.js';
 export const NAME = CH.map((c) => c.name);
 
