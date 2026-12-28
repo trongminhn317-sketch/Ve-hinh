@@ -103,7 +103,7 @@ export function help(app) {
 
 // ---------- cài đặt ----------
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu
-function loi(app) { const o = h('small.tinh', null, app.snd.tinh()), tm = setInterval(() => { if (o.isConnected) o.textContent = app.snd.tinh(); else if (o.moc) clearInterval(tm); if (o.isConnected) o.moc = 1; }, 400); return h('div.loi', null, btn('Mất tiếng? Bật lại', () => { app.snd.bad = 1; app.snd.open(); }, 'small'), o); }
+function loi(app) { const o = h('small.tinh', null, app.snd.tinh()), tm = setInterval(() => { if (o.isConnected) o.textContent = app.snd.tinh(); else if (o.moc) clearInterval(tm); if (o.isConnected) o.moc = 1; }, 400); return h('div.loi', null, btn('Mất tiếng? Bật lại', () => { app.snd.cuu(); app.save(); }, 'small'), o); }
 export function settings(app) {
   const s = app.set, sv = () => app.save(); const g = (t, ...k) => h('div.fs', null, h('h4', null, t), ...k); const keyT = (lay, title) => h('div.kt', null, h('b', null, title), ACT.map(([a, n]) => { const b = h('button.kb', { type: 'button', 'data-snd': 'tick', on: { click: () => { b.textContent = 'Bấm phím…'; b.classList.add('wait'); app.input.listen = (c) => { b.classList.remove('wait'); if (c !== 'Escape') { for (const k in s.keys[lay]) if (s.keys[lay][k] === c && k !== a) s.keys[lay][k] = ''; s.keys[lay][a] = c; sv(); } paint(); }; } } }); b.dataset.k = lay + '.' + a; return h('label', null, h('span', null, n), b); }));
   const kts = [keyT('solo', 'Một người hoặc online'), keyT('p1', 'Người 1, chung bàn phím'), keyT('p2', 'Người 2, chung bàn phím')]; const paint = () => body.querySelectorAll('.kb').forEach((b) => { const [l, a] = b.dataset.k.split('.'); b.textContent = keyName(s.keys[l][a]); });

@@ -125,3 +125,4 @@ kbd { display:inline-block; min-width:1.7em; padding:.02em .45em; border-radius:
 .lct { display:grid; gap:.35rem; padding-left:1.1rem; list-style:disc } .lct li::marker { color:var(--m) }
 
 .loi { display:flex; gap:.7rem; align-items:center; margin-top:.4rem } .loi .btn { flex:none } .loi .tinh { opacity:.6; font-size:.66rem; line-height:1.3; min-width:0; overflow-wrap:anywhere }
+.velai .col { display:grid; gap:.7rem } .velai.ask { width:23rem; text-align:center } .velai .col p { font-size:.92rem; margin-top:.5rem } .velai.noi { position:absolute; left:50%; top:calc(var(--st) + 7rem); transform:translateX(-50%); z-index:5 }

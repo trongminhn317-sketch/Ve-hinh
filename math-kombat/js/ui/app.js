@@ -3,7 +3,7 @@ import { $, h, btn, navMove, focusables, wait, clamp } from './dom.js';
 import { load, save } from './store.js';
 import { Input } from '../game/input.js';
 import { Touch } from '../game/touch.js';
-import { Sound } from '../audio/sound.js';
+import { Sound, IOS } from '../audio/sound.js';
 import { Sketch } from './sketch.js';
 import { Scene } from '../gfx/scene.js';
 import { Match, Replay } from '../game/match.js';
@@ -38,7 +38,7 @@ export class App {
     addEventListener('touchstart', () => { if (!this.isTouch) { this.isTouch = true; this.layout(); } const m = this.match; if (m && !m.paused && !m.over && !this.rep && !this.modals.length && !this.touch.on) this.showPad(1); }, { passive: true }); // đang mở thẻ bài hay bảng kết quả thì chạm vào đâu cũng không gọi nút ra
     this.root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest && e.target.closest('.btn,.card,.snd'); if (b && b !== this.hov && !b.disabled) this.snd.ui('move'); this.hov = b; });
     this.root.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b && !b.dataset.mute) this.snd.ui(b.dataset.snd || 'ok'); }, true);
-    addEventListener('keydown', (e) => this.key(e)); addEventListener('popstate', () => { if (this.skipPop) { this.skipPop = 0; return; } this.backKey(true); }); addEventListener('visibilitychange', () => { if (document.hidden && this.match && !this.match.net && !this.match.paused && !this.match.over) this.askPause(); }); history.replaceState({ d: 0 }, ''); this.guard();
+    addEventListener('keydown', (e) => this.key(e)); addEventListener('popstate', () => { if (this.skipPop) { this.skipPop = 0; return; } this.backKey(true); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { this.veLai(); return; } if (this.match && !this.match.net && !this.match.paused && !this.match.over) { const n = this.modals.length; this.askPause(); this.tuDung = this.modals.length > n ? this.modals[n] : null; } }); history.replaceState({ d: 0 }, ''); this.guard();
     for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => setTimeout(this.layout, 120));
   }
   // giữ một bước lịch sử để nút Quay lại của điện thoại không thoát khỏi game
@@ -92,6 +92,13 @@ export class App {
     const k = (this.lv = (this.lv || 0) + 1); while (this.modals.length) this.modals[this.modals.length - 1].close(); while (this.busy === 2) await wait(30); // trận đang dựng dở thì đợi xong rồi mới rời, không thì màn hình trống trơn
     if (k !== this.lv) return; this.endMatch(); // hộp vừa đóng đã tự rời trận thì khỏi lật trang hai lần
     await this.go(name, params, o);
+  }
+  // iPhone hay mất tiếng sau khi rời trang: quay lại thì hiện bảng Tạm dừng có nút bật lại tiếng. Đang chơi online thì chỉ hiện nút nhỏ, vì trận không dừng được.
+  veLai() {
+    if (!IOS || !this.snd.s || !(this.set.sfx > 0 || this.set.mus > 0) || this.over.querySelector('.velai')) return; const cuu = () => { this.snd.cuu(); this.save(); };
+    if (this.net || (this.match && this.match.net)) { const b = h('button.btn.small.velai.noi', { type: 'button', on: { click: () => { cuu(); b.remove(); } } }, 'Mất tiếng? Bật lại'); this.over.append(b); setTimeout(() => b.remove(), 9000); return; }
+    const nen = this.tuDung; this.tuDung = null; if (nen) nen.el.classList.add('hid'); let lan = 0; const nut = btn('Mất tiếng? Bật lại', () => { if (lan++) { location.reload(); return; } cuu(); loi.textContent = 'Đã bật lại, chờ một chút. Nghe thấy nhạc chưa?'; nut.textContent = 'Vẫn câm? Tải lại game'; }, ''), loi = h('p', null, 'Vào lại mà không nghe thấy gì thì bấm nút dưới.');
+    const M = this.modal(h('div.paper.ask.velai', null, h('h3', null, 'Tạm dừng'), h('div.col', null, btn('Chơi tiếp', () => M.close(), 'main def'), loi, nut)), { cls: 'dim', onClose: () => { if (!nen) return; nen.el.classList.remove('hid'); if (this.modals.includes(nen)) nen.close(); } });
   }
   askPause() { const m = this.match; if (!m || m.over || this.modals.length || this.root.classList.contains('turn')) return; /* đang lật trang thì khoan */ if (m.onPause) { m.onPause(); return; } m.pause(1); this.touch.show(0); this.snd.ui('page'); this.SC.pause(this, m, () => { m.pause(0); this.showPad(this.isTouch ? 1 : 0); }); }
   replay(m, done) { const r = m.replay(); if (!r) return false; m.run = 0; cancelAnimationFrame(m.raf); const p = new Replay(this, m, r, () => { this.rep = null; m.run = 1; m.last = 0; this.scene.reset(); m.raf = requestAnimationFrame(m.loop); done(); }); this.rep = p; p.start(); return true; }
