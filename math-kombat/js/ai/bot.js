@@ -20,7 +20,7 @@ export const STYLE = [
   { pref: 3.0, k: 1.6, corner: 5, idle: 0 },   // Euler: tầm trung, đặt đường thẳng rồi lao vào
   { pref: 4.5, k: 3.0, corner: 6, idle: 0 },   // Gauss: tầm xa
   { pref: 0.8, k: 3.0, corner: 4, idle: 0 },   // Cauchy: dính sát
-  { pref: 4.0, k: 1.4, corner: 5, idle: 0 },   // Dirichlet: khống chế ô đất
+  { pref: 4.0, k: 1.4, corner: 5, idle: 0, en: 0.5 },   // Dirichlet: khống chế ô đất, rung chuông không tiếc năng lượng
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
@@ -164,7 +164,7 @@ function side(g, i) {
   const p = g.p[i], o = g.p[1 - i], d = CH[p.ch]; let v = p.hp * 1000 / d.hp;
   if (p.orbT > 0) v -= p.orb * 0.95;
   v -= (p.pD0 + p.pD1 + p.pD2 + p.pD3) * 0.6;
-  v += p.en / EU * 0.85 + (p.en >= EMAX ? 6 : 0);
+  v += p.en / EU * (STYLE[p.ch].en || 0.85) + (p.en >= EMAX ? 6 : 0);
   if (!p.burst) v += 8;
   if (p.ch !== 0) v -= 9 * p.cd1 / d.s1.cd + 10 * p.cd2 / d.s2.cd + 9 * p.cd3 / d.s3.cd; else v += p.ch2 * 6 - 9 * p.cd1 / d.s1.cd - 9 * p.cd3 / d.s3.cd;
   if (p.m32 > 0) v -= 13; if (p.m43 > 0) v -= 8; if (p.rev > 0) v -= 9; if (p.tog > 0) v -= 14;
