@@ -7,7 +7,7 @@ import { FX, cl, lerp, ez, hx, R, tint, shade } from './fx.js';
 import { floorObjects, backObjects, frontObjects, selfBack, selfFront, onEvent } from './moves.js';
 import { STAGE_ART } from './stages/index.js';
 import { Cine } from './cine.js';
-import { Hud } from './hud.js';
+import { Hud, TOP } from './hud.js';
 import { fsprite } from './math.js';
 import { S, M, K, PH, EV, CELL } from '../core/const.js';
 import { CH } from '../core/data.js';
@@ -22,7 +22,7 @@ export class Scene {
     this.opt = { q: 2, shake: 1, flash: 1, phone: 0, ...opt }; this.g = new GL(canvas, this.opt.q); this.g.onrestore = () => this.reupload();
     this.fx = new FX(this); this.cine = new Cine(this); this.hud = new Hud(this); this.t = 0; this.fonts = {};
     this.cam = { x: W / 2, y: -170, s: 1, tx: W / 2, ty: -170, ts: 1, lift: 0 }; this.sh = 0; this.shx = 0; this.shy = 0; this.dim = 0; this.dimT = 0; this.dimC = 0x0b0d16; this.inv = 0; this.fl = { a: 0, c: 0xffffff, d: 0.12 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.pulse = 0;
-    this.fig = [null, null]; this.key = ''; this.stageKey = -1; this.front = 0; this.mute = 0;
+    this.gy = 550; this.fig = [null, null]; this.key = ''; this.stageKey = -1; this.front = 0; this.mute = 0;
   }
   setOptions(o) { Object.assign(this.opt, o); if (o.q !== undefined && this.g.q !== o.q) this.g.setQuality(o.q); this.fx.max = [50, 90, 160][this.opt.q]; }
   resize(w, h, dpr) { this.g.resize(w, h, dpr); const ts = Math.max(1, Math.min(2.2, this.g.h / 720)); if (!this.text || Math.abs(ts - this.ts) > 0.12) { this.ts = ts; this.text = new TextStore(this.g, this.opt.q > 0 ? 2048 : 1024); } this.fx.max = [50, 90, 160][this.opt.q]; }
@@ -96,7 +96,8 @@ export class Scene {
     if (!this.useWave) G.waves.fill(0); this.snap = 0; G.end(this.t); this.hud.draw(G, g); this.cine.draw(G, g); G.screen(); this.fx.draw(2); G.finish();
   }
   world(p = 1) { const c = this.cam; if (p === 1) { this.g.cam(c.x, c.y, c.s, this.shx, this.shy); return; } const S0 = 1.15, s = S0 * Math.pow(c.s / S0, p); const gy = this.groundY(); this.g.cam(W / 2 + (c.x - W / 2) * p, -(gy - this.g.vh / 2) / s + c.lift * p, s, this.shx * p, this.shy * p); }
-  groundY() { return this.opt.phone ? 548 : 550; }
+  // mặt đất nằm ở đâu trên khung cao 720. Có nút chạm thì cao hơn để nút không che người, lúc cắt cảnh hạ về chỗ cũ
+  groundY() { return this.gy; }
 
   figures(g, dt, fz) {
     const al = this.info.al ?? 1;
@@ -136,10 +137,11 @@ export class Scene {
     r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
   }
   camera(g, dt) {
-    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], gy = this.groundY(), smax = this.opt.phone ? 1.72 : 1.62, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120)));
-    const mid = (A.x + B.x) / 2, dx = Math.abs(A.x - B.x), top = Math.max(A.y, B.y); let s = Math.max(smin, Math.min(smax, G.vw / (dx + 420))); s = Math.min(s, Math.max(smin * 1.02, (gy - 96) / (top + 262)));
-    let x = mid, lift = -Math.max(0, top - 60) * 0.12, k = 0.09, kx = 0.13; const F = this.cine.focus; if (F) { s = F.s * (G.vw < 1100 ? 0.92 : 1); x = F.x; lift = F.lift || 0; k = F.k || 0.16; kx = k; }
-    const e = 1 - Math.pow(1 - k, dt), ex = 1 - Math.pow(1 - kx, dt); if (this.snap) { c.s = s; c.x = x; c.lift = lift; } c.s += (s - c.s) * e; c.lift += (lift - c.lift) * e; const half = G.vw / 2 / c.s, m = 70, lo = half - m, hi = W - half + m; const t = lo > hi ? W / 2 : Math.max(lo, Math.min(hi, x)); c.x += (t - c.x) * ex; c.y = -(gy - G.vh / 2) / c.s + c.lift;
+    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = ph ? 1.72 : 1.62, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120)));
+    const mid = (A.x + B.x) / 2, dx = Math.abs(A.x - B.x), top = Math.max(A.y, B.y); let s = Math.max(smin, Math.min(smax, G.vw / (dx + 420))); s = Math.min(s, Math.max(smin * 1.02, low ? (gT - 104) / (top + Math.max(TOP[this.chs[0]], TOP[this.chs[1]])) : (gT - 96) / (top + 262)));
+    let x = mid, lift = -Math.max(0, top - 60) * (low ? 0.36 : 0.12), k = 0.09, kx = 0.13;
+    if (F) { s = F.s * (G.vw < 1100 ? 0.92 : 1); x = F.x; lift = F.lift || 0; k = F.k || 0.16; kx = k; if (F.who !== undefined) s = Math.min(s, (gT - 104) / TOP[this.chs[F.who]]); } // F.who: người đứng thẳng cần thấy trọn từ đầu tới chân
+    const e = 1 - Math.pow(1 - k, dt), ex = 1 - Math.pow(1 - kx, dt); if (this.snap) { c.s = s; c.x = x; c.lift = lift; this.gy = gT; } this.gy += (gT - this.gy) * e; const gy = this.gy; c.s += (s - c.s) * e; c.lift += (lift - c.lift) * e; const half = G.vw / 2 / c.s, m = 70, lo = half - m, hi = W - half + m + (F && this.info.side ? 320 : 0); const t = lo > hi ? W / 2 : Math.max(lo, Math.min(hi, x)); c.x += (t - c.x) * ex; c.y = -(gy - G.vh / 2) / c.s + c.lift;
   }
 }
 export { cl, lerp, ez, R, tint, shade, K, PH, EV, S, M, CELL };

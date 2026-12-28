@@ -23,7 +23,7 @@ export class App {
   local(x, y) { return this.rot ? [y, this.W - x] : [x, y]; }
   layout() {
     const W = (this.W = innerWidth), H = (this.H = innerHeight), rot = (this.rot = this.isTouch && H > W * 1.05 && !this.typing ? 1 : 0); this.w = rot ? H : W; this.h = rot ? W : H; const cs = getComputedStyle(this.probe), f = (k) => parseFloat(cs.getPropertyValue('padding-' + k)) || 0, L = f('left'), R = f('right'), T = f('top'), B = f('bottom'); this.safe = rot ? { l: T, r: B, t: R, b: L } : { l: L, r: R, t: T, b: B };
-    const S = this.root.style; S.setProperty('--W', W + 'px'); S.setProperty('--px', this.h / 720 + 'px'); S.width = this.w + 'px'; S.height = this.h + 'px'; this.root.classList.toggle('rot', !!rot); const fs = (this.fs = clamp(Math.max(Math.min(this.w / 72, this.h / 33), Math.min(this.h / 33, 11)), 9, 25)); document.documentElement.style.fontSize = fs + 'px'; for (const k of ['l', 'r', 't', 'b']) S.setProperty('--s' + k, this.safe[k] + 'px'); this.root.classList.toggle('touch', this.isTouch); this.root.classList.toggle('tall', this.w / this.h < 1.55);
+    const S = this.root.style; S.setProperty('--W', W + 'px'); S.setProperty('--px', this.h / 720 + 'px'); S.width = this.w + 'px'; S.height = this.h + 'px'; this.root.classList.toggle('rot', !!rot); const fs = (this.fs = clamp(Math.max(Math.min(this.w / 72, this.h / 33), Math.min(this.h / 33, this.w / 59, 11)), 9, 25)); document.documentElement.style.fontSize = fs + 'px'; for (const k of ['l', 'r', 't', 'b']) S.setProperty('--s' + k, this.safe[k] + 'px'); this.root.classList.toggle('touch', this.isTouch); this.root.classList.toggle('tall', this.w / this.h < 1.55);
     this.sketch.resize(this.w, this.h, devicePixelRatio || 1); this.sizeScene(); if (this.touch.on) this.touch.layout(); if (this.scr && this.scr.size) this.scr.size();
   }
   quality() { const q = this.set.q; if (q === 'auto') return STEPS[this.qi]; return [[0, 1], [1, 1.5], [2, 2]][+q] || [1, 1.5]; }
@@ -34,7 +34,7 @@ export class App {
 
   // ---------- sự kiện chung ----------
   wire() {
-    addEventListener('resize', this.layout); addEventListener('orientationchange', () => setTimeout(this.layout, 250)); for (const n of ['pointerdown', 'keydown', 'touchend']) addEventListener(n, () => this.unlock(), { capture: true }); addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
+    addEventListener('resize', this.layout); addEventListener('orientationchange', () => setTimeout(this.layout, 250)); for (const n of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(n, () => this.unlock(), { capture: true }); addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
     addEventListener('touchstart', () => { if (!this.isTouch) { this.isTouch = true; this.layout(); } if (this.match && !this.match.paused) this.showPad(1); }, { passive: true });
     this.root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest && e.target.closest('.btn,.card,.snd'); if (b && b !== this.hov && !b.disabled) this.snd.ui('move'); this.hov = b; });
     this.root.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b && !b.dataset.mute) this.snd.ui(b.dataset.snd || 'ok'); }, true);

@@ -60,7 +60,7 @@ Cân bằng được đo thế nào và đã đổi những số nào so với k
 ## Kiểm tra sau khi sửa
 
 ```
-npm test                                  # luật đấu, cùng đầu vào cùng kết quả
+npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
 node tools/balance.mjs 24 2 0             # tỉ lệ thắng của 10 cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/spam.mjs 2 1                   # có lối đánh lười nào thắng được máy không
