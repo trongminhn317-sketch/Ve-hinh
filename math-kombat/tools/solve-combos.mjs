@@ -7,12 +7,12 @@ import { B, S, M, EV, HB, CELL, EMAX } from '../js/core/const.js';
 import { INFO } from '../js/data/info.js';
 import { NCH } from '../js/core/data.js';
 const BIT = { W: B.W, E: B.E, D: B.D | B.E, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, U: B.ULT, '→': B.DASH, J: B.U | B.R, JE: B.E, JW: B.W };
-const FREE = new Set(['→', 'J', 'S3W', 'S3E']); // các bước không cần trúng ngay
+const FREE0 = new Set(['→', 'J', 'S3W', 'S3E']), FREE5 = new Set(['→', 'J']); let FREE = FREE0; // các bước không cần trúng ngay; Chiêu 3 của Fermat là đòn đánh nên phải trúng
 const parse = (s) => s.split(' ').flatMap((t) => (t.includes('+') ? t.split('+').map((q, i) => (i ? '+' + q : q)) : [t]));
 const cp = (g) => { const h = newState(); copyState(h, g); return h; };
 
 export function solve(ch, seq, opp = 1, gaps = [0.3, 0.8, 1.4, 2, 3, 4, 5, 6, 7]) {
-  const T = parse(seq); let best = null;
+  const T = parse(seq); let best = null; FREE = ch === 5 ? FREE5 : FREE0;
   for (const gap of gaps) {
     const g = newMatch({ c0: ch, c1: opp, stage: 0, live: 0, seed: 3, wins: 2, skipIntro: 1 }); g.p[0].x = 9 * CELL; g.p[1].x = Math.round(9 * CELL + 2 * HB + gap * CELL); g.p[0].en = EMAX; if (ch === 3 && /U$/.test(seq)) g.p[0].hp = 600; for (let i = 0; i < 5; i++) step(g, 0, 0);
     const r = dfs(g, T, 0, [], 0); if (r) { let k = 0; const h = cp(g); let mx = 0, dmg = 0; const hp0 = h.p[1].hp; for (let f = 0; f < r.len + 200; f++) { let m = 0; for (const [a, l, b] of r.in) if (f >= a && f < a + l) m |= b; step(h, m, 0); mx = Math.max(mx, h.p[1].cbN); k = f; } dmg = hp0 - h.p[1].hp; void k; const q = { gap, in: r.in, n: mx, dmg, len: r.len }; if (!best || q.dmg > best.dmg) best = q; }

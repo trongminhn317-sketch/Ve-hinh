@@ -2,13 +2,14 @@
 import { GL, COL } from './gl.js';
 import { Atlas, TextStore } from './paper.js';
 import { addChar, facePic, PAL, ALT } from './art/chars.js';
-import { Rig, targetPose } from './rig.js';
+import { Rig, targetPose, TOP } from './rig.js';
 import { quillOut } from './poses.js';
 import { FX, cl, lerp, ez, hx, R, tint, shade } from './fx.js';
-import { floorObjects, backObjects, frontObjects, selfBack, selfFront, onEvent } from './moves.js';
+import { floorObjects, backObjects, frontObjects, selfBack, selfFront, trails } from './moves.js';
+import { onEvent } from './impact.js';
 import { STAGE_ART } from './stages/index.js';
 import { Cine } from './cine.js';
-import { Hud, TOP } from './hud.js';
+import { Hud } from './hud.js';
 import { fsprite } from './math.js';
 import { S, M, K, PH, EV, CELL } from '../core/const.js';
 import { CH } from '../core/data.js';
@@ -22,7 +23,7 @@ export class Scene {
   constructor(canvas, opt = {}) {
     this.opt = { q: 2, shake: 1, flash: 1, phone: 0, ...opt }; this.g = new GL(canvas, this.opt.q); this.g.onrestore = () => this.reupload();
     this.fx = new FX(this); this.cine = new Cine(this); this.hud = new Hud(this); this.t = 0; this.fonts = {};
-    this.cam = { x: W / 2, y: -170, s: 1, tx: W / 2, ty: -170, ts: 1, lift: 0 }; this.sh = 0; this.shx = 0; this.shy = 0; this.dim = 0; this.dimT = 0; this.dimC = 0x0b0d16; this.inv = 0; this.fl = { a: 0, c: 0xffffff, d: 0.12 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.pulse = 0;
+    this.cam = { x: W / 2, y: -170, s: 1, tx: W / 2, ty: -170, ts: 1, lift: 0 }; this.sh = 0; this.shx = 0; this.shy = 0; this.pk = { m: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0 }; this.dim = 0; this.dimT = 0; this.dimC = 0x0b0d16; this.inv = 0; this.fl = { a: 0, c: 0xffffff, d: 0.12 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.pulse = 0;
     this.gy = 550; this.fig = [null, null]; this.key = ''; this.stageKey = -1; this.front = 0; this.mute = 0;
   }
   setOptions(o) { Object.assign(this.opt, o); if (o.q !== undefined && this.g.q !== o.q) this.g.setQuality(o.q); this.fx.max = [50, 90, 160][this.opt.q]; }
@@ -36,7 +37,7 @@ export class Scene {
       if (!A.build(4096)) { A.list.forEach((s) => { s.res *= 0.7; }); A.build(4096); }
       this.g.upload('tex', A.canvas, true); this.chs = [c0, c1]; this.pal = [num(P0), { ...num(P1), name: PAL[c1].name }];
     }
-    this.fig = [0, 1].map((i) => ({ rig: new Rig(this.atlas, i ? 'b' : 'a', this.chs[i], i && c0 === c1 ? ALT[c1] : PAL[this.chs[i]]), x: 0, y: 0, px: 0, py: 0, face: 1, turn: 1, fl: 0, fc: 0xffffff, sq: 0, tr: [], gh: [], ghT: 0, a: 1, hide: 0, vx: 0, vy: 0, jit: 0 }));
+    this.fig = [0, 1].map((i) => ({ rig: new Rig(this.atlas, i ? 'b' : 'a', this.chs[i], i && c0 === c1 ? ALT[c1] : PAL[this.chs[i]]), x: 0, y: 0, px: 0, py: 0, face: 1, turn: 1, fl: 0, fc: 0xffffff, sq: 0, tr: [], gh: [], ghT: 0, a: 1, hide: 0, vx: 0, vy: 0, jit: 0, rec: null }));
     if (stage !== this.stageKey) { this.stageKey = stage; const Z = STAGE_ART[stage]; const A = (this.satlas = new Atlas(2048, 2)), q = [0.8, 1.1, 1.5][this.opt.q]; this.stage = new Z(this); this.stage.pieces(A, q); if (!A.build(this.opt.q > 1 ? 4096 : 2048)) { let k = 0.85; for (let i = 0; i < 6; i++) { A.list.forEach((s) => { s.res *= k; }); if (A.build(2048)) break; } } this.g.upload('stg', A.canvas, true); this.sp = A.map; }
     this.reset();
   }
@@ -45,7 +46,7 @@ export class Scene {
   // không cho chữ trong thế giới trôi lên đè bảng thông tin
   top(y, m = 140) { return Math.max(y, (m + this.safe.t - this.g.oy) / this.g.cs); }
   reupload() { if (this.atlas) this.g.upload('tex', this.atlas.canvas, true); if (this.satlas) this.g.upload('stg', this.satlas.canvas, true); if (this.text) this.text.reset(); }
-  reset() { this.fx.clear(); this.cine.clear(); this.hud.reset(); this.snap = 1; this.dim = this.dimT = 0; this.sh = 0; this.g.waves.fill(0); this.inv = 0; this.fl.a = 0; for (const f of this.fig) if (f) { f.tr.length = 0; f.gh.length = 0; f.fl = 0; } this.stage && this.stage.reset && this.stage.reset(); }
+  reset() { this.fx.clear(); this.cine.clear(); this.hud.reset(); this.snap = 1; this.dim = this.dimT = 0; this.sh = 0; this.g.waves.fill(0); this.inv = 0; this.fl.a = 0; Object.assign(this.pk, { m: 0, ox: 0, oy: 0, vx: 0, vy: 0 }); for (const f of this.fig) if (f) { f.tr.length = 0; f.gh.length = 0; f.fl = 0; f.rec = null; } this.stage && this.stage.reset && this.stage.reset(); }
 
   // ---------- chữ ----------
   st(f, s, c, o, ow, x) { const k = f + s + c + o + ow + (x || ''); return this.fonts[k] || (this.fonts[k] = { k, f: f === 'b' ? F_BIG : f === 'm' ? F_MATH : F_UI, i: f === 'm' && x !== 'n' ? 1 : 0, w: f === 'b' ? 400 : f === 'm' ? 700 : 900, s: Math.round(s * this.ts), c, o, ow: ow * this.ts }); }
@@ -64,6 +65,10 @@ export class Scene {
 
   // ---------- rung, nháy, tối nền ----------
   shake(v) { if (this.opt.shake) this.sh = Math.min(26, Math.max(this.sh, v)); }
+  // máy quay giật theo cú đánh: phóng nhẹ vào đúng điểm chạm rồi đàn hồi về; dx, dy: hướng đòn
+  punch(v, x, y, dx = 0, dy = 0) { if (!this.opt.shake) return; const k = this.pk; if (v >= k.m) { k.m = Math.min(0.09, v); k.x = x; k.y = y; } k.vx = Math.max(-14, Math.min(14, k.vx - dx * 0.5)); k.vy = Math.max(-14, Math.min(14, k.vy - dy * 0.5)); }
+  // tối nền chớp nhoáng để cú đánh nổi lên
+  dimKick(a, c) { if (!this.opt.flash) a *= 0.5; if (a > this.dim) { this.dim = a; if (this.dimT < 0.05) this.dimC = c; } }
   flash(c, a, d = 0.12) { if (!this.opt.flash) a *= 0.25; if (a > this.fl.a) this.fl = { a, c: hx(c), d }; }
   invert(n) { if (this.opt.flash) this.inv = n; }
 
@@ -73,9 +78,10 @@ export class Scene {
   update(g, dt, evs, info = {}) {
     dt = Math.min(dt, 4); this.t += dt; this.info = info; this.state = g; const fz = g.fz > 0 ? 0.12 : 1;
     for (const e of evs) { onEvent(this, g, e); this.cine.event(g, e); this.hud.event(g, e); this.stage.event && this.stage.event(g, e); }
-    this.figures(g, dt, fz); this.camera(g, dt); this.fx.update(dt * (g.fz > 0 ? 0.35 : 1)); this.cine.update(g, dt); this.hud.update(g, dt); this.stage.update(g, dt);
+    this.figures(g, dt, fz); this.camera(g, dt); if (g.fz === 0) trails(this, g, dt); this.fx.update(dt * (g.fz > 0 ? 0.35 : 1)); this.cine.update(g, dt); this.hud.update(g, dt); this.stage.update(g, dt);
     // rung và nháy
     this.sh *= Math.pow(0.86, dt); if (this.sh < 0.3) this.sh = 0; const a = this.t * 1.7; this.shx = Math.sin(a * 1.9) * this.sh; this.shy = Math.cos(a * 2.6) * this.sh * 0.8;
+    const k = this.pk; k.m *= Math.pow(0.84, dt); if (k.m < 0.0008) k.m = 0; for (let n = dt; n > 0; n -= 1) { const h = Math.min(1, n); k.vx += (-k.ox * 0.2 - k.vx * 0.34) * h; k.vy += (-k.oy * 0.2 - k.vy * 0.34) * h; k.ox += k.vx * h; k.oy += k.vy * h; }
     this.dim += (this.dimT - this.dim) * (1 - Math.pow(0.8, dt)); if (this.fl.a > 0) this.fl.a = Math.max(0, this.fl.a - this.fl.d * dt); if (this.inv > 0) this.inv -= dt;
   }
   // ----- vẽ -----
@@ -96,7 +102,10 @@ export class Scene {
     G.grade[0] = h ? h[0] : 1; G.grade[1] = h ? h[1] : 1; G.grade[2] = h ? h[2] : 1; G.grade[3] = h ? 1 : 0; const c = this.fl.c; G.flash[0] = ((c >> 16) & 255) / 255; G.flash[1] = ((c >> 8) & 255) / 255; G.flash[2] = (c & 255) / 255; G.flash[3] = this.fl.a;
     if (!this.useWave) G.waves.fill(0); this.snap = 0; G.end(this.t); this.hud.draw(G, g); this.cine.draw(G, g); G.screen(); this.fx.draw(2); G.finish();
   }
-  world(p = 1) { const c = this.cam; if (p === 1) { this.g.cam(c.x, c.y, c.s, this.shx, this.shy); return; } const S0 = 1.15, s = S0 * Math.pow(c.s / S0, p); const gy = this.groundY(); this.g.cam(W / 2 + (c.x - W / 2) * p, -(gy - this.g.vh / 2) / s + c.lift * p, s, this.shx * p, this.shy * p); }
+  world(p = 1) {
+    const c = this.cam, k = this.pk, z = 1 + k.m * p; if (p === 1) { this.g.cam(k.x - (k.x - c.x) / z, k.y - (k.y - c.y) / z, c.s * z, this.shx + k.ox, this.shy + k.oy); return; }
+    const S0 = 1.0, s = S0 * Math.pow(c.s / S0, p) * z, gy = this.groundY(); this.g.cam(W / 2 + (c.x - W / 2) * p, -(gy - this.g.vh / 2) / s + c.lift * p, s, (this.shx + k.ox) * p, (this.shy + k.oy) * p);
+  }
   // mặt đất nằm ở đâu trên khung cao 720. Có nút chạm thì cao hơn để nút không che người, lúc cắt cảnh hạ về chỗ cũ
   groundY() { return this.gy; }
 
@@ -109,7 +118,8 @@ export class Scene {
       const T = targetPose(p, o, g, this.t, i), r = f.rig; r.dove = this.chs[i] === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.noq = this.chs[i] === 5 && quillOut(g, i) ? 1 : 0;
       if (this.chs[i] === 5) f.z = this.shrink(f, p, dt); r.flap = p.st === S.AIR || p.st === S.AIRHIT || p.st === S.WIN ? 0.5 : 0;
       r.update(T, p.stop > 0 && p.st !== S.ATK ? dt * 0.35 : dt * fz, f.vx * p.face, f.vy, this.snap); r.solve();
-      if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); f.jit = p.stop > 0 && (p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.BSTUN) ? (Math.round(this.t) & 1 ? 1 : -1) * (p.st === S.BSTUN ? 1.5 : 3.4) : 0;
+      if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); const rc = f.rec; f.kx = f.ky = 1; let push = 0; if (rc) { rc.t += dt; const q = Math.exp(-rc.t / (3.5 + rc.p)), w = Math.cos(rc.t * 0.62) * q * Math.min(2.2, rc.p); f.kx = 1 - (rc.u ? 0.09 : 0.12) * w; f.ky = 1 + (rc.u ? 0.14 : 0.07) * w; push = rc.d * 7 * q * Math.min(2.4, rc.p); if (rc.t > 26) f.rec = null; }
+      f.jit = push + (p.stop > 0 && (p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.BSTUN) ? (Math.round(this.t) & 1 ? 1 : -1) * (p.st === S.BSTUN ? 1.6 : 2.6 + (rc ? Math.min(4.5, rc.p * 2) : 0)) : 0);
       if (p.st === S.ATK && p.mf <= 2) this.front = i;
       // mờ dần khi trốn trong ngăn kéo
       const hid = p.ch === 4 && p.st === S.DASH && p.sf >= 4 && p.sf <= 15; f.a += ((hid ? 0 : 1) - f.a) * (1 - Math.pow(0.45, dt)); if (hid !== !!f.hid) { f.hid = hid; }
@@ -136,18 +146,20 @@ export class Scene {
     const f = this.fig[i], p = g.p[i], P = this.pal[i], r = f.rig;
     for (const h of f.gh) { const a = 0.34 * (1 - h.t / 14), c = COL(0xffffff, a), c2 = COL(h.t < 4 ? P.l : P.m, 1); for (const q of h.P) if (q[6] !== 2) G.sprite(q[0], h.x + q[1] * h.face * h.z, -h.y + q[2] * h.z, q[3] * h.face, q[4] * h.face * h.z, q[5] * h.z, c, c2); }
     // vệt chém
-    const T = f.tr; for (let k = 1; k < T.length; k++) { const a = T[k - 1], b = T[k], al = 0.8 * (1 - b.t / 9), w = 1 - b.t / 11; if (Math.hypot(a.x - b.x, a.y - b.y) > 170) continue; const ax = lerp(a.x, a.x1, 1 - w), ay = lerp(a.y, a.y1, 1 - w); G.tri(a.x, a.y, b.x, b.y, a.x1, a.y1, COL(P.l, al * 0.85), 0); G.tri(b.x, b.y, b.x1, b.y1, a.x1, a.y1, COL(P.l, al * 0.5), 0); G.line(a.x, a.y, b.x, b.y, 5 * w, COL(0xffffff, al), 6, COL(P.m, al * 0.6)); void ax; void ay; }
+    const T = f.tr; for (let k = 1; k < T.length; k++) { const a = T[k - 1], b = T[k], al = 0.8 * (1 - b.t / 9), w = 1 - b.t / 11; if (Math.hypot(a.x - b.x, a.y - b.y) > 170) continue; const ax = lerp(a.x, a.x1, 1 - w), ay = lerp(a.y, a.y1, 1 - w); G.tri(a.x, a.y, b.x, b.y, a.x1, a.y1, COL(P.l, al * 0.85), 0); G.tri(b.x, b.y, b.x1, b.y1, a.x1, a.y1, COL(P.l, al * 0.5), 0); G.line(a.x, a.y, b.x, b.y, 7 * w, COL(0xffffff, al), 8, COL(P.m, al * 0.7)); void ax; void ay; }
     if (f.a < 0.03) return;
     const same = i === 1 && this.chs[0] === this.chs[1]; let fl = 0, fc = 0xffffff; if (f.fl > 0) { fl = Math.min(1, f.fl / 4); fc = f.fc; } else if (p.inv > 0 && p.st !== S.ATK && p.st !== S.WIN && (Math.floor(this.t / 3) & 1)) fl = 0.3; else if (this.dim > 0.4 && g.fz > 0 && g.fzBy !== i) { fl = 0.45; fc = this.dimC; }
     if (p.linkT > 0 && p.linkS === 1 && fl === 0) { fl = 0.12; fc = 0x9fe8c2; } if (p.st === S.HSTUN && p.sp === 1 && fl === 0) { fl = 0.16; fc = 0xf6dc9a; }
     let a = f.a; if (p.flick > 0) { const pass = ((p.flickN + 1) & 1) === 1; a *= pass ? 0.5 + 0.16 * Math.sin(this.t * 0.9) : 1; }
-    r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, z: f.z ?? 1, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
+    r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, z: f.z ?? 1, kx: f.kx, ky: f.ky, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
   }
+  // Hai người lúc nào cũng nằm trọn giữa bảng máu và mép dưới. Đứng sát nhau thì chỉ phóng vừa phải (SMAX) để còn chỗ thấy chiêu;
+  // có người nhảy hay bị hất lên thì hạ mặt sàn xuống một chút trước, thiếu nữa mới thu nhỏ
   camera(g, dt) {
-    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = ph ? 1.72 : 1.62, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120)));
-    const mid = (A.x + B.x) / 2, dx = Math.abs(A.x - B.x), top = Math.max(A.y, B.y); let s = Math.max(smin, Math.min(smax, G.vw / (dx + 420))); s = Math.min(s, Math.max(smin * 1.02, low ? (gT - 104) / (top + Math.max(TOP[this.chs[0]], TOP[this.chs[1]])) : (gT - 96) / (top + 262)));
-    let x = mid, lift = -Math.max(0, top - 60) * (low ? 0.36 : 0.12), k = 0.09, kx = 0.13;
-    if (F) { s = F.s * (G.vw < 1100 ? 0.92 : 1); x = F.x; lift = F.lift || 0; k = F.k || 0.16; kx = k; if (F.who !== undefined) s = Math.min(s, (gT - 104) / TOP[this.chs[F.who]]); } // F.who: người đứng thẳng cần thấy trọn từ đầu tới chân
+    const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = 1.16, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120))), hud = (ph ? 120 : 104) + this.safe.t;
+    const T = (i) => TOP[this.chs[i]], dx = Math.abs(A.x - B.x), need = Math.max(A.y + T(0), B.y + T(1)) + 20, drop = low ? 84 : 64; let s = Math.max(smin, Math.min(smax, G.vw / (dx + 620)));
+    let gd = Math.max(0, Math.min(drop, need * s - (gT - hud))); s = Math.min(s, Math.max(smin * 0.94, (gT + gd - hud) / need)); let x = (A.x + B.x) / 2, lift = -gd / s, k = need > 330 ? 0.12 : 0.075, kx = 0.13;
+    if (F) { s = F.s; x = F.x; lift = F.lift || 0; k = F.k || 0.16; kx = k; if (F.who !== undefined) s = Math.min(s, (gT - 104) / T(F.who)); } // F.who: người đứng thẳng cần thấy trọn từ đầu tới chân
     const e = 1 - Math.pow(1 - k, dt), ex = 1 - Math.pow(1 - kx, dt); if (this.snap) { c.s = s; c.x = x; c.lift = lift; this.gy = gT; } this.gy += (gT - this.gy) * e; const gy = this.gy; c.s += (s - c.s) * e; c.lift += (lift - c.lift) * e; const half = G.vw / 2 / c.s, m = 70, lo = half - m, hi = W - half + m + (F && this.info.side ? 320 : 0); const t = lo > hi ? W / 2 : Math.max(lo, Math.min(hi, x)); c.x += (t - c.x) * ex; c.y = -(gy - G.vh / 2) / c.s + c.lift;
   }
 }

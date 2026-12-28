@@ -4,6 +4,8 @@ import { SKEL, EYE } from './art/chars.js';
 import { KEYS, targetPose, STANCE } from './poses.js';
 import { S, M } from '../core/const.js';
 
+// đỉnh đầu (kể cả mũ, tóc) cao bao nhiêu khi đứng thủ
+export const TOP = [255, 288, 328, 268, 268, 262];
 const IK = { r1: 0, r2: 0, x: 0, y: 0, hx: 0, hy: 0, st: 1 };
 function ik(jx, jy, tx, ty, l1, l2, bend) {
   let dx = tx - jx, dy = ty - jy, d = Math.hypot(dx, dy) || 0.01; const mx = (l1 + l2) * 0.998, st = d > mx ? Math.min(1.4, d / mx) : 1, a = l1 * st, b = l2 * st;
@@ -71,13 +73,13 @@ export class Rig {
     }
   }
   dovePart(x, y) { const s = this.k; this.k = s + 'dv'; const f = Math.sin(this.spin * 14) * 0.25 + (this.flap || 0); this.part('w', x + 6, y - 14, -0.2 - f, 0.8, 0.8); this.part('b', x + 6, y - 12, 0, 0.8, 0.8); this.part('w', x + 4, y - 14, 0.35 + f, 0.8, 0.8); this.k = s; }
-  // vẽ tại (X, Y) thế giới; face ±1
+  // vẽ tại (X, Y) thế giới; face ±1. kx, ky: bóp ngang, kéo dọc lúc trúng đòn
   draw(g, X, Y, face, o = {}) {
-    const z = this.scale * (o.z || 1), fl = o.flash || 0, a = o.a ?? 1, tint = COL(o.tint || 0xffffff, a), c2 = fl > 0 ? COL(o.fc ?? 0xffffff, fl) : 0, sh = o.shadow ?? 0.24, L = o.lift || 0;
+    const kx = o.kx || 1, ky = o.ky || 1, sq = kx !== 1 || ky !== 1, z = this.scale * (o.z || 1), fl = o.flash || 0, a = o.a ?? 1, tint = COL(o.tint || 0xffffff, a), c2 = fl > 0 ? COL(o.fc ?? 0xffffff, fl) : 0, sh = o.shadow ?? 0.24, L = o.lift || 0;
     if (o.out) this.outline(g, X, Y, face, z, o.out, o.outA ?? 1, o.outW || 3);
     if (this.ch === 0 && this.cape) this.capeDraw(g, X, Y, face, z, a, fl, o);
     for (let i = 0; i < this.n; i++) {
-      const p = this.parts[i], x = X + p.x * z * face, y = Y + p.y * z, r = p.r * face, sx = p.sx * z * face, sy = p.sy * z;
+      const p = this.parts[i], x = X + p.x * z * face * kx, y = Y + p.y * z * ky, r = p.r * face; let sx = p.sx * z * face, sy = p.sy * z; if (sq) { const c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)); sx *= (c * kx + n * ky) / (c + n); sy *= (n * kx + c * ky) / (c + n); }
       if (sh > 0 && p.k !== 2) g.shadow(p.s, x + 5 * z + L, y + 7 * z + L, r, sx, sy, COL(0x12141c, sh * a), 2.4);
       g.sprite(p.s, x, y, r, sx, sy, tint, c2);
     }
@@ -86,7 +88,7 @@ export class Rig {
   outline(g, X, Y, face, z, hex, a, w) { z /= this.scale; for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w], [w * 0.7, w * 0.7], [-w * 0.7, w * 0.7], [w * 0.7, -w * 0.7], [-w * 0.7, -w * 0.7]]) this.solid(g, X + dx, Y + dy, face, hex, a, z); }
   capeDraw(g, X, Y, face, z, a, fl, o) {
     const [cx, cy] = this.cape, P = this.P, w = this.lag, u = this.flare, h = 118, bx = cx - 74 + w * 60 - Math.abs(w) * 10, by = Math.min(-6, cy + h + 20 - Math.abs(w) * 40 + u * -46), mx = cx + 6 + w * 34, my = Math.min(-8, cy + h + 14 - u * 30);
-    const f = (x, y) => [X + x * z * face, Y + y * z]; const A = f(cx + 16, cy), B1 = f(cx - 12, cy - 2), C = f(bx, by), D = f(mx, my), hex = fl > 0 ? (o.fc ?? 0xffffff) : this.pal.d, sh = o.shadow ?? 0.24; void P;
+    const f = (x, y) => [X + x * z * face * (o.kx || 1), Y + y * z * (o.ky || 1)]; const A = f(cx + 16, cy), B1 = f(cx - 12, cy - 2), C = f(bx, by), D = f(mx, my), hex = fl > 0 ? (o.fc ?? 0xffffff) : this.pal.d, sh = o.shadow ?? 0.24; void P;
     if (sh > 0) g.poly([A[0] + 5, A[1] + 7, B1[0] + 5, B1[1] + 7, C[0] + 5, C[1] + 7, D[0] + 5, D[1] + 7], COL(0x12141c, sh * a));
     g.poly([A[0], A[1], B1[0], B1[1], C[0], C[1], D[0], D[1]], COL(hex, a)); if (fl > 0) return;
     // u: 0 mép trước, 1 mép sau; v: 0 vai, 1 gấu áo

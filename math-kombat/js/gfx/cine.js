@@ -4,12 +4,13 @@ import { TAU, ez, cl, lerp, R, shade, tint, polyPts } from './fx.js';
 import { Rig, targetPose } from './rig.js';
 import { S, M, PH, EV, NC } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
+import { leaf } from './fermat.js';
 
 const WH = 0xffffff, INK = 0x22252b;
 export const ULT = [
-  { a: 'HÌNH VUÔNG TRÊN', b: 'CẠNH HUYỀN', f: 'p345' }, { a: 'BẢY CÂY CẦU', b: 'KÖNIGSBERG', f: 'eulU' }, { a: 'EUREKA!', b: 'BA SỐ TAM GIÁC', f: 'eur' }, { a: 'DẤU BẰNG', b: 'XẢY RA', f: 'amgm' }, { a: 'NĂM NHỊP', b: 'BỐN CHUỒNG', f: 'dirU' },
+  { a: 'HÌNH VUÔNG TRÊN', b: 'CẠNH HUYỀN', f: 'p345' }, { a: 'BẢY CÂY CẦU', b: 'KÖNIGSBERG', f: 'eulU' }, { a: 'EUREKA!', b: 'BA SỐ TAM GIÁC', f: 'eur' }, { a: 'DẤU BẰNG', b: 'XẢY RA', f: 'amgm' }, { a: 'NĂM NHỊP', b: 'BỐN CHUỒNG', f: 'dirU' }, { a: '“LỀ NÀY', b: 'HẸP QUÁ!”', f: 'fmtU' },
 ];
-export const EPI = ['Vạn vật là số', 'Bậc thầy của tất cả chúng ta', 'Hoàng tử toán học', 'Người đặt nền cho sự chặt chẽ', 'Người giữ chuồng bồ câu'];
+export const EPI = ['Vạn vật là số', 'Bậc thầy của tất cả chúng ta', 'Hoàng tử toán học', 'Người đặt nền cho sự chặt chẽ', 'Người giữ chuồng bồ câu', 'Ông hoàng nghiệp dư'];
 
 export class Cine {
   constructor(sc) { this.sc = sc; this.clear(); }
@@ -32,12 +33,12 @@ export class Cine {
     if (g.ph === PH.INTRO && this.rk !== g.round) { this.rk = g.round; if (g.pt < 30) this.roundStart(g); }
     const sc = this.sc; this.focus = null; this.ab = 0; this.gray = 0; let dim = 0;
     for (let i = this.txt.length - 1; i >= 0; i--) { const t = this.txt[i]; t.t += dt; if (t.t > t.life && !t.keep) this.txt.splice(i, 1); }
-    if (this.sup) { const s = this.sup; s.t += dt; const f = sc.fig[s.i], P = sc.pal[s.i]; if (s.t < UNI.freeze + 2) { this.focus = { x: f.x + f.face * 40, s: 1.9, lift: -8, k: 0.2 }; dim = 0.86; sc.dimC = shade(P.d, 0.42); } else dim = 0.3 * cl(1 - (s.t - UNI.freeze) / 90); this.ab = s.t < 30 ? 0.006 : 0; if (s.t > 130) this.sup = null; if (s.rig) { s.rig.spin += dt * 0.05; s.rig.solve(); } }
+    if (this.sup) { const s = this.sup; s.t += dt; const f = sc.fig[s.i], P = sc.pal[s.i]; if (s.t < UNI.freeze + 2) { this.focus = { x: f.x + f.face * 40, s: 1.42, lift: -6, k: 0.2 }; dim = 0.86; sc.dimC = shade(P.d, 0.42); } else dim = 0.3 * cl(1 - (s.t - UNI.freeze) / 90); this.ab = s.t < 30 ? 0.006 : 0; if (s.t > 130) this.sup = null; if (s.rig) { s.rig.spin += dt * 0.05; s.rig.solve(); } }
     // chiêu cuối kéo dài: nền tối suốt chiêu
-    for (let i = 0; i < 2; i++) { const p = g.p[i]; if (p.st === S.ATK && p.mv === M.U && !(this.sup && this.sup.t < UNI.freeze)) { if (p.ch === 1 && p.mph === 2) { dim = 0.8; sc.dimC = shade(sc.pal[i].d, 0.5); const v = sc.fig[1 - i]; this.focus = { x: v.x, s: 1.62, k: 0.14, lift: -20 }; } if (p.ch === 3 && p.mph === 0 && p.mf <= CH[3].u.s + 4) { dim = Math.max(dim, 0.42 * cl(p.mf / 8)); sc.dimC = shade(sc.pal[i].d, 0.5); } if (p.ch === 3 && p.mph === 1) { dim = 0.84; sc.dimC = shade(sc.pal[i].d, 0.5); this.focus = { x: (sc.fig[0].x + sc.fig[1].x) / 2, s: 1.7, k: 0.16, lift: -30 }; } } }
-    if (this.ko) { const k = this.ko; k.t += dt; if (!k.why && k.t < 62) { const v = k.w >= 0 ? sc.fig[1 - k.w] : sc.fig[0]; this.focus = { x: v.x, s: 1.85, lift: -v.y * 0.35, k: 0.12 }; dim = Math.max(dim, 0.55 * cl(1 - k.t / 62)); if (k.t < 40) sc.dimC = 0x0b0d16; } else if (k.t >= 78 && k.w >= 0) { const v = sc.fig[k.w]; this.focus = { x: v.x, s: 1.75, k: 0.05, who: k.w }; } if (g.ph === PH.INTRO || g.ph === PH.FIGHT) this.ko = null; }
-    if (g.ph === PH.INTRO && this.intro) { const t = g.pt; if (t < 46) this.focus = { x: sc.fig[0].x + 60, s: 1.95, k: 0.1, who: 0 }; else if (t < 92) this.focus = { x: sc.fig[1].x - 60, s: 1.95, k: 0.12, who: 1 }; }
-    if (g.ph === PH.MATCH) { const w = Math.max(0, g.winner - 1); this.focus = { x: sc.fig[w].x + (sc.info.side || 0), s: 1.7, k: 0.05, who: w }; }
+    for (let i = 0; i < 2; i++) { const p = g.p[i]; if (p.st === S.ATK && p.mv === M.U && !(this.sup && this.sup.t < UNI.freeze)) { if (p.ch === 1 && p.mph === 2) { dim = 0.8; sc.dimC = shade(sc.pal[i].d, 0.5); const v = sc.fig[1 - i]; this.focus = { x: v.x, s: 1.3, k: 0.14, lift: -16 }; } if (p.ch === 3 && p.mph === 0 && p.mf <= CH[3].u.s + 4) { dim = Math.max(dim, 0.42 * cl(p.mf / 8)); sc.dimC = shade(sc.pal[i].d, 0.5); } if (p.ch === 3 && p.mph === 1) { dim = 0.84; sc.dimC = shade(sc.pal[i].d, 0.5); this.focus = { x: (sc.fig[0].x + sc.fig[1].x) / 2, s: 1.36, k: 0.16, lift: -20 }; } } }
+    if (this.ko) { const k = this.ko; k.t += dt; if (!k.why && k.t < 62) { const v = k.w >= 0 ? sc.fig[1 - k.w] : sc.fig[0]; this.focus = { x: v.x, s: 1.36, lift: -v.y * 0.35, k: 0.12 }; dim = Math.max(dim, 0.55 * cl(1 - k.t / 62)); if (k.t < 40) sc.dimC = 0x0b0d16; } else if (k.t >= 78 && k.w >= 0) { const v = sc.fig[k.w]; this.focus = { x: v.x, s: 1.5, k: 0.05, who: k.w }; } if (g.ph === PH.INTRO || g.ph === PH.FIGHT) this.ko = null; }
+    if (g.ph === PH.INTRO && this.intro) { const t = g.pt; if (t < 46) this.focus = { x: sc.fig[0].x + 60, s: 1.55, k: 0.1, who: 0 }; else if (t < 92) this.focus = { x: sc.fig[1].x - 60, s: 1.55, k: 0.12, who: 1 }; }
+    if (g.ph === PH.MATCH) { const w = Math.max(0, g.winner - 1); this.focus = { x: sc.fig[w].x + (sc.info.side || 0), s: 1.5, k: 0.05, who: w }; }
     sc.dimT = dim; this.page = g.ph === PH.KO && g.pt > 192 && g.w0 < g.maxW && g.w1 < g.maxW && g.round < 5 ? (g.pt - 192) / 18 : g.ph === PH.INTRO && g.pt < 18 && g.round > 1 ? 1 + (g.pt / 18) : 0;
   }
   // phía sau người chơi, trên nền tối
@@ -48,7 +49,7 @@ export class Cine {
     if (c === 0) for (let k = 0; k < 7; k++) { const r = ((k * 150 + t * 7) % 1050) + 20; G.path(polyPts(x, y, r, 3, -Math.PI / 2 + t * 0.004 * (k & 1 ? 1 : -1)), 14 * (1 - r / 1080) + 2, COL(k & 1 ? P.l : P.m, A(0.75 * (1 - r / 1070))), 1, 8, COL(P.m, A(0.4)), true); }
     else if (c === 1) for (let k = 0; k < 9; k++) { const r = ((k * 110 + t * 7) % 990) + 10; G.circle(x, y, r, COL(k & 1 ? P.l : P.m, A(0.7 * (1 - r / 1000))), 16 * (1 - r / 1000) + 2, 8, COL(P.m, A(0.35))); }
     else if (c === 2) for (let k = 0; k < 6; k++) { const r = 70 + k * 120 + (t * 3) % 120; const q = polyPts(x, y, r, 17, t * 0.006 * (k & 1 ? 1 : -1)); G.path(q, 5, COL(k & 1 ? P.l : P.m, A(0.8 * (1 - r / 860))), 1, 8, COL(P.m, A(0.35)), true); if (k < 3) for (let j = 0; j < 17; j++) G.line(x, y, q[2 * j], q[2 * j + 1], 1.4, COL(P.l, A(0.14))); }
-    else if (c === 3) { let H = 150, o = -((t * 5) % 300); for (let k = 0; k < 12; k++) { G.box(0, o, w, H, COL(k & 1 ? P.m : P.l, A(k & 1 ? 0.5 : 0.26))); o += H + 12; H = Math.max(3, H * 0.66); if (o > h) break; } for (let k = 0; k < 18; k++) { const an = k / 18 * TAU + t * 0.004; G.line(x + Math.cos(an) * 90, y + Math.sin(an) * 90, x + Math.cos(an) * 900, y + Math.sin(an) * 900, 5, COL(P.l, A(0.2))); } } else { const z = 118; for (let r = 0; r * z < h; r++) for (let q = 0; q * z < w + z; q++) { const on = (Math.sin(r * 12.9 + q * 78.2 + Math.floor(t / 7) * 3.1) * 43758) % 1, k = on > 0.72 ? 1 : 0; G.rect(q * z + 50, r * z + 60, z - 16, z - 16, COL(k ? P.l : P.m, A(k ? 0.42 : 0.2)), 5); G.circle(q * z + 50, r * z + 60, 8, COL(P.d, A(0.8))); } }
+    else if (c === 3) { let H = 150, o = -((t * 5) % 300); for (let k = 0; k < 12; k++) { G.box(0, o, w, H, COL(k & 1 ? P.m : P.l, A(k & 1 ? 0.5 : 0.26))); o += H + 12; H = Math.max(3, H * 0.66); if (o > h) break; } for (let k = 0; k < 18; k++) { const an = k / 18 * TAU + t * 0.004; G.line(x + Math.cos(an) * 90, y + Math.sin(an) * 90, x + Math.cos(an) * 900, y + Math.sin(an) * 900, 5, COL(P.l, A(0.2))); } } else if (c === 5) { for (let k = 0; k < 16; k++) { const an = k / 16 * TAU + t * 0.003; G.line(x + Math.cos(an) * 80, y + Math.sin(an) * 80, x + Math.cos(an) * 950, y + Math.sin(an) * 950, 7, COL(P.l, A(0.16))); } for (let k = 0; k < 26; k++) { const s2 = 0.7 + ((k * 37) % 10) * 0.09, X0 = ((k * 211 + t * (3 + k % 4)) % (w + 240)) - 120, Y0 = ((k * 137 + t * (2 + k % 3) * 1.4) % (h + 240)) - 120; leaf(G, X0, Y0, s2, t * 0.02 * (k & 1 ? 1 : -1) + k, A(0.75), { f: Math.cos(t * 0.05 + k), m: P.m }); } } else { const z = 118; for (let r = 0; r * z < h; r++) for (let q = 0; q * z < w + z; q++) { const on = (Math.sin(r * 12.9 + q * 78.2 + Math.floor(t / 7) * 3.1) * 43758) % 1, k = on > 0.72 ? 1 : 0; G.rect(q * z + 50, r * z + 60, z - 16, z - 16, COL(k ? P.l : P.m, A(k ? 0.42 : 0.2)), 5); G.circle(q * z + 50, r * z + 60, 8, COL(P.d, A(0.8))); } }
     sc.fm(ULT[c].f, w / 2, h * 0.86, 62, { a: A(0.0), c: '#ffffff', o: null });
   }
   draw(G, g) {

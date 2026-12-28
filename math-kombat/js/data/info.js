@@ -1,7 +1,7 @@
 // Lời giới thiệu nhân vật, chiêu và định lý. Mọi con số lấy thẳng từ data.js nên luôn khớp với luật đang chạy.
 import { CH, UNI, SV, MINES } from '../core/data.js';
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
-const [P, E, G, C, D] = CH;
+const [P, E, G, C, D, F] = CH;
 const rt = (v) => { const i = v.indexOf(' / '); return i < 0 ? v : v.slice(0, i); };
 export { rt };
 
@@ -80,6 +80,21 @@ export const INFO = [
     ],
     tips: ['Choáng rồi bồi: chuồng 2 con trúng thì lướt tới đánh E, đối thủ rơi xuống mìn.', 'Ném Chiêu 2 bản E, chờ vòng đứt nét rồi đánh E.', 'Kéo đối thủ vào giữa sàn rồi mới gọi chiêu cuối: đứng giữa chỉ cầm cự được tới nhịp 4.'],
     combos: [['Cơ bản', 'W W E'], ['Bồ câu đôi', 'S1E → W W E'], ['Choáng rồi bồi mìn', 'S1W → W W E S3W'], ['Mìn đón đường', 'S3E S1E → E']],
+  },
+  {
+    name: 'Fermat', epi: 'Ông hoàng nghiệp dư', years: '1607 đến 1665', style: 'Kẹp hai đầu, đánh lừa', shape: 'Bút lông, trang sách',
+    how: 'Ném bút ra sau lưng đối thủ rồi lao vào đúng lúc bút bay về: họ bị đánh từ cả hai phía.',
+    bars: { 'Tốc độ': 3, 'Sức đánh': 3, 'Tầm xa': 4, 'Chịu đòn': 2, 'Dễ dùng': 3 },
+    W: 'Vẩy bút lông', E: 'Đập bìa sách', D: 'Hất sách lên trời', dash: 'Bước dài: lướt 5 ô, xa nhất game', air: 'Bổ sách xuống',
+    pas: { n: 'Điểm cực trị', fk: 'fmt0', t: () => `Giữ ↑ khi lên tới đỉnh cú nhảy thì đứng yên trên không tối đa ${s(F.hov.max)}. Đòn tung ra lúc đang đứng yên cộng ${F.hov.add} sát thương.`, th: 'Hàm số có đạo hàm tại x₀ và đạt cực đại hay cực tiểu ở đó thì đạo hàm tại x₀ bằng 0.', w: 'Ở đỉnh cú nhảy, độ cao lớn nhất nên vận tốc lên xuống bằng 0, tiếp tuyến nằm ngang. Fermat đứng lại đúng khoảnh khắc đó.', x: 'Fermat tìm cực trị bằng cách này từ khoảng năm 1636, trước khi Newton và Leibniz lập ra phép tính vi phân.' },
+    mv: [
+      { n: 'Định lý nhỏ', fk: 'fmt1', c: 'fw5', t: () => `Ném bút lông bay p − 1 ô rồi tự quay về tay. Lượt đi ${F.s1.d}, lượt về ${F.s1.dR} và kéo đối thủ lại gần. Đón được bút thì phần hồi chiêu còn lại giảm một nửa. Bị đánh trúng giữa chừng thì bút rơi mất.`, w: ['p = 5', () => 'Bút bay 4 ô.'], e: ['p = 7', () => 'Bút bay 6 ô, vòng ra sau lưng đối thủ.'], th: 'Với p nguyên tố và a nguyên bất kỳ, aᵖ và a chia cho p có cùng số dư (1640).', y: 'Bắt đầu từ a, nhân thêm với a đúng p − 1 lần thì số dư trở lại là a. Bút cũng vậy: đi đủ p − 1 ô thì quay về tay người ném.', x: 'Fermat báo định lý trong một lá thư mà không kèm chứng minh. Euler công bố chứng minh năm 1736.' },
+      { n: 'Đường đi nhanh nhất', fk: 'fmt2', c: 'ftm', t: () => `Bắn một tia sáng tới tận nơi, xa mấy cũng tới. Vòng ngắm khóa vào chỗ đối thủ trước khi bắn một nhịp.`, w: ['Đi thẳng', () => `Tia ngang ${F.s2.dW}, đẩy lùi. Đối thủ nhảy lên là tránh được.`], e: ['Dội gương', () => `Tia lên gương rồi rọi xuống chỗ đã khóa, ${F.s2.dE}. Đối thủ phải chặn, hoặc lướt lùi khỏi vòng ngắm.`], th: 'Ánh sáng đi theo đường tốn ít thời gian nhất (Fermat, 1662).', y: 'Trong không khí, đường nhanh nhất là đường thẳng. Nếu phải chạm gương thì đường ngắn nhất là đường có góc tới bằng góc phản xạ.' },
+      { n: 'Lùi vô hạn', fk: 'fmt3', c: 'fdn', t: () => `Nhỏ dần rồi trượt sát sàn, hết đà thì lớn vụt lên mà đánh. Lúc còn nhỏ, Fermat chui được dưới đòn W và nhiều vật bay, nhưng vẫn dính đòn nặng.`, w: ['Trượt 3 ô', () => `Trồi lên ngay trước mặt, ${F.s3.dW}, hất đối thủ lên trời.`], e: ['Trượt 6 ô', () => `Chui qua người rồi đánh từ sau lưng, ${F.s3.dE}. Đối thủ phải đổi hướng chặn.`], th: 'Phép lùi vô hạn: các số nguyên dương không thể giảm mãi mãi.', y: 'Giả sử có một nghiệm rồi tìm ra nghiệm nhỏ hơn, cứ thế mãi thì vô lý, nên không có nghiệm nào. Fermat cũng nhỏ dần, và cũng không thể nhỏ mãi.', x: 'Fermat dùng phép này chứng minh trường hợp n = 4 của định lý lớn.' },
+      { n: 'Định lý lớn', fk: 'fmtU', c: 'fmtU', t: () => `Ném một trang sách, trúng thì mất ${F.u.d} và lời ghi bên lề dính luôn vào người. Đồng hồ trên đầu đối thủ chạy từ năm 1637. Mỗi đòn trúng thêm một trang, nhiều nhất ${F.u.max} trang. Tới năm 1995, tức sau ${s(F.u.years)}, tất cả nổ tung: ${F.u.base} cộng ${F.u.page} cho mỗi trang.`, th: 'Khi n ≥ 3, phương trình này không có nghiệm nguyên dương.', y: 'Khoảng năm 1637 Fermat ghi rằng ông có một chứng minh tuyệt diệu, nhưng lề sách hẹp quá không viết đủ. Andrew Wiles chứng minh xong năm 1995, sau 358 năm. Trang giấy trong game nổ sau đúng 358 khung hình.' },
+    ],
+    tips: ['Ném bút bản E rồi lướt vào đánh: bút bay về từ sau lưng, đối thủ vừa chặn trước mặt thì dính phía sau.', 'Giữ ↑ ở đỉnh cú nhảy cho đối thủ chặn hụt nhịp, rồi mới bổ sách xuống.', 'Dán được trang sách thì dồn đánh ngay: mỗi đòn trúng thêm một trang, nổ càng đau.'],
+    combos: [['Cơ bản', 'W W E S1W'], ['Bút về tay', 'S1E → W W E S3W'], ['Chui ra sau lưng', 'S3E W W E S1W'], ['Bổ sách từ đỉnh', 'J JE W W E S1W']],
   },
 ];
 

@@ -12,7 +12,9 @@ const F = {
   gau0: '1+2+\\dots+n=\\frac{n(n+1)}{2}', gau1: 'a\\equiv b \\pmod m\\iff m\\mid a-b', gau2: 'n=2^k p_1p_2\\cdots p_r', gau3: '\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right)=(-1)^{\\frac{p-1}{2}\\cdot\\frac{q-1}{2}}', gauU: 'n=\\frac{x(x+1)}{2}+\\frac{y(y+1)}{2}+\\frac{z(z+1)}{2}',
   cau0: '\\forall\\varepsilon>0\\ \\exists N:\\ m,n\\ge N\\ \\Rightarrow\\ |x_m-x_n|<\\varepsilon', cau1: '\\frac{x_1+x_2+\\dots+x_n}{n}\\ge\\sqrt[n]{x_1x_2\\cdots x_n}', cau2: '(a_1b_1+\\dots+a_nb_n)^2\\le(a_1^2+\\dots+a_n^2)(b_1^2+\\dots+b_n^2)', cau3: 'f(x+y)=f(x)+f(y)', cauU: '\\frac{x+y}{2}-\\sqrt{xy}=\\frac{(\\sqrt{x}-\\sqrt{y})^2}{2}\\ge 0', amgm: '\\frac{x+y}{2}\\ge\\sqrt{xy}',
   dir0: '|q\\alpha-p|\\le\\frac{1}{N+1}', dir1: '\\left\\lceil\\frac{k}{n}\\right\\rceil', dir2: 'D(x)=\\begin{cases}1,&x\\in\\mathbb{Q}\\\\0,&x\\notin\\mathbb{Q}\\end{cases}', dir3: 'a,\\ a+d,\\ a+2d,\\ a+3d,\\dots', dirU: '\\left\\lceil\\frac{5}{4}\\right\\rceil=2',
+  fmt0: "f'(x_0)=0", fmt1: 'a^p\\equiv a \\pmod p', fmt2: '\\theta_1=\\theta_2', fmt3: 'n_0>n_1>n_2>\\dots', fmtU: 'x^n+y^n\\ne z^n,\\ n\\ge 3',
   // nhãn ngắn hiện trong trận
+  fw5: 'a^5\\equiv a\\pmod 5', fw7: 'a^7\\equiv a\\pmod 7', ftm: 't=\\min', fth: '\\theta_1=\\theta_2', fdn: 'n_0>n_1>n_2', fnt: 'x^n+y^n=z^n', fd0: "f'(x_0)=0",
   c0a: '3+4=7', c0b: '\\sqrt{3^2+4^2}=5', n32: '\\frac{3}{2}', n43: '\\frac{4}{3}', n21: '\\frac{3}{2}\\cdot\\frac{4}{3}=2', r2: '\\sqrt{2}\\notin\\mathbb{Q}', rt2: '\\sqrt{2}',
   e90: 'e^{i\\pi/2}=i', e180: 'e^{i\\pi}=-1', ogh: 'OH=3\\,OG', tet: '4-6+4=2', cub: '8-12+6=2', p34: '3^4\\equiv 1\\pmod{10}',
   mod4: 'k\\equiv r\\pmod 4', mod6: 'k\\equiv r\\pmod 6', fer5: '5=2^2+1', fer17: '17=2^4+1', qrp: '\\left(\\frac{p}{q}\\right)=\\left(\\frac{q}{p}\\right)', qrm: '\\left(\\frac{p}{q}\\right)=-\\left(\\frac{q}{p}\\right)', eur: 'n=\\triangle+\\triangle+\\triangle',
