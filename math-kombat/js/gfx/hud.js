@@ -13,7 +13,7 @@ const rank = (n) => { let r = ''; for (const [k, s] of RANK) if (n >= k) r = s; 
 const fmtPow = [['Quãng tám', '1/2'], ['Quãng năm', '1/3'], ['Quãng năm', '2/3'], ['', '1/4'], ['Quãng bốn', '3/4']]; void fmtPow;
 
 export class Hud {
-  constructor(sc) { this.sc = sc; this.names = null; this.you = -1; this.keys = null; this.hide = 0; this.study = 0; this.reset(); }
+  constructor(sc) { this.sc = sc; this.names = null; this.you = -1; this.keys = null; this.hide = 0; this.study = 0; this.under = 0; this.reset(); }
   reset() { this.lag = [-1, -1]; this.wait = [0, 0]; this.fall = []; this.cap = [null, null]; this.combo = [null, null]; this.shk = [0, 0]; this.nope = [0, 0]; this.nopeK = [0, 0]; this.note = null; this.enF = [0, 0]; this.enV = [-1, -1]; this.t = 0; this.tick = 0; this.cdF = [[0, 0, 0], [0, 0, 0]]; this.cdP = [[0, 0, 0], [0, 0, 0]]; this.passF = [0, 0]; }
   say(s, sub, life = 170) { this.note = { s, sub, t: 0, life }; }
   event(g, e) {
@@ -53,7 +53,7 @@ export class Hud {
   }
   // mũi tên "BẠN" trên đầu mình lúc vào hiệp, đợi giới thiệu tên xong mới hiện. Có thẻ số nguyên tố trên đầu thì nhường chỗ, hết chỗ dưới bảng thông tin thì ẩn, ra tới mép màn hình cũng mờ đi
   mark(G, g, Z) {
-    const sc = this.sc, f = sc.fig[this.you], P = sc.pal[this.you]; sc.world(); const ch = g.p[this.you].ch, card = ch !== 2 && g.p[1 - this.you].ch === 2 ? 40 : 0, p = G.toScreen(f.x, -f.y - TOP[ch] - card), x = p[0], y0 = Math.max((Z.top + (Z.ph ? 92 : 66)) * Z.z, this.study) + 16; G.screen(); const a = cl((p[1] - y0 + 46) / 16) * cl(Math.min(x, G.vw - x) / 60) * (g.ph === PH.INTRO && g.round === 1 ? cl((g.pt - 92) / 14) : 1); if (a <= 0) return;
+    const sc = this.sc, f = sc.fig[this.you], P = sc.pal[this.you]; sc.world(); const ch = g.p[this.you].ch, card = ch !== 2 && g.p[1 - this.you].ch === 2 ? 40 : 0, p = G.toScreen(f.x, -f.y - TOP[ch] - card), x = p[0], y0 = Math.max((Z.top + (Z.ph ? 92 : 66)) * Z.z, this.under) + 16; G.screen(); const a = cl((p[1] - y0 + 46) / 16) * cl(Math.min(x, G.vw - x) / 60) * (g.ph === PH.INTRO && g.round === 1 ? cl((g.pt - 92) / 14) : 1); if (a <= 0) return;
     const y = Math.max(p[1], y0) + 5 * Math.sin(this.t * 0.16); G.tri(x - 13, y + 14, x + 13, y + 14, x, y + 32, COL(WH, a)); G.tri(x - 9, y + 15, x + 9, y + 15, x, y + 27, COL(P.m, a)); sc.txt('BẠN', sc.st('b', 50, '#ffffff', '#22252b', 6), x, y, 26, { a });
   }
   paper(G, x, y, w, h, c, a = 1, r = 5) { G.box(x + 3, y + 5, w, h, COL(0x12141c, 0.28 * a), r); G.box(x - 2.5, y - 2.5, w + 5, h + 5, COL(WH, a), r + 2); G.box(x, y, w, h, COL(c, a), r); }

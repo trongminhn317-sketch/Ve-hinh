@@ -53,6 +53,8 @@ export function learn(app, q) {
 export const home = (app, c) => app.leaveMatch('learn', { ch: c }, { root: 1 }).then(() => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); });
 
 // ---------- vào bài ----------
+// mép dưới của dải nhắc, tính theo màn cao 720, để nhãn trên đầu nhân vật không chui xuống dưới nó
+const below = (app, strip) => ((strip.offsetTop + strip.offsetHeight) * 720) / app.h || 0;
 const me = () => ({ t: 'me', keys: 'solo', pad: 0, touch: 1 });
 export function startLesson(app, c, i) {
   const L = lessonsOf(c)[i]; if (L.spar) return spar(app, c); if (c !== app.set.last[0]) { app.set.last[0] = c; app.save(); }
@@ -93,7 +95,7 @@ function room(app, m, c, i0) {
   function draw() {
     const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
     const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Xem mẫu', () => card()), T('Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
-    m.sc.hud.study = ((strip.offsetTop + strip.offsetHeight) * 720) / app.h || 1; // mép dưới của dải nhắc, để nhãn trên đầu nhân vật không chui xuống dưới nó
+    m.sc.hud.under = below(app, strip);
   }
   // sáng phím kế tiếp trên dải nhắc và trên nút chạm
   function light() {
@@ -126,16 +128,16 @@ function room(app, m, c, i0) {
   m.onFrame = () => { if (mode === 'try' && W) { const s2 = side(m.g); if (s2 !== sw && (keys.some((k) => /[FB]/.test(k.split('+')[0]) || /\+F/.test(k)))) { const bad = strip.classList.contains('bad'), s = [...msg.childNodes]; draw(); if (bad) hint(s, 1); } light(); } };
   // tạm dừng
   m.onPause = () => { if (mode !== 'try' || app.modals.length) return; m.pause(1); app.touch.show(0); app.snd.ui('page'); let P; const cl = (f) => () => { P.go = 1; P.close(); f(); }; P = app.modal(h('div.paper.ask.lpz', null, h('h3', null, 'Tạm dừng'), h('p', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 ? `${L.s}: ${L.t}` : L.t), h('div.col', null, btn('Tập tiếp', () => P.close(), 'main def'), btn('Xem lại mẫu', cl(() => { m.pause(0); card(); })), btn('Danh sách bài', cl(() => home(app, c))), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { pause: 1, cls: 'dim', onClose: () => { if (!P.go) { m.pause(0); app.showPad(app.isTouch ? 1 : 0); } } }); };
-  const st = m.stop.bind(m); m.stop = () => { m.sc.hud.study = 0; m.sc.hud.hide = 0; m.pad = null; app.touch.hint(null); root.remove(); root2.classList.remove('learning', 'lcon'); st(); };
+  const st = m.stop.bind(m); m.stop = () => { m.sc.hud.study = m.sc.hud.under = 0; m.sc.hud.hide = 0; m.pad = null; app.touch.hint(null); root.remove(); root2.classList.remove('learning', 'lcon'); st(); };
   m.room = { get mode() { return mode; }, get L() { return L; }, get W() { return W; }, get F() { return F; }, get t() { return t; }, card, practice, jump, get i() { return i; } }; card();
 }
 
 // ---------- vào trận thử ----------
 export function spar(app, c) {
   const I = INFO[c], L = lessonsOf(c), me0 = L.length - 1; return app.startMatch({ mode: 'learn', c: [c, FOE(c)], stage: HALL(c), live: 0, wins: 1, level: 0, you: 0, touchI: 0, ctl: [me(), { t: 'ai', level: 0 }], names: ['Bạn', 'Máy (dễ)'], onEnd: (m) => fin(m) }).then((m) => {
-    if (!m) return m; const root = h('div.lrn', { style: vars(c) }), msg = h('p'), strip = h('div.lrs.sp1', null, h('div.lrt', null, h('b', null, `Cách chơi ${I.name}`), msg)); root.append(strip); app.root.append(root); app.root.classList.add('learning'); m.sc.hud.capY = app.isTouch ? 46 : 64; const T = [I.how, ...I.tips]; let k = -1, f = 0; const turn = () => { k = (k + 1) % T.length; msg.textContent = T[k]; }; turn(); m.onTick = (g) => { if (g.ph === PH.FIGHT && ++f % 480 === 0) turn(); if (g.ph === PH.MATCH) strip.hidden = true; };
+    if (!m) return m; const root = h('div.lrn', { style: vars(c) }), msg = h('p'), strip = h('div.lrs.sp1', null, h('div.lrt', null, h('b', null, `Cách chơi ${I.name}`), msg)); root.append(strip); app.root.append(root); app.root.classList.add('learning'); m.sc.hud.capY = app.isTouch ? 46 : 64; m.sc.hud.under = below(app, strip); const T = [I.how, ...I.tips]; let k = -1, f = 0; const turn = () => { k = (k + 1) % T.length; msg.textContent = T[k]; }; turn(); m.onTick = (g) => { if (g.ph === PH.FIGHT && ++f % 480 === 0) turn(); if (g.ph === PH.MATCH) strip.hidden = true; };
     m.onPause = () => { if (app.modals.length) return; m.pause(1); app.touch.show(0); app.snd.ui('page'); let P; const cl = (g) => () => { P.go = 1; P.close(); g(); }; P = app.modal(h('div.paper.ask.lpz', null, h('h3', null, 'Tạm dừng'), h('div.col', null, btn('Đấu tiếp', () => P.close(), 'main def'), btn('Danh sách bài', cl(() => home(app, c))), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { pause: 1, cls: 'dim', onClose: () => { if (!P.go) { m.pause(0); app.showPad(app.isTouch ? 1 : 0); } } }); };
-    const st = m.stop.bind(m); m.stop = () => { m.sc.hud.capY = 0; root.remove(); app.root.classList.remove('learning'); st(); }; m.top = 60; m.room = { mode: 'spar', L: L[me0] }; return m;
+    const st = m.stop.bind(m); m.stop = () => { m.sc.hud.capY = m.sc.hud.under = 0; root.remove(); app.root.classList.remove('learning'); st(); }; m.top = 60; m.room = { mode: 'spar', L: L[me0] }; return m;
   });
   function fin(m) {
     mark(app, L[me0]); app.touch.show(0); const win = m.g.winner === 1, [a, n] = progress(app, c), full = a === n; let M; const cl = (f) => () => { M.close(); f(); }; app.snd.ui(win ? 'win' : 'back');
