@@ -108,7 +108,7 @@ function eulerTick(g, i, a, cast) {
 }
 function interrupt(g, vi, v) {
   v.mv = 0; v.mf = 0; v.mph = 0; v.hit = 0; v.vx = 0;
-  if (v.ch === 4) killOwn(g, vi, K.BELL);
+  if (v.ch === 4) for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k === K.BELL && b.ow === vi && b.c === 0) clearObj(b); }   // cửa chuồng đã sập thì không dừng được nữa
 }
 
 export const PROBE = { hit: null };   // chỉ dùng khi đo cân bằng
@@ -199,6 +199,13 @@ function hitCore(g, ai, vi, h) {
     v.mph = 1;
     const dmg = loseHp(g, vi, Math.floor(full * CH[3].dash.armor / 100), ai, h.src);
     v.stop = 5; if (h.mel) a.stop = 7;
+    ev(g, EV.ARMOR, vi, h.x, h.y, dmg);
+    return 4;
+  }
+  // Chiêu cuối của Cauchy: đã vung tay túm thì đòn thường và chiêu không làm khựng, chỉ Vật, bị giữ chân hoặc chiêu cuối khác mới phá được
+  if (v.ch === 3 && st === S.ATK && v.mv === M.U && v.mph === 0 && v.mf <= CH[3].u.s + 4 && h.cls < 2 && !h.hold) {
+    const dmg = loseHp(g, vi, Math.floor(h.raw * CH[3].u.armor / 100), ai, h.src);
+    v.stop = 4; if (h.mel) a.stop = 7;
     ev(g, EV.ARMOR, vi, h.x, h.y, dmg);
     return 4;
   }
@@ -361,11 +368,13 @@ function startMove(g, i, p, o, mv, v) {
     }
     if (mv === M.U) {
       if (g.infEn === 0) p.en = 0;
-      p.nU++; g.fz = UNI.freeze; g.fzBy = i; ev(g, EV.SUPER, i, v);
+      p.nU++; if (p.ch !== 3) superFlash(g, i, v);           // Cauchy: chỉ dừng hình khi túm được
       if (p.ch === 4) killOwn(g, i, K.MINE);
     }
   } else ev(g, EV.WHOOSH, i, mv, p.wc);
 }
+
+function superFlash(g, i, v) { g.fz = UNI.freeze; g.fzBy = i; ev(g, EV.SUPER, i, v); }
 
 const throwable = (o) => o.y === 0 && o.inv === 0 && o.tinv === 0 && (o.st === S.IDLE || o.st === S.WALK || o.st === S.LAND || o.st === S.ATK || o.st === S.DASH || o.st === S.BDASH || o.st === S.GRAB);
 
@@ -662,7 +671,7 @@ const SPEC = [
         if (p.mf > c.s && p.mf <= c.s + 4 && abs(o.x - p.x) - 2 * HB <= c.rg && o.y === 0 && o.inv === 0 && (o.x - p.x) * p.face > -HB && o.st !== S.DOWN && o.st !== S.RISE && o.st !== S.THROWN && o.st !== S.BURST) {
           if (o.flick > 0) { if (o.flkAid !== p.aid) { o.flkAid = p.aid; o.flickN++; } if (o.flickN & 1) { ev(g, EV.PHASE, 1 - i, o.x, o.y); p.mph = 2; p.mf = 0; return; } }
           if (!(o.st === S.HSTUN || o.st === S.HOLD || o.st === S.AIRHIT)) endCombo(g, o);
-          p.mph = 1; p.mf = 0; p.hit = 1; p.inv = 60; interrupt(g, 1 - i, o); o.st = S.THROWN; o.sf = 0; o.sp = 9; o.vx = 0; o.kf = 0; p.aux = p.hp; p.auy = o.hp;
+          superFlash(g, i, p.mvv); p.mph = 1; p.mf = 0; p.hit = 1; p.inv = 60; interrupt(g, 1 - i, o); o.st = S.THROWN; o.sf = 0; o.sp = 9; o.vx = 0; o.kf = 0; p.aux = p.hp; p.auy = o.hp;
           ev(g, EV.GRABBED, i, 1, p.mvv); return;
         }
         if (p.mf >= c.s + 4 + c.miss) toIdle(p);
@@ -893,17 +902,27 @@ function ghost(p) {
   if (p.st === S.DOWN || p.st === S.RISE) return p.st === S.DOWN;
   return p.st === S.AIRHIT && p.y > 1500;
 }
+// Mỗi người được đứng từ đâu tới đâu. Chuông điểm lại đúng một chuồng thì cửa chuồng sập, người bên trong không chạy ra được nữa
+const LO = [0, 0], HI = [0, 0];
+function room(g) {
+  LO[0] = LO[1] = g.wl + HB; HI[0] = HI[1] = SW - g.wr - HB;
+  for (let i = 0; i < 2; i++) if (g.p[i].ch === 4) for (let k = 0; k < NO; k++) {
+    const b = g.o[k]; if (b.k !== K.BELL || b.ow !== i || b.c === 0) continue;
+    const v = 1 - i, m = clamp(b.d * 60, 1, CH[4].u.shut), x0 = (b.c - 1) * 6 * CELL;
+    LO[v] = Math.max(LO[v], x0 + m); HI[v] = Math.min(HI[v], x0 + 6 * CELL - m);
+  }
+}
 function bodies(g) {
-  const p = g.p[0], q = g.p[1], lo = g.wl + HB, hi = SW - g.wr - HB;
-  p.x = clamp(p.x, lo, hi); q.x = clamp(q.x, lo, hi);
+  room(g); const p = g.p[0], q = g.p[1], l0 = LO[0], h0 = HI[0], l1 = LO[1], h1 = HI[1];
+  p.x = clamp(p.x, l0, h0); q.x = clamp(q.x, l1, h1);
   if (ghost(p) || ghost(q)) return;
   if (abs(p.y - q.y) >= 3000) return;
   const dx = q.x - p.x, ov = 2 * HB - abs(dx);
   if (ov <= 0) return;
   const sd = dx > 0 ? 1 : dx < 0 ? -1 : (p.face > 0 ? 1 : -1), mv = Math.min((ov + 1) & ~1, 440), a = mv >> 1, b = a;
-  p.x = clamp(p.x - sd * a, lo, hi); q.x = clamp(q.x + sd * b, lo, hi);
+  p.x = clamp(p.x - sd * a, l0, h0); q.x = clamp(q.x + sd * b, l1, h1);
   const left = Math.min(2 * HB - abs(q.x - p.x), mv);
-  if (left > 0) { if (p.x === lo || p.x === hi) q.x = clamp(q.x + sd * left, lo, hi); else if (q.x === lo || q.x === hi) p.x = clamp(p.x - sd * left, lo, hi); }
+  if (left > 0) { if (p.x === l0 || p.x === h0) q.x = clamp(q.x + sd * left, l1, h1); else if (q.x === l1 || q.x === h1) p.x = clamp(p.x - sd * left, l0, h0); }
 }
 
 // ---------- vật thể ----------
@@ -1054,7 +1073,7 @@ function objTick(g, k) {
         }
         return;
       }
-      const q = b.t - 30;
+      const q = b.t - c.first;
       if (q >= 0 && q % c.beat === 0) {
         b.b = q / c.beat + 1;
         const z = Math.floor(clamp(v.x, 0, SW - 1) / (6 * CELL));

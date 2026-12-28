@@ -35,6 +35,14 @@ Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bê
 - Hai người phải cùng một phiên bản game. Khác phiên bản thì phòng báo rõ và nhắc tải lại trang.
 - Một số mạng 4G hoặc mạng trường, công ty chặn nối thẳng. Khi đó game đi vòng qua máy chuyển tiếp công cộng; nếu vẫn không được, cả hai thử chung một Wi-Fi.
 
+## Đưa lên mạng
+
+Đây là trang tĩnh, đặt ở đâu cũng chạy, miễn là địa chỉ `https` (trình duyệt chỉ cho nối hai máy qua `https`).
+
+- GitHub Pages: gộp vào nhánh đang phát hành thì game nằm ở `/math-kombat/` của trang đó.
+- Chưa gộp thì dùng tạm `https://rawcdn.githack.com/<chủ>/<kho>/<mã commit đầy đủ>/math-kombat/index.html`. Địa chỉ ghim theo một commit nên ai mở cũng nhận đúng một bản. Lần đầu có trang thông báo, bấm "Open the page" là vào.
+- Đừng mời bạn bằng địa chỉ theo tên nhánh (`raw.githack.com`): vài phút sau mỗi lần cập nhật nó có thể trả lẫn tệp cũ, hai máy khác bản thì phòng không cho đấu.
+
 ## Thư mục
 
 | Thư mục | Nội dung |
@@ -56,6 +64,7 @@ npm test                                  # luật đấu, cùng đầu vào cù
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
 node tools/balance.mjs 24 2 0             # tỉ lệ thắng của 10 cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/spam.mjs 2 1                   # có lối đánh lười nào thắng được máy không
+node tools/ult.mjs 1 16                   # chiêu cuối của từng người đáng giá bao nhiêu máu
 node tools/combo.mjs                      # dò combo đau nhất của từng nhân vật, báo nếu vượt mức
 node tools/solve-combos.mjs --save        # chỉnh số xong thì tính lại nhịp bấm của các combo mẫu
 node tools/preload.mjs                    # chạy lại khi thêm hoặc bớt tệp js

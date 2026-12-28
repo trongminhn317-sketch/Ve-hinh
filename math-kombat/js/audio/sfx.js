@@ -76,7 +76,7 @@ export class Sfx {
       case EV.ORB: if (e.b === 1) { s.nz({ f: 200, f1: 3000, q: 0.5, d: 0.3, g: 0.5, pan: P }); this.thump(160, 36, 0.4, 0.8, P); this.tear(0.4, 0.3, P); } else if (e.b === 2) s.tone({ f: 130, f1: 260, d: 0.4, a: 0.05, g: 0.16, pan: P, type: 'triangle' }); else if (this.ok('ob', 0.06)) s.tone({ f: 160 + Math.min(500, e.a * 1.6), f1: 220 + Math.min(700, e.a * 2), d: 0.12, g: 0.16, pan: P, type: 'triangle' }); break;
       case EV.SPLIT: this.tear(0.3, 0.14, P, 2600); if (e.b === 0) this.thump(140, 70, 0.08, 0.3, P); break;
       case EV.FLICK: { const h = e.a & 1; s.tone({ f: h ? 660 : 990, d: 0.05, g: 0.12, pan: P, type: 'square', lp: 2200 }); if (e.a === 2) this.arp('bell', [990, 1320], 0.05, 0.26, P); break; }
-      case EV.BEAT: if (g.p[p].ch === 1) { s.drum('wood', { g: 0.5, rate: 0.8 + (e.a > 1 ? (e.a - 2) * 0.07 : 0), pan: P }); this.harp(294 * st(PENT[Math.min(10, Math.max(0, e.a - 1))]), 0.3, P); } else { s.note('gong', 196 * st([0, 2, 4, 5, 7][Math.max(0, e.a - 1) % 5]), { g: 0.4, pan: P, rev: 0.4 }); if (e.c) s.drum('school', { g: 0.5 }); } break;
+      case EV.BEAT: if (g.p[p].ch === 1) { s.drum('wood', { g: 0.5, rate: 0.8 + (e.a > 1 ? (e.a - 2) * 0.07 : 0), pan: P }); this.harp(294 * st(PENT[Math.min(10, Math.max(0, e.a - 1))]), 0.3, P); } else { s.note('gong', 196 * st([0, 2, 4, 5, 7][Math.max(0, e.a - 1) % 5]), { g: 0.4, pan: P, rev: 0.4 }); if (e.c) { s.drum('school', { g: 0.5 }); const t = s.c.currentTime + 0.08; s.drum('wood', { t, g: 0.9, rate: 0.5, pan: P }); s.drum('kick', { t, g: 0.7 }); this.ping(196, 0.2, P); } } break;
       case EV.STAGE: this.stage(e, P); break;
       case EV.ENERGY: this.arp('lyre', [440, 660, 880], 0.05, 0.3, P); break;
       case EV.NOPE: if (this.ok('no', 0.15)) this.ui('err'); break;
@@ -91,7 +91,7 @@ export class Sfx {
     }
   }
   cast(g, ch, mv, v, P) {
-    const s = this.s, k = mv - M.S1, id = ch * 3 + k; if (mv === M.U) return; switch (id) {
+    const s = this.s, k = mv - M.S1, id = ch * 3 + k; if (mv === M.U) { if (ch === 3) { s.nz({ f: 180, f1: 3000, q: 1, a: 0.32, d: 0.1, g: 0.34, pan: P }); s.tone({ f: 131, f1: 262, d: 0.4, a: 0.05, g: 0.24, pan: P, type: 'triangle' }); s.tone({ f: 98, f1: 262, d: 0.4, a: 0.05, g: 0.2, pan: P, type: 'triangle' }); s.drum('school', { g: 0.6, rate: 0.8 }); } return; } switch (id) {   // Cauchy: hai nốt khác nhau trượt về cùng một cao độ
       case 0: this.arp('lyre', v ? [500, 1000] : [300, 400, 500], v ? 0.03 : 0.07, 0.3, P); this.whoosh(500, 2600, 0.24, 0.3, P); break;                    // 3, 4, 5
       case 1: this.harp(220, 0.4, P); this.harp(v ? 220 * 4 / 3 : 330, 0.42, P, { t: s.c.currentTime + 0.06 }); break;                                        // quãng năm hoặc quãng bốn
       case 2: s.note('bell', 311.1, { g: 0.2, pan: P, rev: 0.4 }); s.note('bell', 311.1 * Math.SQRT2, { g: 0.2, pan: P, rev: 0.4 }); break;                     // hai âm cách nhau đúng √2

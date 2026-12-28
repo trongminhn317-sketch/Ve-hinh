@@ -29,6 +29,8 @@ export const LEVELS = [
   { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6 },
   { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7 },
 ];
+// Đối thủ cứ lặp đúng một trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
+const SHARP = { delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };
 
 const free = (p) => p.st === S.IDLE || p.st === S.WALK;
 const hurt = (p) => p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.THROWN;
@@ -196,7 +198,7 @@ function calm(g) {
   for (let k = 0; k < NO; k++) {
     const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC) continue;
     if (b.k === K.OGH && b.t > 44) continue; if (b.k === K.PIG && b.t > 31) continue; if (b.k === K.COL && b.t > 33) continue;
-    if (b.k === K.BELL && b.c === 0 && (b.t - 30 + 480) % CH[4].u.beat < 26) continue;
+    if (b.k === K.BELL && b.c === 0 && (b.t - CH[4].u.first + 480) % CH[4].u.beat < 26) continue;
     return false;
   }
   return true;
@@ -303,7 +305,7 @@ function actOf(q, c) { // đổi việc đối thủ vừa làm thành một cá
 }
 export class Bot {
   constructor(i, level = 2, seed = 1, over = null) {
-    this.i = i; this.lv = { ...LEVELS[level], ...(over || {}) }; this.s = (seed * 2654435761) | 0 || 7;
+    this.i = i; this.lo = this.lv = { ...LEVELS[level], ...(over || {}) }; this.hi = this.lo.learn > 0 && this.lo.delay > SHARP.delay ? { ...this.lo, ...SHARP } : null; this.s = (seed * 2654435761) | 0 || 7;
     this.ring = []; for (let k = 0; k < RING; k++) this.ring.push(null);
     this.mine = new Int32Array(RING); this.hab = new Float64Array(4 * NA); this.hsum = new Float64Array(4); this.hkey = 0; this.hz = -1; this.reset(); this.log = null; this.slice = 0;
   }
@@ -326,6 +328,8 @@ export class Bot {
     let tot = 0; for (let a = 0; a < NA; a++) { const w = this.hab[z * NA + a] / n; if (w < 0.2 || !ready(o, p, a)) continue; let k = reps.indexOf(a); if (k < 0) { if (reps.length >= 8) continue; k = reps.length; reps.push(a); } W[k] = w; tot += w; }
     return tot > 0.3 ? min(1, n / 5) * min(1, tot * 1.2) : 0;
   }
+
+  onto() { for (let z = 0; z < 3; z++) { const n = this.hsum[z]; if (n < 4) continue; for (let a = 0; a < NA; a++) if (this.hab[z * NA + a] > 0.8 * n) return true; } return false; }
 
   // Thế trận mà máy "thấy": hình ảnh cũ vài khung, tự đoán phần còn lại
   look(g) {
@@ -370,7 +374,7 @@ export class Bot {
     PREF[i] = this.lv.style || null; PREF[1 - i] = null;
     if (g.ph !== PH.FIGHT) { this.reset(); this.start = g.f + 1; return 0; }
     if (this.start < 0) this.start = g.f;
-    if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g); if (this.lv.learn > 0) this.note(g);
+    if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g); if (this.lv.learn > 0) { this.note(g); if (this.hi) this.lv = this.onto() ? this.hi : this.lo; }
     let x = this.think(g, p, o); if (x < 0) x = 0;
     this.mine[(g.f + 1) % RING] = x; return x;
   }

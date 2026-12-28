@@ -137,6 +137,20 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
 { // chuông: đứng yên thì nhịp 2 nổ 250
   const g = match(4, 2, { x0: 8, x1: 14, en: 100 }); run(g, 260, (q, k) => (k === 0 ? ULT : 0)); eq('đứng yên trong chuông', CH[2].hp - g.p[1].hp, Di.u.dmg[2]);
 }
+{ // chuông điểm lại đúng một chuồng thì cửa sập: chạy ra không được, chặn thì mất 30%
+  const zone = 6 * CELL, need = fl(Di.u.dmg[2] * UNI.chipU / 100), t2 = 40 + Di.u.s + Di.u.first + Di.u.beat;
+  const g = match(4, 2, { x0: 4, x1: 16, en: 100 }); let out = 0, shut = 0; run(g, 260, (q, k) => (k === 0 ? ULT : 0), (q, k) => (k > t2 ? B.R : 0), (e, q) => { if (e.t === EV.BEAT && e.c) shut = 1; if (e.t === EV.BLOCK) out = Math.floor(q.p[1].x / zone); });
+  yes('cửa chuồng sập ở nhịp 2', shut === 1); eq('nổ khi còn trong chuồng số', out, 2); eq('chặn vụ nổ chuông', CH[2].hp - g.p[1].hp, need);
+  // đánh Dirichlet trước khi cửa sập thì chuông ngừng, sau khi sập thì vẫn nổ
+  for (const [late, want] of [[0, 0], [1, 1]]) { const m = match(4, 2, { x0: 15.4, x1: 18, en: 100 }); let boom = 0, sh = 0, hit = 0; m.p[1].x = Math.round(17.9 * CELL); run(m, 230, (q, k) => (k === 0 ? ULT : 0), (q, k) => (hit ? 0 : (late ? sh : k > 60) && !(q.p[1].in & W) ? W : 0), (e) => { if (e.t === EV.BEAT && e.c) sh = 1; if (e.t === EV.HIT && e.p === 0) hit = 1; if (e.t === EV.BOOM && e.a === 12) boom = 1; }); yes('đánh trúng Dirichlet ' + (late ? 'sau' : 'trước') + ' khi cửa sập', hit === 1); eq('chuông có nổ không, đánh ' + (late ? 'sau' : 'trước') + ' khi cửa sập', boom, want); }
+}
+{ // chiêu cuối của Cauchy: lì đòn khi vung tay, Vật thì phá được, nhảy thì thoát, chỉ dừng hình khi túm được
+  const go = (gap, foe) => { const g = match(3, 1, { x0: 8, x1: 10 + gap, en: 100 }); let got = 0, fz = 0; run(g, 120, (q, k) => (k === 0 ? ULT : 0), foe, (e, q, k) => { if (e.t === EV.GRABBED && e.p === 0) got = 1; if (e.t === EV.SUPER && !fz) fz = k; }); return { got, fz, lost: Ca.hp - g.p[0].hp, dealt: CH[1].hp - g.p[1].hp }; };
+  let q = go(1, () => 0); yes('Cauchy túm người đứng yên', q.got === 1 && q.fz >= Ca.u.s, JSON.stringify(q)); eq('...bản E khi hơn máu', q.dealt, Ca.u.base + fl((Ca.hp + CH[1].hp) / 2) - fl(Math.sqrt(Ca.hp * CH[1].hp)));
+  q = go(0.4, (m, k) => (k === 6 ? W : 0)); yes('...bị đấm W vẫn túm', q.got === 1, JSON.stringify(q)); eq('...chỉ mất phần trăm đã ghi', q.lost, fl(CH[1].W.d * Ca.u.armor / 100));
+  q = go(0.2, (m, k) => (k === 2 ? E | B.L : k < 2 ? B.L : 0)); yes('...bị Vật thì hỏng', q.got === 0 && q.lost === CH[1].thr.d, JSON.stringify(q));
+  q = go(1, (m, k) => (k === 12 ? B.U : 0)); yes('...nhảy thì thoát', q.got === 0, JSON.stringify(q));
+}
 // ---- Luật chung ----
 { // bảng khung hình: lợi mấy khung khi trúng, hở mấy khung khi bị chặn
   for (let c = 0; c < 5; c++) for (const [bt, h, b] of [[W, CH[c].W.hit, CH[c].W.blk], [E, CH[c].E.hit, CH[c].E.blk]]) for (const blk of [0, 1]) {

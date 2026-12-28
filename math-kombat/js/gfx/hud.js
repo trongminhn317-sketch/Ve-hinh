@@ -17,7 +17,7 @@ export class Hud {
   say(s, sub, life = 170) { this.note = { s, sub, t: 0, life }; }
   event(g, e) {
     const p = e.p; switch (e.t) {
-      case EV.CAST: case EV.SUPER: { const k = e.t === EV.SUPER ? 3 : e.a - M.S1; if (k < 0 || k > 3 || (e.t === EV.CAST && e.a === M.U)) break; const I = INFO[g.p[p].ch].mv[k], v = e.t === EV.SUPER ? null : (e.b ? I.e : I.w); const fk = (CAP[g.p[p].ch][M.S1 + k] || [])[e.b] || I.c; this.cap[p] = { n: I.n, v: v && v[0] && fk !== 'ap1' && fk !== 'ap3' ? v[0] : '', f: fk, t: 0, k }; break; }
+      case EV.CAST: case EV.SUPER: { const k = e.t === EV.SUPER ? 3 : e.a - M.S1; if (e.t === EV.SUPER && g.p[p].ch === 3) break; if (k < 0 || k > 3 || (e.t === EV.CAST && e.a === M.U && g.p[p].ch !== 3)) break; const I = INFO[g.p[p].ch].mv[k], v = k === 3 ? null : (e.b ? I.e : I.w); const fk = (CAP[g.p[p].ch][M.S1 + k] || [])[e.b] || I.c; this.cap[p] = { n: I.n, v: v && v[0] && fk !== 'ap1' && fk !== 'ap3' ? v[0] : '', f: fk, t: 0, k }; break; }
       case EV.HIT: if (e.d !== 8) { this.wait[p] = 26; this.shk[p] = Math.max(this.shk[p], Math.min(12, 2 + e.c * 0.09)); } break;
       case EV.NOPE: this.nope[p] = 16; this.nopeK[p] = e.a; break;
       case EV.COMBOEND: { const c = this.combo[1 - p]; if (c) { c.end = 1; c.t = 0; c.n = Math.max(c.n, e.a); c.d = Math.max(c.d, e.b); } break; }

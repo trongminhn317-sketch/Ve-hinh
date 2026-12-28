@@ -56,13 +56,27 @@ function bellFloor(sc, G, g, o) {
     const pts = sc.floorQuad(x0, x1, burn ? 0xff6a2a : vis ? P.m : P.l, al * a);
     if (vis && !burn) { for (let k = 0; k < 9; k++) { const A = sc.fp(x0 + 20 + k * 40, 0), B = sc.fp(x0 + k * 40, 1); G.line(A[0], A[1], B[0], B[1], 4, COL(P.d, 0.4 * a)); } const A = sc.fp(x1, 0), B = sc.fp(x1 - 60, 0), D = sc.fp(x1, 0.95); G.tri(A[0], A[1], B[0], B[1], D[0], D[1], COL(0x12141c, 0.3)); G.tri(A[0] - 38, A[1] - 26, B[0], B[1], D[0], D[1], COL(P.l, 1)); }
     if (burn) { G.path(pts, 5, COL(0xfff2c0), 1, 10, COL(0xff8a3a, 0.8), true); } else for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; G.line(pts[2 * i], pts[2 * i + 1], pts[2 * j], pts[2 * j + 1], 2.4, COL(P.d, a * 0.9)); }
-    const p = sc.fp(x0 + 12, 0.8); if (!burn) sc.txt(vis ? 'đã đứng' : 'trống', sc.st('u', 40, '#ffffff', '#7d5306', 5), p[0], p[1], 16, { a: a * 0.95, al: -1 });
+    const p = sc.fp(x0 + 12, 0.8); sc.txt(burn ? 'đứng 2 lần!' : vis ? 'đã đứng' : 'trống', sc.st('u', 40, '#ffffff', burn ? '#a3260c' : '#7d5306', 5), p[0], p[1], burn ? 20 : 16, { a: a * 0.95, al: -1 });
   }
+}
+
+// Cauchy vung tay: hai vạch của dấu "=" vươn ra rồi khép dần, tới lúc chập lại là túm
+function equalArms(sc, G, x, d, mf, s, a, P) {
+  const k = cl(mf / s), L = 40 + 106 * ez.out3(k), gap = lerp(92, 30, ez.io(k)), y = -128, x0 = x + 34 * d, x1 = x0 + L * d, w = 15 + 5 * k, gl = COL(P.m, (0.35 + 0.5 * k) * a);
+  for (const q of [-1, 1]) { G.line(x0, y + q * gap / 2, x1, y + q * gap / 2, w + 7, COL(0x2a1640, a)); G.line(x0, y + q * gap / 2, x1, y + q * gap / 2, w, COL(q < 0 ? P.l : P.m, a), 12, gl); }
+  for (let q = 0; q < 3; q++) { const r = 210 * (1 - ((k * 1.6 + q / 3) % 1)); G.circle(x, -112, r + 40, COL(P.l, 0.75 * a * (1 - r / 230)), 4, 8, COL(P.m, 0.4 * a)); }
+}
+// Cửa chuồng sập: cả khung song gỗ úp xuống. Song sau lưng và hai cột trong vẽ sau nhân vật, hai cột ngoài vẽ trước mặt
+function gates(sc, G, o, front) {
+  if (!o.c) return; const P = sc.pal[o.ow], H = 276, d = o.d, off = d < 5 ? -(H + 130) * (1 - (d / 5) ** 2) : d < 11 ? -9 * Math.sin((d - 5) / 6 * Math.PI) : 0, left = CH[4].u.burn - d, jit = left < 9 ? Math.sin(d * 2.6) * 3 : 0, x0 = (o.c - 1) * 360, x1 = x0 + 360;
+  const post = (x, v, w, hi) => { const p = sc.fp(x, v), X0 = p[0] + jit; G.box(X0 - w / 2 + 5, p[1] - H + off + 7, w, H, COL(0x12141c, 0.24), 2); G.box(X0 - w / 2, p[1] - H + off, w, H, COL(P.d, 1), 2); G.box(X0 - w / 2 + 2, p[1] - H + off + 2, w * hi, H - 4, COL(P.m, 1), 1); };
+  const rail = (xa, va, xb, vb, h, w) => { const A = sc.fp(xa, va), B = sc.fp(xb, vb), y = off - h; G.line(A[0] + jit + 4, A[1] + y + 6, B[0] + jit + 4, B[1] + y + 6, w, COL(0x12141c, 0.22)); G.line(A[0] + jit, A[1] + y, B[0] + jit, B[1] + y, w, COL(P.d, 1)); G.line(A[0] + jit, A[1] + y - 2, B[0] + jit, B[1] + y - 2, w * 0.5, COL(P.m, 1)); };
+  if (!front) { for (let k = 1; k < 9; k++) post(x0 + k * 40, -0.3, 8, 0.5); for (const x of [x0, x1]) post(x, -0.3, 14, 0.6); rail(x0, -0.3, x1, -0.3, H - 10, 17); rail(x0, -0.3, x1, -0.3, H * 0.5, 11); for (const x of [x0, x1]) { rail(x, -0.3, x, 1.15, H - 10, 15); post(x, 0.3, 10, 0.55); } } else for (const x of [x0, x1]) { post(x, 1.15, 15, 0.6); rail(x, 0.5, x, 1.15, H - 10, 15); }
 }
 
 // ================= SAU LƯNG NHÂN VẬT =================
 export function backObjects(sc, G, g) {
-  each(g, K.OGH, (o) => ogh(sc, G, o)); each(g, K.BELL, (o) => bell(sc, G, g, o));
+  each(g, K.OGH, (o) => ogh(sc, G, o)); each(g, K.BELL, (o) => { bell(sc, G, g, o); gates(sc, G, o, 0); });
   each(g, K.COL, (o) => { // cột đồng dư: nét đứt báo trước, dải giấy dựng lên khi trúng
     const P = sc.pal[o.ow], c = CH[2].s1, t = o.t, m = o.v ? 6 : 4, r = (o.b + 1) % m;
     for (let q = 0; q < NC; q++) if ((o.a >> q) & 1) {
@@ -86,7 +100,7 @@ function ogh(sc, G, o) {
   if (t < c.delay) { const q = cl((t - 6) / 10); if (q > 0) { for (let k = 0; k < 3; k++) { const yy = -60 - k * 110; G.arc(xh, yy, R0 * q, 3.4, t * 0.05 * (k & 1 ? -1 : 1), 6.2832, COL(P.d, 0.75 * (1 - k * 0.2)), 0, 0, 14, 0); } const w = 1 - (t / c.delay); G.circle(xh, -60, R0 * (0.25 + w * 0.9), COL(P.m, 0.75), 3.4, 4, COL(P.m, 0.3)); sc.math('H', xh, y - 28, 32, { a: q }); node(G, xh, y, 8, P.d, q); } } else { node(G, xh, y, 9, P.m, a); if (t > c.delay + 14) sc.math('H', xh, y - 30, 32, { a }); }
 }
 function bell(sc, G, g, o) {
-  const P = sc.pal[o.ow], q = o.t - 30, bt = CH[4].u.beat, a = cl(o.t / 16), ph = q < 0 ? 99 : q % bt, sw = (q < 0 ? 0.12 * Math.sin(o.t * 0.2) : Math.sin(ph * 0.3) * 0.55 * Math.exp(-ph * 0.045)) * (o.c ? 1.4 : 1), x = lerp(sc.cam.x, 720, 0.3), z = 0.86, y = sc.top(-452, 206) + (1 - ez.back(a)) * -200;
+  const P = sc.pal[o.ow], q = o.t - CH[4].u.first, bt = CH[4].u.beat, a = cl(o.t / 16), ph = q < 0 ? 99 : q % bt, sw = (q < 0 ? 0.12 * Math.sin(o.t * 0.2) : Math.sin(ph * 0.3) * 0.55 * Math.exp(-ph * 0.045)) * (o.c ? 1.4 : 1), x = lerp(sc.cam.x, 720, 0.3), z = 0.86, y = sc.top(-452, 206) + (1 - ez.back(a)) * -200;
   const co = Math.cos(sw), si = Math.sin(sw), T = (u, v) => [x + (u * co - v * si) * z, y + (u * si + v * co) * z]; const po = (L, c, dx = 0, dy = 0) => { const q2 = []; for (const [u, v] of L) { const p = T(u, v); q2.push(p[0] + dx, p[1] + dy); } G.poly(q2, c); };
   const A = T(0, -60); G.line(x, y - 260, A[0], A[1], 4, COL(P.d, a)); const c1 = T(0, 74); G.circle(c1[0], c1[1], 11, COL(P.d, a)); const L = [[-20, -52], [20, -52], [36, -10], [44, 40], [60, 62], [-60, 62], [-44, 40], [-36, -10]]; po(L, COL(0x12141c, 0.25 * a), 6, 9); po(L, COL(P.m, a)); po([[-60, 62], [60, 62], [54, 50], [-54, 50]], COL(P.d, a)); po([[-14, -48], [-2, -48], [-14, 48], [-34, 48]], COL(P.l, 0.75 * a));
   if (ph < 14 && q >= 0) for (let k = 0; k < 2; k++) G.circle(x, y + 20, 70 + ph * 9 + k * 24, COL(P.m, 0.6 * (1 - ph / 14)), 4, 6, COL(P.m, 0.4 * (1 - ph / 14)));
@@ -95,7 +109,7 @@ function bell(sc, G, g, o) {
 
 // ================= TRƯỚC MẶT NHÂN VẬT =================
 export function frontObjects(sc, G, g) {
-  const t = sc.t;
+  const t = sc.t; each(g, K.BELL, (o) => gates(sc, G, o, 1));
   for (let i = 0; i < NO; i++) {
     const o = g.o[i]; if (o.k === 0) continue; const P = sc.pal[o.ow], x = X(o.x), y = Y(o.y);
     switch (o.k) {
@@ -172,7 +186,7 @@ export function selfFront(sc, G, g, i) {
     if (p.ch === 2 && p.mv === M.S2) { const s = p.mvv ? CH[2].s2.sE : CH[2].s2.sW, n = p.mvv ? 17 : 5; if (p.mf < s) { const k = p.mf / s, x = f.x + 95 * fc, yy = y - 130, r = p.mvv ? 56 : 48; G.arc(x, yy, r + 9, 2, -Math.PI / 2, 6.2832 * cl(k * 1.6), COL(P.d, 0.7)); const pp = polyPts(x, yy, r, n, -Math.PI / 2); G.path(pp, 5, COL(P.m), cl(k * 1.5 - 0.4), 6, COL(P.m, 0.4), true); const a = -Math.PI / 2 + 6.2832 * cl(k * 1.6), tx = x + Math.cos(a) * (r + 8), ty = yy + Math.sin(a) * (r + 8), ax = (x + tx) / 2 + 10, ay = Math.min(yy, ty) - 74; strip(G, ax, ay, x, yy, 4, 0xc9a24a); strip(G, ax, ay, tx, ty, 4, 0xc9a24a); node(G, ax, ay, 6, P.d); } }
     if (p.ch === 3 && p.mv === M.S2 && p.mph === 0) guardVec(sc, G, p, f, P, y);
     if (p.ch === 3 && p.mv === M.S1 && p.mph >= 1 && p.mph <= 3) { const n = 1 << p.mph, gap = p.mph === 1 ? 4 : 3, k = Math.floor((p.mf - 1) / gap), x = f.x + 66 * fc; for (let q = 0; q < Math.min(n, 8); q++) { const age = k - q; if (age < 0 || age > 3) continue; const yy = y - 128 + (((q * 37) % 5) * 9 - 22), xx = x + 34 * fc - age * 6 * fc, a = 0.85 - age * 0.24; G.circle(xx, yy, 18, COL(P.l, a)); G.circle(xx, yy, 18, COL(P.d, a), 3); G.line(xx - 40 * fc, yy, xx - 18 * fc, yy, 9 * a, COL(WH, a * 0.8)); } sc.math(`${Math.min(k + 1, n)} / ${n}`, x + 6 * fc, sc.top(y - 300, 170), 30, { c: '#3d2360' }); }
-    if (p.ch === 3 && p.mv === M.U && p.mph === 0) { const c = CH[3].u, k = cl(p.mf / c.s), rx = f.x + (60 + 120 * 0.5) * fc, a = p.mf > c.s + 4 ? cl(1 - (p.mf - c.s - 4) / 10) : 1; if (a > 0) danger(G, [f.x + 50 * fc, -14, f.x + 180 * fc * k + 50 * fc * (1 - k), -14, f.x + 180 * fc * k + 50 * fc * (1 - k), -226, f.x + 50 * fc, -226], t, 6); void rx; }
+    if (p.ch === 3 && p.mv === M.U && p.mph === 0) { const c = CH[3].u, k = cl(p.mf / c.s), rx = f.x + (60 + 120 * 0.5) * fc, a = p.mf > c.s + 4 ? cl(1 - (p.mf - c.s - 4) / 10) : 1; if (a > 0) equalArms(sc, G, f.x, fc, p.mf, c.s, a, P); if (a > 0) danger(G, [f.x + 50 * fc, -14, f.x + 180 * fc * k + 50 * fc * (1 - k), -14, f.x + 180 * fc * k + 50 * fc * (1 - k), -226, f.x + 50 * fc, -226], t, 6); void rx; }
   }
   if (p.st === S.DASH && p.ch === 3 && p.mph === 0 && p.sf >= 3) { G.arc(f.x + 20 * fc, y - 110, 92, 9, fc > 0 ? -1 : Math.PI - 1, 2, COL(P.l, 0.9), 10, COL(P.m, 0.6)); }
   if (p.ch === 4 && p.st === S.DASH) { const x0 = X(p.aux), k = p.sf; if (k < 14) drawer(G, x0, P, cl(k / 4) * cl((14 - k) / 5)); if (k > 11) drawer(G, f.x, P, cl((k - 11) / 4) * cl((24 - k) / 6)); }
@@ -239,7 +253,7 @@ export function onEvent(sc, g, e) {
     case EV.NOMUL: F.num(f.x, -f.y - 236, '√2 ∉ ℚ: không nhân được', sc.st('m', 60, '#7a2a1b', '#ffffff', 6), 24, { rot: 0 }); break;
     case EV.CLAMP: F.num(f.x, -f.y - 236, `|xₘ − xₙ| < ε: tối đa ${e.b}`, sc.st('m', 60, '#3d2360', '#ffffff', 6), 24, { rot: 0 }); break;
     case EV.PRIME: { for (const q of [0, 1]) F.ring(sc.fig[q].x, -sc.fig[q].y - 250, 10, 40, sc.pal[e.p].m, 12, 4); break; }
-    case EV.BEAT: if (g.p[e.p].ch === 1) bridgeCut(sc, F, g, e, P); else { sc.shake(3); const z = e.b; F.add(16, (g2, t, k) => { sc.floorQuad(z * 360, z * 360 + 360, WH, 0.6 * (1 - k)); }, 0); } break;
+    case EV.BEAT: if (g.p[e.p].ch === 1) bridgeCut(sc, F, g, e, P); else { sc.shake(3); const z = e.b; F.add(16, (g2, t, k) => { sc.floorQuad(z * 360, z * 360 + 360, WH, 0.6 * (1 - k)); }, 0); if (e.c) { let hit = 0; F.add(9, (g2, t) => { if (hit || t < 5) return; hit = 1; sc.shake(12); for (const s of [0, 1]) { F.dust(z * 360 + s * 360, 0, 9, 0xe8d6a8); F.burst(z * 360 + s * 360, -10, 8, [P.m, P.l, P.d], { v0: 3, v1: 9, a0: -Math.PI / 2, sp: 1.2 }); } }, 0); F.num(z * 360 + 180, -330, 'SẬP CỬA!', sc.st('b', 60, '#ffffff', '#7a3a06', 6), 34, { rot: 0, life: 44 }); } } break;
     default: break;
   }
 }

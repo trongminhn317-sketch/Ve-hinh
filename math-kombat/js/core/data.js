@@ -58,15 +58,15 @@ export const CH = [
     max: 10, add: 2, fade: 240, bonHits: 5,
   },
   {
-    key: 'cauchy', name: 'Cauchy', hp: 1110, spd: 6,
+    key: 'cauchy', name: 'Cauchy', hp: 1100, spd: 6,
     W: W(40, 6), E: E(75, 12), D: D(68, 10, { rg: o(1.4), y1: o(5.6) }), JW: JW(35), JE: JE(65),
     // Húc vai: chậm nhưng lì, đỡ được một đòn giữa đường
     dash: { dur: 16, can: 12, len: o(4), armor: 30 }, bdash: { dur: 15, len: o(3), inv: 5 }, thr: { rg: o(1.2), d: 90 },
     s1: { sW: 8, sE: 13, step: o(2), cd: 170, d: 6, rg: o(1.9), win: 14, r: 13, blk: 17, hop: o(3) },
     s2: { act: 24, r: 18, cd: 300, cap: 110, hs: 24, step: o(1) },
     s3: { s: 8, r: 10, cd: 500, orb: 150, split: 180, hs: 26 },
-    u: { s: 24, rg: o(2), cap: 120, base: 100, max: 200, miss: 40 },
-    eps: 75,
+    u: { s: 24, rg: o(2), cap: 120, base: 100, max: 200, miss: 40, armor: 30 },   // đang vung tay thì lì đòn
+    eps: 100,
   },
   {
     key: 'dirichlet', name: 'Dirichlet', hp: 980, spd: 7,
@@ -76,7 +76,7 @@ export const CH = [
     s1: { s: 13, r: 13, cd: 180, d: 32, fall: 26, hs: 20, bs: 14, stun: 30 },
     s2: { s: 8, r: 8, cd: 360, dur: 120, reach: o(6), v: 720, half: 24 },
     s3: { s: 12, r: 13, cd: 390, dW: 60, dE: 36, arm: 30, life: 300, lvy: 470, rad: 1150 },
-    u: { s: 10, r: 14, beat: 48, burn: 30, dmg: [0, 0, 250, 220, 190, 160] },
+    u: { s: 6, r: 8, first: 12, beat: 48, burn: 30, shut: 600, dmg: [0, 0, 250, 220, 190, 160] },   // shut: cửa chuồng sập, ép vào trong bấy nhiêu
     sure: 3,
   },
 ];
