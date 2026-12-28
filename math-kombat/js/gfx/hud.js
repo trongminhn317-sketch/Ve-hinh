@@ -8,6 +8,7 @@ import { CAP } from './moves.js';
 
 const WH = 0xffffff, INK = 0x22252b, GOLD = 0xe8a92a;
 const RANK = [[3, 'Bổ đề'], [5, 'Mệnh đề'], [7, 'Định lý'], [9, 'Định lý lớn'], [12, 'Kiệt tác']];
+const TOP = [255, 288, 328, 268, 268]; // mũi tên "BẠN" cao bao nhiêu so với chân, tùy người cao thấp
 const rank = (n) => { let r = ''; for (const [k, s] of RANK) if (n >= k) r = s; return r; };
 const fmtPow = [['Quãng tám', '1/2'], ['Quãng năm', '1/3'], ['Quãng năm', '2/3'], ['', '1/4'], ['Quãng bốn', '3/4']]; void fmtPow;
 
@@ -48,7 +49,12 @@ export class Hud {
   draw(G, g) {
     if (this.hide || !this.sc.pal) return; const Z = this.lay(), sc = this.sc; G.screen(); G.cs = Z.z;
     for (let i = 0; i < 2; i++) { this.bar(G, g, i, Z); this.energy(G, g, i, Z); this.caption(G, i, Z); this.count(G, g, i, Z); } this.clock(G, g, Z); this.pieces(G, Z); if (this.note) this.noteDraw(G, Z);
-    if (this.you >= 0 && (g.ph === PH.INTRO || (g.ph === PH.FIGHT && g.pt < 100))) { const f = sc.fig[this.you]; sc.world(); const p = G.toScreen(f.x, -f.y - 268); G.screen(); const y = p[1] + 5 * Math.sin(this.t * 0.16), P = sc.pal[this.you]; G.tri(p[0] - 13, y + 14, p[0] + 13, y + 14, p[0], y + 32, COL(WH)); G.tri(p[0] - 9, y + 15, p[0] + 9, y + 15, p[0], y + 27, COL(P.m)); sc.txt('BẠN', sc.st('b', 50, '#ffffff', '#22252b', 6), p[0], y, 26); }
+    if (this.you >= 0 && (g.ph === PH.INTRO || (g.ph === PH.FIGHT && g.pt < 100))) this.mark(G, g, Z);
+  }
+  // mũi tên "BẠN" trên đầu mình lúc vào hiệp, đợi giới thiệu tên xong mới hiện. Đầu lên tới bảng thông tin thì dừng ngay dưới bảng, ra tới mép màn hình thì mờ đi
+  mark(G, g, Z) {
+    const sc = this.sc, f = sc.fig[this.you], P = sc.pal[this.you]; sc.world(); const p = G.toScreen(f.x, -f.y - TOP[g.p[this.you].ch]), x = p[0]; G.screen(); const a = cl(Math.min(x, G.vw - x) / 60) * (g.ph === PH.INTRO && g.round === 1 ? cl((g.pt - 92) / 14) : 1); if (a <= 0) return;
+    const y = Math.max(p[1], (Z.top + (Z.ph ? 92 : 66)) * Z.z + 16) + 5 * Math.sin(this.t * 0.16); G.tri(x - 13, y + 14, x + 13, y + 14, x, y + 32, COL(WH, a)); G.tri(x - 9, y + 15, x + 9, y + 15, x, y + 27, COL(P.m, a)); sc.txt('BẠN', sc.st('b', 50, '#ffffff', '#22252b', 6), x, y, 26, { a });
   }
   paper(G, x, y, w, h, c, a = 1, r = 5) { G.box(x + 3, y + 5, w, h, COL(0x12141c, 0.28 * a), r); G.box(x - 2.5, y - 2.5, w + 5, h + 5, COL(WH, a), r + 2); G.box(x, y, w, h, COL(c, a), r); }
   bar(G, g, i, Z) {
