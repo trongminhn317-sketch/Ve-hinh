@@ -47,13 +47,13 @@ export const CH = [
     u: { s: 14, d: 30, v: 900, dur: 14, gap: 9, r: 16, miss: 32 },
   },
   {
-    key: 'gauss', name: 'Gauss', hp: 970, spd: 6,
+    key: 'gauss', name: 'Gauss', hp: 950, spd: 6,
     W: W(26, 6, { rg: o(1.4), kv: 70 }), E: E(58, 15, { rg: o(4), kv: 130, bkv: 200, hit: 4 }), D: D(58, 11, { rg: o(2.2), y1: o(6.4) }), JW: JW(30), JE: JE(60, { rg: o(2.0) }),
     // Bước thước: lướt lùi dài và né đòn lâu
     dash: { dur: 24, can: 21, len: o(4) }, bdash: { dur: 16, len: o(4), inv: 9 }, thr: { rg: o(0.8), d: 75 },
     s1: { s: 14, r: 12, cd: 115, dW: 38, dE: 55, wait: 18, act: 8, reach: 12, hs: 34, bs: 17 },
     s2: { sW: 12, sE: 28, r: 12, cd: 185, nW: 5, dW: 10, eW: 5, nE: 17, dE: 5, eE: 3, vW: 320, vE: 300, len: o(10), endW: 16, endE: 20 },
-    s3: { s: 10, r: 14, cd: 580, dur: 180, pct: 60 },
+    s3: { s: 10, r: 14, cd: 580, dur: 180, pct: 65 },
     u: { s: 16, r: 16, per: 7, gap: 16, v: 620 },
     max: 10, add: 2, fade: 240, bonHits: 5,
   },

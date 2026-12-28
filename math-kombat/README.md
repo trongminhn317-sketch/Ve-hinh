@@ -56,7 +56,8 @@ npm test                                  # luật đấu, cùng đầu vào cù
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
 node tools/balance.mjs 24 2 0             # tỉ lệ thắng của 10 cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/spam.mjs 2 1                   # có lối đánh lười nào thắng được máy không
-node tools/solve-combos.mjs               # tìm combo đau nhất của từng nhân vật
+node tools/combo.mjs                      # dò combo đau nhất của từng nhân vật, báo nếu vượt mức
+node tools/solve-combos.mjs --save        # chỉnh số xong thì tính lại nhịp bấm của các combo mẫu
 node tools/preload.mjs                    # chạy lại khi thêm hoặc bớt tệp js
 ```
 
