@@ -29,7 +29,7 @@ export const LEVELS = [
   { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6 },
   { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7 },
 ];
-// Đối thủ cứ lặp đúng một trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
+// Đối thủ cứ lặp đúng một hai trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
 const SHARP = { delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };
 
 const free = (p) => p.st === S.IDLE || p.st === S.WALK;
@@ -159,7 +159,7 @@ function auto(g, i) {
 }
 
 // ---------- chấm điểm một thế trận ----------
-const PREF = [null, null];   // thói quen riêng của từng bên khi đo thử
+const HOT = [{}, {}], PREF = [null, null];   // thói quen riêng của từng bên khi đo thử
 function side(g, i) {
   const p = g.p[i], o = g.p[1 - i], d = CH[p.ch]; let v = p.hp * 1000 / d.hp;
   if (p.orbT > 0) v -= p.orb * 0.95;
@@ -309,7 +309,7 @@ export class Bot {
     this.ring = []; for (let k = 0; k < RING; k++) this.ring.push(null);
     this.mine = new Int32Array(RING); this.hab = new Float64Array(4 * NA); this.hsum = new Float64Array(4); this.hkey = 0; this.hz = -1; this.reset(); this.log = null; this.slice = 0;
   }
-  reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.start = -1; }
+  reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.start = -1; this.dry = 0; this.ohp = -1; }
   r() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s | 0; return (s >>> 0) / 4294967296; }
 
   // ghi lại đối thủ vừa ra gì, theo hình ảnh trễ; chuyện cũ nhạt dần
@@ -329,15 +329,15 @@ export class Bot {
     return tot > 0.3 ? min(1, n / 5) * min(1, tot * 1.2) : 0;
   }
 
-  onto() { for (let z = 0; z < 3; z++) { const n = this.hsum[z]; if (n < 4) continue; for (let a = 0; a < NA; a++) if (this.hab[z * NA + a] > 0.8 * n) return true; } return false; }
+  onto() { for (let z = 0; z < 3; z++) { const n = this.hsum[z]; if (n < 4) continue; let x = 0, y = 0; for (let a = 0; a < NA; a++) { const v = this.hab[z * NA + a]; if (v > x) { y = x; x = v; } else if (v > y) y = v; } if (x > 0.8 * n || (n > 6 && x + y > 0.95 * n)) return true; } return false; }
 
   // Thế trận mà máy "thấy": hình ảnh cũ vài khung, tự đoán phần còn lại
   look(g) {
     const f = g.f, d = min(this.lv.delay, f - this.start), src = this.ring[(f - d) % RING], i = this.i;
     if (d <= 0 || !src || src.f !== f - d) { copyState(EST, g); EST.mute = 1; return EST; }
     copyState(EST, src); EST.mute = 1;
-    const keep = EST.p[1 - i].in & DIRS;
-    for (let k = f - d; k < f; k++) { const my = this.mine[(k + 1) % RING]; if (i === 0) step(EST, my, keep); else step(EST, keep, my); if (EST.ph !== PH.FIGHT) break; }
+    const keep = EST.p[1 - i].in & DIRS, mash = this.lv.learn > 0 && this.hsum[0] > 3 && this.hab[A.MASH] > 0.7 * this.hsum[0] && gapOf(EST.p[0], EST.p[1]) < 1.8 * CELL && this.r() < 0.5;   // người này cứ sát là đấm: đoán họ đang đấm tiếp
+    for (let k = f - d; k < f; k++) { const my = this.mine[(k + 1) % RING], he = mash && k % 3 === 0 ? keep | B.W : keep; if (i === 0) step(EST, my, he); else step(EST, he, my); if (EST.ph !== PH.FIGHT) break; }
     copyFighter(EST.p[i], g.p[i]); EST.fz = 0;   // thân mình thì biết rõ
     return EST;
   }
@@ -371,12 +371,19 @@ export class Bot {
   // gọi mỗi khung TRƯỚC khi đẩy luật đấu; trả về nút bấm
   input(g) {
     const k = g.f % RING, i = this.i, p = g.p[i], o = g.p[1 - i];
-    PREF[i] = this.lv.style || null; PREF[1 - i] = null;
     if (g.ph !== PH.FIGHT) { this.reset(); this.start = g.f + 1; return 0; }
+    this.mood(p, o);
     if (this.start < 0) this.start = g.f;
     if (!this.ring[k]) this.ring[k] = newState(); copyState(this.ring[k], g); if (this.lv.learn > 0) { this.note(g); if (this.hi) this.lv = this.onto() ? this.hi : this.lo; }
     let x = this.think(g, p, o); if (x < 0) x = 0;
     this.mine[(g.f + 1) % RING] = x; return x;
+  }
+
+  // Lâu quá chưa đánh trúng ai thì sốt ruột: thôi tính xem đối thủ thích đứng đâu, tự tìm về tầm của mình.
+  // Không có đoạn này thì gặp người cứ đứng góc sân, máy cũng đứng xa nhìn tới hết giờ
+  mood(p, o) {
+    if (o.hp < this.ohp) this.dry = 0; else if (gapOf(p, o) > 6.5 * CELL) this.dry++; this.ohp = o.hp; const i = this.i, me = this.lv.style || STYLE[p.ch], he = STYLE[o.ch], h = min(1, max(0, (this.dry - 150) / 200));
+    if (h === 0) { PREF[i] = me; PREF[1 - i] = he; return; } HOT[0].pref = me.pref; HOT[0].k = me.k * (1 + h); HOT[0].corner = me.corner; HOT[1].pref = he.pref; HOT[1].k = he.k * (1 - h); HOT[1].corner = he.corner; PREF[i] = HOT[0]; PREF[1 - i] = HOT[1];
   }
 
   think(g, p, o) {
