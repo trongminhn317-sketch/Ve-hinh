@@ -41,6 +41,7 @@ Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bê
 
 - GitHub Pages: gộp vào nhánh đang phát hành thì game nằm ở `/math-kombat/` của trang đó.
 - Chưa gộp thì dùng tạm `https://rawcdn.githack.com/<chủ>/<kho>/<mã commit đầy đủ>/math-kombat/index.html`. Địa chỉ ghim theo một commit nên ai mở cũng nhận đúng một bản. Lần đầu có trang thông báo, bấm "Open the page" là vào.
+- Từ bản 2, link ghim tự chuyển sang bản mới nhất lúc mở (xem `js/ban.js`), nên chỉ cần đưa một link. Mỗi lần đăng: tăng `BAN` trong `js/ban.js`, commit và đẩy, rồi ghi `<số bản> <mã commit vừa đẩy>` vào `ban.txt` và đẩy thêm một commit nữa. Đừng xóa nhánh hay `ban.txt`, link cũ cần chúng để tìm bản mới.
 - Đừng mời bạn bằng địa chỉ theo tên nhánh (`raw.githack.com`): vài phút sau mỗi lần cập nhật nó có thể trả lẫn tệp cũ, hai máy khác bản thì phòng không cho đấu.
 
 ## Thư mục
