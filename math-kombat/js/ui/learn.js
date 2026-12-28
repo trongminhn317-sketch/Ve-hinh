@@ -29,7 +29,7 @@ const raw = (k, sw) => k.split('+').map((x) => (DIR[x] ? DIR[x][sw] : x));
 // một câu ngắn nói cách bấm của phím này trên máy đang dùng
 function how(app, L) {
   const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null;
-  if (app.isTouch) return has(/S\dE/) ? 'Bản E: đặt tay lên nút rồi vuốt lên.' : has(/S\dW/) ? 'Bản W: chạm nhẹ vào nút, đừng vuốt.' : has(/ULT/) ? 'Nút chiêu cuối hiện ra khi đầy năng lượng.' : null;
+  if (app.isTouch) return has(/S\dE/) ? 'Bản E: quẹt nhanh từ nút lên trên.' : has(/S\dW/) ? 'Bản W: chạm nhẹ vào nút, đừng quẹt.' : has(/ULT/) ? 'Nút chiêu cuối hiện ra khi đầy năng lượng.' : null;
   return has(/S\dE/) ? `Bản E: giữ ${keyName(m.MOD)} rồi bấm phím chiêu.` : null;
 }
 const say = (v) => (v && v.touch !== undefined ? v : null);
@@ -46,7 +46,7 @@ export function learn(app, q) {
     q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', i === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);
     left.replaceChildren(st.cv, h('div.lhn', null, h('b', null, I.name), h('small', null, I.style)), h('p', null, I.how));
     list.replaceChildren(...GROUPS.slice(0, 3).map((t, k) => { const Q = L.map((x, i) => [x, i]).filter(([x]) => x.grp === k), d = Q.filter(([x]) => done(app, x)).length; return h('div.lhg', { cls: 'g' + k }, h('h4', null, k === 1 ? `Chiêu của ${I.name}` : t, h('small', null, `${d}/${Q.length}`)), h('div.lhi', null, Q.map(([x, i]) => h('button.bi', { type: 'button', 'data-snd': 'page', cls: (done(app, x) ? 'ok ' : '') + (i === nx ? 'nx' : ''), on: { click: () => startLesson(app, c, i) } }, h('i.bdg', null, badge(c, x), done(app, x) ? h('em', null, '✓') : null), h('span', null, h('b', null, x.t), h('small', null, x.s)))))); }));
-    const N = L[nx], go = btn(a === n ? 'Đấu thử lần nữa ›' : a || L.some((x) => x.grp === 0 && done(app, x)) ? `Học tiếp: ${N.t} ›` : 'Bắt đầu học ›', () => startLesson(app, c, nx), 'main def big'); foot.replaceChildren(...[h('div.lhp', null, h('b', null, `${a}/${n} bài`), h('i', null, h('u', { style: { width: (100 * a) / n + '%' } }))), h('div.sp'), btn('Tập tự do', () => app.go('pick', { mode: 'train', sel: [c, app.set.last[1] >= 0 ? app.set.last[1] : 0] })), nx === L.length - 1 ? null : btn('Đấu thử', () => spar(app, c)), go].filter(Boolean));
+    const N = L[nx], go = btn(a === n ? 'Đấu thử lần nữa ›' : a || L.some((x) => x.grp === 0 && done(app, x)) ? `Học tiếp: ${N.t} ›` : 'Bắt đầu học ›', () => startLesson(app, c, nx), 'main def big'); foot.replaceChildren(...[h('div.lhp', null, h('b', null, `${I.name}: ${a}/${n} bài`), h('i', null, h('u', { style: { width: (100 * a) / n + '%' } }))), h('div.sp'), btn('Tập tự do', () => app.go('pick', { mode: 'train', sel: [c, app.set.last[1] >= 0 ? app.set.last[1] : 0] })), nx === L.length - 1 ? null : btn('Đấu thử', () => spar(app, c)), go].filter(Boolean));
   }
   paint(1); return { el, a: 0.06, sk: c, tick: (dt) => st.tick(dt), enter: () => { const d = foot.querySelector('.def'); d && d.focus({ preventScroll: true }); const x = list.querySelector('.nx'); if (x && x.offsetTop > list.clientHeight - 60) list.scrollTop = x.offsetTop - list.clientHeight / 2; } };
 }
@@ -93,6 +93,7 @@ function room(app, m, c, i0) {
   function draw() {
     const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
     const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Xem mẫu', () => card()), T('Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
+    m.sc.hud.study = ((strip.offsetTop + strip.offsetHeight) * 720) / app.h || 1; // mép dưới của dải nhắc, để nhãn trên đầu nhân vật không chui xuống dưới nó
   }
   // sáng phím kế tiếp trên dải nhắc và trên nút chạm
   function light() {
@@ -101,7 +102,7 @@ function room(app, m, c, i0) {
   const hint = (s, bad) => { msg.replaceChildren(...[].concat(s)); strip.classList.toggle('bad', !!bad); hintT = bad ? 200 : 0; };
   // vì sao hỏng, nói bằng phím của máy đang dùng
   function reason(w) {
-    const K = (n) => keyEl(app, c, L.keys[n], sw), q = W.cur; if (w.k === 'text') return text(app, q.miss || L.miss); if (w.k === 'ver') return app.isTouch ? (/E$/.test(L.id) ? 'Đó là bản W. Đặt tay lên nút rồi vuốt lên để ra bản E.' : 'Đó là bản E. Bản W chỉ cần chạm nhẹ, đừng vuốt.') : /E$/.test(L.id) ? 'Đó là bản W. Giữ thêm phím bản E rồi bấm.' : 'Đó là bản E. Thả phím bản E ra rồi bấm.';
+    const K = (n) => keyEl(app, c, L.keys[n], sw), q = W.cur; if (w.k === 'text') return text(app, q.miss || L.miss); if (w.k === 'ver') return app.isTouch ? (/E$/.test(L.id) ? 'Đó là bản W. Quẹt thật nhanh từ nút lên trên, đừng giữ tay.' : 'Đó là bản E. Bản W chỉ cần chạm nhẹ, đừng quẹt.') : /E$/.test(L.id) ? 'Đó là bản W. Giữ thêm phím bản E rồi bấm.' : 'Đó là bản E. Thả phím bản E ra rồi bấm.';
     if (w.k === 'early') return ['Bấm ', K(w.at), ' sớm quá. Đợi cú trước chạm người rồi hãy bấm.']; if (w.k === 'late') return ['Chậm mất một nhịp ở ', K(w.at), '. Cú trước vừa chạm là bấm ngay.']; if (w.k === 'wrong') return ['Tới lượt ', K(w.at), ' mà ra đòn khác. Làm lại từ đầu nhé.']; if (w.k === 'grab') return 'Thành đòn Vật rồi. Thả hướng tới ra trước khi bấm E.'; if (w.k === 'far') return 'Đòn đầu chưa chạm. Vào đúng tầm rồi bắt đầu lại.'; return 'Đủ nút rồi mà hụt một cú. Bấm liền tay hơn chút nữa.';
   }
   const praise = (s) => { okB.textContent = s; okB.classList.remove('on'); void okB.offsetWidth; okB.classList.add('on'); };

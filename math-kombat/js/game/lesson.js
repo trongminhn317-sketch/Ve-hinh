@@ -87,7 +87,8 @@ export class Watch {
     const x = this.x, L = this.L, q = this.cur; this.t++; x.g = g; x.p = g.p[0]; x.o = g.p[1]; x.ev = evs; SRC.forEach((k, i) => { x.dmg[k] = g.p[0][k] - this.sum[i]; this.sum[i] = g.p[0][k]; });
     for (const e of evs) {
       if (e.p === 0 && e.t === EV.CAST) x.last[e.a] = e.b;
-      if (acts(e) && this.mine(e)) { this.cast = this.t; this.bad = null; } else if (acts(e) && e.t === EV.CAST && !this.toks && L.k !== undefined && L.k >= 0 && L.k < 3 && e.a === M.S1 + L.k && L.id !== 'pas' && !(L.keys || []).includes(`S${L.k + 1}${e.b ? 'E' : 'W'}`)) this.bad = 'ver';
+      // ra đúng chiêu nhưng nhầm bản W với bản E thì nói ngay, khỏi đợi hụt
+      if (acts(e) && !this.toks && !L.any && L.k >= 0 && L.k < 3 && e.t === EV.CAST && e.a === M.S1 + L.k && !L.keys.includes(`S${L.k + 1}${e.b ? 'E' : 'W'}`)) this.bad = 'ver'; else if (acts(e) && this.mine(e)) { this.cast = this.t; this.bad = null; }
       if (e.t === EV.HIT && e.p === 0 && L.foe && L.foe.t === 'strike') this.beat = this.t;
     }
     if (this.toks) this.chain(g, evs);

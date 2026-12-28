@@ -21,7 +21,7 @@ export class Touch {
     // chuột, bút và máy không có sự kiện chạm thì đi đường này
     const P = (f) => (e) => { if (T && e.pointerType === 'touch') return; e.preventDefault(); f('p' + e.pointerId, ...app.local(e.clientX, e.clientY), e); };
     on('pointerdown', P((id, x, y, e) => { try { root.setPointerCapture(e.pointerId); } catch (_) { /* đã nhả */ } this.down(id, x, y); })); on('pointermove', P((id, x, y) => { if (this.ptr.has(id)) this.move(id, x, y); }));
-    on('pointerup', P((id) => this.end(id))); for (const n of ['pointercancel', 'lostpointercapture']) on(n, P((id) => this.end(id, 1)));
+    on('pointerup', P((id, x, y) => this.end(id, 0, y))); for (const n of ['pointercancel', 'lostpointercapture']) on(n, P((id) => this.end(id, 1)));
     for (const n of ['blur', 'pagehide']) window.addEventListener(n, () => this.release());
   }
   // iPhone có lúc không báo khi một ngón rời màn hình. Mỗi sự kiện chạm đều kèm danh sách ngón còn đặt trên màn hình nên lần nào cũng đối chiếu, ngón nào đã mất thì bỏ.
@@ -29,7 +29,7 @@ export class Touch {
     if (e.cancelable) e.preventDefault(); const L = e.changedTouches, A = e.touches, n = e.type, live = new Set(); for (let i = 0; i < A.length; i++) live.add(A[i].identifier); for (let i = 0; i < L.length; i++) live.add(L[i].identifier);
     for (const id of [...this.ptr.keys()]) if (typeof id === 'number' && !live.has(id)) this.end(id, 1);
     for (let i = 0; i < L.length; i++) {
-      const id = L[i].identifier, [x, y] = this.app.local(L[i].clientX, L[i].clientY); if (n === 'touchend' || n === 'touchcancel') { this.end(id, n === 'touchcancel'); continue; } if (!this.on) continue; if (n === 'touchmove') { this.move(id, x, y); continue; }
+      const id = L[i].identifier, [x, y] = this.app.local(L[i].clientX, L[i].clientY); if (n === 'touchend' || n === 'touchcancel') { this.end(id, n === 'touchcancel' ? 1 : 0, y); continue; } if (!this.on) continue; if (n === 'touchmove') { this.move(id, x, y); continue; }
       for (const [q, r] of [...this.ptr]) if (typeof q === 'string' && Math.hypot(r.x - x, r.y - y) < 3) this.end(q, 1); // bút cảm ứng gửi cả hai loại sự kiện
       this.down(id, x, y);
     }
@@ -89,9 +89,10 @@ export class Touch {
     if (BIT[r.k]) { const n = this.hitBtn(x, y, 1); if (n && n !== r.k && BIT[n]) { this.btn[r.k].classList.remove('dn'); r.k = n; this.btn[n].classList.add('dn'); this.held[id] = BIT[n]; this.fire(BIT[n]); } }
   }
   // lost: ngón bị máy hủy hoặc đã mất dấu, chỉ nhả chứ không ra chiêu
-  end(id, lost) {
+  // y: chỗ ngón tay rời màn hình. Máy chậm có khi nuốt mất đoạn vuốt, nên lúc nhấc tay vẫn xem lại đã vuốt lên chưa
+  end(id, lost, y) {
     const r = this.ptr.get(id); if (!r) return; this.ptr.delete(id); delete this.held[id]; if (r.t === 'stick') { if (this.own === id) this.rest(); return; }
-    this.btn[r.k].classList.remove('dn', 'up'); if (lost) return; if (r.k[0] === 'S' && !r.done) this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); if (r.k === 'ULT' && !r.done) this.fire(B.ULT); if (BIT[r.k] && r.f === this.f) this.fire(BIT[r.k]);
+    this.btn[r.k].classList.remove('dn', 'up'); if (lost) return; if (r.k[0] === 'S' && !r.done) this.fire((r.y - y > 15 * this.u ? { S1: B.S1E, S2: B.S2E, S3: B.S3E } : { S1: B.S1W, S2: B.S2W, S3: B.S3W })[r.k]); if (r.k === 'ULT' && !r.done) this.fire(B.ULT); if (BIT[r.k] && r.f === this.f) this.fire(BIT[r.k]);
   }
   steer(r, x, y) {
     if (r.re) { r.re = 0; r.ox = x - r.dx; r.oy = y - r.dy; } // khung hình vừa đổi cỡ thì giữ nguyên hướng đang đẩy
@@ -101,7 +102,7 @@ export class Touch {
   }
   // gọi đúng một lần mỗi khung luật
   poll() {
-    this.f++; for (const [, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= 6) { if (r.k[0] === 'S') { if (r.lift > 4 * this.u && this.f - r.f < 13) continue; // ngón tay đang vuốt lên thì chờ thêm chút
+    this.f++; for (const [, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= (r.k[0] === 'S' ? 8 : 6)) { if (r.k[0] === 'S') { if (r.lift > 3 * this.u && this.f - r.f < 15) continue; // ngón tay đang vuốt lên thì chờ thêm chút
         this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); r.done = 1; } else if (r.k === 'ULT' && this.f - r.f >= 9) { this.fire(B.ULT); r.done = 1; } }
     let v = this.dir; if (this.dirT > 0) { this.dirT--; v = (v & ~(B.L | B.R)) | this.dirB; } for (const k in this.held) v |= this.held[k]; if (this.gap) { v &= ~this.gap; this.gap = 0; } if (this.pulseT > 0) { v |= this.pulse; if (--this.pulseT === 0) this.pulse = 0; } return v;
   }

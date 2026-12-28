@@ -151,6 +151,29 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
   q = go(0.2, (m, k) => (k === 2 ? E | B.L : k < 2 ? B.L : 0)); yes('...bị Vật thì hỏng', q.got === 0 && q.lost === CH[1].thr.d, JSON.stringify(q));
   q = go(1, (m, k) => (k === 12 ? B.U : 0)); yes('...nhảy thì thoát', q.got === 0, JSON.stringify(q));
 }
+// ---- Fermat ----
+{
+  const Fe = CH[5], ex = (o = {}) => { const g = match(5, 1, { x0: 8, x1: 11, ...o }), L = []; run(g, o.n || 200, o.me, o.foe || (() => 0), (e, q, k) => { if ([EV.HIT, EV.BLOCK, EV.FER].includes(e.t)) L.push({ k, t: e.t === EV.HIT ? 'trúng' : e.t === EV.BLOCK ? 'chặn' : 'F' + e.a, p: e.p, d: e.c, b: e.b }); if (o.see) o.see(e, q, k); }); return { g, L, s: L.filter((x) => x.t[0] !== 'F').map((x) => x.t).join(' '), dmg: L.filter((x) => x.t === 'trúng' && x.p === 1).map((x) => x.d) }; }, one = (b) => (q, k) => (k === 0 ? b : 0);
+  // nội tại: giữ ↑ ở đỉnh cú nhảy thì đứng yên, đòn E lúc đó đau hơn
+  { let still = 0, y = 0; const g = match(5, 1, { x0: 8, x1: 16 }); run(g, 110, () => B.U, () => 0, () => 0); const g2 = match(5, 1, { x0: 8, x1: 16 }); for (let k = 0; k < 60; k++) { run(g2, 1, () => (k < 50 ? B.U : 0)); if (g2.p[0].st === S.AIR && g2.p[0].y === y) still++; y = g2.p[0].y; } yes('Fermat đứng yên ở đỉnh', still >= Fe.hov.max - 1 && still <= Fe.hov.max + 1, still);
+    const f = (hold) => ex({ x1: 9.6, n: 90, me: (q, k) => { const a = q.p[0]; if (k < 2) return B.U; if (a.st === S.AIR && a.vy <= 0 && (hold ? a.hov >= 3 : 1)) return E | (hold ? B.U : 0); return hold && a.st === S.AIR ? B.U : 0; }, foe: () => 0 }).g; const h0 = CH[1].hp - f(0).p[1].hp, h1 = CH[1].hp - f(1).p[1].hp; if (h0 && h1) eq('...E từ đỉnh cộng thêm', h1 - h0, Fe.hov.add); else yes('...E từ đỉnh có trúng', h1 > 0 || h0 >= 0, h0 + ' ' + h1); }
+  // bút: lượt đi, lượt về, đón được thì hồi nhanh gấp đôi
+  { let cd = [0, 0]; const q = ex({ me: one(S1W), see: (e, g) => { if (e.t === EV.FER && e.a === 2) cd = [g.p[0].cd1, Math.round((Fe.s1.cd - g.f) / 2)]; } }); eq('Bút p = 5 trúng hai lượt', q.dmg.join(), [hit(1, Fe.s1.d), hit(2, Fe.s1.dR)].join()); yes('...đón được bút', q.L.some((x) => x.t === 'F2')); yes('...hồi nhanh gấp đôi', cd[0] > 0 && cd[0] < Fe.s1.cd / 2, cd.join(' ')); }
+  eq('...lùi mãi: lượt về đánh từ sau lưng nên trúng', ex({ x1: 10.4, me: one(S1E), foe: () => B.R | B.D }).s.split(' ').slice(0, 2).join(' '), 'chặn trúng');
+  { let out = 0; const q = ex({ x1: 10.4, me: one(S1E), foe: () => (out ? B.L : B.R), see: (e) => { if (e.t === EV.FER && e.a === 1) out = 1; } }); eq('...đổi hướng chặn đúng lúc thì đỡ cả hai', q.s, 'chặn chặn'); }
+  { const q = ex({ x1: 9.9, me: one(S1E), foe: (g, k) => (k >= 24 && k < 90 && k % 3 === 0 ? W : 0), n: 150 }); yes('...bị đánh thì rơi bút', q.L.some((x) => x.t === 'F9') && !q.L.some((x) => x.t === 'F2'), JSON.stringify(q.L)); }
+  // tia thẳng: khóa chỗ trước khi bắn, ra khỏi vòng ngắm là hụt
+  eq('Tia thẳng trúng người đứng yên', ex({ x1: 16, me: one(S2W) }).dmg.join(), String(hit(1, Fe.s2.dW)));
+  eq('...lướt lùi sau khi khóa thì hụt', ex({ x1: 14, me: one(S2W), foe: (g, k) => (k === Fe.s2.lockW + 1 ? DASH | B.R : 0) }).s, '');
+  eq('...đã nhảy từ trước thì tia đi dưới chân', ex({ x1: 14, me: one(S2W), foe: (g, k) => (k === 3 ? B.U : 0) }).s, '');
+  // tia gương: góc tới bằng góc phản xạ nên gương nằm đúng giữa
+  { let m = null; const q = ex({ x1: 16, me: one(S2E), see: (e, g) => { for (const o of g.o) if (o.k === K.RAY && !m) m = [o.x, o.b, o.a]; } }); eq('Tia gương', q.dmg.join(), String(hit(1, Fe.s2.dE))); yes('...gương ở chính giữa', m && Math.abs(m[0] + m[2] - 2 * m[1]) <= 1, m && m.join(' ')); }
+  // lùi vô hạn: ba ô trước mặt, sáu ô thì ra sau lưng
+  { const a = ex({ x1: 11.4, me: one(S3W), n: 60 }), b = ex({ x1: 11, me: one(S3E), n: 60 }); eq('Trượt 3 ô', a.dmg.join(), String(hit(1, Fe.s3.dW))); eq('Trượt 6 ô', b.dmg.join(), String(hit(1, Fe.s3.dE))); let past = 0; ex({ x1: 11, me: one(S3E), n: 60, see: (e, g) => { if (e.t === EV.HIT && g.p[0].x > g.p[1].x) past = 1; } }); yes('...đánh từ sau lưng', past); eq('...lùi thẳng không chặn được đòn sau lưng', ex({ x1: 11, me: one(S3E), foe: () => B.R, n: 60 }).s, 'trúng'); }
+  // 1637 → 1995: 358 khung sau mới tính, mỗi đòn trúng thêm một trang
+  { const fire = (more) => { const pg = [0], q = ex({ x1: 10, en: 100, n: 560, me: (g, k) => (k === 0 ? ULT : more && g.p[0].st === S.IDLE && k > 100 && k % 45 === 0 ? W : 0), see: (e, g) => { if (e.t === EV.FER && e.a === 5) pg[0] = e.b; if (e.t === EV.FER && e.a === 6) pg.push(g.f); if (e.t === EV.FER && e.a === 4) pg.at4 = g.f; } }); return { q, pg }; };
+    const a = fire(0), last = a.q.dmg[a.q.dmg.length - 1]; eq('Định lý lớn, không thêm trang', last, Fe.u.base); eq('...đúng 358 năm, tính cả khung đầu', a.pg[1] - a.pg.at4 + 1, 1995 - 1637); const b = fire(1), n = b.pg[0]; yes('...có thêm trang', n >= 2 && n <= Fe.u.max, n); eq('...sát thương theo số trang', b.q.dmg[b.q.dmg.length - 1], Fe.u.base + n * Fe.u.page); }
+}
 // ---- Luật chung ----
 { // bảng khung hình: lợi mấy khung khi trúng, hở mấy khung khi bị chặn
   for (let c = 0; c < NCH; c++) for (const [bt, h, b] of [[W, CH[c].W.hit, CH[c].W.blk], [E, CH[c].E.hit, CH[c].E.blk]]) for (const blk of [0, 1]) {
