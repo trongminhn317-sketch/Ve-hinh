@@ -3,6 +3,7 @@
 import { newMatch, step } from '../js/core/sim.js';
 import { newState, copyState, packState, unpackState, hashState, assertInts, STATE_LEN } from '../js/core/state.js';
 import { B, SW } from '../js/core/const.js';
+import { NCH } from '../js/core/data.js';
 
 let seed = 1;
 const R = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
@@ -15,7 +16,7 @@ const say = (ok, name, extra = '') => { if (!ok) bad++; console.log((ok ? 'ĐÚN
 
 // 1 + 2 + 3
 let e1 = 0, e2 = 0, e3 = 0;
-for (let c0 = 0; c0 < 5; c0++) for (let c1 = 0; c1 < 5; c1++) {
+for (let c0 = 0; c0 < NCH; c0++) for (let c1 = 0; c1 < NCH; c1++) {
   seed = 777 + c0 * 31 + c1 * 7;
   const N = 6000, t = tape(N), g = mk(c0, c1, (c0 + c1) % 5, 99 + c0), h = mk(c0, c1, (c0 + c1) % 5, 99 + c0);
   g.p[0].en = g.p[1].en = h.p[0].en = h.p[1].en = 2000;
@@ -41,14 +42,15 @@ for (let c0 = 0; c0 < 5; c0++) for (let c1 = 0; c1 < 5; c1++) {
   }
   frames += N * 4;
 }
-say(e1 === 0, 'Phát lại 25 cặp, 150.000 khung: trùng từng khung', e1 ? e1 + ' cặp lệch' : '');
+say(e1 === 0, `Phát lại ${NCH * NCH} cặp, mỗi cặp 6.000 khung: trùng từng khung`, e1 ? e1 + ' cặp lệch' : '');
 say(e2 === 0, 'Lưu trạng thái vào gói 32 bit rồi mở lại: không mất gì', e2 ? e2 + ' lần lệch' : '');
 say(e3 === 0, 'Đoán sai rồi tua lùi 1–8 khung: kết quả không đổi', e3 ? e3 + ' cặp lệch' : '');
 
 // 4. đổi chỗ hai người (và soi gương sân): kết quả phải soi gương theo
 const mir = (b) => (b & ~3) | ((b & 1) << 1) | ((b >> 1) & 1);
 let same = 0, tot = 0, first = '';
-for (let c0 = 0; c0 < 4; c0++) for (let c1 = 0; c1 < 4; c1++) for (let q = 0; q < 12; q++) {   // Dirichlet đặt mìn ở số ô cố định nên không soi gương được
+const MIR = Array.from({ length: NCH }, (_, c) => c).filter((c) => c !== 4);
+for (const c0 of MIR) for (const c1 of MIR) for (let q = 0; q < 12; q++) {   // Dirichlet đặt mìn ở số ô cố định nên không soi gương được
   seed = 4242 + c0 * 131 + c1 * 17 + q * 1009; const N = 1500, t = tape(N);
   const g = newMatch({ c0, c1, stage: 0, live: 0, seed: 5, wins: 9, skipIntro: 1 }), h = newMatch({ c0: c1, c1: c0, stage: 0, live: 0, seed: 5, wins: 9, skipIntro: 1 });
   const pr = [g.p[0].prime, g.p[1].prime]; h.p[1].prime = pr[0]; h.p[0].prime = pr[1];

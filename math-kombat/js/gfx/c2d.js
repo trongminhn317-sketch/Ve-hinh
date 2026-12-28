@@ -1,6 +1,6 @@
 // Bút vẽ Canvas 2D mang cùng tên hàm với bộ vẽ WebGL. Dùng cho màn hình chọn, nút bấm và hình minh họa ngoài trận.
 import { Atlas } from './paper.js';
-import { addChar, PAL, ALT, SKEL } from './art/chars.js';
+import { addChar, facePic, PAL, ALT, SKEL } from './art/chars.js';
 import { Rig, targetPose } from './rig.js';
 import { newState } from '../core/state.js';
 import { S, M, B } from '../core/const.js';
@@ -64,9 +64,6 @@ export class Figure {
 
 // Chân dung tròn thành ảnh dùng cho thẻ chọn
 export function portrait(ch, size, ex = 0, alt = 0) {
-  const s = sheet(ch, alt), c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), g = new C2(x); g.img = s.img; g.dark = s.dark; const k = size / 72, P = alt ? ALT[ch] : PAL[ch];
-  x.beginPath(); x.arc(size / 2, size / 2, 34 * k, 0, 7); x.fillStyle = P.l; x.fill(); x.save(); x.clip(); const at = [[-6, 16], [-4, 12], [-4, 22], [-3, 14], [-4, 14]][ch], E = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1]][ch];
-  g.cam(k, size / 2, size / 2); const H = s.map.ahead, e = s.map['aeye' + ex]; g.shadow(H, at[0] + 3, at[1] + 4, 0, 1, 1, 0x38000000); g.sprite(H, at[0], at[1], 0, 1, 1); if (e) g.sprite(e, at[0] + E[0], at[1] + E[1], 0, 1, 1); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0);
-  x.beginPath(); x.arc(size / 2, size / 2, 32.4 * k, 0, 7); x.lineWidth = 3.6 * k; x.strokeStyle = P.m; x.stroke(); return c;
+  const s = sheet(ch, alt), c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = size / 72; x._res = k; x.translate(size / 2, size / 2); x.scale(k, k); facePic(x, s.map, 'a', ch, ex, alt ? ALT[ch] : PAL[ch]); return c;
 }
 export { PAL, ALT, SKEL, B };

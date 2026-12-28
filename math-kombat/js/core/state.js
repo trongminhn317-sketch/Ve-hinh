@@ -15,7 +15,7 @@ export const F_KEYS = [
   'm32', 'm43', 'rev', 'revImm', 'tog', 'orbT', 'orb',
   // nội tại và chiêu của chính mình
   'nomul', 'sh', 'shT', 'shV', 'shAid', 'dig', 'digAid', 'chain', 'chainT', 'prime', 'linkT', 'linkS',
-  'splitT', 'flick', 'flickN', 'flkAid', 'blk', 'blkAid', 'sqm',
+  'splitT', 'flick', 'flickN', 'flkAid', 'blk', 'blkAid', 'sqm', 'hov',
   'pT0', 'pD0', 'pT1', 'pD1', 'pT2', 'pD2', 'pT3', 'pD3',
   // thống kê để cân bằng và hiện bảng kết quả
   'dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX', 'best', 'hits', 'nU',

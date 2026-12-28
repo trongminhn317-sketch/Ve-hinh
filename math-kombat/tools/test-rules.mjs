@@ -1,6 +1,6 @@
 // So luật trong game với công thức viết tay: số đúng được tính lại ở đây từ bảng số, không gọi vào luật đấu.
 import { match, run, B, S, M, K, EV, CELL, N } from './lib.mjs';
-import { CH, UNI, EUREKA, MINES, SCALE } from '../js/core/data.js';
+import { CH, NCH, UNI, EUREKA, MINES, SCALE } from '../js/core/data.js';
 import { hitFighter } from '../js/core/sim.js';
 let ok = 0, bad = 0;
 const eq = (name, got, want) => { if (got === want) { ok++; } else { bad++; console.log(`SAI  ${name}: ra ${got}, đúng phải là ${want}`); } };
@@ -153,7 +153,7 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
 }
 // ---- Luật chung ----
 { // bảng khung hình: lợi mấy khung khi trúng, hở mấy khung khi bị chặn
-  for (let c = 0; c < 5; c++) for (const [bt, h, b] of [[W, CH[c].W.hit, CH[c].W.blk], [E, CH[c].E.hit, CH[c].E.blk]]) for (const blk of [0, 1]) {
+  for (let c = 0; c < NCH; c++) for (const [bt, h, b] of [[W, CH[c].W.hit, CH[c].W.blk], [E, CH[c].E.hit, CH[c].E.blk]]) for (const blk of [0, 1]) {
     const g = match(c, 2, { x0: 8, x1: 10.2 }); let t0 = -1, t1 = -1, hit = 0;
     run(g, 90, (q, k) => (k === 0 ? bt : 0), () => (blk ? B.R : 0), (e, q, k) => { if (e.t === EV.HIT || e.t === EV.BLOCK) hit = 1; });
     const g2 = match(c, 2, { x0: 8, x1: 10.2 }); hit = 0;

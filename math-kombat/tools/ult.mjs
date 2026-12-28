@@ -5,6 +5,7 @@ import { cpus } from 'node:os';
 import { newMatch, step } from '../js/core/sim.js';
 import { PH, S, M } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
+import { NCH } from '../js/core/data.js';
 import { N as NAME } from './lib.mjs';
 const W = 330;   // 5,5 giây
 
@@ -26,7 +27,7 @@ function play(a, b, L, seed) {
 
 if (!isMainThread) { parentPort.on('message', (j) => { if (!j) process.exit(0); parentPort.postMessage([j[0], j[1], play(...j)]); }); parentPort.postMessage(null); } else {
   const L = +(process.argv[2] || 1), N = +(process.argv[3] || 16), T0 = Date.now(), lim = +(process.argv[4] || 600) * 1000, jobs = [], T = NAME.map(() => [[0, 0, 0], [0, 0, 0]]); let at = 0;
-  for (let k = 0; k < N; k++) for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) jobs.push(k & 1 ? [b, a, L, 900 + k * 13] : [a, b, L, 900 + k * 13]);
+  for (let k = 0; k < N; k++) for (let a = 0; a < NCH; a++) for (let b = a + 1; b < NCH; b++) jobs.push(k & 1 ? [b, a, L, 900 + k * 13] : [a, b, L, 900 + k * 13]);
   await Promise.all(Array.from({ length: Math.min(8, cpus().length) }, () => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url)); w.on('error', no); w.on('exit', ok); w.on('message', (m) => { if (m) for (const [i, u, d, l] of m[2]) { const q = T[m[i]][u]; q[0]++; q[1] += d; q[2] += l; } w.postMessage(at < jobs.length && Date.now() - T0 < lim ? jobs[at++] : null); }); })));
   console.log(`máy cấp ${L}, ${at} trận`); const f = (q) => `gây ${(q[1] / q[0]).toFixed(0)}, mất ${(q[2] / q[0]).toFixed(0)}`;
   NAME.forEach((n, i) => { const [b, u] = T[i]; console.log(`${n.padEnd(11)} bấm ${String(u[0]).padStart(3)} lần: ${f(u)} | quãng thường: ${f(b)} | lợi thêm ${((u[1] - u[2]) / u[0] - (b[1] - b[2]) / b[0]).toFixed(0)} máu`); });

@@ -1,11 +1,12 @@
 // Lối đánh lười: người chơi giả chỉ lặp một chiêu, xem có lối nào thắng được máy hay không.
-// Dùng: node tools/spam.mjs [số trận mỗi cặp] [cấp máy] [ngưỡng % để in chi tiết] [lọc: vd "3:lướt rồi W|4:S2 bản W", số là nhân vật 0–4]
+// Dùng: node tools/spam.mjs [số trận mỗi cặp] [cấp máy] [ngưỡng % để in chi tiết] [lọc: vd "3:lướt rồi W|4:S2 bản W", số là nhân vật 0–5]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { cpus } from 'node:os';
 import { newMatch, step } from '../js/core/sim.js';
 import { PH, HB, CELL, S, B } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
-const NAME = ['Pythagoras', 'Euler', 'Gauss', 'Cauchy', 'Dirichlet'];
+import { CH, NCH } from '../js/core/data.js';
+const NAME = CH.map((c) => c.name);
 const gapOf = (g, i) => Math.max(0, Math.abs(g.p[0].x - g.p[1].x) - 2 * HB) / CELL;
 const to = (g, i) => (g.p[1 - i].x > g.p[i].x ? B.R : B.L), away = (g, i) => (g.p[1 - i].x > g.p[i].x ? B.L : B.R);
 const tap = (g, bit, n = 6) => (g.f % n < 2 ? bit : 0);
@@ -30,7 +31,7 @@ function play(name, me, foe, L, seed) {
 }
 if (!isMainThread) { parentPort.on('message', (j) => { if (!j) process.exit(0); parentPort.postMessage(play(...j)); }); parentPort.postMessage(null); }
 else {
-  const N = +(process.argv[2] || 2), L = +(process.argv[3] ?? 1), lim = +(process.argv[4] || 45), jobs = [], only = (process.argv[5] || '').split('|').filter(Boolean).map((q) => q.split(':')), use = (n, a) => !only.length || only.some(([c, t]) => +c === a && n.includes(t)); for (const n in LAZY) for (let a = 0; a < 5; a++) if (use(n, a)) for (let b = 0; b < 5; b++) if (a !== b) for (let k = 0; k < N; k++) jobs.push([n, a, b, L, 100 + k * 31 + a * 5 + b]);
+  const N = +(process.argv[2] || 2), L = +(process.argv[3] ?? 1), lim = +(process.argv[4] || 45), jobs = [], only = (process.argv[5] || '').split('|').filter(Boolean).map((q) => q.split(':')), use = (n, a) => !only.length || only.some(([c, t]) => +c === a && n.includes(t)); for (const n in LAZY) for (let a = 0; a < NCH; a++) if (use(n, a)) for (let b = 0; b < NCH; b++) if (a !== b) for (let k = 0; k < N; k++) jobs.push([n, a, b, L, 100 + k * 31 + a * 5 + b]);
   const T = {}; let at = 0; const t0 = Date.now();
   await Promise.all(Array.from({ length: +process.env.MK_T || Math.min(4, cpus().length) }, () => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url)); w.on('message', (m) => { if (m) { const [n, a, b, x, y] = m, q = ((T[n] ||= {})[a] ||= {}); q[b] = [(q[b] || [0, 0])[0] + x, (q[b] || [0, 0])[1] + y]; } w.postMessage(at < jobs.length ? jobs[at++] : null); }); w.on('error', no); w.on('exit', ok); })));
   console.log(`Tỉ lệ thắng hiệp (%) của lối đánh lười trước máy cấp ${L}, ${N} trận mỗi cặp (${((Date.now() - t0) / 1000).toFixed(0)} giây)`); console.log(''.padEnd(24) + NAME.map((n) => n.slice(0, 7).padStart(9)).join('')); const bad = [];

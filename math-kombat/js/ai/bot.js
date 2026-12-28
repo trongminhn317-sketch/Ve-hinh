@@ -8,7 +8,7 @@ import { step, guardOff } from '../core/sim.js';
 
 export const A = {
   WAIT: 0, BACK: 1, FWD: 2, DASH: 3, BDASH: 4, JFE: 5, JFW: 6, JNE: 7, JB: 8, JF0: 9, W: 10, E: 11, D: 12, THR: 13,
-  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31, MASH: 32,
+  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31, MASH: 32, HOV: 33,
 };
 export const ANAME = Object.keys(A);
 const BITS = { [A.S1W]: B.S1W, [A.S1E]: B.S1E, [A.S2W]: B.S2W, [A.S2E]: B.S2E, [A.S3W]: B.S3W, [A.S3E]: B.S3E };
@@ -21,6 +21,7 @@ export const STYLE = [
   { pref: 4.5, k: 3.0, corner: 6, idle: 0 },   // Gauss: tầm xa
   { pref: 0.8, k: 3.0, corner: 4, idle: 0 },   // Cauchy: dính sát
   { pref: 4.0, k: 1.4, corner: 5, idle: 0, en: 0.5 },   // Dirichlet: khống chế ô đất, rung chuông không tiếc năng lượng
+  { pref: 2.8, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Fermat: tầm vừa, ném bút rồi lao vào kẹp hai đầu
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
@@ -66,6 +67,12 @@ function drive(g, i, m, t) {
       if (m === A.JNE) return p.vy < 260 && near && !(p.in & B.E) ? B.E : 0;
       return p.vy < 0 && near && p.y < 4300 + o.y && !(p.in & B.E) ? B.E : 0;
     }
+    case A.HOV: {                                  // Fermat: nhảy tới, giữ ↑ cho lơ lửng, đợi đối thủ hết đỡ trên không rồi mới bổ
+      if (t < 5) return B.U | f; if (p.st === S.PREJ) return f | B.U; if (p.st !== S.AIR) return p.st === S.ATK && p.y > 0 ? 0 : -1;
+      if (p.airUsed) return 0; if (p.vy > 0) return B.U;
+      const near = gapOf(p, o) < 2300; if (p.hov >= 1 && p.hov < CH[5].hov.max - 1) return near && p.hov > 8 && !(p.in & B.E) ? B.E | B.U : B.U;
+      return near && p.y < 4300 + o.y && !(p.in & B.E) ? B.E : 0;
+    }
     case A.W: return press(B.W);
     case A.MASH: return t < 44 && gapOf(p, o) < 2 * CELL ? (t % 5 === 0 ? B.W : 0) : -1; // bấm W liên tục
     case A.E: return press(B.E);
@@ -100,18 +107,18 @@ export function busy(p) {
     case M.S1: switch (p.ch) {
       case 0: return p.mph === 2 ? (p.hit === 1 ? d.s1.hit : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 1: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; case 2: return d.s1.s + d.s1.r - f;
-      case 3: return p.mph === 8 ? (p.hit === 0 ? 22 : d.s1.blk) - f : 0; default: return d.s1.s + d.s1.r - f;
+      case 3: return p.mph === 8 ? (p.hit === 0 ? 22 : d.s1.blk) - f : 0; case 5: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; default: return d.s1.s + d.s1.r - f;
     }
     case M.S2: switch (p.ch) {
       case 0: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0; case 1: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0;
-      case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; default: return d.s2.s + d.s2.r - f;
+      case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }
     case M.S3: switch (p.ch) {
-      case 0: return p.mph === 0 && f >= 26 ? 46 - f : 0; case 1: return (p.mvv ? d.s3.sE : d.s3.sW) + d.s3.r - f; default: return d.s3.s + d.s3.r - f;
+      case 0: return p.mph === 0 && f >= 26 ? 46 - f : 0; case 1: return (p.mvv ? d.s3.sE : d.s3.sW) + d.s3.r - f; case 5: return p.mph === 1 && f > d.s3.g + d.s3.a ? d.s3.g + d.s3.a + (p.hit === 0 ? d.s3.miss : d.s3.blk) - f : 0; default: return d.s3.s + d.s3.r - f;
     }
     case M.U: switch (p.ch) {
       case 0: return f > d.u.s + 16 ? d.u.s + 16 + d.u.r - f : 0; case 1: return p.mph === 4 ? d.u.miss - f : p.mph === 3 ? d.u.r - f : 0;
-      case 2: return f > d.u.s + 32 ? d.u.s + 32 + d.u.r - f : 0; case 3: return p.mph === 0 && f > d.u.s + 4 ? d.u.s + 4 + d.u.miss - f : 0; default: return d.u.s + d.u.r - f;
+      case 2: return f > d.u.s + 32 ? d.u.s + 32 + d.u.r - f : 0; case 3: return p.mph === 0 && f > d.u.s + 4 ? d.u.s + 4 + d.u.miss - f : 0; case 5: return f > d.u.s ? d.u.s + d.u.r - f : 0; default: return d.u.s + d.u.r - f;
     }
     default: return 0;
   }
@@ -124,6 +131,7 @@ function chase(p, o, gap) { // nối đòn khi vừa đánh trúng
     case 0: if (p.cd1 === 0 && gap < 2600) return B.S1E; if (p.ch2 > 0) return B.S2W; return 0;
     case 1: if (p.cd2 === 0 && gap < 3000) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 2: if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
+    case 5: if (p.cd3 === 0 && gap < 3 * CELL && o.lau === 0) return B.S3W; if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 3: if (p.cd3 === 0 && o.orbT === 0) return B.S3W; if (p.cd1 === 0 && gap < d.s1.rg) return B.S1W; return 0;
     default: if (p.cd2 === 0) return B.S2W; return 0;
   }
@@ -188,6 +196,7 @@ function value(g, i) {
   for (let k = 0; k < NO; k++) {                    // đồ đang nằm trên sàn
     const b = g.o[k]; if (b.k === 0) continue; const s = b.ow === i ? 1 : -1, v = g.p[1 - b.ow];
     if (b.k === K.MINE) d += s * (abs(b.x - v.x) < 3 * CELL ? 8 : 3);
+    else if (b.k === K.LEM) d += s * (0.85 * (CH[5].u.base + CH[5].u.page * b.a) * 1000 / CH[v.ch].hp);   // lời ghi bên lề: sớm muộn cũng nổ
     else if (b.k === K.BELL && b.c === 0) { const z = min(3, Math.floor(v.x / (6 * CELL))); d += s * ((b.a >> z) & 1 ? 70 : 22); }
   }
   const T = 260 + 700 * g.time / ROUND_T;             // gần hết giờ thì chênh lệch máu quý hơn
@@ -196,7 +205,7 @@ function value(g, i) {
 function calm(g) {
   for (let i = 0; i < 2; i++) { const s = g.p[i].st; if (s !== S.IDLE && s !== S.WALK && s !== S.DOWN && s !== S.RISE && s !== S.LAND) return false; }
   for (let k = 0; k < NO; k++) {
-    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC) continue;
+    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC || (b.k === K.LEM && b.t < CH[5].u.years - 40)) continue;
     if (b.k === K.OGH && b.t > 44) continue; if (b.k === K.PIG && b.t > 31) continue; if (b.k === K.COL && b.t > 33) continue;
     if (b.k === K.BELL && b.c === 0 && (b.t - CH[4].u.first + 480) % CH[4].u.beat < 26) continue;
     return false;
@@ -239,7 +248,7 @@ function options(g, i, out) {
     if (o.y > 0 && c < 3.4) out.push(A.D, A.JNE); else if (c < 1.4) out.push(A.D);
     if (c > 1.5 && c < 7.5) out.push(A.JFE); if (c < 6) out.push(A.BDASH);
     out.push(A.FWD); if (c > 5) out.push(A.DASH);
-    if (c < 2.4 && !low) out.push(A.JB); if (o.y > 0 && c < 4) out.push(A.JFW); if (p.ch === 1 && c > 4 && c < 10) out.push(A.AD, A.IAD);
+    if (c < 2.4 && !low) out.push(A.JB); if (o.y > 0 && c < 4) out.push(A.JFW); if (p.ch === 1 && c > 4 && c < 10) out.push(A.AD, A.IAD); if (p.ch === 5 && c > 2 && c < 9) out.push(A.HOV);
     if (c > 4) out.push(A.WAIT); if (c < 1.8) out.push(A.JF0);
   }
   if (p.cd1 === 0) out.push(A.S1W, A.S1E);
@@ -293,7 +302,7 @@ function solve(mat, n, m, iters) {
 const UX = new Float64Array(40), MAT = new Float64Array(40 * 12);
 
 // ---------- bộ điều khiển ----------
-const RING = 40, NA = 33;
+const RING = 40, NA = 34;
 // Thói quen: ở mỗi tầm (sát, vừa, xa, rất xa) đối thủ hay ra gì
 const zoneOf = (c) => (c < 1.6 ? 0 : c < 3.4 ? 1 : c < 6.5 ? 2 : 3);
 function actOf(q, c) { // đổi việc đối thủ vừa làm thành một cách đi

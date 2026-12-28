@@ -5,6 +5,7 @@ import { newMatch, step } from '../js/core/sim.js';
 import { newState, copyState } from '../js/core/state.js';
 import { B, S, M, EV, HB, CELL, EMAX } from '../js/core/const.js';
 import { INFO } from '../js/data/info.js';
+import { NCH } from '../js/core/data.js';
 const BIT = { W: B.W, E: B.E, D: B.D | B.E, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, U: B.ULT, '→': B.DASH, J: B.U | B.R, JE: B.E, JW: B.W };
 const FREE = new Set(['→', 'J', 'S3W', 'S3E']); // các bước không cần trúng ngay
 const parse = (s) => s.split(' ').flatMap((t) => (t.includes('+') ? t.split('+').map((q, i) => (i ? '+' + q : q)) : [t]));
@@ -37,7 +38,7 @@ function dfs(g, T, i, inp, f0) {
   return null;
 }
 if (process.argv[1].endsWith('solve-combos.mjs')) {
-  const out = [], bad = []; for (let c = 0; c < 5; c++) out.push(INFO[c].combos.map(([n, s, far = 0]) => { const r = solve(c, s, 1, [0.3, 0.8, 1.4, 2, 3, 4, 5, 6, 7].filter((v) => v >= far)); console.log(INFO[c].name.padEnd(11), n.padEnd(18), s.padEnd(20), r ? `${r.n} đòn, ${r.dmg} sát thương, đứng cách ${r.gap} ô, ${r.len} khung` : 'KHÔNG NỐI ĐƯỢC'); if (!r) bad.push(n); return r ? { n, s, gap: r.gap, dmg: r.dmg, hits: r.n, in: r.in } : null; }));
+  const out = [], bad = []; for (let c = 0; c < NCH; c++) out.push(INFO[c].combos.map(([n, s, far = 0]) => { const r = solve(c, s, 1, [0.3, 0.8, 1.4, 2, 3, 4, 5, 6, 7].filter((v) => v >= far)); console.log(INFO[c].name.padEnd(11), n.padEnd(18), s.padEnd(20), r ? `${r.n} đòn, ${r.dmg} sát thương, đứng cách ${r.gap} ô, ${r.len} khung` : 'KHÔNG NỐI ĐƯỢC'); if (!r) bad.push(n); return r ? { n, s, gap: r.gap, dmg: r.dmg, hits: r.n, in: r.in } : null; }));
   if (process.argv.includes('--save')) writeFileSync(new URL('../js/data/combos.js', import.meta.url), '// Tạo bởi tools/solve-combos.mjs. in: [khung bấm, số khung giữ, nút]\nexport const COMBOS = ' + JSON.stringify(out) + ';\n'); process.exit(bad.length ? 1 : 0);
 }
 void M; void EV;

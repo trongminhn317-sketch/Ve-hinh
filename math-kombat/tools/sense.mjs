@@ -3,7 +3,7 @@
 // Dùng: node tools/sense.mjs <tệp ghi> <số phút> [số luồng]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { CH } from '../js/core/data.js';
+import { CH, NCH } from '../js/core/data.js';
 import { play } from './balance.mjs';
 
 export const KNOB = ['hp', 'W', 'E', 'D', 's1d', 's1cd', 's2d', 's2cd', 's3d', 's3cd', 'u', 'spd', 'dash', 'thr', 'arm'];
@@ -24,7 +24,7 @@ export function apply(c, x) { // x: log của hệ số nhân
 if (!isMainThread) {
   const { id, until, mid = null, k = 1, lv = [0, 1, 2] } = workerData; let s = 7919 * (id + 1) + Date.now() % 100000; const R = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
   let n = 0; while (Date.now() < until) {
-    const a = Math.floor(R() * 5), b = (a + 1 + Math.floor(R() * 4)) % 5, L = lv[Math.floor(R() * lv.length)], X = (c) => SPAN.map((v, i) => (mid ? mid[c][i] || 0 : 0) + (R() * 2 - 1) * v * k), xa = X(a), xb = X(b);
+    const a = Math.floor(R() * NCH), b = (a + 1 + Math.floor(R() * (NCH - 1))) % NCH, L = lv[Math.floor(R() * lv.length)], X = (c) => SPAN.map((v, i) => (mid ? mid[c][i] || 0 : 0) + (R() * 2 - 1) * v * k), xa = X(a), xb = X(b);
     apply(a, xa); apply(b, xb); const r = play(a, b, L, L, Math.floor(R() * 1e9), 0, 0);
     parentPort.postMessage([a, b, L, r.st[0].w, r.st[1].w, xa.map((v) => +v.toFixed(3)), xb.map((v) => +v.toFixed(3)), r.rounds, Math.round(r.len)]); n++;
   }

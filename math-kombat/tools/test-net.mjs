@@ -4,12 +4,13 @@ import { Rollback, rulesHash } from '../js/net/rollback.js';
 import { Bot } from '../js/ai/bot.js';
 import { packState, unpackState } from '../js/core/state.js';
 import { newMatch } from '../js/core/sim.js';
+import { NCH } from '../js/core/data.js';
 import { EV } from '../js/core/const.js';
 let T = 0; Object.defineProperty(globalThis, 'performance', { value: { now: () => T }, configurable: true });
 const N = +(process.argv[2] || 2); const NETS = [['LAN', 4, 1, 0], ['Cùng nước', 25, 6, 0.01], ['4G', 55, 25, 0.03], ['Xa', 110, 20, 0.03], ['Rất xấu', 150, 70, 0.12]]; let fail = 0; console.log('Mã luật', rulesHash());
 for (const [name, lag, jit, loss] of NETS) {
   const tot = { rb: 0, deep: 0, stall: 0, desync: 0, plant: 0, fixed: 0, ko: [0, 0], ev: [0, 0], frames: 0, ms: 0, gap: 0 }; for (let n = 0; n < N; n++) {
-    let seed = 77 + n * 13 + lag; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; const Q = [[], []], par = { c0: n % 5, c1: (n * 2 + 1) % 5, stage: n % 5, live: 1, seed: 1000 + n, wins: 1 }; T = n * 1e6 + 5; const S = [];
+    let seed = 77 + n * 13 + lag; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; const Q = [[], []], par = { c0: n % NCH, c1: (n * 2 + 1) % NCH, stage: n % 5, live: 1, seed: 1000 + n, wins: 1 }; T = n * 1e6 + 5; const S = [];
     for (let i = 0; i < 2; i++) S[i] = new Rollback({ params: par, me: i, delay: lag < 20 ? 2 : lag < 60 ? 3 : 4, bin: (b) => { if (rnd() >= loss) Q[1 - i].push([T + lag + rnd() * jit, 0, b]); }, json: (o) => Q[1 - i].push([T + lag + rnd() * jit + (rnd() < loss ? lag * 2 : 0), 1, JSON.stringify(o)]) });
     const bots = [new Bot(0, 1, 5 + n), new Bot(1, 1, 9 + n)], acc = [0, 0], start = [0, 90 + rnd() * 120], ko = [0, 0], t0 = T; let guard = 0; const drift = [1, 1.004];
     while (guard++ < 60 * 100 * 2 && (S[0].g.ph < 6 || S[1].g.ph < 6)) {

@@ -6,8 +6,8 @@ import { cpus } from 'node:os';
 import { newMatch, step, PROBE } from '../js/core/sim.js';
 import { PH, HB, CELL, S, M, EV } from '../js/core/const.js';
 import { Bot, ANAME, A, STYLE } from '../js/ai/bot.js';
-import { CH } from '../js/core/data.js';
-export const NAME = ['Pythagoras', 'Euler', 'Gauss', 'Cauchy', 'Dirichlet'];
+import { CH, NCH } from '../js/core/data.js';
+export const NAME = CH.map((c) => c.name);
 
 export function play(c0, c1, l0, l1, seed, live, stage, o0 = null, o1 = null, wins = 2) {
   const g = newMatch({ c0, c1, stage, live, seed, wins, skipIntro: 1 }), a = new Bot(0, l0, seed * 2 + 1, o0), b = new Bot(1, l1, seed * 2 + 2, o1);
@@ -39,7 +39,7 @@ if (!isMainThread && !(workerData && workerData.until)) {
 }
 export async function run(N, L, live, base = 1000, pairs = null, data = null) {
   const jobs = [];
-  for (let k = 0; k < N; k++) for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) { if (pairs && !pairs(a, b)) continue; const s = base + k * 25 + a * 5 + b; jobs.push(k & 1 ? [b, a, L, L, s, live, (k + a + b) % 5] : [a, b, L, L, s, live, (k + a + b) % 5]); }
+  for (let k = 0; k < N; k++) for (let a = 0; a < NCH; a++) for (let b = a + 1; b < NCH; b++) { if (pairs && !pairs(a, b)) continue; const s = base + k * 36 + a * 6 + b; jobs.push(k & 1 ? [b, a, L, L, s, live, (k + a + b) % 5] : [a, b, L, L, s, live, (k + a + b) % 5]); }
   return pool(jobs, data);
 }
 export function pool(jobs, data = null) {
@@ -50,7 +50,7 @@ export function pool(jobs, data = null) {
   }))).then(() => out);
 }
 export function table(res) {
-  const W = Array.from({ length: 5 }, () => new Float64Array(5)), T = Array.from({ length: 5 }, () => new Float64Array(5));
+  const W = Array.from({ length: NCH }, () => new Float64Array(NCH)), T = Array.from({ length: NCH }, () => new Float64Array(NCH));
   for (const r of res) { W[r.c0][r.c1] += r.st[0].w; W[r.c1][r.c0] += r.st[1].w; T[r.c0][r.c1] += r.st[0].w + r.st[1].w; T[r.c1][r.c0] += r.st[0].w + r.st[1].w; }
   return { W, T, all: W.map((w, i) => w.reduce((a, b) => a + b, 0) / T[i].reduce((a, b) => a + b, 0)) };
 }
@@ -58,20 +58,20 @@ export function report(res, N, L, live) {
   const { W, T, all } = table(res), pc = (x) => (100 * x).toFixed(0).padStart(4);
   console.log(`\nTỉ lệ thắng hiệp (%), hàng gặp cột. ${N} trận mỗi cặp, máy cấp ${L}, bản đồ sống ${live ? 'bật' : 'tắt'}`);
   console.log(''.padEnd(11) + NAME.map((n) => n.slice(0, 6).padStart(7)).join('') + '    chung');
-  for (let a = 0; a < 5; a++) console.log(NAME[a].padEnd(11) + NAME.map((_, b) => (a === b ? '      ·' : '   ' + pc(W[a][b] / T[a][b]))).join('') + '    ' + pc(all[a]));
-  const worst = []; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (W[a][b] / T[a][b] > 0.6) worst.push(`${NAME[a]}–${NAME[b]} ${pc(W[a][b] / T[a][b]).trim()}%`);
+  for (let a = 0; a < NCH; a++) console.log(NAME[a].padEnd(11) + NAME.map((_, b) => (a === b ? '      ·' : '   ' + pc(W[a][b] / T[a][b]))).join('') + '    ' + pc(all[a]));
+  const worst = []; for (let a = 0; a < NCH; a++) for (let b = 0; b < NCH; b++) if (W[a][b] / T[a][b] > 0.6) worst.push(`${NAME[a]}–${NAME[b]} ${pc(W[a][b] / T[a][b]).trim()}%`);
   const R = res.reduce((a, r) => a + r.rounds, 0);
   console.log(`Vượt 60%: ${worst.join(', ') || 'không có'}   |  ${R} hiệp, dài trung bình ${(res.reduce((a, r) => a + r.len, 0) / R).toFixed(1)} giây, hết giờ ${(100 * res.reduce((a, r) => a + r.to, 0) / R).toFixed(1)}%`);
   console.log('\nCách chơi     cách nhau  tầm ra đòn  xa>3ô  trên ko  di chuyển W    E   ↓E  nhảy   S1   S2   S3  cuối  vật  khác | combo TB  cuối/hiệp  bung/hiệp  chặn/hiệp');
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < NCH; c++) {
     let d = 0, n = 0, NN = 0, rs = 0, rn = 0, rf = 0, air = 0, mv = 0, rr = 0, sum = 0, best = 0, nb = 0, nu = 0, bur = 0, blk = 0; const K = ['dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX'], q = {}; for (const k of K) q[k] = 0;
     for (const r of res) for (let i = 0; i < 2; i++) if ((i ? r.c1 : r.c0) === c) { const s = r.st[i]; d += r.dist * r.n; n += r.n; NN += r.N; rs += s.rs || 0; rn += s.rn || 0; rf += s.rf || 0; air += s.air; mv += s.move; rr += r.rounds; for (const k of K) { q[k] += s[k]; sum += s[k]; } best += s.best; nb++; nu += s.nU; bur += s.bur; blk += s.blk; }
     console.log(NAME[c].padEnd(12) + (d / n).toFixed(1).padStart(8) + ' ô' + (rs / rn).toFixed(1).padStart(8) + ' ô' + (100 * rf / rn).toFixed(0).padStart(6) + '%' + (100 * air / NN).toFixed(0).padStart(8) + '%' + (100 * mv / NN).toFixed(0).padStart(8) + '%  ' + K.map((k) => (100 * q[k] / sum).toFixed(0).padStart(4)).join(' ') + (best / nb).toFixed(0).padStart(10) + (nu / rr).toFixed(2).padStart(10) + (bur / rr).toFixed(2).padStart(11) + (blk / rr).toFixed(1).padStart(10));
   }
-  const DD = Array.from({ length: 5 }, () => new Float64Array(5)), DN = Array.from({ length: 5 }, () => new Float64Array(5)); for (const r of res) { DD[r.c0][r.c1] += r.dist * r.n; DD[r.c1][r.c0] += r.dist * r.n; DN[r.c0][r.c1] += r.n; DN[r.c1][r.c0] += r.n; }
+  const DD = Array.from({ length: NCH }, () => new Float64Array(NCH)), DN = Array.from({ length: NCH }, () => new Float64Array(NCH)); for (const r of res) { DD[r.c0][r.c1] += r.dist * r.n; DD[r.c1][r.c0] += r.dist * r.n; DN[r.c0][r.c1] += r.n; DN[r.c1][r.c0] += r.n; }
   console.log('\nKhoảng cách trung bình của từng cặp (ô): ' + NAME.map((n, a) => n.slice(0, 5) + ' ' + NAME.map((_, b) => (a === b ? '·' : (DD[a][b] / DN[a][b]).toFixed(1))).join(' ')).join('  |  '));
   console.log('\nTừng chiêu: số lần mỗi hiệp / trúng % / bị chặn %');
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < NCH; c++) {
     const q = {}; let rr = 0; for (const r of res) for (let i = 0; i < 2; i++) if ((i ? r.c1 : r.c0) === c) { rr += r.rounds; for (const k in r.st[i].mv) { const a = r.st[i].mv[k], b = (q[k] ||= [0, 0, 0, 0]); for (let z = 0; z < 4; z++) b[z] += a[z]; } }
     console.log(NAME[c].padEnd(11) + ['W', 'E', '↓E', 'nW', 'nE', 'vật', 'S1', 'S1*', 'S2', 'S2*', 'S3', 'S3*', 'cuối', 'cuối*'].filter((k) => q[k]).map((k) => `${k} ${(q[k][0] / rr).toFixed(1)}/${(100 * q[k][1] / q[k][0]).toFixed(0)}/${(100 * q[k][2] / q[k][0]).toFixed(0)}`).join('  '));
   }

@@ -2,7 +2,7 @@
 import { B, S, M, PH, CELL, K, EV } from '../js/core/const.js';
 import { newMatch, step } from '../js/core/sim.js';
 export { B, S, M, PH, CELL, K, EV };
-export const N = ['Pythagoras', 'Euler', 'Gauss', 'Cauchy', 'Dirichlet'];
+export const N = ['Pythagoras', 'Euler', 'Gauss', 'Cauchy', 'Dirichlet', 'Fermat'];
 export function match(c0, c1, o = {}) {
   const g = newMatch({ c0, c1, seed: o.seed || 12345, skipIntro: 1, stage: 0, live: 0, ...o });
   g.p[0].x = Math.round((o.x0 ?? 8) * CELL); g.p[1].x = Math.round((o.x1 ?? 12) * CELL);

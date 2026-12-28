@@ -5,9 +5,9 @@ import { cpus } from 'node:os';
 import { B, S, M, CELL, HB, SW, PH, EMAX } from '../js/core/const.js';
 import { newMatch, step } from '../js/core/sim.js';
 import { newState, copyState } from '../js/core/state.js';
-import { CH } from '../js/core/data.js';
+import { CH, NCH } from '../js/core/data.js';
 
-const NAME = ['Pythagoras', 'Euler', 'Gauss', 'Cauchy', 'Dirichlet'];
+const NAME = CH.map((c) => c.name);
 const ACT = { W: B.W, E: B.E, D: B.E | B.D, S1: B.S1W, 'S1*': B.S1E, S2: B.S2W, 'S2*': B.S2E, S3: B.S3W, 'S3*': B.S3E, CC: B.ULT };
 const stunned = (v) => v.st === S.HSTUN || v.st === S.AIRHIT || v.st === S.HOLD || v.st === S.THROWN;
 
@@ -87,7 +87,7 @@ function search(job) {
 
 if (!isMainThread) { for (const j of workerData) parentPort.postMessage(search(j)); } else {
   const width = +(process.argv[2] || 260), jobs = [];
-  for (let c0 = 0; c0 < 5; c0++) for (const c1 of [1, 3]) for (const ult of [0, 1]) for (const corner of [0, 1]) jobs.push({ c0, c1, ult, corner, width });
+  for (let c0 = 0; c0 < NCH; c0++) for (const c1 of [1, 3]) for (const ult of [0, 1]) for (const corner of [0, 1]) jobs.push({ c0, c1, ult, corner, width });
   jobs.push({ c0: 2, c1: 1, ult: 0, corner: 0, width, chain: 10 }, { c0: 2, c1: 1, ult: 1, corner: 0, width, chain: 10 });
   const n = Math.max(1, Math.min(4, cpus().length)), parts = Array.from({ length: n }, () => []); jobs.forEach((j, k) => parts[k % n].push(j));
   const out = []; const t0 = Date.now();

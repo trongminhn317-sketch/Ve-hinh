@@ -1,8 +1,9 @@
 // Cảnh đấu: đọc trạng thái trận (không bao giờ sửa) rồi vẽ ra. Hình chỉ chạy theo luật.
 import { GL, COL } from './gl.js';
 import { Atlas, TextStore } from './paper.js';
-import { addChar, PAL, ALT } from './art/chars.js';
+import { addChar, facePic, PAL, ALT } from './art/chars.js';
 import { Rig, targetPose } from './rig.js';
+import { quillOut } from './poses.js';
 import { FX, cl, lerp, ez, hx, R, tint, shade } from './fx.js';
 import { floorObjects, backObjects, frontObjects, selfBack, selfFront, onEvent } from './moves.js';
 import { STAGE_ART } from './stages/index.js';
@@ -40,7 +41,7 @@ export class Scene {
     this.reset();
   }
   // chân dung tròn: 0 thường, 1 giận, 2 đau, 3 cười
-  faces(A, k, c, res) { const h = A.map[k + 'head'], z = [1.02, 0.98, 0.98, 1.0, 1.0][c], at = [[-6, 16], [-4, 12], [-4, 22], [-3, 14], [-4, 14]][c], E = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1]][c], p = k === 'b' && this.chsNew[0] === this.chsNew[1] ? ALT[c] : PAL[c]; for (let i = 0; i < 4; i++) { const e = A.map[k + 'eye' + i]; A.add(k + 'pf' + i, [-36, -36, 36, 36], (g) => { g.save(); g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fillStyle = p.l; g.fill(); g.clip(); g.translate(at[0], at[1]); g.scale(z, z); h.draw(g); g.translate(E[0], E[1]); if (e) e.draw(g); g.restore(); g.beginPath(); g.arc(0, 0, 32.4, 0, 7); g.lineWidth = 3.6; g.strokeStyle = p.m; g.stroke(); }, res * 0.8); } }
+  faces(A, k, c, res) { const p = k === 'b' && this.chsNew[0] === this.chsNew[1] ? ALT[c] : PAL[c]; for (let i = 0; i < 4; i++) A.add(k + 'pf' + i, [-36, -36, 36, 36], (g) => facePic(g, A.map, k, c, i, p), res * 0.8); }
   // không cho chữ trong thế giới trôi lên đè bảng thông tin
   top(y, m = 140) { return Math.max(y, (m + this.safe.t - this.g.oy) / this.g.cs); }
   reupload() { if (this.atlas) this.g.upload('tex', this.atlas.canvas, true); if (this.satlas) this.g.upload('stg', this.satlas.canvas, true); if (this.text) this.text.reset(); }
@@ -85,7 +86,7 @@ export class Scene {
     this.world(); Z.floor(G, g); if (this.dim > 0.01) { G.box(-900, -16, W + 1800, 400, COL(this.dimC, this.dim * 0.55)); }
     Z.live && Z.live(G, g); floorObjects(this, G, g);
     // bóng người trên sàn
-    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76][this.chs[i]]; G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
+    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76, 72][this.chs[i]] * (f.z ?? 1); G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
     this.fx.draw(0); backObjects(this, G, g); for (let i = 0; i < 2; i++) selfBack(this, G, g, i);
     const o = this.front, order = [1 - o, o]; for (const i of order) this.fighter(G, g, i);
     for (let i = 0; i < 2; i++) selfFront(this, G, g, i); frontObjects(this, G, g); this.fx.draw(1); if (this.info.boxes) this.info.boxes(this, G, g);
@@ -105,7 +106,8 @@ export class Scene {
       const f = this.fig[i], p = g.p[i], o = g.p[1 - i], pv = this.info.prev && !this.snap ? this.info.prev[i] : null; let x = p.x, y = p.y; if (pv && Math.abs(pv.x - p.x) < 1100 && Math.abs(pv.y - p.y) < 1100) { x = lerp(pv.x, p.x, al); y = lerp(pv.y, p.y, al); }
       const nx = x / 20, ny = y / 20; f.vx = this.snap ? 0 : lerp(f.vx, (nx - f.x) / Math.max(0.25, dt), 0.5); f.vy = this.snap ? 0 : lerp(f.vy, (f.y - ny) / Math.max(0.25, dt), 0.5); f.x = nx; f.y = ny; if (this.snap) { f.turn = p.face; }
       if (f.face !== p.face) { f.face = p.face; } f.turn += (p.face - f.turn) * (1 - Math.pow(0.55, dt)); if (Math.abs(f.turn - p.face) < 0.05) f.turn = p.face;
-      const T = targetPose(p, o, g, this.t, i), r = f.rig; r.dove = this.chs[i] === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.flap = p.st === S.AIR || p.st === S.AIRHIT || p.st === S.WIN ? 0.5 : 0;
+      const T = targetPose(p, o, g, this.t, i), r = f.rig; r.dove = this.chs[i] === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.noq = this.chs[i] === 5 && quillOut(g, i) ? 1 : 0;
+      if (this.chs[i] === 5) f.z = this.shrink(f, p, dt); r.flap = p.st === S.AIR || p.st === S.AIRHIT || p.st === S.WIN ? 0.5 : 0;
       r.update(T, p.stop > 0 && p.st !== S.ATK ? dt * 0.35 : dt * fz, f.vx * p.face, f.vy, this.snap); r.solve();
       if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); f.jit = p.stop > 0 && (p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.BSTUN) ? (Math.round(this.t) & 1 ? 1 : -1) * (p.st === S.BSTUN ? 1.5 : 3.4) : 0;
       if (p.st === S.ATK && p.mf <= 2) this.front = i;
@@ -114,27 +116,32 @@ export class Scene {
       this.trail(f, p, dt); this.ghost(f, p, dt);
     }
   }
+  // Fermat "lùi vô hạn": nhỏ dần 1, 1/2, 1/4, lúc đánh thì phồng vụt lên quá cỡ rồi về như cũ
+  shrink(f, p, dt) {
+    const on = p.st === S.ATK && p.mv === M.S3, go = on && p.mph === 0 ? Math.max(0.28, Math.pow(0.5, Math.max(0, Math.floor((p.mf - 1) / 2)))) : on && p.mph === 1 && p.mf <= 8 ? 1.16 : 1;
+    return lerp(f.z ?? 1, go, 1 - Math.pow(go > 1 ? 0.35 : 0.5, dt));
+  }
   // vệt theo mũi đồ cầm khi ra đòn
   trail(f, p, dt) {
     const r = f.rig, d = CH[p.ch]; let on = 0; if (p.st === S.ATK) { const n = p.mv === M.W ? d.W : p.mv === M.E ? d.E : p.mv === M.D ? d.D : p.mv === M.JW ? d.JW : p.mv === M.JE ? d.JE : null; if (n) on = p.mf >= n.s - 3 && p.mf <= n.s + n.a + 3; else if (p.mv === M.S1 && p.ch === 0) on = p.mph === 0 && p.mf > 5; else if (p.mv === M.S3 && p.ch === 0) on = p.mph === 1 && p.mf > 7 && p.mf < 16; else if (p.mv === M.U && p.ch === 1) on = p.mph === 2; }
     for (let i = f.tr.length - 1; i >= 0; i--) { f.tr[i].t += dt; if (f.tr[i].t > 9) f.tr.splice(i, 1); }
-    if (on && r.tip) { const m = p.face, tip = p.ch === 3 && p.mv === M.W && p.wc !== 2 ? r.back : p.ch === 4 && r.drw && p.mv !== M.W ? [r.drw[0] + r.drw[2], r.drw[1]] : p.ch === 4 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 0 && p.mv === M.W && p.wc === 2 ? r.back : r.tip, c = r.chest; f.tr.push({ x: f.x + tip[0] * m, y: -f.y + tip[1], x1: f.x + lerp(c[0], tip[0], 0.45) * m, y1: -f.y + lerp(c[1], tip[1], 0.45), t: 0 }); }
+    if (on && r.tip) { const m = p.face, tip = p.ch === 3 && p.mv === M.W && p.wc !== 2 ? r.back : p.ch === 4 && r.drw && p.mv !== M.W ? [r.drw[0] + r.drw[2], r.drw[1]] : p.ch === 4 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 0 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 5 && (p.mv === M.W || p.mv === M.JW) ? r.nib : r.tip, c = r.chest; f.tr.push({ x: f.x + tip[0] * m, y: -f.y + tip[1], x1: f.x + lerp(c[0], tip[0], 0.45) * m, y1: -f.y + lerp(c[1], tip[1], 0.45), t: 0 }); }
   }
   ghost(f, p, dt) {
-    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6)));
+    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6) || (p.ch === 5 && p.mv === M.S3 && p.mph === 0)));
     for (let i = f.gh.length - 1; i >= 0; i--) { f.gh[i].t += dt; if (f.gh[i].t > 14) f.gh.splice(i, 1); }
-    f.ghT -= dt; if (fast && f.ghT <= 0 && f.a > 0.5) { f.ghT = this.opt.q > 0 ? 3 : 5; const r = f.rig, n = r.n, P = new Array(n); for (let i = 0; i < n; i++) { const q = r.parts[i]; P[i] = [q.s, q.x, q.y, q.r, q.sx, q.sy, q.k]; } f.gh.push({ x: f.x, y: f.y, face: p.face, P, t: 0 }); }
+    f.ghT -= dt; if (fast && f.ghT <= 0 && f.a > 0.5) { f.ghT = this.opt.q > 0 ? 3 : 5; const r = f.rig, n = r.n, P = new Array(n); for (let i = 0; i < n; i++) { const q = r.parts[i]; P[i] = [q.s, q.x, q.y, q.r, q.sx, q.sy, q.k]; } f.gh.push({ x: f.x, y: f.y, face: p.face, P, t: 0, z: f.z ?? 1 }); }
   }
   fighter(G, g, i) {
     const f = this.fig[i], p = g.p[i], P = this.pal[i], r = f.rig;
-    for (const h of f.gh) { const a = 0.34 * (1 - h.t / 14), c = COL(0xffffff, a), c2 = COL(h.t < 4 ? P.l : P.m, 1); for (const q of h.P) if (q[6] !== 2) G.sprite(q[0], h.x + q[1] * h.face, -h.y + q[2], q[3] * h.face, q[4] * h.face, q[5], c, c2); }
+    for (const h of f.gh) { const a = 0.34 * (1 - h.t / 14), c = COL(0xffffff, a), c2 = COL(h.t < 4 ? P.l : P.m, 1); for (const q of h.P) if (q[6] !== 2) G.sprite(q[0], h.x + q[1] * h.face * h.z, -h.y + q[2] * h.z, q[3] * h.face, q[4] * h.face * h.z, q[5] * h.z, c, c2); }
     // vệt chém
     const T = f.tr; for (let k = 1; k < T.length; k++) { const a = T[k - 1], b = T[k], al = 0.8 * (1 - b.t / 9), w = 1 - b.t / 11; if (Math.hypot(a.x - b.x, a.y - b.y) > 170) continue; const ax = lerp(a.x, a.x1, 1 - w), ay = lerp(a.y, a.y1, 1 - w); G.tri(a.x, a.y, b.x, b.y, a.x1, a.y1, COL(P.l, al * 0.85), 0); G.tri(b.x, b.y, b.x1, b.y1, a.x1, a.y1, COL(P.l, al * 0.5), 0); G.line(a.x, a.y, b.x, b.y, 5 * w, COL(0xffffff, al), 6, COL(P.m, al * 0.6)); void ax; void ay; }
     if (f.a < 0.03) return;
     const same = i === 1 && this.chs[0] === this.chs[1]; let fl = 0, fc = 0xffffff; if (f.fl > 0) { fl = Math.min(1, f.fl / 4); fc = f.fc; } else if (p.inv > 0 && p.st !== S.ATK && p.st !== S.WIN && (Math.floor(this.t / 3) & 1)) fl = 0.3; else if (this.dim > 0.4 && g.fz > 0 && g.fzBy !== i) { fl = 0.45; fc = this.dimC; }
     if (p.linkT > 0 && p.linkS === 1 && fl === 0) { fl = 0.12; fc = 0x9fe8c2; } if (p.st === S.HSTUN && p.sp === 1 && fl === 0) { fl = 0.16; fc = 0xf6dc9a; }
     let a = f.a; if (p.flick > 0) { const pass = ((p.flickN + 1) & 1) === 1; a *= pass ? 0.5 + 0.16 * Math.sin(this.t * 0.9) : 1; }
-    r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
+    r.draw(G, f.x + f.jit, -f.y, f.turn, { flash: fl, fc, a, z: f.z ?? 1, out: same ? 0xffffff : p.st === S.ATK && p.mv === M.U && p.ch === 3 && p.mph === 0 ? 0xffffff : null, outA: a, outW: 2.2 });
   }
   camera(g, dt) {
     const c = this.cam, G = this.g, A = this.fig[0], B = this.fig[1], ph = this.opt.phone, low = this.info.low || 0, F = this.cine.focus, gT = low && !F ? Math.max(440, Math.min(548, 720 - low)) : ph ? 548 : 550, smax = ph ? 1.72 : 1.62, smin = Math.max(0.6, Math.min(0.96, G.vw / (W + 120)));

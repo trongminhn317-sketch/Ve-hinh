@@ -79,7 +79,20 @@ export const CH = [
     u: { s: 6, r: 8, first: 12, beat: 48, burn: 30, shut: 600, dmg: [0, 0, 250, 220, 190, 160] },   // shut: cửa chuồng sập, ép vào trong bấy nhiêu
     sure: 3,
   },
+  {
+    key: 'fermat', name: 'Fermat', hp: 960, spd: 7,
+    W: W(25, 6, { rg: o(1.6) }), E: E(58, 13, { rg: o(2.1) }), D: D(54, 10, { rg: o(1.4) }), JW: JW(28), JE: JE(56),
+    // Bước dài: lướt 5 ô
+    dash: { dur: 18, can: 14, len: o(5) }, bdash: { dur: 14, len: o(3), inv: 5 }, thr: { rg: o(0.8), d: 75 },
+    s1: { s: 11, r: 15, cd: 200, d: 28, dR: 28, v: 400, turn: 7, hs: 23, bs: 14, hsR: 25, bsR: 15, pull: 105 },
+    s2: { lockW: 8, sW: 18, lockE: 10, sE: 22, r: 16, cd: 220, dW: 50, dE: 58, act: 4, top: o(7), hsW: 22, hsE: 25, bs: 15 },
+    s3: { s: 5, lW: o(3), tW: 12, lE: o(6), tE: 18, g: 3, a: 5, r: 14, miss: 22, blk: 19, cd: 320, dW: 54, dE: 46, rgW: o(1.3), rgE: o(1.5), lvy: 470, lvx: 40, hsE: 26, h: 1300 },
+    u: { s: 12, r: 18, d: 60, v: 720, life: 36, years: 358, base: 140, page: 18, max: 5 },   // 1995 - 1637 = 358 khung
+    hov: { max: 22, add: 14 },
+  },
 ];
+
+export const NCH = CH.length;     // số nhân vật
 
 export const MINES = [[5, 13, 17], [3, 7, 11, 19, 23]];
 

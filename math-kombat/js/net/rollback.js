@@ -3,7 +3,7 @@
 import { newMatch, step } from '../core/sim.js';
 import { packState, unpackState, hashState, STATE_LEN } from '../core/state.js';
 import { EV, EMAX } from '../core/const.js';
-import { CH, UNI, SV, MINES, STAGES } from '../core/data.js';
+import { CH, NCH, UNI, SV, MINES, STAGES } from '../core/data.js';
 const RB = 8, KEEP = 24, HEAD = 20, FMS = 1000 / 60;
 const now = () => performance.now();
 // hai sự kiện cùng khóa ở gần nhau coi là một, để không nổ hiệu ứng hai lần sau khi tính lại
@@ -56,4 +56,4 @@ export class Rollback {
 }
 void hashState;
 // dấu vân tay của bộ luật: chạy thử một trận ngắn có sẵn rồi lấy mã băm, hai máy khác bản sẽ ra số khác
-export function rulesHash() { let h = 7; for (const q of JSON.stringify([CH, UNI, SV, MINES, STAGES])) h = (Math.imul(h, 31) + q.charCodeAt(0)) >>> 0; for (let c = 0; c < 5; c++) { const g = newMatch({ c0: c, c1: (c + 2) % 5, stage: c, live: 1, seed: 99 + c, wins: 2, skipIntro: 1 }); let r = 12345 + c; for (let f = 0; f < 420; f++) { if (f % 140 === 0) g.p[0].en = g.p[1].en = EMAX; r = (Math.imul(r, 1103515245) + 12345) >>> 0; const a = f % 9 < 3 ? (r >>> 8) & 0x3fff : (r >>> 20) & 3, b = f % 11 < 3 ? (r >>> 12) & 0x3fff : (r >>> 22) & 3; step(g, a, b); } h = (Math.imul(h, 31) + hashState(g)) >>> 0; } return h; }
+export function rulesHash() { let h = 7; for (const q of JSON.stringify([CH, UNI, SV, MINES, STAGES])) h = (Math.imul(h, 31) + q.charCodeAt(0)) >>> 0; for (let c = 0; c < NCH; c++) { const g = newMatch({ c0: c, c1: (c + 2) % NCH, stage: c % 5, live: 1, seed: 99 + c, wins: 2, skipIntro: 1 }); let r = 12345 + c; for (let f = 0; f < 420; f++) { if (f % 140 === 0) g.p[0].en = g.p[1].en = EMAX; r = (Math.imul(r, 1103515245) + 12345) >>> 0; const a = f % 9 < 3 ? (r >>> 8) & 0x3fff : (r >>> 20) & 3, b = f % 11 < 3 ? (r >>> 12) & 0x3fff : (r >>> 22) & 3; step(g, a, b); } h = (Math.imul(h, 31) + hashState(g)) >>> 0; } return h; }
