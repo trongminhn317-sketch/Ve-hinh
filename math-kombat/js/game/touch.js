@@ -26,7 +26,7 @@ export class Touch {
   }
   // iPhone có lúc không báo khi một ngón rời màn hình. Mỗi sự kiện chạm đều kèm danh sách ngón còn đặt trên màn hình nên lần nào cũng đối chiếu, ngón nào đã mất thì bỏ.
   touch(e) {
-    e.preventDefault(); const L = e.changedTouches, A = e.touches, n = e.type, live = new Set(); for (let i = 0; i < A.length; i++) live.add(A[i].identifier); for (let i = 0; i < L.length; i++) live.add(L[i].identifier);
+    if (e.cancelable) e.preventDefault(); const L = e.changedTouches, A = e.touches, n = e.type, live = new Set(); for (let i = 0; i < A.length; i++) live.add(A[i].identifier); for (let i = 0; i < L.length; i++) live.add(L[i].identifier);
     for (const id of [...this.ptr.keys()]) if (typeof id === 'number' && !live.has(id)) this.end(id, 1);
     for (let i = 0; i < L.length; i++) {
       const id = L[i].identifier, [x, y] = this.app.local(L[i].clientX, L[i].clientY); if (n === 'touchend' || n === 'touchcancel') { this.end(id, n === 'touchcancel'); continue; } if (!this.on) continue; if (n === 'touchmove') { this.move(id, x, y); continue; }
@@ -52,6 +52,11 @@ export class Touch {
     // dải nút ở đáy cao bấy nhiêu (khung cao 720), mặt đất nằm trên dải này. --pl, --pr: khoảng trống giữa cần và cụm nút
     this.strip = ((131 * u + Math.max(0, s.b - 8)) * 720) / H; if (a.root) { a.root.style.setProperty('--pl', s.l + (sw ? 308 : 162) * u + 'px'); a.root.style.setProperty('--pr', s.r + (sw ? 162 : 308) * u + 'px'); }
     const r = this.ptr.get(this.own); if (r) this.steer(r, r.x, r.y); else this.place(this.home[0], this.home[1], 0, 0); for (const [, q] of this.ptr) q.re = 1;
+  }
+  // chế độ Học chơi: sáng nút cần bấm. 'S1W' chạm, 'S1E' vuốt lên, 'L' 'R' 'U' 'D' là hướng đẩy cần
+  hint(list) {
+    const key = list ? list.join() : ''; if (key === this.hk) return; this.hk = key; for (const k in this.btn) this.btn[k].classList.remove('gl', 'gu'); this.stick.classList.remove('gl', 'gL', 'gR', 'gU', 'gD');
+    for (const k of list || []) { if (/^[LRUD]$/.test(k)) { this.stick.classList.add('gl', 'g' + k); continue; } const b = this.btn[k === 'BURST' ? 'ULT' : k.slice(0, k[0] === 'S' ? 2 : 9)]; if (b) b.classList.add('gl', ...(/^S\dE$/.test(k) ? ['gu'] : [])); }
   }
   place(x, y, dx, dy) { this.stick.style.transform = `translate(${x}px,${y}px)`; this.knob.style.transform = `translate(${dx}px,${dy}px)`; }
   hitBtn(x, y, slack = 1.16) { let best = null, bd = 1e9; for (const k in this.pos) { if (k === 'ULT' && !this.ultOn) continue; const [X, Y, r] = this.pos[k], d = Math.hypot(x - X, y - Y) / (r * slack); if (d < 1 && d < bd) { bd = d; best = k; } } return best; }

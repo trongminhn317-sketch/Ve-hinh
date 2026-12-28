@@ -30,7 +30,8 @@ function quill(sc, G, o, P, x, y) {
 }
 // đường đi của tia: thẳng, hoặc lên gương rồi xuống; góc tới bằng góc phản xạ
 const TOPY = -C.s2.top / 20;
-const path = (v, x0, y0, xm, xt, d) => (v ? [[x0, y0, xm, TOPY], [xm, TOPY, xt, 6]] : [[x0, y0, x0 + d * 1800, y0]]);
+// tia ngang dừng ngay sau chỗ đã khóa: ai lùi kịp khỏi vòng ngắm thì thấy rõ tia hụt
+const path = (v, x0, y0, xm, xt, d) => (v ? [[x0, y0, xm, TOPY], [xm, TOPY, xt, 6]] : [[x0, y0, x0 + d * Math.max(60, d * (xt - x0) + C.s2.over / 20), y0]]);
 function mirror(sc, G, P, x0, xm, xt, a, big) {
   G.box(xm - 74 + 5, TOPY - 21, 148, 18, COL(SH, 0.25 * a), 3); G.box(xm - 76, TOPY - 27, 152, 22, COL(INK, a), 4); G.box(xm - 72, TOPY - 23, 144, 14, COL(0xbfe6f5, a), 3); G.box(xm - 72, TOPY - 23, 144, 5, COL(WH, 0.9 * a), 2); for (let i = 0; i < 8; i++) G.line(xm - 64 + i * 18, TOPY - 28, xm - 54 + i * 18, TOPY - 40, 3, COL(INK, 0.8 * a));
   dash(G, xm, TOPY, xm, TOPY + 130, 2.6, P.d, 0.8 * a, 0, 12); if (Math.abs(xt - x0) < 50) return; for (const [tx, ty] of [[x0, -150], [xt, 6]]) { const q = Math.atan2(ty - TOPY, tx - xm), b = Math.PI / 2, lo = Math.min(q, b), sw = Math.abs(q - b); G.arc(xm, TOPY, 58, 6, lo, sw, COL(INK, a)); G.arc(xm, TOPY, 57, 3.4, lo, sw, COL(GOLD, a)); const m = (q + b) / 2; sc.math(tx === x0 ? 'θ₁' : 'θ₂', xm + Math.cos(m) * 84, TOPY + Math.sin(m) * 84, 24, { a }); } if (big) sc.fm('fth', xm, TOPY + 158, 26, { a });
@@ -80,7 +81,7 @@ export const FERMAT = {
     if (e.t === EV.SPAWN) {
       const x = X(e.c), y = Y(e.d); if (e.a === K.QUILL) { F.hit(x, y, flip(d, 0), 0.7, P, P, { s: 26 }); F.ring(x, y, 10, 110, P.m, 14, 13); sc.punch(0.012, x, y, -d * 5, 0); return true; }
       if (e.a === K.PAGE) { F.hit(x, y, flip(d, 0), 1.4, P, P); F.ring(x, y, 20, 200, WH, 18, 18); leaves(F, f.x + 40 * d, -f.y - 140, 6, 1.1); sc.shake(6); sc.punch(0.03, x, y, -d * 9, 0); return true; }
-      if (e.a === K.RAY) { const x1 = X(e.d); sc.shake(7); sc.flash(P.l, 0.2, 0.04); sc.dimKick(0.42, shade(P.d, 0.4)); F.ring(x, -150, 14, 150, WH, 16, 16); sc.punch(0.022, x, -150, -d * 12, 0); if (e.b) { const xm = (x + x1) / 2; F.star(xm, TOPY, 54, 0xbfe6f5, { n: 10 }); F.rays(xm, TOPY, 20, 170, 12, WH, 14, 9); F.slam(x1, 1.1, P, dust); F.star(x1, -10, 60, P.m, { n: 9 }); } else F.rays(x, -150, 30, 150, 10, P.l, 12, 8); return true; }
+      if (e.a === K.RAY) { const x1 = X(e.d); sc.shake(7); sc.flash(P.l, 0.2, 0.04); sc.dimKick(0.42, shade(P.d, 0.4)); F.ring(x, -150, 14, 150, WH, 16, 16); sc.punch(0.022, x, -150, -d * 12, 0); if (e.b) { const xm = (x + x1) / 2; F.star(xm, TOPY, 54, 0xbfe6f5, { n: 10 }); F.rays(xm, TOPY, 20, 170, 12, WH, 14, 9); F.slam(x1, 1.1, P, dust); F.star(x1, -10, 60, P.m, { n: 9 }); } else { const xe = x + d * Math.max(60, d * (x1 - x) + C.s2.over / 20); F.rays(x, -150, 30, 150, 10, P.l, 12, 8); F.star(xe, -150, 66, P.m, { n: 9, life: 16 }); F.rays(xe, -150, 24, 130, 10, WH, 13, 8); } return true; }
       return false;
     }
     if (e.t !== EV.FER) return false;
@@ -90,7 +91,7 @@ export const FERMAT = {
       case 2: { const h = () => [f.x + f.rig.back[0] * f.turn, -f.y + f.rig.back[1]], q = h(); F.ring(q[0], q[1], 60, 12, P.m, 14, 12); F.rays(q[0], q[1], 16, 90, 9, P.l, 12, 7); F.num(f.x, -f.y - 262, 'đón được bút!', sc.st('b', 60, '#ffffff', '#6e1846', 6), 22, { rot: 0, vx: 0, life: 34, tag: 'h' + e.p }); break; }
       case 3: { const x1 = X(e.c), v = e.b, yy = v ? 6 : -150; F.add(12, (G, t, k) => { const r = 120 * (1 - ez.out3(k)) + 26; if (v) { G.oval(x1, yy, r * 1.3, r * 0.26, 0, COL(INK, 0.8), 9); G.oval(x1, yy, r * 1.3, r * 0.26, 0, COL(0xffe27a), 5); } else { G.circle(x1, yy, r, COL(INK, 0.8), 9); G.circle(x1, yy, r, COL(0xffe27a), 5); } }); break; }
       case 4: { const v = sc.fig[1 - e.p]; F.star(v.x, -v.y - 120, 78, P.m, { n: 11, life: 18 }); leaves(F, v.x, -v.y - 130, 5, 1); F.num(f.x, -f.y - 290, '“Lề này hẹp quá!”', sc.st('b', 60, '#ffffff', '#6e1846', 6), 32, { rot: -0.03, vx: 0, life: 90 }); break; }
-      case 5: { const v = sc.fig[1 - e.p], y0 = -v.y - 130; F.num(v.x, -v.y - 226, '+1 trang', sc.st('b', 60, '#ffe27a', '#6e1846', 6), 24, { rot: 0 }); const a0 = R(0, TAU); F.add(16, (G, t, k) => { const r = 170 * (1 - ez.in(k)); leaf(G, v.x + Math.cos(a0) * r, y0 + Math.sin(a0) * r, 0.5, k * 6, cl(k * 4)); }); break; }
+      case 5: { const v = sc.fig[1 - e.p], y0 = -v.y - 130; F.num(v.x + 118, sc.top(-v.y - TOP[g.p[1 - e.p].ch] - 32, 172), '+1 trang', sc.st('b', 60, '#ffe27a', '#6e1846', 6), 22, { rot: 0, vx: 0, up: 0.3, life: 34, tag: 'pg' }); const a0 = R(0, TAU); F.add(16, (G, t, k) => { const r = 170 * (1 - ez.in(k)); leaf(G, v.x + Math.cos(a0) * r, y0 + Math.sin(a0) * r, 0.5, k * 6, cl(k * 4)); }); break; }
       case 6: { // năm 1995: Wiles chứng minh xong, mọi trang giấy nổ tung
         const Y0 = y - 130, n = e.d; sc.shake(18); sc.flash(0xffe6f2, 0.5, 0.05); sc.punch(0.085, x, Y0, 0, -10); sc.dimKick(0.6, shade(P.d, 0.4)); F.focus(x, Y0, 24, { c: P.l, r: 280, n: 42 }); F.star(x, Y0, 150 + n * 8, P.m, { n: 15, life: 26 }); F.ring(x, Y0, 40, 430, WH, 28, 32); F.ring(x, Y0, 20, 340, P.m, 26, 24); F.rays(x, Y0, 60, 460, 22, P.l, 24, 16); F.slam(x, 2.3 + n * 0.1, P, dust, { gl: P.m }); leaves(F, x, Y0, 9 + n * 2, 1.9, 1.1); F.shock(x, Y0, 460, 0.045, 30); F.num(x, Y0 - 190, '1995', sc.st('b', 100, '#ffe27a', '#6e1846', 9), 84, { rot: -0.04, vx: 0, life: 76 });
         sc.stage.hit && sc.stage.hit(2, x); break; }

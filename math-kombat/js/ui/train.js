@@ -1,11 +1,11 @@
 // Bảng của chế độ tập: số khung, lợi khung, vùng trúng, quay chậm, từng khung, thẻ định lý và combo mẫu.
 import { h, btn } from './dom.js';
-import { seg, toggle, thCard, fm, vars } from './parts.js';
+import { seg, toggle, fm, vars } from './parts.js';
 import { INFO } from '../data/info.js';
 import { COMBOS } from '../data/combos.js';
 import { Meter } from '../game/meter.js';
 import { seqView } from './book.js';
-import { S, M, CELL, HB, EMAX } from '../core/const.js';
+import { M, CELL, HB, EMAX } from '../core/const.js';
 const NM = { [M.W]: 'Đòn W', [M.E]: 'Đòn E', [M.D]: '↓ + E', [M.JW]: 'Nhảy W', [M.JE]: 'Nhảy E', [M.S1]: 'Chiêu 1', [M.S2]: 'Chiêu 2', [M.S3]: 'Chiêu 3', [M.U]: 'Chiêu cuối' };
 
 export function train(app, m) {
@@ -28,5 +28,5 @@ export function train(app, m) {
     if (trial && !playing && (C.n >= trial.hits || m.g.p[1].cbN >= trial.hits) && !goal.classList.contains('ok')) { goal.classList.add('ok'); app.snd.ui('win'); goal.append(h('em', null, 'Đạt!')); setTimeout(() => { if (goal.classList.contains('ok')) { goal.hidden = true; trial = null; } }, 2600); }
   }
   m.onFrame = () => { if (m.meter.ver !== ver) { ver = m.meter.ver; paint(); } if (cardT > 0 && (cardT -= 1 / 60) <= 0) hideCard(); if (trial && !playing && m.g.p[1].cbN >= trial.hits && !goal.classList.contains('ok')) paint(); };
-  m.key = (e) => { const f = { F1: 're', F2: 'box', F3: 'slow', F4: 'step' }[e.code]; if (f) { e.preventDefault(); bs[f].click(); } }; const st = m.stop.bind(m); m.stop = () => { m.sc.hud.capY = 0; root.remove(); st(); }; const pz = m.pause.bind(m); m.pause = (v) => { pz(v); root.classList.toggle('dimmed', !!v); if (!v && m.frozen) m.paused = 1; }; paint(); void S; void thCard;
+  m.key = (e) => { const f = { F1: 're', F2: 'box', F3: 'slow', F4: 'step' }[e.code]; if (f) { e.preventDefault(); bs[f].click(); } }; const st = m.stop.bind(m); m.stop = () => { m.sc.hud.capY = 0; root.remove(); st(); }; const pz = m.pause.bind(m); m.pause = (v) => { pz(v); root.classList.toggle('dimmed', !!v); if (!v && m.frozen) m.paused = 1; }; paint();
 }

@@ -6,6 +6,7 @@ import { CH, UNI, SV } from '../core/data.js';
 import { COL } from '../gfx/gl.js';
 import { Brain } from '../ai/brain.js';
 import { Meter } from './meter.js';
+import { guard } from './lesson.js';
 import { keyName } from './input.js';
 
 export const SRC = ['dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX'];
@@ -24,6 +25,8 @@ export class Match {
     this.inA.length = this.inB.length = this.snaps.length = 0; this.f0 = this.g.f; this.dmg = [this.sum(0), this.sum(1)]; this.over = 0; this.fin = null; this.side = 0; this.endT = 0;
     this.br = this.ctl.map((c, i) => (c.t === 'ai' ? new Brain(i, c.level, this.seed + i * 7 + 1, c.over) : null)); this.meter.reset(); this.snapPrev();
   }
+  // chế độ Học chơi thay cả ván bằng một ván dựng sẵn mà không phải nạp lại hình
+  adopt(g) { this.g = g; this.f0 = g.f; this.inA.length = this.inB.length = this.snaps.length = this.evs.length = 0; this.over = 0; this.fin = null; this.endT = 0; this.dmg = [this.sum(0), this.sum(1)]; this.meter.reset(); this.snapPrev(); this.sc.reset(); }
   sum(i) { const p = this.g.p[i]; return SRC.map((k) => p[k]); }
   start() {
     if (this.net) this.bg();
@@ -45,7 +48,7 @@ export class Match {
   // người tập: đứng yên, chặn, nhảy, chặn sau đòn đầu, đánh trả ngay khi hết choáng
   dummy(i) {
     const t = this.train, g = this.g, p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, m = t.dummy; if (m === 'jump') return p.st === S.IDLE && g.f % 8 < 4 ? B.U : 0; const hit = p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.BSTUN || p.st === S.DOWN || p.st === S.RISE || p.st === S.HOLD; if (hit) this.dum.t = 45; else if (this.dum.t > 0) this.dum.t--;
-    if (m === 'block' || (m === 'after' && this.dum.t > 0)) { const near = Math.abs(o.x - p.x) < 5 * CELL && o.st === S.ATK, obj = g.o.some((q) => q.k && q.ow !== i && q.k !== K.MINE); return near || obj || p.st === S.BSTUN || hit ? bk : 0; }
+    if (m === 'block' || (m === 'after' && this.dum.t > 0)) return hit ? bk : guard(g, i);
     if (m === 'hitback' && this.dum.t > 0 && (p.st === S.IDLE || p.st === S.WALK)) { this.dum.t = 0; return B.E; } return 0;
   }
   // ---------- một khung luật ----------
@@ -56,7 +59,7 @@ export class Match {
   }
   snapPrevNet() { const q = this.net.prev; for (let i = 0; i < 2; i++) { this.prev[i].x = q[i].x; this.prev[i].y = q[i].y; } }
   after(evs) {
-    const g = this.g; for (const e of evs) { this.evs.push({ ...e }); if (e.t === EV.KO) this.finish(e); } if (this.train) this.meter.tick(g, evs);
+    const g = this.g; for (const e of evs) { this.evs.push({ ...e }); if (e.t === EV.KO) this.finish(e); } if (this.train) this.meter.tick(g, evs); if (this.onTick) this.onTick(g, evs);
     for (let i = 0; i < 2; i++) this.dmg[i] = this.sum(i); if (g.ph === PH.MATCH && !this.over && ++this.endT > 70) { this.over = 1; this.onEnd && this.onEnd(this); }
   }
   // chiêu nào kết liễu: so sát thương trước và sau khung hạ gục
@@ -69,7 +72,7 @@ export class Match {
     else { this.acc += (dt / T0) * this.speed * (this.net ? this.net.rate : 1); n = Math.min(this.net ? 6 : 4, Math.floor(this.acc)); this.acc -= n; if (this.acc > 2) this.acc = 0; al = this.acc; vis *= this.speed; }
     for (let i = 0; i < n; i++) if (!this.tick()) break;
     const ev = this.evs; for (const e of ev) { this.app.snd.event(this.g, e, this.o.you ?? -1); this.feel(e); }
-    this.sc.update(this.g, Math.min(4, vis), ev, { al, prev: this.prev, boxes: this.boxesOn ? drawBoxes : null, side: this.side, low: this.o.touchI !== undefined ? this.app.touch.strip : 0 }); if (ev.length) ev.length = 0; this.sc.paint(this.g); this.perf(dt); if (this.o.touchI !== undefined && this.app.touch.on) { const g = this.g; this.app.touch.refresh(g.p[this.o.touchI]); this.app.touch.calm(g.ph === PH.INTRO && g.round === 1 && g.pt < 96); } this.onFrame && this.onFrame(this);
+    this.sc.update(this.g, Math.min(4, vis), ev, { al, prev: this.prev, boxes: this.boxesOn ? drawBoxes : null, side: this.side, pad: this.pad, top: this.top, low: this.o.touchI !== undefined && !this.pad ? this.app.touch.strip : 0 }); if (ev.length) ev.length = 0; this.sc.paint(this.g); this.perf(dt); if (this.o.touchI !== undefined && this.app.touch.on) { const g = this.g; this.app.touch.refresh(g.p[this.o.touchI]); this.app.touch.calm(g.ph === PH.INTRO && g.round === 1 && g.pt < 96); } this.onFrame && this.onFrame(this);
   }
   // đấu online mà chuyển sang thẻ khác: một luồng phụ giữ nhịp để bạn kia không bị đứng hình
   bg() { let w = null, t = 0, acc = 0; const on = () => { if (w) { w.terminate(); w = null; } if (!document.hidden || !this.run) return; try { w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'], { type: 'text/javascript' }))); } catch (e) { return; } t = performance.now(); w.onmessage = () => { if (!this.run) { w.terminate(); w = null; return; } const n = performance.now(); acc += ((n - t) / T0) * this.net.rate; t = n; if (acc > 30) acc = 30; while (acc >= 1) { acc--; if (!this.tick()) break; } this.evs.length = 0; }; }; document.addEventListener('visibilitychange', on); this.offBg = () => { document.removeEventListener('visibilitychange', on); if (w) w.terminate(); }; }

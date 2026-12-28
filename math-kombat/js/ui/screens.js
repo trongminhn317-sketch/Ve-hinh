@@ -11,7 +11,8 @@ import { book } from './book.js';
 import { train } from './train.js';
 import { arcade, arcadeEnd } from './arcade.js';
 import { online } from './online.js';
-export { book, arcade, online };
+import { learn } from './learn.js';
+export { book, arcade, online, learn };
 
 const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
 
@@ -20,7 +21,7 @@ export function title(app) {
   const order = [0, 3, 1, 2, ...ALL.slice(4)], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
-  const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Vượt ải', `Hạ lần lượt ${chu(NCH + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Số khung, sát thương, vùng trúng', () => app.go('pick', { mode: 'train' }), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
+  const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Vượt ải', `Hạ lần lượt ${chu(NCH + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
   const el = h('section', null, h('div.left', null, h('h1.logo', { 'aria-label': 'Math Kombat' }, L('MATH', 0), L('KOMBAT', 1)), h('p.tag', null, `${Chu(NCH)} nhà toán học. Mỗi chiêu là một định lý.`), row), h('div.right', null, menu, h('div.row.minis', null, btn('Cách chơi', () => help(app), 'small'), btn('Cài đặt', () => app.go('settings'), 'small'), app.canFull && !app.isTouch ? btn('Toàn màn hình', () => app.full(), 'small') : null)));
   return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
 }
@@ -33,7 +34,7 @@ export function pick(app, q) {
   const L = side(0, A), Rr = solo ? h('div.side.r.info') : side(1, D), detail = h('div.detail'); const cards = ALL.map((c) => h('button.card', { type: 'button', 'data-mute': 1, style: vars(c), 'aria-label': INFO[c].name, on: { click: () => choose(c), pointerenter: (e) => { if (e.pointerType === 'mouse') { shown = c; info(); } }, focus: () => { shown = c; info(); } } }, face(c, 96), h('b', null, INFO[c].name), h('i.mk')));
   const rnd = h('button.card.q', { type: 'button', 'data-mute': 1, on: { click: () => choose(-2) } }, h('span.qq', null, '?'), h('b', null, 'Ngẫu nhiên'), h('i.mk'));
   const lv = mode === 'ai' ? h('div.lab', null, h('span', null, 'Máy đấu'), seg([[0, 'Dễ'], [1, 'Vừa'], [2, 'Khó']], set.level, (v) => { set.level = v; app.save(); })) : null; const next = btn(mode === 'train' ? 'Vào tập ›' : solo ? 'Bắt đầu ›' : 'Chọn sàn ›', () => done(), 'main def');
-  const TT = { ai: 'Đấu với máy', two: 'Hai người', train: 'Luyện tập', arcade: 'Vượt ải' }[mode]; const k = set.keys; const hint = two ? h('p.hint', null, 'Người 1: ', h('kbd', null, keyName(k.p1.L)), ' ', h('kbd', null, keyName(k.p1.R)), ' chọn, ', h('kbd', null, keyName(k.p1.W)), ' chốt.  Người 2: ', h('kbd', null, keyName(k.p2.L)), ' ', h('kbd', null, keyName(k.p2.R)), ' chọn, ', h('kbd', null, keyName(k.p2.W)), ' chốt.') : null;
+  const TT = { ai: 'Đấu với máy', two: 'Hai người', train: 'Tập tự do', arcade: 'Vượt ải' }[mode]; const k = set.keys; const hint = two ? h('p.hint', null, 'Người 1: ', h('kbd', null, keyName(k.p1.L)), ' ', h('kbd', null, keyName(k.p1.R)), ' chọn, ', h('kbd', null, keyName(k.p1.W)), ' chốt.  Người 2: ', h('kbd', null, keyName(k.p2.L)), ' ', h('kbd', null, keyName(k.p2.R)), ' chọn, ', h('kbd', null, keyName(k.p2.W)), ' chốt.') : null;
   const el = h('section', null, top(app, TT, hint, lv, btn('Bảng chiêu', () => app.modal(h('div.paper.sheet', null, moves(app, shown)), { dismiss: 1, cls: 'big' })), next), h('div.pk', null, L, h('div.mid', null, h('div.cards', null, cards, rnd), detail), Rr));
   function choose(c, i = turn) { const real = c; if (solo) { sel[0] = c === -2 ? anyC() : c; } else { sel[i] = real; if (!two || i === turn) turn = i === 0 ? 1 : 0; if (two) lock[i] = 1; } app.snd.ui('pick'); const s = i ? D : A, v = sel[i]; if (v >= 0) { shown = v; } paint(i); if (v >= 0) s.set(v, alt(i), PICK[v].slice(0, 2)); }
   const alt = (i) => (i === 1 && sel[0] === sel[1] ? 1 : 0);

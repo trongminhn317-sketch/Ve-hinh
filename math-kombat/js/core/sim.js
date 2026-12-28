@@ -1143,7 +1143,7 @@ function objTick(g, k) {
         b.vx = dx > 0 ? c.v : -c.v; b.x += b.vx; b.y += clamp(a.y + 2800 - b.y, -300, 300);
       }
       const q = b.a === 0 || b.d > 0 ? 1 : 2;
-      if (!(b.b & q) && abs(b.x - v.x) < HB + 380 && inY(v, b.y - 650, b.y + 650)) {
+      if (!(b.b & q) && abs(b.x - v.x) < HB + c.rx && inY(v, b.y - c.ry, b.y + c.ry)) {
         rst(h, q === 1 ? c.d : c.dR, 1, 'd1', q === 1 ? b.aid : b.aid2); h.cast = b.aid; h.stop = 6; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = b.y;
         if (q === 1) { h.hs = c.hs; h.bs = c.bs; h.kv = 40; h.kf = 6; } else { h.hs = c.hsR; h.bs = c.bsR; h.kv = c.pull; h.kf = 8; h.rear = (b.x - v.x) * b.vx < 0 ? 1 : 0; }   // lượt về kéo đối thủ lại gần; tới từ sau lưng thì phải đổi hướng chặn
         const r = hitFighter(g, i, vi, h);
@@ -1154,7 +1154,7 @@ function objTick(g, k) {
     }
     case K.RAY: {
       const c = CH[5].s2;
-      if (b.t <= c.act && b.c === 0 && (b.v === 0 ? (v.x - b.x) * b.vx > -HB - 900 && inY(v, b.y - 260, b.y + 260) : cross(v, b.x, b.y, b.b, c.top) || cross(v, b.b, c.top, b.a, 0))) {
+      if (b.t <= c.act && b.c === 0 && (b.v === 0 ? (v.x - b.x) * b.vx > -HB - 900 && (v.x - b.a) * b.vx < HB + c.over && inY(v, b.y - c.ry, b.y + c.ry) : cross(v, b.x, b.y, b.b, c.top) || cross(v, b.b, c.top, b.a, 0))) {
         rst(h, b.v ? c.dE : c.dW, 1, 'd2', b.aid); h.hs = b.v ? c.hsE : c.hsW; h.bs = c.bs; h.kv = b.v ? 30 : 80; h.kf = 7; h.stop = 9; h.proj = 1; h.dir = b.v ? 2 : 0; h.sd = b.vx; h.x = v.x - b.vx * 500; h.y = b.v ? v.y + 3800 : b.y;
         if (hitFighter(g, i, vi, h) !== 0) b.c = 1;
       }

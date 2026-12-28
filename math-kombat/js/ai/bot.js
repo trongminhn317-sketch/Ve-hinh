@@ -43,7 +43,7 @@ const flip = (d) => (d === B.R ? B.L : B.R);
 // Bút của Fermat bay về từ sau lưng thì phải chặn ngược lại; ngoài lúc đó cứ lùi ra xa đối thủ
 function guard(g, i, Bk) {
   if (g.p[1 - i].ch !== 5) return Bk; const v = g.p[i], a = g.p[1 - i];
-  for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k === K.QUILL && b.ow !== i && b.a === 1 && b.d < 3 && !(b.b & 2) && (b.x - v.x) * (a.x - v.x) < 0 && abs(b.x - v.x) < HB + 380 + 5 * CH[5].s1.v) return flip(Bk); }
+  for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k === K.QUILL && b.ow !== i && b.a === 1 && b.d < 3 && !(b.b & 2) && (b.x - v.x) * (a.x - v.x) < 0 && abs(b.x - v.x) < HB + CH[5].s1.rx + 5 * CH[5].s1.v) return flip(Bk); }
   return Bk;
 }
 // ---------- dịch cách đi thành nút bấm ----------
