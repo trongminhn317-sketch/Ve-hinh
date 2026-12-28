@@ -155,12 +155,14 @@ Sau khi sửa, ai bấm chiêu cuối cũng có lời ở cả hai mức máy, t
 
 Người chơi giả chỉ lặp một chiêu rồi gặp máy (`tools/spam.mjs`).
 
-Mười lăm lối đánh lười cho cả năm người, tức 75 cách.
+Mười lăm lối đánh lười cho cả sáu người, tức 90 cách, mỗi cách đấu 20 trận.
 
 | Gặp máy | Lối lười thắng nhiều nhất | Tỉ lệ thắng hiệp | Số cách thắng trên 50% | Số cách thắng không quá 10% |
 |---|---|---|---|---|
-| Vừa | Cauchy, lướt rồi W W E | 38% | 0 | 57 |
-| Khó | Cauchy, lướt rồi W W E | 31% | 0 | 62 |
+| Vừa | Cauchy, lướt rồi W W E | 48% | 0 | 72 |
+| Khó | Cauchy, lướt rồi W W E | 29% | 0 | 81 |
+
+Con số 48% dựa trên 50 hiệp nên có thể lệch 7 điểm; lượt đo của bản trước, cùng luật, ra 38%. Riêng Fermat thì không lối lười nào của ông thắng quá 19%.
 
 Máy Dễ thì ngược lại, cố ý hiền: cứ lặp W hoặc chỉ dùng một chiêu thường đã thắng quá nửa số hiệp, để người mới có chỗ tập.
 
@@ -174,7 +176,7 @@ Khi máy đấu máy, hai việc sau chỉ xảy ra dưới 0,5% thời gian nê
 
 ## Bản đồ sống
 
-Đo riêng 400 trận khi bật bản đồ sống. Mỗi cặp chỉ khoảng 100 hiệp nên con số có thể lệch tới 10 điểm, bảng này chỉ để chắc là hiệu ứng bản đồ không làm hỏng cân bằng.
+Đo riêng 600 trận khi bật bản đồ sống. Mỗi cặp chỉ khoảng 100 hiệp nên con số có thể lệch tới 10 điểm, bảng này chỉ để chắc là hiệu ứng bản đồ không làm hỏng cân bằng.
 
 | Cặp | Bản đồ thường | Bản đồ sống |
 |---|---|---|
@@ -188,6 +190,11 @@ Khi máy đấu máy, hai việc sau chỉ xảy ra dưới 0,5% thời gian nê
 | Gauss và Cauchy | 50% | 49% |
 | Gauss và Dirichlet | 58% | 65% |
 | Cauchy và Dirichlet | 41% | 44% |
+| Fermat và Pythagoras | 53% | 45% |
+| Fermat và Euler | 52% | 54% |
+| Fermat và Gauss | 56% | 56% |
+| Fermat và Cauchy | 49% | 57% |
+| Fermat và Dirichlet | 56% | 50% |
 
 ## Chưa chắc
 
