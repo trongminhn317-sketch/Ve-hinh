@@ -15,7 +15,7 @@ button,input,select { font:inherit; color:inherit } button { border:0; backgroun
 /* ---------- chuyển trang: một tờ giấy lật qua ---------- */
 #sheet { position:absolute; inset:-1rem -3rem; z-index:60; background:var(--paper); background-image:linear-gradient(#5e93cc33 1px,transparent 1px),linear-gradient(90deg,#5e93cc33 1px,transparent 1px); background-size:1rem 1rem; box-shadow:0 0 0 .35rem #fff,0 0 3rem #0008; transform:translateX(112%) skewX(-6deg); visibility:hidden; display:grid; place-items:center; font:400 2rem var(--big) }
 #sheet span { opacity:0 } #app.loadm #sheet span { opacity:1 }
-#app.turn #sheet { visibility:visible; transform:translateX(0) skewX(0); transition:transform .17s cubic-bezier(.5,0,.2,1) } #app.turn.turned #sheet { transform:translateX(-112%) skewX(-6deg); transition:transform .22s cubic-bezier(.6,0,.4,1) }
+#app.turn:not(.turned) #ui,#app.turn:not(.turned) #ui * { pointer-events:none!important } #app.turn #sheet { visibility:visible; transform:translateX(0) skewX(0); transition:transform .17s cubic-bezier(.5,0,.2,1) } #app.turn.turned #sheet { transform:translateX(-112%) skewX(-6deg); transition:transform .22s cubic-bezier(.6,0,.4,1) }
 #boot { position:fixed; inset:0; z-index:99; display:grid; place-items:center; background:var(--paper); text-align:center; transition:opacity .4s } #boot b { display:block; font:400 34px var(--big); letter-spacing:.02em } #boot span { display:block; margin-top:8px; max-width:34em; padding:0 20px } #boot.out { opacity:0; pointer-events:none }
 
 /* ---------- khung chung ---------- */

@@ -35,7 +35,7 @@ export class App {
   // ---------- sự kiện chung ----------
   wire() {
     addEventListener('resize', this.layout); addEventListener('orientationchange', () => setTimeout(this.layout, 250)); for (const n of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(n, () => this.unlock(), { capture: true }); addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault());
-    addEventListener('touchstart', () => { if (!this.isTouch) { this.isTouch = true; this.layout(); } if (this.match && !this.match.paused) this.showPad(1); }, { passive: true });
+    addEventListener('touchstart', () => { if (!this.isTouch) { this.isTouch = true; this.layout(); } const m = this.match; if (m && !m.paused && !m.over && !this.rep && !this.modals.length && !this.touch.on) this.showPad(1); }, { passive: true }); // đang mở thẻ bài hay bảng kết quả thì chạm vào đâu cũng không gọi nút ra
     this.root.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest && e.target.closest('.btn,.card,.snd'); if (b && b !== this.hov && !b.disabled) this.snd.ui('move'); this.hov = b; });
     this.root.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button,a'); if (b && !b.dataset.mute) this.snd.ui(b.dataset.snd || 'ok'); }, true);
     addEventListener('keydown', (e) => this.key(e)); addEventListener('popstate', () => { if (this.skipPop) { this.skipPop = 0; return; } this.backKey(true); }); addEventListener('visibilitychange', () => { if (document.hidden && this.match && !this.match.net && !this.match.paused && !this.match.over) this.askPause(); }); history.replaceState({ d: 0 }, ''); this.guard();
