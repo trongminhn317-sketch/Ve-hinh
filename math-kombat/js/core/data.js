@@ -37,7 +37,7 @@ export const CH = [
     u: { s: 12, r: 26, per: 8, v: 520 },
   },
   {
-    key: 'euler', name: 'Euler', hp: 980, spd: 7,
+    key: 'euler', name: 'Euler', hp: 1000, spd: 7,
     W: W(25, 6), E: E(52, 12), D: D(46, 9, { rg: o(1.6), y1: o(5.2), both: 1 }), JW: JW(25), JE: JE(52),
     // Lướt vòng: lướt thêm được một lần trên không
     dash: { dur: 22, can: 18, len: o(4), air: 1 }, bdash: { dur: 14, len: o(3), inv: 5 }, thr: { rg: o(0.8), d: 70 },
@@ -50,7 +50,7 @@ export const CH = [
     key: 'gauss', name: 'Gauss', hp: 950, spd: 6,
     W: W(26, 6, { rg: o(1.4), kv: 70 }), E: E(58, 15, { rg: o(4), kv: 130, bkv: 200, hit: 4 }), D: D(58, 11, { rg: o(2.2), y1: o(6.4) }), JW: JW(30), JE: JE(60, { rg: o(2.0) }),
     // Bước thước: lướt lùi dài và né đòn lâu
-    dash: { dur: 24, can: 21, len: o(4) }, bdash: { dur: 16, len: o(4), inv: 9 }, thr: { rg: o(0.8), d: 75 },
+    dash: { dur: 23, can: 20, len: o(4) }, bdash: { dur: 16, len: o(4), inv: 9 }, thr: { rg: o(0.8), d: 75 },
     s1: { s: 14, r: 12, cd: 115, dW: 38, dE: 55, wait: 18, act: 8, reach: 12, hs: 34, bs: 17 },
     s2: { sW: 12, sE: 28, r: 12, cd: 185, nW: 5, dW: 10, eW: 5, nE: 17, dE: 5, eE: 3, vW: 320, vE: 300, len: o(10), endW: 16, endE: 20 },
     s3: { s: 10, r: 14, cd: 580, dur: 180, pct: 65 },
@@ -61,7 +61,7 @@ export const CH = [
     key: 'cauchy', name: 'Cauchy', hp: 1100, spd: 6,
     W: W(40, 6), E: E(75, 12), D: D(68, 10, { rg: o(1.4), y1: o(5.6) }), JW: JW(35), JE: JE(65),
     // Húc vai: chậm nhưng lì, đỡ được một đòn giữa đường
-    dash: { dur: 16, can: 12, len: o(4), armor: 30 }, bdash: { dur: 15, len: o(3), inv: 5 }, thr: { rg: o(1.2), d: 90 },
+    dash: { dur: 17, can: 13, len: o(4), armor: 30 }, bdash: { dur: 15, len: o(3), inv: 5 }, thr: { rg: o(1.2), d: 90 },
     s1: { sW: 8, sE: 13, step: o(2), cd: 170, d: 6, rg: o(1.9), win: 14, r: 13, blk: 17, hop: o(3) },
     s2: { act: 24, r: 18, cd: 300, cap: 110, hs: 24, step: o(1) },
     s3: { s: 8, r: 10, cd: 500, orb: 150, split: 180, hs: 26 },
